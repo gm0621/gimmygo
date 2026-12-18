@@ -3,13 +3,13 @@
 const lessons=[
   {
     words:[['red','紅色','balloon'],['blue','藍色','blue'],['yellow','黃色','yellow']],
-    intro:'風把氣球吹散了！吉米果想找回最愛的顏色。先聽一聽，再點氣球。',
-    line:'It is red.',meaning:'它是紅色的。',outro:'紅氣球飛回來了，現在大門口誰都找得到！',
+    intro:'隊伍都用氣球當記號。聽清楚每一隊的顏色，找出你要跟的隊伍。',
+    line:'It is red.',meaning:'它是紅色的。',outro:'學姊把氣球綁在隊伍最前面。這下，再矮的同學都看得見了！',
     tasks:[
       {ask:'聽一聽，要點哪一顆？',audio:'Red.',pictures:['blue','balloon','yellow'],a:1,hint:'紅色跟熟透的蘋果一樣。',why:'Red 是紅色。跟著念一次，再找找身邊的紅色。'},
       {ask:'換顏色了！這次要哪一顆？',audio:'Blue.',pictures:['yellow','balloon','blue'],a:2,hint:'Blue 是晴天天空的顏色。',why:'藍色是 blue。紅色是 red。'},
-      {ask:'聽客人的話，把氣球交給他。',audio:'A yellow balloon, please.',pictures:['yellow','blue','balloon'],a:0,hint:'找 yellow，和香蕉皮一樣的顏色。',why:'Yellow 是黃色。客人拿到黃色氣球了！'},
-      {ask:'吉米果的氣球是什麼顏色？',audio:'It is red.',pictures:['blue','balloon','yellow'],a:1,hint:'最後一個字聽到 red，想一想蘋果。',why:'It is red. 就是「它是紅色的」。'}
+      {ask:'聽聽看，這位同學要哪顆氣球？',audio:'A yellow balloon, please.',pictures:['yellow','blue','balloon'],a:0,hint:'找 yellow，和香蕉皮一樣的顏色。',why:'Yellow 是黃色。這位同學拿到黃色氣球了！'},
+      {ask:'吉米果說，你的隊伍拿著什麼顏色的氣球？',audio:'It is red.',pictures:['blue','balloon','yellow'],a:1,hint:'最後一個字聽到 red，想一想蘋果。',why:'It is red. 就是「它是紅色的」。'}
     ]
   },
   {
@@ -59,7 +59,7 @@ const lessons=[
   {
     words:[['playground','操場'],['gym','體育館'],['half an hour later','半小時後']],
     intro:'閉幕夜下起雨，戶外遊戲要搬家。讀懂通知、聽新消息，替所有人找出安全的集合地點。',
-    line:'We can play inside because it is raining.',meaning:'因為正在下雨，我們可以在室內玩。',outro:'大家帶著星星燈進了體育館。燈亮了，遊戲也可以開始了！',
+    line:'We can play inside because it is raining.',meaning:'因為正在下雨，我們可以在室內玩。',outro:'最後一盞星星燈也來了。點名簿上，終於打滿了勾。',
     tasks:[
       {ask:'原本約在哪裡？',text:'Friday Night Games\nMeet at the playground at six. Bring a light. If it rains, go to the gym. Please leave your wet shoes by the door.',options:['At the gym.','At the playground.','By the door.'],a:1,hint:'先看 Meet at 後面，If 才是條件改變時的方案。',why:'原定在操場。If it rains 表示下雨才換地點。'},
       {ask:'聽完最新廣播，該去哪裡，什麼時候到？',text:'Sunny → playground　•　Rainy → gym\nOriginal time → 6:00 p.m.',audio:'It is raining now. We will start half an hour later. Please bring your light.',options:['Playground at 6:30.','Gym at 6:00.','Gym at 6:30.'],a:2,hint:'雨天進 gym。Half an hour later 是比原定晚三十分鐘。',why:'同時用到天氣和時間兩條線索。下雨去體育館，六點延後半小時是六點半。'},

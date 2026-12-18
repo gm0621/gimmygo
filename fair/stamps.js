@@ -19,7 +19,7 @@ function gradeLabel(s){
   if(s.started)return '繼續第 '+(s.step+1)+' 關';
   return s.earned?'再玩一次':'開始';
 }
-function gradeURL(n){return '../english/grade.html?v=11#'+n}
+function gradeURL(n){return '../english/grade.html?v=12#'+n}
 function fairReport(){
   const total=fairStamps.filter((_,i)=>gradeProgress(i+1).earned).length;
   return '<details open><summary class="summary" style="cursor:pointer">英文園遊會 · 已集章 '+total+' / 6 ▾</summary>'+

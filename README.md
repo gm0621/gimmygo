@@ -2,24 +2,32 @@
 
 [![GimmyGo 吉米果](brand/logo.svg)](https://gm0621.github.io/gimmygo/)
 
-[選科首頁](https://gm0621.github.io/gimmygo/) · [英文偵探社](https://gm0621.github.io/gimmygo/english/) · [數學探險隊](https://gm0621.github.io/gimmygo/math/)
+[選科首頁](https://gm0621.github.io/gimmygo/) · [英文偵探社](https://gm0621.github.io/gimmygo/english/?v=12) · [數學探險隊](https://gm0621.github.io/gimmygo/math/)
 
 點首頁的吉米果，聽聽牠的兩句口頭禪「Give me a clue!」和「Give me a puzzle!」。英文、數學各有選課入口和學習紀錄，可以直接分享各館網址。請使用新版選科首頁更新書籤。使用原本的瀏覽器和個人檔案開啟，即可沿用已儲存的學習進度。
 
 ## 英文偵探社
 
-### 小一到小六 · 英文園遊會
+### 小一到小六 · 紅氣球的約定
+
+[從小一出發](https://gm0621.github.io/gimmygo/english/grade.html?v=12#1) · [自由選關](https://gm0621.github.io/gimmygo/english/?v=12#fairTitle) · [成長紀念冊](https://gm0621.github.io/gimmygo/english/?v=12#album)
+
+小一放學時，一顆紅氣球帶你找到隊伍。從小一到小六的園遊會，你學著陪小貓遊行、幫客人點餐、找道具、當主持人，最後成為替新生帶路的迎新隊長。
+
+每章開頭先決定怎麼行動，聽一段英文，再選出意思。不同路線各有一句英文和紀念物。選擇會出現在下一年的開頭，小一的紀念物會在小六再出現。集齊六枚印章就能翻開畢業紀念冊，選一句英文留給新生，讀到不同的尾聲。
+
+可以略過故事、重讀換路線，或從課程右上角選「自由選關」進入任一年級或單關練習。單關練習不改變主線進度。原本的英文園遊會印章和複習紀錄都能沿用，故事選擇和畢業留言存在同一個瀏覽器。
 
 每個年級先推出一堂可獨立試玩的短課。先點三張字卡聽示範，闖過四關收集印章，最後可以自由選擇 AI 跟讀。點「慢速」重播英文，或點「看文字」對照。答錯或用過提示會留下複習題，獨立答對後移除。重玩保留印章，每個年級分開記錄。
 
 | 年級與課程 | 本堂任務 | 試著說 |
 |---|---|---|
-| [小一 · 飛走的氣球](https://gm0621.github.io/gimmygo/english/grade.html?v=11#1) | 聽顏色找氣球 | It is red. |
-| [小二 · 動物大遊行](https://gm0621.github.io/gimmygo/english/grade.html?v=11#2) | 聽動物名稱、表達喜好 | I like cats. |
-| [小三 · 蛋糕訂單](https://gm0621.github.io/gimmygo/english/grade.html?v=11#3) | 分辨單複數、詢問與回答數量 | I want two cakes. |
-| [小四 · 魔術師的背包](https://gm0621.github.io/gimmygo/english/grade.html?v=11#4) | 聽懂位置、利用方位詞找物品 | The bag is next to the door. |
-| [小五 · 誰改了節目表](https://gm0621.github.io/gimmygo/english/grade.html?v=11#5) | 聽辨時間、讀節目表和更新通知 | The show starts at ten thirty. |
-| [小六 · 雨夜的星星燈](https://gm0621.github.io/gimmygo/english/grade.html?v=11#6) | 整合雨備公告與廣播，用 because 說明原因 | We can play inside because it is raining. |
+| [小一 · 飛走的氣球](https://gm0621.github.io/gimmygo/english/grade.html?v=12#1) | 聽顏色找氣球 | It is red. |
+| [小二 · 動物大遊行](https://gm0621.github.io/gimmygo/english/grade.html?v=12#2) | 聽動物名稱、表達喜好 | I like cats. |
+| [小三 · 蛋糕訂單](https://gm0621.github.io/gimmygo/english/grade.html?v=12#3) | 分辨單複數、詢問與回答數量 | I want two cakes. |
+| [小四 · 魔術師的背包](https://gm0621.github.io/gimmygo/english/grade.html?v=12#4) | 聽懂位置、利用方位詞找物品 | The bag is next to the door. |
+| [小五 · 誰改了節目表](https://gm0621.github.io/gimmygo/english/grade.html?v=12#5) | 聽辨時間、讀節目表和更新通知 | The show starts at ten thirty. |
+| [小六 · 雨夜的星星燈](https://gm0621.github.io/gimmygo/english/grade.html?v=12#6) | 整合雨備公告與廣播，用 because 說明原因 | We can play inside because it is raining. |
 
 這是吉米果自編的試玩路線，低年級以聽音看圖為主。中、高年級的活動設計參考[英語文領域課綱](https://www.bgp.kh.edu.tw/upload/21/104_49332/%E8%8B%B1%E8%AA%9E%E9%A0%98%E7%B6%B1.pdf#page=13)的聽說與閱讀重點。學習者可以跨年級選課。中文題目朗讀由裝置的語音功能提供，是否可用視瀏覽器與已安裝的語音而定。
 

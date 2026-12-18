@@ -1,0 +1,159 @@
+/* One illustrated spread has two columns and three rows. */
+.sceneImage{width:100%;aspect-ratio:1.5;background:url(years.webp) 0 0/202% 303% no-repeat}
+.year2{background-position:100% 0}
+.year3{background-position:0 50%}
+.year4{background-position:100% 50%}
+.year5{background-position:0 100%}
+.year6{background-position:100% 100%}
+.english.gate main{padding-top:clamp(17px,3vh,32px)}
+.saga{display:grid;grid-template-columns:1.18fr 1fr;background:#fffbef;overflow:hidden;border-radius:28px;margin-bottom:24px;box-shadow:0 5px #1063421f,0 15px 36px #10634214;border:6px solid white}
+.coverArt{position:relative;background:#fff0d8}
+.coverArt .sceneImage{height:100%;position:absolute;inset:0;aspect-ratio:auto;background-size:202% 303%}
+.coverArt span{position:absolute;top:15px;left:15px;padding:5px 13px;background:#fffef6f2;font-size:.93rem;border-radius:25px;color:#19415b;font-weight:900;box-shadow:0 3px 13px #10273a22}
+.coverText{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:clamp(20px,2.8vw,39px);background:radial-gradient(circle at 90% 80%,#fff1ce,transparent 55%)}
+.byline{color:#90612d;font-size:clamp(.9rem,1.2vw,1rem);font-weight:900;letter-spacing:.055em}
+.english h1#bookTitle{color:#173853;font-size:clamp(2.1rem,4vw,3.47rem);letter-spacing:.042em;margin:6px 0 12px;line-height:1.3}
+.blurb{font-size:clamp(1rem,1.5vw,1.2rem);line-height:1.7;font-weight:740;max-width:25em;color:#3b5666;text-wrap:pretty}
+.sagaLinks,.sagaLinks a,.turnPage,.pageKicker,.narrate,#album .next{display:flex;align-items:center;gap:10px}
+.sagaLinks{gap:20px;margin-top:22px;flex-wrap:wrap}
+.sagaLinks a,.turnPage a,.narrate{font-weight:900}
+.sagaLinks .next{padding:13px 21px;font-size:1.1rem}
+.bookLink{color:#674120;min-height:44px}
+#fairTitle{scroll-margin-top:22px}
+.chapterArt{position:relative}
+.chapterArt .sceneImage{border-radius:15px 15px 9px 9px}
+.chapterArt b,.chapterArt span{padding:2px 9px;border-radius:15px;background:#fffef6f5;position:absolute;left:6px;top:6px;color:var(--accent);font-weight:950;box-shadow:0 2px 4px #14213119}
+.chapterArt span{right:5px;left:auto;background:#007c5f;color:white;border:1px solid white}
+.gradeCard .chapterArt+h3{margin-top:10px}
+.gradeCard{padding:6px 6px 9px}
+#lesson:has(.chapter){max-width:1030px}
+.chapter{padding:clamp(12px,1.7vw,22px)}
+.chapter:before,.fork:before{display:none}
+.spread,.sceneDialogue,.closing{display:grid;grid-template-columns:minmax(0,1.13fr) minmax(0,1fr);align-items:center;gap:clamp(17px,2vw,31px)}
+.spread>.sceneImage,.sceneDialogue>.sceneImage,.closing .sceneImage{border-radius:18px;box-shadow:0 4px var(--tint)}
+.pageText{padding:6px 6px 0 0}
+.pageKicker,.turnPage{justify-content:space-between}
+.pageKicker{color:var(--accent);font-weight:900;font-size:1.01rem}
+.narrate{background:var(--tint);color:var(--accent);border-radius:16px;padding:4px 12px;font-size:.93rem}
+.pageText h2{font-size:clamp(1.5rem,2.2vw,1.83rem);margin:9px 0 13px;line-height:1.35}
+.narrative,.script p,.closing p,.epilogue{font-weight:690;line-height:1.75;white-space:pre-line;font-size:1.1rem}
+.narrative b{display:block;margin:16px 0 10px;font-weight:900}
+.narrative .echo{border-left:4px solid var(--shade);font-size:1rem;margin-bottom:10px;color:var(--accent);padding-left:12px}
+.paths{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.pathButton{border-radius:14px;padding:11px;background:#e1f5ef;color:#00604b;box-shadow:0 4px #9dd9cb}
+.pathButton:nth-child(2){background:#ffefcd;color:#844210;box-shadow:0 4px #f4c372}
+.pathButton.hit{box-shadow:0 4px #004739;background:#007a60;color:#fff}
+.pathButton.miss{background:#f3f5f7;color:#52697a;box-shadow:0 4px #d4dee5}
+.turnPage{margin:19px 0 -6px;border-top:1px dashed #c8dce2;padding-top:9px}
+.fork .script{text-align:center}
+.script b{display:block;font-weight:900;font-size:1.43rem;line-height:1.4;margin:10px 0 15px}
+.sideTitle{text-align:center;font-size:1.22rem;margin:27px auto 15px}
+.beat{font-weight:850;padding-top:8px;margin-top:8px;border-top:1px dashed #128b6855}
+.closing{grid-template-columns:minmax(0,.65fr) minmax(0,1fr);background:#fffaf0;gap:20px;padding:17px;margin-top:18px;border-radius:20px}
+.closing p{font-size:1.03rem}
+.closing b{color:var(--accent);font-weight:900}
+.closing em{display:block;color:#83592f;font-style:normal;margin-top:8px;font-weight:800}
+#help{gap:13px;flex-wrap:wrap}
+.bonus{display:flex!important;margin:16px auto 0}
+#picker,#album{max-height:89svh;overscroll-behavior:contain}
+body:has(:is(#picker,#album)[open]){overflow:hidden}
+#picker{width:min(94vw,520px)}
+#picker>p,.bookCaption{color:#3e6674}
+.chooseYear{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px auto}
+.chooseYear a{display:flex;align-items:center;justify-content:center;gap:5px;padding:8px 3px;border-radius:14px;background:var(--tint);color:var(--accent)}
+.chooseYear svg{width:32px}
+#picker>button,#album .letter button{background:#e9f6ff;color:#125990;font-weight:850;padding:9px 13px;border-radius:13px;margin:9px 6px 0 0;min-height:44px}
+#picker>button[data-reread]{display:block;width:100%;color:#00644c;background:#e0f6ee;margin-bottom:20px}
+#picker h3{margin-bottom:4px}
+#picker>button[data-practice]{width:calc(50% - 7px)}
+#album{width:min(94vw,765px);padding:clamp(16px,3vw,29px);background:#fffef7}
+#album .reportHead,#picker .reportHead{margin-bottom:4px}
+#album .close,#picker .close{font-size:1rem}
+.memories{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:18px 0}
+.memory{background:white;padding:7px;border:1px solid #e1eced;box-shadow:0 3px #15345113;border-radius:15px}
+.memory .sceneImage{border-radius:9px}
+.memory>div+div{padding:6px 4px 1px}
+.memory small{color:var(--accent);font-weight:900}
+.memory b,.memory span{display:block}
+.memory b{font-size:1.06rem}
+.memory span{font-size:.88rem;color:#4b6678}
+.pending .sceneImage{filter:grayscale(.85);opacity:.66}
+.farewell{background:#fff0d7;border-radius:19px;padding:18px}
+.farewell h3,.epilogue{margin:11px 0}
+.letterChoice,.letter{border-radius:15px;display:block;text-align:left;background:white;width:100%;padding:14px;margin-top:10px}
+.farewell [lang=en]{font-size:1.11rem;display:block;color:#134f85}
+.letterChoice span{font-weight:770}
+#album .next{margin:12px auto 5px;width:fit-content;font-weight:850}
+@media(min-width:971px){
+ .coverArt{aspect-ratio:1.56}
+ .saga{grid-template-columns:1.1fr 1fr}
+ .english.gate main{max-width:1140px}
+}
+@media(max-width:970px) and (min-width:781px){
+ .saga{grid-template-columns:1fr 1.13fr}
+ .sagaLinks{gap:12px}
+ .sagaLinks .next{padding:11px 13px}
+ .sagaLinks a{font-size:.98rem}
+ .coverArt .sceneImage{height:auto;top:50%;transform:translateY(-50%);aspect-ratio:1.5}
+}
+@media(max-width:780px){
+ .saga,.spread,.sceneDialogue{display:flex;flex-direction:column;gap:0}
+ .coverArt{order:-1;width:100%}
+ .coverArt .sceneImage{position:relative;aspect-ratio:1.5;height:auto}
+ .coverArt span{top:10px;left:10px;font-size:.84rem}
+ .coverText{width:100%;padding:16px 18px 20px}
+ .saga{border-radius:23px;border-width:5px;margin-bottom:19px}
+ .sagaLinks{gap:12px;margin-top:13px}
+ .sagaLinks .next{padding:10px 15px;font-size:1rem}
+ .sagaLinks a{font-size:.96rem;gap:6px}
+ .english h1#bookTitle{font-size:clamp(1.66rem,6.6vw,2rem);margin:4px 0 6px}
+ .blurb{font-size:.97rem}
+ .byline{font-size:.85rem}
+ .pageText{width:100%;padding:12px 3px 4px}
+ .narrative,.script p{font-size:1.02rem;line-height:1.62}
+ .pageText h2{font-size:1.32rem;margin:4px 0 8px}
+ .narrative b{margin-top:9px}
+ .pageKicker{font-size:.95rem}
+ .pageKicker .narrate{min-height:37px}
+ .chapter .turnPage{margin-top:12px;padding-top:4px}
+ .fork .sceneImage{width:min(100%,390px)}
+ .script p{margin-top:12px}
+ .script b{font-size:1.23rem}
+ .script .listenBar{margin-bottom:6px}
+ .sideTitle{margin:13px 0 9px}
+ .pathButton{padding:10px 5px;font-size:.97rem}
+ .closing{display:block;padding:14px}
+ .closing>div:first-child{float:right;width:38%;margin:4px 0 7px 11px}
+ .closing p{font-size:1rem}
+}
+@media(max-width:600px){
+ .chapterArt b,.chapterArt span{font-size:.82rem;left:2px;top:3px;padding:1px 6px}
+ .chapterArt span{right:3px;left:auto}
+ .chapterArt .sceneImage{border-radius:12px}
+ .gradeCard{padding:4px 3px 7px}
+ .gradeCard .chapterArt+h3{margin-top:7px}
+ .memories{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .memory{padding:5px}
+ .memory small{font-size:.8rem}
+ .memory b{font-size:.96rem}
+ .letterChoice{padding:10px}
+ .letterChoice b{line-height:1.38}
+ #picker{padding:16px}
+ #picker>button{padding:9px 3px}
+ #picker>button[data-practice]{font-size:.9rem}
+}
+@media(max-width:375px){
+ .sagaLinks{gap:8px}
+ .sagaLinks a{font-size:.89rem}
+ .sagaLinks .next{padding:10px}
+ .coverText{padding:13px 10px 16px}
+ .pathButton{font-size:.92rem}
+ .chooseYear svg{width:25px}
+}
+@media(hover:hover){
+ .pathButton:not(:disabled):hover,.sagaLinks a:hover,.memory:hover,.letterChoice:hover{transform:translateY(-2px);filter:brightness(.97)}
+}
+@media(prefers-reduced-motion:no-preference){
+ .chapter .sceneImage,.sceneDialogue .sceneImage,.memory{animation:readIn .4s ease-out}
+ @keyframes readIn{from{opacity:.4;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+}

@@ -56,7 +56,7 @@ const doneCount=()=>stationNames.filter((name,i)=>savedCampus[i]?.done).length;
 const night=isMath||document.body.classList.contains('quest');
 const logoFile=night?'wordmark-night':'wordmark';
 const backToHall=!isMath&&!englishHall;
-const backLink=backToHall?'../english/?v=11':'../?v=11';
+const backLink=backToHall?'../english/?v=12':'../?v=12';
 const subjectName=isMath?'Math':'English';
 const brandLink='<a class="brand" href="../?v=10" aria-label="GimmyGo 吉米果首頁"><img src="../brand/'+logoFile+'.svg" alt="GimmyGo"><span>'+subjectName+'</span></a>';
 $('nav').innerHTML=brandLink+'<nav><a class="navlink" href="'+backLink+'">'+ico(backToHall?'book':'home')+(backToHall?'英文館':'首頁')+'</a>'+
