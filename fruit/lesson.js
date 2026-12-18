@@ -20,7 +20,7 @@ const requests = {
 const total = 6;
 let stage, stars, keys, chosen, shown, fave, misses, phrase, shopping, plan, success;
 let playingId=0, noticeTimer, soundTimer, applauding, recordingMode, recordedURL, recordingSession, recordTimer, media;
-let speakingRoute, words, progress, practiceNote;
+let speakingRoute, words, progress, practiceNote, recordedBlob;
 const action = name => document.querySelector('[data-do="'+name+'"]');
 
 let completedBefore=false;
@@ -232,11 +232,12 @@ function drawPractice(){
   const row=html=>'<div class="lower">'+html+'</div>';
   const micAvailable = !!(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);
   const puzzle=btn('puzzle','用字卡拼句','blocks');
-  const note=practiceNote||(!micAvailable?'沒有可用的麥克風，跟著念再用字卡拼句吧！':'錄音只在這一頁回放，離開這一關就刪除。');
+  const ai=window.BuddySpeech?btn('pronounce','AI 發音評分','mic','play'):'';
+  const note=practiceNote||(!micAvailable?'沒有可用的麥克風，跟著念再用字卡拼句吧！':'錄音只在這台裝置分析或回放，離開本關就刪除。');
   footer.innerHTML=instruction('mic','跟著 Buddy 說說看');
   if(recordingMode==='choose'){
-    pad('<h2>換你說說看！</h2>'+row((micAvailable?btn('record','開始錄音','mic','play'):'')+(micAvailable?puzzle:btn('puzzle','用字卡拼句','blocks','play')))+'<p role="status">'+note+'</p>');
-    footer.innerHTML=instruction('ears','先聽 Buddy 示範，再自己試試看');
+    pad('<h2>換你說說看！</h2>'+row(ai+(micAvailable?btn('record','錄音練習','mic'):puzzle))+'<p role="status">'+note+'</p>');
+    footer.innerHTML=micAvailable?puzzle:instruction('ears','先聽 Buddy 示範，再自己試試看');
   } else if(recordingMode==='asking'){
     pad('<h2>要使用麥克風嗎？</h2><p>允許後就會開始錄音，最多 8 秒。</p>'+row(puzzle));
   } else if(recordingMode==='recording'){
@@ -244,8 +245,8 @@ function drawPractice(){
   } else if(recordingMode==='saving'){
     pad('<p role="status">正在準備回放…</p>');
   } else if(recordingMode==='review'){
-    pad('<h2>聽聽看自己的聲音</h2>'+row(btn('self','聽我的錄音','ears','play')+btn('record','重錄','mic'))+'<p>跟 Buddy 的示範比一比。這次只練習，不打分數。</p>');
-    footer.innerHTML=btn('practiced','我練習好了','check','go');
+    pad('<h2>聽聽看自己的聲音</h2>'+row(ai+btn('self','聽我的錄音','ears'))+'<p>跟 Buddy 比一比，也可以讓 AI 聽聽這段錄音。</p>');
+    footer.innerHTML=btn('record','重錄','mic')+btn('practiced','我練習好了','check','go');
   } else if(recordingMode==='puzzle'){
     const pieces=[2,0,1].map(i=>'<button type="button" class="btn word soft" lang="en" data-do="word" data-index="'+i+'" '+(i<progress?'disabled':'')+'>'+words[i]+'</button>').join('');
     const sentence=words.map((w,i)=>i<progress?'<span>'+w+(i===2?'.':'')+'</span>':'<span class="space"></span>').join('');
@@ -281,6 +282,8 @@ function chooseWord(button){
 }
 function release(stream){stream?.getTracks().forEach(track=>track.stop())}
 function discardRecording(){
+  window.BuddySpeech?.close();
+  recordedBlob=null;
   stopAudio();
   clearInterval(recordTimer);
   recordingSession=null;
@@ -327,8 +330,8 @@ async function record(){
       if(recordingSession!==session)return;
       clearInterval(recordTimer);
       if(!pieces.length){fail();return}
-      const blob=new Blob(pieces,{type:recorder.mimeType||pieces[0].type});
-      recordedURL=URL.createObjectURL(blob);
+      recordedBlob=new Blob(pieces,{type:recorder.mimeType||pieces[0].type});
+      recordedURL=URL.createObjectURL(recordedBlob);
       recordingMode='review';
       drawPractice();
     };
@@ -394,6 +397,14 @@ document.addEventListener('click',event=>{
     case 'next': if(success){stage++;stage===total?summary():start()}break;
     case 'restart': pauseMenu.close();reset();break;
     case 'resume': pauseMenu.close();break;
+    case 'pronounce':
+      stopAudio();
+      BuddySpeech.open({
+        title:'水果市集 · 第 5 關',line:words.join(' ')+'.',translation:plan.zh,
+        clip:'voice/'+fave+'Like.mp3',previous:recordedBlob,maxSeconds:8,
+        complete:()=>finishPractice('record')
+      });
+      break;
     case 'record': record();break;
     case 'stop': stopRecording();break;
     case 'self': play('self',false,b);break;
@@ -405,7 +416,7 @@ document.addEventListener('click',event=>{
   }
 });
 document.addEventListener('keydown',event=>{
-  if(event.repeat||event.altKey||event.ctrlKey||event.metaKey||pauseMenu.open)return;
+  if(event.repeat||event.altKey||event.ctrlKey||event.metaKey||pauseMenu.open||document.querySelector('.speechCoach[open]'))return;
   const index = 'abc'.indexOf(event.key.toLowerCase());
   if(index!==-1&&event.key.length===1)activity.querySelectorAll('.fruit')[index]?.click();
   if(event.key==='Escape')pause();

@@ -1,0 +1,53 @@
+body:has(.speechCoach[open]){overflow:hidden}
+dialog.speechCoach{background:#fff;color:#153857;padding:clamp(15px,3.4vw,28px);width:min(94vw,570px);max-width:none;max-height:94dvh;box-shadow:0 7px 0 #d7e6ee,0 18px 55px #06274440;text-align:left;border:0;border-radius:28px;overflow:auto;overscroll-behavior:contain;font:700 16px/1.45 Nunito,"PingFang TC","Microsoft JhengHei",sans-serif}
+.speechCoach::backdrop{background:#0a314c88;backdrop-filter:blur(5px)}
+.speechCoach p,.speechCoach h2{margin:0;color:inherit}
+.speechCoach button{display:inline-flex;align-items:center;justify-content:center;gap:.4em;line-height:1.25;color:inherit;font:inherit;font-weight:850}
+.speechCoach svg{width:1.28em;height:1.28em;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.spTop,.spFeedback,.spControls,.spRow,.spExit{display:flex;align-items:center;gap:12px}
+.spTop{margin-bottom:18px}
+.spTop img{width:64px;height:64px;object-fit:contain;background:#fff3ce;border-radius:50%}
+.spTop h2{font-size:1.45em;line-height:1.35;font-weight:950}
+.spPlace,.spCaption{font-size:.89em;color:#087569;font-weight:850}
+.spTop button{margin-left:auto;width:44px;height:44px;border-radius:50%;background:#edf4f9;color:#39627a}
+.spText{text-align:center;background:#edf7ff;border-radius:20px;padding:14px 12px}
+.spChips{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;font-size:clamp(1.13rem,4.6vw,1.45rem)}
+.spChips button{padding:3px 6px;min-height:39px;border-radius:10px;letter-spacing:-.02em}
+.spText p{font-size:.96em;color:#446481;line-height:1.5;margin:8px 0 13px}
+.spChips .spClear{color:#00694f;background:#d3f6e9}
+.spChips .spTry{color:#7c4300;background:#ffebbf;text-decoration:underline dotted 2px;text-underline-offset:4px}
+.spRow,.spControls,.spExit{justify-content:center;flex-wrap:wrap}
+.spControls{min-height:51px}
+.speechCoach .spBtn{background:#e8f1ff;box-shadow:0 3px #c8ddef;border-radius:15px;padding:10px 15px;min-height:45px;color:#155eb6}
+.spRow .spBtn{background:white;min-height:41px;font-size:.94em}
+.spFeedback{margin:18px 0;min-height:65px;justify-content:center}
+.spFeedback>div:only-child{text-align:center}
+.spFeedback strong{font-size:1.15em;line-height:1.4}
+.spFeedback p{font-weight:650;color:#4c6780;font-size:.95em;margin:4px 0 0}
+.spFeedback .spScore{flex:none;width:88px;height:88px;border-radius:50%;background:radial-gradient(closest-side,white 82%,transparent 84%),conic-gradient(#09af94 var(--arc),#deedf1 0);display:flex;align-items:center;justify-content:center;flex-direction:column}
+.spScore b{font-size:1.8em;font-weight:950;line-height:1.05}
+.spScore small{font-size:.8em;color:#486680}
+.spControls .spPrimary{background:#126edf;box-shadow:0 4px #1052b5;color:white;padding:12px 21px;font-size:1.06em}
+.spControls .spStop{background:#cd4148;color:white;box-shadow:0 4px #a12236}
+.spControls .spStop svg{fill:white}
+.speechCoach .spPlain{color:#1162a8;background:transparent;box-shadow:none}
+.spNote{color:#526b80;font-size:.86em;text-align:center;line-height:1.5;font-weight:600;margin:15px auto 0;max-width:430px}
+.spControls progress,.spControls meter{height:16px;width:min(60%,250px);accent-color:#008c7e}
+.spControls meter{width:25%}
+.spTime{min-width:46px}
+.spPulse{border-radius:50%;width:32px;height:32px;border:4px solid #dbedff;border-top-color:#1c7bd5;animation:spSpin .85s linear infinite}
+@keyframes spSpin{to{transform:rotate(360deg)}}
+@media(hover:hover){.speechCoach button:hover,.spChips button:hover{filter:brightness(.96)}.spChips button:hover{background:#fff}}
+.speechCoach .spPlaying{background:#145fae!important;color:white!important}
+.speechCoach button:focus-visible{outline:3px solid #005993;outline-offset:2px}
+@media(max-width:480px),(max-height:660px){
+ dialog.speechCoach{font-size:15px;padding:16px;border-radius:22px}
+ .spTop{margin-bottom:12px;gap:9px}.spTop img{width:51px;height:51px}.spTop h2{font-size:1.29em}
+ .spFeedback{margin:13px 0;gap:10px}.spFeedback .spScore{width:69px;height:69px}
+ .spScore b{font-size:1.48em}.spCaption{font-size:.83em}
+ .spText{padding:11px 8px 13px}.spChips button{min-height:36px;padding:4px 5px}
+ .spControls,.spRow{gap:9px}.speechCoach .spBtn{padding:9px 12px}
+ .spControls .spPrimary{font-size:1em}.spNote{margin-top:10px}
+}
+@media(max-width:360px){.speechCoach .spBtn{padding:8px;font-size:.91em}.spFeedback strong{font-size:1.06em}}
+@media(prefers-reduced-motion:reduce){.spPulse{animation:none}}

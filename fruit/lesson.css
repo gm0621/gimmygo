@@ -320,4 +320,8 @@ a{color:inherit;text-decoration:none}
 a.btn{display:inline-flex;justify-content:center;align-items:center}
 .pause-body a{width:100%}
 .end footer{gap:12px}
+.practice footer{gap:12px}
+@media(max-width:380px){
+  .practice .pad .lower:has([data-do=pronounce]) .btn{font-size:.85rem;padding-inline:9px;gap:4px}
+}
 .end footer a,.end footer .go{min-width:0;padding-inline:1.2em}

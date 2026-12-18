@@ -216,3 +216,7 @@ th{color:#254973;background:#d9edff;font-weight:900}
 
 #actions:has([data-action=finishTalk]){justify-content:flex-end}
 .audioLine:not(:has([data-action=reveal])){justify-content:flex-start;gap:12px}
+.minor.speechEntry{background:#d9f7f1;color:#006757;box-shadow:0 2px #a2dfd5}
+.minor.speechEntry:hover{background:#bef2e7}
+.entryBtns .minor{flex-shrink:0}
+@media(max-width:600px){.entryBtns:has([data-action=review]) .speechEntry{width:100%}}

@@ -1,0 +1,166 @@
+// Stress-free ARPAbet, in the order of Peacockery/hubert-base-phoneme-en/vocab.json.
+// Entries after [PAD] are special tokens, never speech sounds.
+const alphabet = 'AA AE AH AO AW AY B CH D DH EH ER EY F G HH IH IY JH K L M N NG OW OY P R S SH T TH UH UW V W Y Z ZH'.split(' ');
+const blank = 40;
+
+// Each word is also a standalone listening exercise. Tips describe one thing
+// to try, without claiming that a particular sound was pronounced incorrectly.
+export const words = {
+  hi: ['HH AY', '開頭輕輕呼氣，再把嘴巴張開。'],
+  "i'm": ['AY M', '先念 I，最後合起雙唇，發出輕輕的 m。'],
+  alex: ['AE L AH K S', '分成 Al 和 ex 兩拍，第一拍重一點。'],
+  in: ['IH N', '短短的 i 之後，舌尖輕碰上排牙齒後方。'],
+  class: ['K L AE S', '把 k 和 l 連起來，結尾輕輕送出 s。'],
+  two: ['T UW', '先送氣，再把嘴唇收圓，把母音拉長。'],
+  nice: ['N AY S', '把中間的音念得像 I，最後送出輕輕的 s。'],
+  to: ['T UW', '舌尖先抵住上排牙齒後方，再輕輕放開。'],
+  meet: ['M IY T', '雙唇先合起來，接著微笑，拉長 ee 的音。'],
+  you: ['Y UW', '開頭輕輕滑過去，最後收圓嘴唇。'],
+  what: ['W AH T', '嘴唇先收圓，再張開，結尾輕輕收住。'],
+  time: ['T AY M', '中間像 I，最後雙唇合起來發 m。'],
+  does: ['D AH Z', '只有一拍，結尾輕輕發出會震動的 z。'],
+  music: ['M Y UW Z IH K', '分成兩拍，第一拍重一點，中間的 s 念 z。'],
+  start: ['S T AA R T', '開頭的 s 和 t 連起來，中間不要加一拍。'],
+  it: ['IH T', '母音短短的，舌尖輕輕收住尾音。'],
+  starts: ['S T AA R T S', '先念 start，再輕輕接上 s。'],
+  at: ['AE T', '嘴巴稍微張開，結尾用舌尖輕輕收住。'],
+  ten: ['T EH N', '先念短短的 e，再讓舌尖貼住上排牙齒後方。'],
+  excuse: ['IH K S K Y UW Z', '前面輕、後面重，最後發出輕輕的 z。'],
+  me: ['M IY', '雙唇先合起來，再像微笑一樣把母音拉長。'],
+  "where's": ['W EH R Z', '先念 where，再輕輕接上 z 的音。'],
+  the: ['DH AH', '舌尖輕碰上下牙齒之間，輕輕出聲。'],
+  library: ['L AY B R EH R IY', '把第一拍 li 念重一點，再慢慢接上後半段。'],
+  "it's": ['IH T S', '先念 it，再輕輕接上 s，只念一拍。'],
+  next: ['N EH K S T', '慢慢念，聽聽看最後的 k、s、t 怎麼連在一起。'],
+  art: ['AA R T', '嘴巴張開，舌頭往後收，再輕輕收尾。'],
+  room: ['R UW M', '嘴唇收圓，再合起雙唇，發出 m 的音。'],
+  do: ['D UW', '舌尖先碰上排牙齒後方，接著收圓嘴唇。'],
+  play: ['P L EY', '開頭的 p 和 l 連起來，不要多加一拍。'],
+  basketball: ['B AE S K AH T B AO L', '分成三拍，先念 basket，再接上 ball。'],
+  after: ['AE F T ER', '第一拍重一點，讓上排牙齒輕碰下唇，送出 f。'],
+  school: ['S K UW L', '開頭 s 和 k 接在一起，整個字只有一拍。'],
+  yes: ['Y EH S', '中間的音短短的，最後輕輕送出 s。'],
+  i: ['AY', '張開嘴巴再慢慢收回，一拍念完。'],
+  how: ['HH AW', '開頭輕輕呼氣，嘴巴從張開變成收圓。'],
+  about: ['AH B AW T', '第一拍輕輕帶過，第二拍重一點。'],
+  sorry: ['S AA R IY', '分成兩拍，第一拍重，第二拍輕。'],
+  could: ['K UH D', '只有一拍，字母 l 不發音。'],
+  say: ['S EY', '先輕輕送出 s，再接上像字母 A 的音。'],
+  that: ['DH AE T', '舌尖先輕碰上下牙齒之間，再張開嘴巴。'],
+  again: ['AH G EH N', '第一拍輕、第二拍重，最後用鼻音收尾。'],
+  did: ['D IH D', '中間的 i 短短的，整個字只有一拍。'],
+  thirty: ['TH ER T IY', '舌尖放在上下牙齒之間輕輕送氣，第一拍念重。'],
+  "i'd": ['AY D', '先念 I，最後讓舌尖碰到上排牙齒後方。'],
+  love: ['L AH V', '結尾讓上排牙齒輕碰下唇，輕輕發出 v。'],
+  "let's": ['L EH T S', '先念 let，再輕輕送出 s，兩個音連起來。'],
+  four: ['F AO R', '讓上排牙齒輕碰下唇送出 f，再收圓嘴唇。'],
+  like: ['L AY K', '中間像 I，最後用舌頭後方輕輕收住 k。'],
+  apples: ['AE P AH L Z', '先念 apple，最後輕輕加上 z 的音。'],
+  bananas: ['B AH N AE N AH Z', '分成三拍，中間那一拍最重，最後加上 z。'],
+  oranges: ['AO R AH N JH IH Z', '先念 orange，再加上一拍，結尾像 is。']
+};
+
+// Decode CTC peaks, retaining alternatives to soften uncertain boundaries.
+export function decode(logits, classes) {
+  const phones = [];
+  let last = blank;
+  for (let t = 0; t < logits.length; t += classes) {
+    const row = logits.subarray(t, t + classes);
+    const best = row.indexOf(Math.max(...row));
+    if (best < alphabet.length) {
+      let total = 0;
+      const probs = row.map(v => Math.exp(v - row[best]));
+      for (const p of probs) total += p;
+      const phone = { sound: alphabet[best], probs: probs.map(v => v / total) };
+      if (best !== last) phones.push(phone);
+      else if (phone.probs[best] > phones.at(-1).probs[best]) phones[phones.length - 1] = phone;
+    }
+    last = best;
+  }
+  return phones;
+}
+
+const near = ['IH IY AH','AE EH','AA AO','UW UH','T D','K G','B P','S Z','F V','CH JH'].map(x=>x.split(' '));
+function distance({sound:target,word}, phone) {
+  if (target === phone.sound) return 0;
+  // Common weak forms in connected speech: "to", "do", "at", "the".
+  if (['to','do'].includes(word) && target==='UW' && phone.sound==='AH') return 0;
+  if (word==='at' && target==='AE' && phone.sound==='AH') return 0;
+  if (word==='the' && target==='AH' && phone.sound==='IY') return 0;
+  const alternative = phone.probs?.[alphabet.indexOf(target)] || 0;
+  if (alternative > .23) return .22;
+  if (near.some(g=>g.includes(target) && g.includes(phone.sound))) return .4;
+  return alternative > .08 ? .6 : 1;
+}
+
+// Global weighted edit alignment keeps repeated words separate. Trace back
+// to the original word of each phone, including omissions and extra speech.
+export function grade(tokens, phones) {
+  const entries = tokens.map(t=>words[t.toLowerCase()]);
+  const expected = entries.flatMap(([sounds], index) =>
+    sounds.split(' ').map(sound => ({sound, index, word:tokens[index].toLowerCase()})));
+  const m = expected.length, n = phones.length;
+  if (!m || n < Math.max(3, m * .32) || n > 2.2 * m) return {retry:'speech'};
+  const dp = Array.from({length:m+1},()=>new Float64Array(n+1));
+  const path = Array.from({length:m+1},()=>new Uint8Array(n+1));
+  for (let j=1; j<=n; j++) { dp[0][j]=j; path[0][j]=2; }
+  for (let i=1; i<=m; i++) {
+    dp[i][0]=i;
+    path[i][0]=1;
+    for (let j=1; j<=n; j++) {
+      const match = dp[i-1][j-1]+distance(expected[i-1],phones[j-1]);
+      const omit = dp[i-1][j]+1, add = dp[i][j-1]+1;
+      const cost = dp[i][j] = Math.min(match,omit,add);
+      path[i][j]=cost===match ? 0 : cost===omit ? 1 : 2;
+    }
+  }
+  const score = Math.round(100*(1-dp[m][n]/Math.max(n,m)));
+  if (score < 34) return {retry:'speech'};
+  const cost = tokens.map(()=>0);
+  const boundaries = [];
+  for (let i=m,j=n; i || j;) {
+    const step = path[i][j];
+    const at = expected[Math.max(0,i-1)].index;
+    if (step === 1) { cost[at]++; i--; }
+    else if (step === 2) {
+      // Extra phones before a replaced word can sit at a boundary. Resolve
+      // their ownership after we know which neighbour was actually matched.
+      if(i>0 && i<m && expected[i].index!==at) boundaries.push(at);
+      else cost[at]++;
+      j--;
+    }
+    else { cost[at] += distance(expected[--i],phones[--j]); }
+  }
+  for(const left of boundaries)cost[cost[left]>cost[left+1]?left:left+1]++;
+  const detail = entries.map(([sounds,tip],i) => {
+    const ratio = Math.min(1,cost[i]/sounds.split(' ').length);
+    return { clear:ratio<.3, ratio, tip };
+  });
+  return {score,detail};
+}
+
+// Reject silence and brief clicks before normalizing. Keep context on both
+// sides of speech, but avoid running the network on seconds of trailing quiet.
+export function prepare(samples) {
+  const windowSize=320;
+  let peak=0, sum=0;
+  const levels=[];
+  for (let i=0; i<samples.length; i++) {
+    sum+=samples[i]**2;
+    if ((i+1)%windowSize===0) {
+      const rms=Math.sqrt(sum/windowSize);
+      levels.push(rms);
+      peak=Math.max(peak,rms);
+      sum=0;
+    }
+  }
+  const voiced=levels.map(x=>x>=Math.max(.003,peak*.04));
+  if (voiced.filter(Boolean).length<10) return null;
+  const speech=samples.subarray(Math.max(0,voiced.indexOf(true)-3)*windowSize,(voiced.lastIndexOf(true)+4)*windowSize);
+  // Use consistent quiet margins around the first and last consonants.
+  const x=new Float32Array(speech.length+8000);
+  x.set(speech,4000);
+  const mean=x.reduce((a,v)=>a+v,0)/x.length;
+  const std=Math.sqrt(x.reduce((a,v)=>a+(v-mean)**2,0)/x.length+1e-7);
+  return x.map(v=>(v-mean)/std);
+}

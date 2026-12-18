@@ -6,7 +6,7 @@ const iconButton=(act,label,symbol,cls='minor')=>'<button type="button" class="'
 const chosenStation=()=>Number(location.hash.slice(1))-1;
 const firstOpen=()=>stations.findIndex((_,i)=>!savedCampus[i]?.done);
 let stationId=0, current, idx, finished, picked, session, queue, reviewing=false, view, selectedWords, usedHint, firstTry;
-let mic, micSession, timer, takeURL, audioRequest=0, canSave=true;
+let mic, micSession, timer, takeURL, takeBlob, audioRequest=0, canSave=true;
 const modelId=[0,2,null,3,4,1];
 const capCount=n=>Number.isInteger(n)&&n>=0&&n<=6?n:0;
 function persist(){
@@ -38,8 +38,10 @@ function speak(src,btn,slow=false){
 }
 const playClip=(num,btn,slow)=>speak('audio/'+stationId+'-'+num+'.mp3',btn,slow);
 function cleanUp(){
+  window.BuddySpeech?.close();
   stopSound();
   cancelMic();
+  takeBlob=null;
   if(takeURL){player.removeAttribute('src');player.load();URL.revokeObjectURL(takeURL);takeURL=null}
 }
 function changeScreen(html){
@@ -72,9 +74,16 @@ function selectPlace(id){
     '<h2>'+current.title+'</h2><p class="focus" lang="en">'+current.english+'</p><p class="goal">'+current.goal+'</p>'+
     '<ul class="glossary">'+tags+'</ul><div class="entryBtns">'+
     (review?iconButton('review','再練 '+review+' 題','restart','cta'):'')+
-    iconButton('begin',done?'重玩本站':info.step?'繼續第 '+(Number(info.step)+1)+' 題':'開始任務',done?'restart':'play',review?'minor':'cta')+'</div>';
+    iconButton('begin',done?'重玩本站':info.step?'繼續第 '+(Number(info.step)+1)+' 題':'開始任務',done?'restart':'play',review?'minor':'cta')+
+    (window.BuddySpeech?iconButton('pronounce','AI 發音練習','mic','minor speechEntry'):'')+'</div>';
 }
 function route(){
+  const shortcut=location.hash.match(/^#speak-([1-6])$/);
+  if(shortcut){
+    showMap(Number(shortcut[1])-1);
+    if(window.BuddySpeech)openCoach();
+    return;
+  }
   const id=chosenStation();
   if(Number.isInteger(id)&&stations[id])showMap(id);else showMap();
 }
@@ -136,7 +145,7 @@ function taskBody(){
   if(idx===4)return heading+'<label for="writing">寫出完整英文句子</label><input id="writing" maxlength="100" placeholder="Write a sentence…" spellcheck="false" autocomplete="off" autocapitalize="sentences" lang="en"><p class="formNote">請用題目中的人物和資料作答。句子不會儲存。</p>';
   return heading+'<section class="model"><p lang="en">'+audioLines[stationId][1]+'</p><p>'+q[1]+'</p></section>'+
     '<div class="audioLine">'+iconButton('listen','聽示範','speaker','blue')+iconButton('slow','慢慢聽',null)+'</div>'+
-    '<div id="recorder" aria-live="polite"></div><p class="formNote">可以直接朗讀，也能錄下最多 12 秒的聲音來比較。錄音不會上傳或評分，離開本題就會刪除。</p>';
+    '<div id="recorder" aria-live="polite"></div><p class="formNote">可以直接朗讀、錄音回放，或用 AI 聽聽哪些字能再練。最多錄 12 秒，錄音不上傳，離開本題就刪除。</p>';
 }
 function renderTask(){
   cleanUp();
@@ -262,13 +271,24 @@ function result(){
    '<p>本站第一次獨立答對 '+session.first.length+' / 5 題。'+note+'</p><ul class="outcome">'+steps+'</ul>'+
    '<p class="recap" lang="en">'+audioLines[stationId][1]+'</p><div class="buttons">'+
    iconButton('map','回地圖','map')+(n?iconButton('review','再練 '+n+' 題','restart','cta'):all?'<a class="cta" href="../">回選課首頁</a>':iconButton('continue','下一站',null,'cta'))+
-   '</div><p class="formNote">'+(canSave?'口說由自己核對，不列入答對題數。':'此瀏覽器無法保存進度，離開頁面後會重設。')+'</p></section>');
+   '</div><p class="formNote">'+(canSave?'口說評分只供練習，不列入答對題數。':'此瀏覽器無法保存進度，離開頁面後會重設。')+'</p></section>');
 }
 
-
+function finishTalk(){
+  succeed('把這句話換成自己的說法，再說給家人聽聽。');
+}
+function openCoach(){
+  stopSound();
+  BuddySpeech.open({
+    title:stationIdLabel(), line:audioLines[stationId][1], translation:current.say[1],
+    clip:'audio/'+stationId+'-1.mp3',previous:takeBlob,
+    complete:view==='task'?finishTalk:null
+  });
+}
 function drawMic(msg=''){
   const enabled=navigator.mediaDevices?.getUserMedia&&window.MediaRecorder;
-  $('recorder').innerHTML=(enabled?iconButton('record',takeURL?'再錄一次':'錄音練習','mic'):'<span>這裡沒有可用的錄音功能，請直接朗讀。</span>')+
+  $('recorder').innerHTML=(window.BuddySpeech?iconButton('pronounce','AI 發音評分','mic','minor speechEntry'):'')+
+    (enabled?iconButton('record',takeURL?'再錄一次':'錄音練習','mic'):'<span>這裡沒有可用的錄音功能，請直接朗讀。</span>')+
     (takeURL?iconButton('playback','聽我的錄音','listen','blue'):'')+
     (msg?'<p role="status">'+msg+'</p>':'');
 }
@@ -309,7 +329,8 @@ async function record(){
       if(token!==micSession)return;
       if(!chunks.length){fail();return}
       cancelMic();
-      takeURL=URL.createObjectURL(new Blob(chunks,{type:recorder.mimeType||chunks[0].type}));
+      takeBlob=new Blob(chunks,{type:recorder.mimeType||chunks[0].type});
+      takeURL=URL.createObjectURL(takeBlob);
       drawMic();
     };
     recorder.start();
@@ -352,7 +373,8 @@ ui.addEventListener('click',e=>{
     case 'cancel':interrupt();break;
     case 'stop':stopMic();break;
     case 'playback':if(takeURL)speak(takeURL,b);break;
-    case 'finishTalk':succeed('把這句話換成自己的說法，再說給家人聽聽。');break;
+    case 'pronounce':openCoach();break;
+    case 'finishTalk':finishTalk();break;
     case 'next':if(finished){queue.shift();if(queue.length)renderTask();else result()}break;
   }
 });
