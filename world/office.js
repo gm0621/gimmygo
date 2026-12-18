@@ -292,5 +292,11 @@ function createOffice({current,ring,use}){
       <p>${text.startsWith('Lv.')?'升到 '+text:text}，就可以收藏這件禮物。</p>
       <div class="rowBtns">${action('gallery','goods','回收藏冊','plain')}${action('open','guide','看冒險手冊')}</div></div>`);
   }
-  return {sync,open,showWall(){category='cards';if(log.wall!==null)viewCard(log.wall)},canSave:()=>canSave,redraw:()=>open(tab)};
+  function enter(next){
+    // Map and shared links always land on the full shop or postcard list.
+    category='cards';
+    filter='all';
+    open(next);
+  }
+  return {sync,open:enter,showWall(){if(log.wall!==null)viewCard(log.wall)},canSave:()=>canSave,redraw:()=>open(tab)};
 }
