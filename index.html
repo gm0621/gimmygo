@@ -3,46 +3,114 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#fffdf7">
-<title>GimmyGo 吉米果｜英文館與數學館</title>
-<meta name="description" content="跟著吉米果上學去！在英文偵探社練聽說讀寫，加入數學探險隊操作教具解謎。">
-<meta property="og:title" content="GimmyGo 吉米果｜今天想去哪裡冒險？">
-<meta property="og:image" content="https://gm0621.github.io/gimmygo/brand/detectives.webp">
+<meta name="theme-color" content="#e7f9f7">
+<title>GimmyGo World 吉米果冒險島｜英文偵探社與數學探險隊</title>
+<meta name="description" content="在吉米果冒險島找星星、幫夥伴換裝、布置橘子小屋。從小一到小六的英文、數學故事與國一銜接課，自由選關出發！">
+<meta property="og:title" content="GimmyGo World 吉米果冒險島">
+<meta property="og:image" content="https://gm0621.github.io/gimmygo/world/island.webp">
 <link rel="icon" href="brand/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="buddy.css?v=10">
-<link rel="stylesheet" href="brand/gates.css?v=10">
+<link rel="stylesheet" href="world/island.css?v=16">
+<script defer src="world/state.js?v=16"></script>
+<script defer src="world/art.js?v=16"></script>
 <script defer src="brand/hello.js?v=10"></script>
+<script defer src="world/world.js?v=16"></script>
 </head>
-<body class="gate home">
-<header id="nav">
-  <a href="./?v=10" class="brand" aria-label="GimmyGo 吉米果首頁"><img src="brand/logo.svg" alt="GimmyGo 吉米果"></a>
-  <button class="navlink" id="meet" aria-haspopup="dialog"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 18 3 21l1-6a9 9 0 1 1 4 3Z"/><path d="M8 10h.1m7.8 0h.1m-7 3q3 4 6 0"/></svg>認識吉米果</button>
+<body>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs><radialGradient id="orange" cx=".39" cy=".27" r=".73"><stop stop-color="#ffdc5f"/><stop offset=".63" stop-color="#ffaf22"/><stop offset="1" stop-color="#f67b0e"/></radialGradient></defs></svg>
+<header class="mast">
+  <h1><img src="brand/wordmark.svg" alt="GimmyGo"><b lang="en">World</b><span>吉米果冒險島</span></h1>
+  <nav aria-label="島上工具">
+    <button id="sound" class="circle" aria-label="音效" aria-pressed="true" data-icon="sound"></button>
+    <button class="book" data-open="guide" data-icon="book">冒險手冊</button>
+  </nav>
 </header>
 <main>
-  <div class="welcome">
-    <button id="friend" aria-label="認識吉米果，聽聽牠的口頭禪" aria-haspopup="dialog"><img class="mascot" src="brand/gimmy.webp" alt="吉米果背著探險背包向你揮手" fetchpriority="high"></button>
-    <div><p>嗨，我是吉米果！</p><h1>今天想去哪裡<em>冒險</em>？</h1></div>
-    <svg class="plane" viewBox="0 0 160 108" aria-hidden="true"><path d="M0 88Q35 103 69 81C119 48 50 34 66 67Q80 87 109 44" fill="none" stroke="#42b49d" stroke-width="3" stroke-linecap="round" stroke-dasharray="5 9"/><g stroke="#106f69" stroke-width="3" stroke-linejoin="round"><path d="m75 26 78-19-35 59-8-23Z" fill="#fff"/><path d="M153 7 97 39l3 22 10-18Z" fill="#83e3cb"/><path d="m110 43-10 18 14-6" fill="#30aa95"/></g></svg>
-  </div>
-  <div class="doors">
+  <section class="map" id="map" aria-label="吉米果冒險島互動地圖">
+    <picture><source media="(max-width:700px), (max-width:960px) and (orientation:portrait)" srcset="world/island-tall.webp"><img class="scene" src="world/island.webp" fetchpriority="high" alt="山上有橘子小屋，左邊是英文偵探社，右邊是數學探險隊。"></picture>
+    <div class="waves" aria-hidden="true"></div>
+    <button class="profile float" data-open="closet" aria-label="我的吉米果，取名與換裝">
+      <span id="portrait"></span>
+      <span class="identity"><span><b id="nickname">吉米果</b> <em id="level">Lv.1</em></span><span class="meter"><i id="bar"></i></span></span>
+      <span data-icon="next"></span>
+    </button>
+    <button class="stars float" data-open="guide" data-icon="star" aria-label="找星星任務"><span id="stars">0 / 3</span></button>
     <a class="door enDoor" href="english/?v=15">
-      <div class="photo"><img src="brand/detectives.webp" alt="吉米果拿著金鑰匙和兩位同學一起尋寶"></div>
-      <div class="info"><span lang="en">GimmyGo English</span><h2>英文偵探社</h2><p>從小一到小六，跟著紅氣球讀完 24 堂園遊會故事。</p><strong>進入英文館</strong></div>
+      <span class="sign"><span data-icon="glass"></span>英文偵探社<i data-icon="next"></i></span>
+      <span class="score" id="enScore">0 / 24 堂</span>
     </a>
     <a class="door mathDoor" href="math/?v=15">
-      <div class="photo"><img src="brand/starport.webp" alt="吉米果坐在星鯨小澄的背上望向星空"></div>
-      <div class="info"><span lang="en">GimmyGo Math</span><h2>數學探險隊</h2><p>陪小澄度過六個夏天，動手解開 24 堂星海謎題。</p><strong>進入數學館</strong></div>
+      <span class="sign"><span data-icon="math"></span>數學探險隊<i data-icon="next"></i></span>
+      <span class="score" id="mathScore">0 / 24 堂</span>
     </a>
+    <button class="door houseDoor" data-open="house"><span class="sign"><span data-icon="home"></span>我的小屋<i data-icon="next"></i></span></button>
+    <button class="find first" data-star="0" data-icon="star" aria-label="拾起花叢旁的星星"></button>
+    <button class="find second" data-star="1" data-icon="star" aria-label="拾起瀑布旁的星星"></button>
+    <button class="find third" data-star="2" data-icon="star" aria-label="拾起橘子樹旁的星星"></button>
+    <button id="walker" data-open="closet" aria-label="幫吉米果換裝"></button>
+    <div class="dock">
+      <button data-open="closet" data-icon="shirt">角色養成</button>
+      <button data-open="house" data-icon="home">布置小屋</button>
+    </div>
+  </section>
+  <button class="questCard" id="story" data-open="guide"><span id="gift"></span><span><b id="headline"></b><span id="message"></span></span><i data-icon="next"></i></button>
+  <div class="below">
+    <span id="tip" role="status">點小路散步，找出島上的 3 顆星星！</span>
+    <button id="meet" aria-haspopup="dialog">認識吉米果 <span data-icon="next"></span></button>
   </div>
+  <p id="storageNote" role="alert" hidden>這個瀏覽器無法儲存，重新整理後可能會失去這次的進度。</p>
 </main>
+
+<dialog id="closet" aria-labelledby="closetTitle">
+  <div class="panelHead"><h2 id="closetTitle">我的吉米果</h2><button class="close" aria-label="回到冒險島">×</button></div>
+  <div class="wardrobe">
+    <div class="model">
+      <div id="preview"></div>
+      <div><strong id="rank"></strong><p id="grow"></p>
+      <form id="rename"><input id="petName" aria-label="幫夥伴取暱稱，最多八個字" placeholder="取個暱稱" maxlength="16" autocomplete="off"><button>取名</button></form>
+      <small>最多 8 個字，別用真名喔！</small></div>
+    </div>
+    <h3>頭飾</h3><div id="hats" class="choices"></div>
+    <h3>領巾</h3><div id="scarves" class="choices"></div>
+    <details id="growth"><summary>成長路線與禮物</summary><ol id="ranks"></ol></details>
+  </div>
+  <div class="bottom"><button class="plain" data-open="guide">怎麼升級？</button><button class="primary" data-close>回到島上</button></div>
+</dialog>
+
+<dialog id="house" aria-labelledby="roomTitle">
+  <div class="panelHead"><h2 id="roomTitle">我的小屋</h2><button class="close" aria-label="回到冒險島">×</button></div>
+  <div id="floor" aria-label="小屋地板，拖曳家具或選好後點地板放置">
+    <div id="roomPet"></div><div id="placed"></div>
+  </div>
+  <div class="tools">
+    <span id="roomHint" aria-live="polite">選一件家具試試看！</span>
+    <button id="undo" data-icon="undo">復原</button><button id="remove" data-icon="box">收起</button>
+  </div>
+  <div id="furniture" aria-label="家具收藏"></div>
+  <div class="bottom"><span id="saveHint">布置會自動儲存</span><button class="primary" data-close>布置好了</button></div>
+</dialog>
+
+<dialog id="guide" aria-labelledby="guideTitle">
+  <div class="panelHead"><h2 id="guideTitle">冒險手冊</h2><button class="close" aria-label="回到冒險島">×</button></div>
+  <div class="guideBody">
+    <div class="intro"><button id="friend" aria-label="聽吉米果的口頭禪"><img src="brand/guide.webp" alt=""></button><div><h3>小澄的星星掉到島上了！</h3><p>點亮花叢、瀑布、橘子樹旁的星星，帶小澄玩偶回家。點小路就能陪我散步！</p></div></div>
+    <div id="quests"></div>
+    <h3>上課，陪吉米果長大</h3>
+    <p>每完成一堂新課得 10 點。重玩或換路線不重複計點。已經完成的課也算！</p>
+    <div class="links"><a href="english/?v=15">英文偵探社 <b id="enTotal"></b> ›</a><a href="math/?v=15">數學探險隊 <b id="mathTotal"></b> ›</a></div>
+    <small>小一到小六各學科 24 堂，自由選關。國一銜接和其他冒險也能得到成長點數。</small>
+    <p class="privacy">暱稱、布置和進度只存在這台裝置的這個瀏覽器。請使用同一個瀏覽器回來玩。</p>
+  </div>
+</dialog>
+
 <dialog id="hello" aria-labelledby="who">
   <button class="close" aria-label="關閉">×</button>
-  <img src="brand/gimmy.webp" alt="">
+  <img src="brand/gimmy.webp" alt="吉米果揮手">
   <h2 id="who">我是吉米果！</h2>
   <p>我的背包裝滿好奇心。發現新線索時，領巾上的箭頭就會指向下一場冒險。</p>
   <button class="quote" data-say="clue"><b lang="en">Give me a clue!</b><small>給我一條線索！</small></button>
   <button class="quote" data-say="puzzle"><b lang="en">Give me a puzzle!</b><small>給我一道謎題！</small></button>
   <div id="soundStatus" role="status"></div>
 </dialog>
+<div id="notice" role="status"></div>
 </body>
 </html>

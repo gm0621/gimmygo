@@ -1,0 +1,77 @@
+'use strict';
+// The island only reads the course saves. Replay and the two math routes count once.
+const Island = (() => {
+  const key = 'gimmygo.world.v1';
+  const ranks = [
+    [0,'萌芽果','新家和小花'],
+    [15,'小小果','探險帽、地球儀'],
+    [35,'探險果','飛行眼鏡、搖搖馬'],
+    [65,'勇者果','船長帽、畫架'],
+    [125,'星光果','星光翅膀、寶藏箱'],
+    [185,'傳奇果','黃金皇冠'],
+    [245,'守護果','彩虹光環']
+  ];
+  const hats = [['樹葉',0],['小花',0],['探險帽',1],['飛行眼鏡',2],['船長帽',3],['黃金皇冠',5]];
+  const scarves = [['薄荷綠','#16b18a'],['莓果紅','#f45763'],['海洋藍','#378de4'],['葡萄紫','#9c69de']];
+  // name, unlock rule, width in % of the room
+  const items = [
+    ['小橘樹','free',19],['故事書櫃','free',25],['星星沙發','free',23],['太陽地毯','free',40],
+    ['小澄玩偶','stars',18],['望遠鏡','math',18],['氣球禮物','english',17],['水母夜燈','nest',15],
+    ['地球儀',1,16],['搖搖馬',2,21],['海邊畫架',3,19],['星星寶箱',4,18]
+  ];
+  const between = (v,min,max) => Math.min(max,Math.max(min,v));
+  function name(value){
+    return typeof value==='string' ? Array.from(value.replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069<>]/gu,'').trim()).slice(0,8).join('') : '';
+  }
+  function courses(read){
+    let english=0, math=0, extra=0;
+    for(let year=1;year<=6;year++) for(let part=1;part<=4;part++){
+      const save=read('fairEnglish'+year+(part===1?'':'-'+part));
+      if(save.earned===true || save.step===4) english++;
+    }
+    const pairs=(data,n)=>Array.from({length:n},(_,i)=>[data.steps?.[2*i],data.steps?.[2*i+1]]).filter(pair=>pair.includes(4)).length;
+    math=pairs(read('summers'),24);
+    extra=pairs(read('math'),6);
+    for(const subject of ['cases','campus']){
+      const saved=read(subject);
+      for(let i=0;i<6;i++) if(saved[i]?.done===true) extra++;
+    }
+    if(read('fruit').done===true) extra++;
+    return {english,math,extra};
+  }
+  function stats(s,lessons){
+    const count=s.stars.filter(Boolean).length;
+    const xp=(lessons.english+lessons.math+lessons.extra)*10+(count+Number(s.dressed)+Number(s.nest))*5;
+    const level=ranks.filter(([need])=>xp>=need).length-1;
+    const [base,title]=ranks[level], next=ranks[level+1]?.[0];
+    return {count,xp,level,title,next,percent:next?(xp-base)*100/(next-base):100,...lessons};
+  }
+  function lock(i,s,progress){
+    const requirement=items[i][1];
+    if(typeof requirement==='number') return progress.level<requirement?'升到 Lv.'+(requirement+1):'';
+    if(requirement==='stars'&&progress.count<3)return '找到 3 顆星';
+    if(requirement==='nest'&&!s.nest)return '布置小屋一次';
+    if(requirement==='math'&&!progress.math)return '數學過 1 堂';
+    if(requirement==='english'&&!progress.english)return '英文過 1 堂';
+    return '';
+  }
+  function position(i,x,y){
+    const half=items[i][2]/2;
+    return [between(Math.round(x),half+1,99-half),between(Math.round(y),i===3?68:55,96)];
+  }
+  function restore(raw,lessons){
+    const data=raw && typeof raw==='object'?raw:{};
+    const s={name:name(data.name),stars:[0,1,2].map(i=>data.stars?.[i]===true),
+      dressed:data.dressed===true,nest:data.nest===true,muted:data.muted===true,
+      hat:0,scarf:0,room:{},seen:Number.isInteger(data.seen)?between(data.seen,0,6):0};
+    const progress=stats(s,lessons);
+    if(Number.isInteger(data.hat)&&hats[data.hat]?.[1]<=progress.level)s.hat=data.hat;
+    if(Number.isInteger(data.scarf)&&scarves[data.scarf])s.scarf=data.scarf;
+    items.forEach((_,i)=>{
+      const p=data.room?.[i];
+      if(!lock(i,s,progress)&&Array.isArray(p)&&p.length===2&&p.every(Number.isFinite))s.room[i]=position(i,...p);
+    });
+    return s;
+  }
+  return {key,ranks,hats,scarves,items,name,courses,stats,lock,position,restore,between};
+})();

@@ -2,9 +2,15 @@
 
 [![GimmyGo 吉米果](brand/logo.svg)](https://gm0621.github.io/gimmygo/)
 
-[選科首頁](https://gm0621.github.io/gimmygo/) · [英文偵探社](https://gm0621.github.io/gimmygo/english/?v=15) · [數學探險隊](https://gm0621.github.io/gimmygo/math/?v=15)
+[吉米果冒險島](https://gm0621.github.io/gimmygo/?v=16) · [英文偵探社](https://gm0621.github.io/gimmygo/english/?v=15) · [數學探險隊](https://gm0621.github.io/gimmygo/math/?v=15)
 
-點首頁的吉米果，聽聽牠的兩句口頭禪「Give me a clue!」和「Give me a puzzle!」。英文、數學各有選課入口和學習紀錄，可以直接分享各館網址。請使用新版選科首頁更新書籤。使用原本的瀏覽器和個人檔案開啟，即可沿用已儲存的學習進度。
+## GimmyGo World 吉米果冒險島
+
+1. 點小路陪吉米果散步，找回花叢、瀑布和橘子樹旁的三顆星星。每顆給 5 點，集滿可帶小澄玩偶回家。點地圖上的學院或觀星台，直接進入原本的英文或數學館。
+2. 在「角色養成」取暱稱、換頭飾和領巾、看七階成長路線。第一次換裝或布置小屋各得 5 點。完成新的小學故事課、國一先修單元、基礎複習單元或水果市集可得 10 點。已完成的課程自動計入，重玩同一堂或完成另一條路線不重複給點。
+3. 點橘子小屋選家具，再拖曳或點地板放置。鍵盤也能選取屋內家具，用方向鍵移動。可以收起家具或復原本次布置。12 件家具中有 4 件可直接使用，其餘隨任務、課程與等級解鎖。
+
+點「認識吉米果」聽口頭禪。英文和數學仍有各自的入口和學習紀錄。冒險島只讀取課程存檔，暱稱、造型、家具和找星紀錄另存於同一瀏覽器的 `gimmygo.world.v1`，不傳到伺服器。使用同一裝置、網站與瀏覽器個人檔案回來玩，清除網站資料後無法復原。
 
 ## 六年連續故事 · 英文與數學每年各四堂
 
@@ -165,7 +171,7 @@ python3 -m http.server 8439 --bind 127.0.0.1
 
 若有 Node.js，可執行 `node --test test/*.mjs` 檢查題目、音素比對與資源完整性。
 
-- GitHub Pages 從 main 分支根目錄發布。首頁使用 `brand/logo.svg`，各館有淺色與深色背景專用字標。吉米果與兩館插圖由 ImageGen 生成，網站使用 WebP 版本。
+- GitHub Pages 從 main 分支根目錄發布。首頁使用 `brand/wordmark.svg`，各館有淺色與深色背景專用字標。冒險島在 `world/`，角色、動作和換裝用 SVG 與 CSS 繪製，場景和家具使用內建 ImageGen 生成的 WebP 插圖。
 - 分支內容在 `campus/routes.js`，每條路線的英文證詞對應 `campus/clips/{案件編號}-path{路線編號}.mp3`，編號從 0 開始。偵探造型和路線存在 `buddy1.detective`，沿用原有 `buddy1.cases` 計算課程進度。
 - 先修課程在 `campus/cases.js`，對話、追問、指定句與例句音檔在 `campus/clips/`。基礎複習使用 `campus/course.js` 及 `campus/audio/`。修改文字時須同步更新音檔。
 - 麥克風需在 HTTPS 或 localhost 由使用者主動允許。可以不錄音完成課程。錄音與輸入句子不會由課程上傳或寫入瀏覽器儲存空間。進度存在目前裝置的 localStorage，不跨裝置同步。
