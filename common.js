@@ -1,6 +1,7 @@
 'use strict';
 const $ = id=>document.getElementById(id);
 const isHome=document.body.classList.contains('home');
+const isMath=document.body.classList.contains('math');
 const root=isHome?'./':'../';
 const paths={
   badge:'<path d="m6.5 14.5-2 7L9 20l3 2 3-2 4.5 1.5-2-7"/><circle cx="12" cy="9" r="7.5" fill="white"/><path d="m9 9 2 2 4-4"/>',
@@ -53,18 +54,29 @@ function putLocal(key,data){
 const savedCampus=getLocal('campus');
 const doneCount=()=>stationNames.filter((name,i)=>savedCampus[i]?.done).length;
 const paw='<svg viewBox="0 0 40 40" class="logo" aria-hidden="true"><ellipse cx="6" cy="17" rx="4.4" ry="6.2" transform="rotate(-26 6 17)"/><ellipse cx="15" cy="10" rx="4.6" ry="6.3" transform="rotate(-10 15 10)"/><ellipse cx="26.5" cy="10.5" rx="4.6" ry="6.3" transform="rotate(16 26.5 10.5)"/><ellipse cx="34.4" cy="18.8" rx="4.3" ry="5.8" transform="rotate(27 34.4 18.8)"/><path d="M6 30c0-3.3 3.1-5.3 5.6-8.3 2.5-3 4.4-5 8-5 4 0 6.3 3.5 8 6 2.1 3.2 5.1 5.1 5.1 8.2 0 5.6-5.8 6.3-9.9 4.8-2.3-.8-4.9-.9-7.3-.3C9.1 37.2 6 34.4 6 30Z"/></svg>';
-$('nav').innerHTML='<a class="brand" href="'+root+'" aria-label="Buddy English 選課首頁">'+paw+'Buddy<span>English</span></a><nav>'+(isHome?'':'<a href="../" class="navlink">'+ico('home')+'選課</a>')+'<button class="navlink" id="report" aria-label="學習紀錄">'+ico('chart')+'學習紀錄</button></nav>';
+$('nav').innerHTML='<a class="brand" href="'+root+'" aria-label="Buddy 選課首頁">'+paw+'Buddy<span>'+(isMath?'Math':isHome?'English + Math':'English')+'</span></a><nav>'+(isHome?'':'<a href="../" class="navlink">'+ico('home')+'選課</a>')+'<button class="navlink" id="report" aria-label="學習紀錄">'+ico('chart')+'學習紀錄</button></nav>';
 document.querySelectorAll('[data-ico]').forEach(el=>el.outerHTML=ico(el.dataset.ico));
 const stats=document.createElement('dialog');
 stats.setAttribute('aria-labelledby','reportTitle');
 document.body.append(stats);
 $('report').onclick=()=>{
   document.dispatchEvent(new Event('report-open'));
+  const math=getLocal('math');
+  const towers=['潮汐塔','迴聲塔','月泉塔','風帆塔','星圖塔','星門塔'];
+  const routes=towers.map((_,i)=>[i*2,i*2+1].filter(n=>math.steps?.[n]===4).length);
+  const mathStatus=i=>{
+    const pair=[i*2,i*2+1];
+    const n=pair.reduce((sum,r)=>sum+(Number.isInteger(math.steps?.[r])&&math.steps[r]>=0&&math.steps[r]<=4?math.steps[r]:0),0);
+    const review=pair.reduce((sum,r)=>sum+[0,1,2,3].filter(k=>k<math.steps?.[r]&&(math.review?.[r]&(1<<k))).length,0);
+    return n?(routes[i]?'★ ':'')+n+' / 8 題'+(review?' · 複習 '+review+' 題':''):'尚未開始';
+  };
+  const mathSummary='<details '+(isMath?'open':'')+'><summary class="summary" style="cursor:pointer">星鯨回航計畫 · 已點亮 '+routes.filter(Boolean).length+' / 6 座 ▾</summary>'+
+    towers.map((t,i)=>'<a class="reportLine" href="'+root+'math/?v=9#tower-'+(i+1)+'"><b>'+t+'</b><span>'+mathStatus(i)+'</span></a>').join('')+'</details>';
   const market=getLocal('fruit');
   const cases=getLocal('cases');
   const count=caseNames.filter((_,i)=>cases[i]?.done).length;
   stats.innerHTML='<div class="reportHead"><h2 id="reportTitle">學習紀錄</h2><button aria-label="關閉" class="close">'+ico('close')+'</button></div>'+
-    '<div class="summary"><b>水果市集</b><span>'+(market.done?'已通關':market.step?'已完成 '+market.step+' / 6 關':'還沒開始')+'</span></div>'+
+    mathSummary+'<div class="summary"><b>水果市集</b><span>'+(market.done?'已通關':market.step?'已完成 '+market.step+' / 6 關':'還沒開始')+'</span></div>'+
     '<div class="summary"><b>時間膠囊之謎</b><span>已完成 '+count+' / 6 站</span></div>'+
     caseNames.map((name,i)=>{
       const s=cases[i],status=s?.done?(s.review.length?'可再練 '+s.review.length+' 題':'已破案'):s?'已完成 '+s.step+' / 8 步':'尚未開始';
@@ -103,6 +115,8 @@ if(isHome){
     Object.assign(savedCampus,getLocal('campus'));
     if(getLocal('fruit').done)$('fruitStart').innerHTML=ico('restart')+'再玩一次';
     else if(getLocal('fruit').step)$('fruitStart').innerHTML=ico('play')+'繼續上課';
+    const mathSteps=getLocal('math').steps;
+    if(Array.isArray(mathSteps)&&mathSteps.some(n=>n>0)&&$('mathStart'))$('mathStart').innerHTML=ico('play')+'繼續航行';
     const cases=getLocal('cases');
     if(Object.keys(cases).length)$('campusStart').innerHTML=ico('map')+(caseNames.every((_,i)=>cases[i]?.done)?'查看膠囊':'繼續探索');
   });
