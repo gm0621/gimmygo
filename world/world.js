@@ -18,11 +18,12 @@
   };
   function sync(){
     lessons=Island.courses(k=>read('buddy1.'+k));
-    state=Island.restore(read(Island.key),lessons);
+    state=Island.restore(read(Island.key),lessons,office.sync());
     refresh();
   }
   function store(){
-    try{localStorage.setItem(Island.key,JSON.stringify(state));$('storageNote').hidden=true}
+    const {owned,...world}=state;
+    try{localStorage.setItem(Island.key,JSON.stringify(world));$('storageNote').hidden=office.canSave()}
     catch{$('storageNote').hidden=false}
     $('saveHint').textContent=$('storageNote').hidden?'布置會自動儲存':'無法儲存，僅限本次遊玩';
   }
@@ -158,6 +159,7 @@
     stop();
     if(id==='math'||id==='english'){location.assign(id+'/?v=15');return}
     for(const d of dialogs)if(d.open)d.close();
+    if(['daily','shop','album'].includes(id)){office.open(id);id='office'}
     if(id==='closet'){
       $('petName').value=state.name;
       closet();
@@ -174,7 +176,10 @@
     const id=action.dataset.open;
     if(id)ring([740]);
     if(action.classList.contains('houseDoor'))walk([routes().home],()=>openPanel(id));
-    else openPanel(id);
+    else {
+      openPanel(id);
+      if(action.id==='wallArt')office.showWall();
+    }
   });
   dialogs.forEach(d=>{
     d.addEventListener('click',e=>{
@@ -194,9 +199,10 @@
     $('rank').textContent='Lv.'+(level+1)+' '+title;
     $('grow').textContent=xp+' 點 · '+(next?'再 '+(next-xp)+' 點升級':'最高等級');
     $('hats').innerHTML=hats.map(([label,min],i)=>{
-      const locked=min>level;
+      const locked=Island.hatLock(i,state,progress);
+      if(locked&&min==='shop')return '';
       return '<button data-hat="'+i+'" aria-pressed="'+(i===state.hat)+'" '+(locked?'disabled':'')+'>'+
-        fruit({...state,hat:i},0)+'<span>'+label+'</span>'+(locked?'<small>'+icon('lock')+'Lv.'+(min+1)+'</small>':'')+'</button>';
+        fruit({...state,hat:i},0)+'<span>'+label+'</span>'+(locked?'<small>'+icon('lock')+locked+'</small>':'')+'</button>';
     }).join('');
     $('scarves').innerHTML=scarves.map(([label,color],i)=>'<button data-scarf="'+i+'" aria-pressed="'+(i===state.scarf)+'"><i style="background:'+color+'"></i>'+label+'</button>').join('');
     $('ranks').innerHTML=ranks.map(([xp,title,unlock],i)=>'<li class="'+(level===i?'now':'')+'"><b>Lv.'+(i+1)+' '+title+'</b><span>'+xp+' 點</span>'+unlock+'</li>').join('');
@@ -249,6 +255,7 @@
     $('saveHint').textContent=$('storageNote').hidden?'布置會自動儲存':'僅限本次遊玩';
     $('furniture').innerHTML=items.map(([label],i)=>{
       const why=Island.lock(i,state,progress);
+      if(why&&items[i][1]==='shop')return '';
       return '<button data-pick="'+i+'" aria-pressed="'+(i===selected)+'" class="'+(why?'locked':'')+'">'+furniture(i)+
         '<span>'+label+'</span>'+(why?'<small>'+icon('lock')+why+'</small>':has(i)?icon('check'):'')+'</button>';
     }).join('');
@@ -262,7 +269,8 @@
       placed.append(el);
     }
   }
-  const spots=[[16,69],[81,70],[70,88],[50,90],[34,85],[20,93],[37,66],[88,92],[68,67],[58,95],[16,84],[84,85]];
+  const spots=[[16,69],[81,70],[70,88],[50,90],[34,85],[20,93],[37,66],[88,92],[68,67],[58,95],[16,84],[84,85],
+    [35,87],[64,70],[13,87],[75,90],[51,93],[23,72],[86,66],[68,74]];
   $('furniture').onclick=e=>{
     const btn=e.target.closest('button');
     if(!btn)return;
@@ -348,7 +356,28 @@
   window.addEventListener('pageshow',e=>{if(e.persisted)reload()});
   window.addEventListener('pagehide',stop);
   window.addEventListener('storage',e=>{
-    if(e.key===null||e.key===Island.key||e.key.startsWith('buddy1.'))reload();
+    if(e.key===Post.key){
+      state.owned=office.sync();
+      if($('office').open)office.redraw();
+      if($('closet').open)closet();
+      if($('house').open)room();
+    }else if(e.key===null||e.key===Island.key||e.key.startsWith('buddy1.'))reload();
+  });
+  const office=createOffice({
+    ring,
+    current:()=>({state,progress}),
+    use(id){
+      if(id==='wall'){openPanel('house');return}
+      const furniture=id[0]==='f',index=Number(id.slice(1));
+      openPanel(furniture?'house':'closet');
+      const selector=furniture?'[data-pick="'+index+'"]':'[data-hat="'+index+'"]';
+      document.querySelector(selector)?.click();
+    }
   });
   sync();place();
+  function followShortcut(){
+    if(['#daily','#shop','#album'].includes(location.hash))openPanel(location.hash.slice(1));
+  }
+  window.addEventListener('hashchange',followShortcut);
+  followShortcut();
 })();

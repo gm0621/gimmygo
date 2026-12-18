@@ -25,7 +25,10 @@ const WorldArt=(()=>{
     '<path d="M46 50Q48 17 85 17T126 50" fill="#ffd57f" stroke="#87502c"/><path d="M45 39Q83 31 126 39L128 51H45Z" fill="#b26a2b" stroke="#854020"/><ellipse cx="85" cy="52" rx="56" ry="10" fill="#ffe2a1" stroke="#905120"/><path d="M55 34Q63 21 78 22" stroke="#fff3c8" fill="none"/>',
     '<path d="M38 51q43-16 94 0" stroke="#9e4220" stroke-width="13"/><g fill="#3aabd1" stroke="#683f24" stroke-width="6"><circle cx="65" cy="51" r="16"/><circle cx="105" cy="51" r="16"/></g><path d="m58 54 11-11m29 11 11-11" stroke="#b8f5ff" stroke-width="6"/>',
     '<path d="M43 46C8 22 48 8 85 13c41-4 70 12 43 33L126 52H44Z" fill="#fffee8"/><path d="M42 44q42-8 86 0l-3 11q-37 11-78 0Z" fill="#173f68"/><path d="M85 24v14m-8-6q8 13 16 0M82 27h6" stroke="#efa728" fill="none"/>',
-    '<path d="M54 47 44 11 69 28 85 3l16 25 25-17-10 36Z" fill="#ffce30" stroke="#ac530f"/><path d="M54 45h62" stroke="#fff5ac" stroke-width="7"/><path d="m85 23 7 8-7 9-7-9Z" fill="#ef5359" stroke="#ca6123"/>'
+    '<path d="M54 47 44 11 69 28 85 3l16 25 25-17-10 36Z" fill="#ffce30" stroke="#ac530f"/><path d="M54 45h62" stroke="#fff5ac" stroke-width="7"/><path d="m85 23 7 8-7 9-7-9Z" fill="#ef5359" stroke="#ca6123"/>',
+    '<path d="M56 46Q20 3 43 2Q62-3 73 39L97 39Q115-6 130 3Q149 11 111 47Q86 39 56 46" fill="#fff7ef"/><path d="M46 15 62 37M122 14 108 37" stroke="#fa92a0" stroke-width="9"/><path d="M41 58Q87 31 131 58" fill="none" stroke="#f27294" stroke-width="10"/>',
+    '<path d="M43 49 70 8Q83-6 116 9L101 17 123 51" fill="#6746bd" stroke="#282963"/><ellipse cx="84" cy="50" rx="55" ry="10" fill="#493499" stroke="#282963"/><path d="M57 38Q84 30 111 38" fill="none" stroke="#ffb842" stroke-width="9"/><path d="m85 17 5 10 12 1-9 8 2 12-10-6-10 6 2-12-9-8 12-1Z" fill="#ffeb88" stroke="#cd861e"/>',
+    '<path d="M37 55Q32 13 84 15T133 55Q83 42 37 55Z" fill="#ed5362" stroke="#9b303e"/><path d="M37 57Q83 43 133 57" fill="none" stroke="#b92450" stroke-width="8"/><path d="M84 18 56 23 72 11 74 2 87 10 97 3 98 13 112 21Z" fill="#58bf79" stroke="#196748"/><path d="M53 37v2m19-8v2m19 2v2m19-5v2" stroke="#ffe2a3" stroke-width="5"/>'
   ];
   // The feet, arms and leaves rotate about individual joints while walking.
   function fruit(s,level){
@@ -48,6 +51,6 @@ const WorldArt=(()=>{
       '<circle cx="92" cy="130" r="10" fill="#ffdc54" stroke="#986326"/><path d="m91 126 4 4-4 4" stroke="#005a52" fill="none"/>'+
       gear[s.hat]+'</g></svg>';
   }
-  const furniture=i=>'<span class="sprite" style="background-position:'+((i%4)*100/3)+'% '+(Math.floor(i/4)*50)+'%" aria-hidden="true"></span>';
+  const furniture=i=>'<span class="sprite'+(i>=12?' market':'')+'" style="background-position:'+((i%4)*100/3)+'% '+(Math.floor((i%12)/4)*50)+'%" aria-hidden="true"></span>';
   return {icon,fruit,furniture};
 })();

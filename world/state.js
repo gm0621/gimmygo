@@ -11,14 +11,22 @@ const Island = (() => {
     [185,'傳奇果','黃金皇冠'],
     [245,'守護果','彩虹光環']
   ];
-  const hats = [['樹葉',0],['小花',0],['探險帽',1],['飛行眼鏡',2],['船長帽',3],['黃金皇冠',5]];
+  const hats = [['樹葉',0],['小花',0],['探險帽',1],['飛行眼鏡',2],['船長帽',3],['黃金皇冠',5],
+    ['兔耳朵','shop',20],['魔法帽','shop',45],['草莓帽','shop',30]];
   const scarves = [['薄荷綠','#16b18a'],['莓果紅','#f45763'],['海洋藍','#378de4'],['葡萄紫','#9c69de']];
   // name, unlock rule, width in % of the room
   const items = [
     ['小橘樹','free',19],['故事書櫃','free',25],['星星沙發','free',23],['太陽地毯','free',40],
     ['小澄玩偶','stars',18],['望遠鏡','math',18],['氣球禮物','english',17],['水母夜燈','nest',15],
-    ['地球儀',1,16],['搖搖馬',2,21],['海邊畫架',3,19],['星星寶箱',4,18]
+    ['地球儀',1,16],['搖搖馬',2,21],['海邊畫架',3,19],['星星寶箱',4,18],
+    ['阿橘玩偶','shop',19,10],['金魚缸','shop',17,20],['留聲機','shop',20,35],['彩虹沙發','shop',24,50],
+    ['追風小船','shop',18,20],['蛋糕櫃','shop',21,30],['蘑菇燈','shop',16,15],['火箭模型','shop',17,55]
   ];
+  function hatLock(i,s,progress){
+    const need=hats[i][1];
+    if(need==='shop')return s.owned?.includes('h'+i)?'':'商店';
+    return need>progress.level?'Lv.'+(need+1):'';
+  }
   const between = (v,min,max) => Math.min(max,Math.max(min,v));
   function name(value){
     return typeof value==='string' ? Array.from(value.replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069<>]/gu,'').trim()).slice(0,8).join('') : '';
@@ -48,6 +56,7 @@ const Island = (() => {
   }
   function lock(i,s,progress){
     const requirement=items[i][1];
+    if(requirement==='shop')return s.owned?.includes('f'+i)?'':'果幣商店';
     if(typeof requirement==='number') return progress.level<requirement?'升到 Lv.'+(requirement+1):'';
     if(requirement==='stars'&&progress.count<3)return '找到 3 顆星';
     if(requirement==='nest'&&!s.nest)return '布置小屋一次';
@@ -59,13 +68,13 @@ const Island = (() => {
     const half=items[i][2]/2;
     return [between(Math.round(x),half+1,99-half),between(Math.round(y),i===3?68:55,96)];
   }
-  function restore(raw,lessons){
+  function restore(raw,lessons,owned=[]){
     const data=raw && typeof raw==='object'?raw:{};
     const s={name:name(data.name),stars:[0,1,2].map(i=>data.stars?.[i]===true),
       dressed:data.dressed===true,nest:data.nest===true,muted:data.muted===true,
-      hat:0,scarf:0,room:{},seen:Number.isInteger(data.seen)?between(data.seen,0,6):0};
+      owned,hat:0,scarf:0,room:{},seen:Number.isInteger(data.seen)?between(data.seen,0,6):0};
     const progress=stats(s,lessons);
-    if(Number.isInteger(data.hat)&&hats[data.hat]?.[1]<=progress.level)s.hat=data.hat;
+    if(Number.isInteger(data.hat)&&hats[data.hat]&&!hatLock(data.hat,s,progress))s.hat=data.hat;
     if(Number.isInteger(data.scarf)&&scarves[data.scarf])s.scarf=data.scarf;
     items.forEach((_,i)=>{
       const p=data.room?.[i];
@@ -73,5 +82,5 @@ const Island = (() => {
     });
     return s;
   }
-  return {key,ranks,hats,scarves,items,name,courses,stats,lock,position,restore,between};
+  return {key,ranks,hats,scarves,items,name,courses,stats,lock,hatLock,position,restore,between};
 })();

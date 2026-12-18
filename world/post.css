@@ -1,0 +1,182 @@
+/* Shared game art */
+.sprite.market{background-image:url(market.webp)}
+.mailIcon{background-position:0 100%}
+.storeIcon{background-position:33.33333% 100%}
+.albumIcon{background-position:66.66667% 100%}
+.wallet,.cash,.money,.mailInfo,.officeTabs,.letter,.taskBar,.dayTop,.rowBtns,.stepRow,.solveTools,.lineCard,.lineCard button,.parcel,.filters,.stall,.stampInfo{display:flex;align-items:center}
+.wallet{position:absolute;top:2.8%;right:1.8%;gap:10px;z-index:6}
+.wallet .float{position:static;min-height:47px;font-size:17px;padding:4px 12px}
+.cash{justify-content:center;gap:4px;white-space:nowrap;font-weight:900;color:#864310}
+.cash .sprite{width:1.9em;flex:none}
+.money{background:#fff7da;min-width:83px}
+.dock{gap:10px;bottom:3.8%}
+.dock button{position:relative;padding:6px 14px;gap:6px;font-size:clamp(15px,1.58cqw,20px);min-height:51px}
+.dock .sprite{width:2.1em}
+#mailDoor{background:linear-gradient(#fff6a0,#ffcb49);color:#743710}
+#todayCount{position:absolute;right:3px;top:-11px;background:#c54030;color:white;font-size:12px;line-height:18px;border:2px solid white;padding:0 6px;border-radius:15px;box-shadow:0 1px 2px #58351938}
+.allDone #todayCount{background:#00735e}
+.mailInfo{gap:12px;text-align:left;margin-top:16px;background:#ffedc4;padding:10px 14px;border-radius:15px}
+.mailInfo small{display:block}
+.mailInfo .sprite{width:57px;flex:none}
+.postcard{display:block;aspect-ratio:1.5;background-image:url(postcards.webp);background-size:400% 300%;background-repeat:no-repeat;overflow:hidden;border-radius:12px;background-color:#bfe8fc}
+#wallArt{position:absolute;left:12.6%;top:24%;width:17.2%;background:#fff8d5;padding:.55%;border:2px solid #934c27;box-shadow:0 0 0 2px #e5a756,0 4px 5px #79341799;transform:rotate(-2deg)}
+#wallArt .postcard{border-radius:0}
+#wallArt:before{content:"";position:absolute;bottom:82%;left:26%;width:46%;height:62%;z-index:-1;box-shadow:inset 2px 2px #683b22;transform:rotate(45deg)}
+#wallArt .postcard{position:relative}
+.sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+@media(min-width:701px) and (max-width:855px) and (orientation:landscape){
+  .dock button{padding:5px 9px;font-size:14px;min-height:45px}
+  .dock{gap:6px}
+  .wallet .float{min-height:40px;font-size:14px}
+}
+@media(max-width:700px),(max-width:960px) and (orientation:portrait){
+  .wallet{top:2.6%;right:2.3%;gap:5px}
+  .wallet .float{font-size:13px;padding:3px 7px;min-height:39px;min-width:0;gap:2px}
+  .wallet .ico,.wallet .sprite{width:23px;height:23px}
+  .wallet .cash{gap:2px}
+  .profile{left:2.3%}
+  .identity{min-width:70px}
+  #nickname{max-width:18cqw}
+  .dock{width:97%;gap:1.3%;bottom:3.8%;justify-content:center}
+  .dock button{flex-direction:column;flex:1;max-width:100px;gap:3px;border-radius:16px;line-height:1.1;padding:5px 1px 7px;min-height:0;font-size:clamp(11px,3.35cqw,16px)}
+  .dock .sprite,.dock button .ico{height:2.45em;width:2.45em}
+  .dock button .ico{padding:2px}
+  #todayCount{right:-3px;padding:0 4px;font-size:11px;line-height:16px}
+}
+@media(max-width:365px){
+  .profile{padding-left:2px;padding-right:5px}
+  #portrait{width:29px}
+  #nickname{max-width:16cqw;font-size:12px}
+  .profile>span:last-child{display:none}
+  .wallet .float{font-size:12px;padding-inline:5px}
+  .wallet .ico,.wallet .sprite{width:20px;height:20px}
+  .dock button{font-size:10.5px}
+}
+/* Mail, shop and album */
+#office{width:min(525px,calc(100% - 20px));--gold:#ffcf52;--honey:#fff1cd;--tint:#e1f4ef;--paper:#fff;--brown:#7a4728;--deep:#046455}
+#office .panelHead{padding-bottom:10px;border-bottom:0}
+#office .money{border-radius:28px;padding:5px 14px 5px 10px;margin-left:auto;justify-content:center;border:1px solid #efda94;min-height:39px}
+.officeTabs{padding:4px;background:#ebeee7;gap:4px;border-radius:14px;margin:0 18px}
+.officeTabs button,.filters button{flex:1;color:#526774;font-weight:800;border-radius:11px;font-size:15px;min-height:40px;padding:5px}
+.officeTabs [aria-pressed=true]{background:var(--leaf);color:white;box-shadow:0 2px 0 #045247}
+#pages{padding:16px 18px 21px;outline:none}
+#pages h3{font-size:20px;font-weight:900}
+#pages p{font-size:15px;line-height:1.6}
+#pages .subline{font-size:13px;color:var(--muted);margin-top:13px}
+.letter,.stall,.stampInfo{gap:16px;padding:15px 16px;background:#e0f4eb;border-radius:19px;position:relative;overflow:hidden}
+.letter{background:linear-gradient(140deg,#fff1c9,#fff7e7);color:#67361d;border:1px solid #f6dfac}
+.letter:before{content:"";position:absolute;top:0;left:0;right:0;height:5px;background:repeating-linear-gradient(120deg,#e66b52 0 12px,#fff 12px 24px,#71aeb8 24px 36px,#fff 36px 48px)}
+.letter small{color:#966338}
+.letter p{color:#7c553c;margin-top:3px}
+.letter>.sprite,.stall>.sprite,.stampInfo>.sprite{width:23%;flex:none}
+.letter>.postcard{width:35%;flex:none;transform:rotate(-4deg);border:4px solid white;box-shadow:0 3px 6px #8c633144}
+.dayTop,.taskBar{justify-content:space-between;gap:10px}
+.dayTop{padding:16px 0 10px}
+.dayTop label{font-size:14px;color:var(--muted)}
+#postGrade{font:inherit;font-weight:800;border-radius:12px;color:var(--deep);border:1px solid #9cd3c7;padding:6px 8px;background:white;min-height:38px}
+.tasks{display:grid;gap:9px}
+.stepRow{padding:11px 9px 11px 12px;background:var(--paper);gap:12px;border-radius:17px;text-align:left;font-weight:850;box-shadow:0 2px 0 #e6e5d9;border:1px solid #e6e4d9}
+.stepRow .cash{margin-left:auto;font-size:15px}
+.stepRow .seal{flex:none;font-size:17px;background:#ffead9;color:#ae4618}
+.stepRow:nth-child(2) .seal{background:#e3ecff;color:#3451aa}
+.stepRow:nth-child(3) .seal{background:#ede3ff;color:#75409c}
+.stepRow>small,.stepRow span small{display:block;margin-top:1px}
+.stepRow>.ico{width:17px;color:#497165}
+.stepRow.clear .seal{color:var(--leaf);background:var(--tint)}
+.stepRow.clear .cash{font-size:13px;color:#387165}
+.rowBtns{gap:12px;margin-top:16px;justify-content:center}
+.rowBtns button{flex:1}
+.lineCard,.parcel{gap:12px;margin:14px 0 10px;background:#e2f5f0;border-radius:16px;padding:14px}
+.lineCard p{color:#164444;font-weight:700;font-size:17px!important}
+.lineCard button{flex:none;flex-direction:column;border-radius:13px;background:#fff;color:#0b7466;font-size:13px;font-weight:850;padding:10px;gap:4px;box-shadow:0 2px 0 #adcfbf}
+.lineCard button .ico{width:26px;height:26px}
+.parcel{background:#fff0d2;padding:8px 13px;color:var(--brown)}
+.parcel .sprite{width:45px}
+#pages .prompt{font-size:18px;color:var(--ink);font-weight:800;margin:14px 0}
+.taskBar .plain{padding-inline:12px}
+.answers{display:grid;gap:10px}
+.answers button,.good,.stamp{background:white;border:2px solid #eae9df;border-radius:17px;padding:12px;font-weight:800;box-shadow:0 2px 0 #deded0}
+.pics,.digits{grid-template-columns:repeat(3,minmax(0,1fr))}
+.answers.pics button{padding:6px 6px 10px;font-size:14px}
+.pics .postcard{margin-bottom:6px}
+.digits button{font-size:24px}
+.answers .retry{border-color:#ffb45e;background:#fff5e1}
+#clue{margin:16px auto 0;text-align:center;color:var(--brown);font-size:15px}
+.puzzle{display:grid;aspect-ratio:1.5;gap:3px;border-radius:14px;overflow:hidden;background:#acc3bc}
+.puzzle button{position:relative;isolation:isolate;overflow:hidden;touch-action:manipulation}
+.fragment{position:absolute;pointer-events:none}
+.fragment .postcard{width:100%;height:100%;border-radius:0}
+.puzzle button[aria-pressed=true]:after,.puzzle button:focus-visible:after{content:"";position:absolute;inset:0;border:5px solid #ffdf2d;background:#ffe08a33}
+.puzzle .ico{position:absolute;right:4px;top:4px;border-radius:50%;color:white;background:#068361;width:22px;height:22px;padding:2px;border:1px solid white}
+.solveTools{gap:14px;justify-content:center;margin-top:12px;font-size:14px}
+#original{width:28%}
+#answerPic{padding:10px}
+.receipt{text-align:center}
+.receipt>.sprite{width:105px;margin:16px auto 8px}
+.receipt>.postcard{margin:0 auto 15px;width:min(100%,345px);box-shadow:0 3px 12px #74463229;border:5px solid white}
+.receipt .reward,.receipt .bill,.postmark{display:block;margin:12px 0;font-size:16px;color:var(--brown);background:var(--honey);border-radius:15px;padding:10px}
+.receipt p+p{margin-top:10px}
+.receipt .ending{background:var(--tint);padding:12px;border-radius:14px}
+.textLink{font-size:14px;color:var(--leaf);margin-top:14px;padding:6px 10px}
+.filters{gap:6px;margin:15px 0}
+.filters button{flex:0 0 auto;border:1px solid #d7e6de;min-height:36px;font-size:14px;padding:6px 13px}
+.filters [aria-pressed=true]{color:var(--deep);background:#e0f4ea;border-color:#84ceae}
+.filters small{margin-left:auto}
+.goods,.stamps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.good,.stamp{padding:10px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:15px}
+.good .sprite,.good .fruit{width:min(86%,86px)}
+.good .cash{font-size:14px}
+.good.got small,.stamp.got small{font-size:13px;color:#04745d}
+.good.got{border-color:#cceadc}
+.showcase{background:radial-gradient(ellipse at center,#fffaca,#c3efde);overflow:hidden;margin:0 auto 12px;position:relative;aspect-ratio:1.55;max-width:380px;border-radius:20px;display:grid;place-items:center}
+.showcase .fruit{width:50%}
+.showcase.inRoom{background:url(room.webp) center/cover}
+.inRoom .sprite{position:absolute;width:35%;top:29%;filter:drop-shadow(0 4px 2px #4e32193b)}
+.stampInfo{background:#e4f0ff}
+.shelfTabs button{flex:1;white-space:nowrap;padding:6px 3px}
+.stamps{grid-template-columns:repeat(2,minmax(0,1fr))}
+.stamp .postcard{width:100%;margin-bottom:4px}
+.missing .sprite,.missing .fruit,.missing .postcard,.postcard.missing{filter:grayscale(.9);opacity:.5}
+@media (hover:hover){
+  #pages .good:hover,#pages .stamp:hover,#pages .answers button:hover,.stepRow:hover{border-color:#2da38b;transform:translateY(-1px)}
+}
+@media (max-width:480px){
+  #pages{padding:12px}
+  .officeTabs{margin-inline:12px}
+  .officeTabs button{font-size:14px}
+  #office .panelHead{padding:10px 12px}
+  #pages h3{font-size:17px}
+  #pages p{font-size:14px}
+  #pages .prompt{font-size:16px}
+  .letter,.stampInfo,.stall{gap:9px;padding:12px 10px}
+  .letter>.sprite,.stall>.sprite,.stampInfo>.sprite{width:21%}
+  .stepRow{gap:8px;padding:9px;font-size:15px}
+  .stepRow .cash{font-size:13px}
+  .stepRow>.ico{display:none}
+  .stepRow .seal{width:33px;height:33px}
+  .stepRow small{font-size:11px}
+  .filters button{padding:5px 10px;font-size:13px}
+  .shelfTabs button{padding:5px 0}
+  .good,.stamp{font-size:13px;padding:8px 3px}
+  .stamp{padding:6px}
+  .goods,.stamps{gap:7px}
+  .good .sprite,.good .fruit{max-width:65px}
+  .rowBtns{gap:7px}
+  .rowBtns button{padding-inline:5px}
+  .lineCard p{font-size:16px!important}
+  .taskBar strong{font-size:15px}
+  .taskBar button{padding:6px 9px}
+  .answers{gap:6px}
+  .answers.pics button{padding:4px 3px 7px;font-size:13px}
+}
+@media(max-width:360px){
+  .stepRow{gap:5px;padding:8px 6px}
+  .stepRow .seal{width:27px;height:27px}
+  .filters button{padding-inline:7px}
+  .shelfTabs button{padding-inline:0;font-size:12px}
+  .solveTools{gap:6px}
+  #answerPic{padding:4px}
+  .taskBar{gap:5px}
+  .taskBar strong{font-size:13px}
+  .cash .sprite{width:22px}
+}

@@ -2,13 +2,24 @@
 
 [![GimmyGo 吉米果](brand/logo.svg)](https://gm0621.github.io/gimmygo/)
 
-[吉米果冒險島](https://gm0621.github.io/gimmygo/?v=16) · [英文偵探社](https://gm0621.github.io/gimmygo/english/?v=15) · [數學探險隊](https://gm0621.github.io/gimmygo/math/?v=15)
+[吉米果冒險島](https://gm0621.github.io/gimmygo/?v=17) · [英文偵探社](https://gm0621.github.io/gimmygo/english/?v=15) · [數學探險隊](https://gm0621.github.io/gimmygo/math/?v=15)
 
 ## GimmyGo World 吉米果冒險島
 
+### 海風郵局的每日來信
+
+- [每日任務](https://gm0621.github.io/gimmygo/?v=17#daily)每天有一封來信。選小一至小六，聽英文線索、算數學包裹、點兩塊交換位置拼出明信片。可自由選擇順序、查看提示和原圖。英文有低中高三種難度，數學分六個年級，拼圖有 4、6 或 9 塊。
+- 每關每天首次答對自動得到 10 枚果幣。換年級或重玩能再練習，每天最多 30 枚。午夜依裝置的當地日期換信，跳過一天不扣幣。12 個主題輪流出現，數學題、選項與拼圖會隨日期改變。
+- [果幣商店](https://gm0621.github.io/gimmygo/?v=17#shop)有 8 件新家具與 3 款頭飾。先預覽再確認，買過的東西可反覆使用。果幣只用來兌換島上物品，沒有現金交易。
+- [我的收藏](https://gm0621.github.io/gimmygo/?v=17#album)可查看 12 款明信片與 29 件家具、頭飾。每天三關都完成就蓋上當天的郵戳，同款再訪也可留戳。可以挑一張掛在小屋，再點牆上的圖取下或更換。
+
+郵局的完成紀錄、年級、兌換清單和掛畫存在 `gimmygo.post.v1`。餘額由完成紀錄扣除已購品項的價格計算。課程、角色與房間仍沿用原存檔，果幣與成長點數分開計算。
+
+### 初次登島
+
 1. 點小路陪吉米果散步，找回花叢、瀑布和橘子樹旁的三顆星星。每顆給 5 點，集滿可帶小澄玩偶回家。點地圖上的學院或觀星台，直接進入原本的英文或數學館。
 2. 在「角色養成」取暱稱、換頭飾和領巾、看七階成長路線。第一次換裝或布置小屋各得 5 點。完成新的小學故事課、國一先修單元、基礎複習單元或水果市集可得 10 點。已完成的課程自動計入，重玩同一堂或完成另一條路線不重複給點。
-3. 點橘子小屋選家具，再拖曳或點地板放置。鍵盤也能選取屋內家具，用方向鍵移動。可以收起家具或復原本次布置。12 件家具中有 4 件可直接使用，其餘隨任務、課程與等級解鎖。
+3. 點橘子小屋選家具，再拖曳或點地板放置。鍵盤也能選取屋內家具，用方向鍵移動。可以收起家具或復原本次布置。20 件家具中有 4 件可直接使用，8 件透過任務、課程與等級解鎖，另有 8 件可從果幣商店帶回家。
 
 點「認識吉米果」聽口頭禪。英文和數學仍有各自的入口和學習紀錄。冒險島只讀取課程存檔，暱稱、造型、家具和找星紀錄另存於同一瀏覽器的 `gimmygo.world.v1`，不傳到伺服器。使用同一裝置、網站與瀏覽器個人檔案回來玩，清除網站資料後無法復原。
 
@@ -159,7 +170,7 @@
 
 - [HuBERT 英語音素模型](https://huggingface.co/ron-jo/hubert-base-phoneme-en-onnx/tree/f3bb2cd6e990ec859a9a2f7bb5e29d083893dd41) 由 Meta、Peacockery、ron-jo 等提供，使用 [Apache 2.0](speech/model/LICENSE.txt)。原始 `hubert_phoneme_int8.onnx` 依序切分為 `speech/model/hubert-aa` 至 `hubert-ad`，未更改權重。音素順序取自[原模型字表](https://huggingface.co/Peacockery/hubert-base-phoneme-en/blob/132c3327b3150dc081f14035e1d31adb6db5074a/vocab.json)。
 - [ONNX Runtime Web 1.31.1](https://www.npmjs.com/package/onnxruntime-web/v/1.31.1) 使用 [MIT 授權](speech/ort/LICENSE.txt)，附[第三方聲明](speech/ort/ThirdPartyNotices.txt)。載入時檢查模型及 WASM 的 SHA-256。
-- 單字示範音使用 [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) 在本機合成。修改口說題目時，請同步檢查 `speech/score.mjs` 的音素和提示、`speech/words/` 的單字音，以及整句示範音。
+- 單字示範音與海風郵局的 36 段英文線索使用 [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) 在本機合成。郵局語音在 `world/voices/`，對應 `world/letters.js` 的來信順序和三個程度。修改口說題目時，請同步檢查 `speech/score.mjs` 的音素和提示、`speech/words/` 的單字音，以及整句示範音。
 
 ## 本機使用
 

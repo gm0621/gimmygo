@@ -5,15 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#e7f9f7">
 <title>GimmyGo World 吉米果冒險島｜英文偵探社與數學探險隊</title>
-<meta name="description" content="在吉米果冒險島找星星、幫夥伴換裝、布置橘子小屋。從小一到小六的英文、數學故事與國一銜接課，自由選關出發！">
+<meta name="description" content="打開吉米果的每日來信，解英文與數學任務，拼明信片、賺果幣、換裝和布置小屋。小一到小六故事課與國一銜接課都能自由選關。">
 <meta property="og:title" content="GimmyGo World 吉米果冒險島">
 <meta property="og:image" content="https://gm0621.github.io/gimmygo/world/island.webp">
 <link rel="icon" href="brand/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="world/island.css?v=16">
-<script defer src="world/state.js?v=16"></script>
-<script defer src="world/art.js?v=16"></script>
+<link rel="stylesheet" href="world/island.css?v=17">
+<link rel="stylesheet" href="world/post.css?v=17">
+<script defer src="world/state.js?v=17"></script>
+<script defer src="world/art.js?v=17"></script>
+<script defer src="world/letters.js?v=17"></script>
+<script defer src="world/post.js?v=17"></script>
+<script defer src="world/office.js?v=17"></script>
 <script defer src="brand/hello.js?v=10"></script>
-<script defer src="world/world.js?v=16"></script>
+<script defer src="world/world.js?v=17"></script>
 </head>
 <body>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs><radialGradient id="orange" cx=".39" cy=".27" r=".73"><stop stop-color="#ffdc5f"/><stop offset=".63" stop-color="#ffaf22"/><stop offset="1" stop-color="#f67b0e"/></radialGradient></defs></svg>
@@ -33,7 +37,10 @@
       <span class="identity"><span><b id="nickname">吉米果</b> <em id="level">Lv.1</em></span><span class="meter"><i id="bar"></i></span></span>
       <span data-icon="next"></span>
     </button>
-    <button class="stars float" data-open="guide" data-icon="star" aria-label="找星星任務"><span id="stars">0 / 3</span></button>
+    <div class="wallet">
+      <button class="stars float" data-open="guide" data-icon="star" aria-label="找星星任務"><span id="stars">0 / 3</span></button>
+      <button class="float money" data-counter data-open="shop" aria-label="果幣商店"></button>
+    </div>
     <a class="door enDoor" href="english/?v=15">
       <span class="sign"><span data-icon="glass"></span>英文偵探社<i data-icon="next"></i></span>
       <span class="score" id="enScore">0 / 24 堂</span>
@@ -48,6 +55,9 @@
     <button class="find third" data-star="2" data-icon="star" aria-label="拾起橘子樹旁的星星"></button>
     <button id="walker" data-open="closet" aria-label="幫吉米果換裝"></button>
     <div class="dock">
+      <button data-open="daily" id="mailDoor"><span class="market sprite mailIcon"></span>每日任務<b id="todayCount">0/3</b></button>
+      <button data-open="shop"><span class="market sprite storeIcon"></span>果幣商店</button>
+      <button data-open="album"><span class="market sprite albumIcon"></span>我的收藏</button>
       <button data-open="closet" data-icon="shirt">角色養成</button>
       <button data-open="house" data-icon="home">布置小屋</button>
     </div>
@@ -59,6 +69,19 @@
   </div>
   <p id="storageNote" role="alert" hidden>這個瀏覽器無法儲存，重新整理後可能會失去這次的進度。</p>
 </main>
+
+<dialog id="office" aria-labelledby="officeTitle">
+  <div class="panelHead">
+    <h2 id="officeTitle">海風郵局</h2>
+    <button class="money" data-counter data-tab="shop" aria-label="前往果幣商店"></button>
+    <button class="close" aria-label="回到冒險島">×</button>
+  </div>
+  <div class="officeTabs">
+    <button data-tab="daily">每日任務</button><button data-tab="shop">果幣商店</button><button data-tab="album">我的收藏</button>
+  </div>
+  <div id="pages" tabindex="-1"></div>
+  <div id="postAlert" class="sr" role="status"></div>
+</dialog>
 
 <dialog id="closet" aria-labelledby="closetTitle">
   <div class="panelHead"><h2 id="closetTitle">我的吉米果</h2><button class="close" aria-label="回到冒險島">×</button></div>
@@ -79,6 +102,7 @@
 <dialog id="house" aria-labelledby="roomTitle">
   <div class="panelHead"><h2 id="roomTitle">我的小屋</h2><button class="close" aria-label="回到冒險島">×</button></div>
   <div id="floor" aria-label="小屋地板，拖曳家具或選好後點地板放置">
+    <button id="wallArt" hidden data-open="album" aria-label="更換牆上的明信片"></button>
     <div id="roomPet"></div><div id="placed"></div>
   </div>
   <div class="tools">
@@ -94,6 +118,7 @@
   <div class="guideBody">
     <div class="intro"><button id="friend" aria-label="聽吉米果的口頭禪"><img src="brand/guide.webp" alt=""></button><div><h3>小澄的星星掉到島上了！</h3><p>點亮花叢、瀑布、橘子樹旁的星星，帶小澄玩偶回家。點小路就能陪我散步！</p></div></div>
     <div id="quests"></div>
+    <button class="mailInfo" data-open="daily"><span class="sprite market mailIcon"></span><span>海風郵局 · 每日任務<small>每天三關，一關 10 枚果幣，可以換家具和頭飾。依裝置日期在午夜換信，休息一天也不會扣幣。</small></span></button>
     <h3>上課，陪吉米果長大</h3>
     <p>每完成一堂新課得 10 點。重玩或換路線不重複計點。已經完成的課也算！</p>
     <div class="links"><a href="english/?v=15">英文偵探社 <b id="enTotal"></b> ›</a><a href="math/?v=15">數學探險隊 <b id="mathTotal"></b> ›</a></div>

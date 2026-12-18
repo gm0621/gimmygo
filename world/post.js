@@ -1,0 +1,133 @@
+'use strict';
+// This ledger is independent from lesson saves and can be reconstructed from
+// the three earned bits per local day and the receipts for permanent items.
+const Post=(()=>{
+  const key='gimmygo.post.v1';
+  const start=Date.UTC(2026,11,18)/86400000;
+  const day=(when=new Date())=>Date.UTC(when.getFullYear(),when.getMonth(),when.getDate())/86400000;
+  const date=n=>new Date(n*86400000).toISOString().slice(0,10).replaceAll('-','/');
+  const card=n=>((n-start+1)%Letters.length+Letters.length)%Letters.length;
+  const grades=['小一','小二','小三','小四','小五','小六'];
+  const stock=[
+    ...Island.items.flatMap(([label,rule,,price],i)=>rule==='shop'?[{id:'f'+i,label,kind:'家具',i,price}]:[]),
+    ...Island.hats.flatMap(([label,rule,price],i)=>rule==='shop'?[{id:'h'+i,label,kind:'頭飾',i,price}]:[])
+  ];
+  const find=id=>stock.find(p=>p.id===id);
+  const count=mask=>Number(!!(mask&1))+Number(!!(mask&2))+Number(!!(mask&4));
+  const balance=log=>Object.values(log.days).reduce((sum,m)=>sum+10*count(m),0)-log.owned.reduce((sum,id)=>sum+find(id).price,0);
+  function read(raw){
+    const log={days:{},owned:[],grade:1,wall:null};
+    if(!raw||typeof raw!=='object')return log;
+    if(Number.isInteger(raw.grade)&&raw.grade>=1&&raw.grade<=6)log.grade=raw.grade;
+    for(const [n,m] of Object.entries(raw.days||{})){
+      if(/^\d{1,6}$/.test(n)&&String(+n)===n&&Number.isInteger(m)&&m>0&&m<8)log.days[n]=m;
+    }
+    if(Array.isArray(raw.owned))for(const id of raw.owned)buy(log,id);
+    if(Number.isInteger(raw.wall)&&stamps(log)[raw.wall]?.length)log.wall=raw.wall;
+    return log;
+  }
+  function earn(log,n,task){
+    if(![0,1,2].includes(task)||has(log,n,task))return false;
+    log.days[n]=(log.days[n]||0)|(1<<task);
+    return true;
+  }
+  const has=(log,n,task)=>!!(log.days[n]&(1<<task));
+  function buy(log,id){
+    const product=find(id);
+    if(!product||log.owned.includes(id)||balance(log)<product.price)return false;
+    log.owned.push(id);
+    return true;
+  }
+  function stamps(log){
+    const dates=Letters.map(()=>[]);
+    for(const [n,mask] of Object.entries(log.days))if(mask===7)dates[card(+n)].push(+n);
+    return dates;
+  }
+  // Deterministic and independent of page reloads or the order of the tasks.
+  function mix(values,seed){
+    const out=values.slice();
+    let x=(seed*2654435761)>>>0;
+    for(let i=out.length-1;i;i--){
+      x=(Math.imul(1664525,x)+1013904223)>>>0;
+      const j=Math.floor((x/4294967296)*(i+1));
+      [out[j],out[i]]=[out[i],out[j]];
+    }
+    return out;
+  }
+  function english(n,grade){
+    const id=card(n),letter=Letters[id],level=Math.floor((grade-1)/2);
+    const clip='world/voices/'+id+'-'+level+'.mp3';
+    if(!level){
+      const other=mix(Letters.map((_,i)=>i).filter(i=>i!==id),n);
+      const options=mix([id,other[0],other[1]],n+31);
+      return {clip,text:letter.word,ask:'聽一聽，信裡提到哪一張圖？',pictures:true,options,answer:options.indexOf(id),hint:'找找看，哪張圖有「'+letter.label+'」？',why:letter.word+' 是「'+letter.label+'」。'};
+    }
+    const [text,ask,good,b,c,why]=level===1?letter.mid:letter.high;
+    const options=mix([good,b,c],n+grade);
+    return {clip,text,ask,options,answer:options.indexOf(good),why,hint:why};
+  }
+  function math(n,grade){
+    const unit=Letters[card(n)].unit;
+    const pick=(min,max,salt)=>{
+      const x=Math.imul(n+salt*8191,0x9e3779b1);
+      return min+(((x^(x>>>16))>>>0)%(max-min+1));
+    };
+    let ans,ask,why,hint,step=1;
+    const a=pick(2,5,3),b=pick(1,4,7),c=pick(2,9,2);
+    const alt=(n+Math.floor(n/Letters.length))%2===1;
+    if(grade===1){
+      hint=alt?'伸出手指比出第一個數，再一個一個往上加。':'先比出原本的數量，送出幾個就收起幾根手指。';
+      if(alt){
+        ans=a+b;ask='先收到 '+a+' '+unit+'，又收到 '+b+' '+unit+'。一共有多少？';
+        why=a+' ＋ '+b+' ＝ '+ans+'。從 '+a+' 往後數 '+b+' 下。';
+      }else{
+        ans=a;ask='郵差帶來 '+(a+b)+' '+unit+'，送出 '+b+' '+unit+'。還剩多少？';
+        why=(a+b)+' － '+b+' ＝ '+a+'。從 '+(a+b)+' 往回數 '+b+' 下。';
+      }
+    }else if(grade===2){
+      hint=alt?'從原本的數量減去寄出的數量。先算個位，再算十位。':'把上午和下午的數量加起來，注意個位有沒有滿十。';
+      const total=pick(42,89,2),part=pick(14,36,4);
+      ans=alt?total-part:total;
+      ask=alt?'準備了 '+total+' '+unit+'，寄出 '+part+' '+unit+'。還剩多少？':
+        '上午送出 '+(total-part)+' '+unit+'，下午送出 '+part+' '+unit+'。兩次共送出多少？';
+      why=alt?total+' － '+part+' ＝ '+ans+'，個位不夠減時要退位。':(total-part)+' ＋ '+part+' ＝ '+ans+'，個位滿十要進位。';
+      step=10;
+    }else if(grade===3){
+      hint=alt?'每趟一樣多，把每次的數量乘上趟數。':'想想看，船的數量乘上哪個數，剛好是總數？';
+      ans=alt?a*c:c;
+      ask=alt?'每趟送 '+a+' '+unit+'，跑 '+c+' 趟。總共送了多少？':'把 '+(a*c)+' '+unit+' 平分到 '+a+' 艘船，每艘船分到多少？';
+      why=alt?a+' × '+c+' ＝ '+ans+'，每趟的數量一樣多。':(a*c)+' ÷ '+a+' ＝ '+c+'，驗算看看，'+a+' × '+c+' ＝ '+(a*c)+'。';
+    }else if(grade===4){
+      hint=alt?'先算能裝滿幾箱。剩下的也要有地方放喔！':'總數除以一箱能裝的數量，找出餘數。';
+      const k=pick(12,28,1),per=pick(6,9,0),total=k*per+b;
+      ans=alt?k+1:b;
+      ask='一箱最多能裝 '+per+' '+unit+'，有 '+total+' '+unit+'。'+(alt?'全部裝完至少需要幾箱？':'盡量裝滿，最後還剩多少沒裝滿一箱？');
+      why=total+' ÷ '+per+' ＝ '+k+' 餘 '+b+'。'+(alt?'還有 '+b+' '+unit+' 要多用一箱，共 '+ans+' 箱。':'裝滿 '+k+' 箱後剩下 '+b+' '+unit+'。');
+    }else if(grade===5){
+      hint='先用總數除以分母，找出一份的數量，再乘以分子。';
+      const den=pick(3,8,5),num=pick(1,den-1,3),total=den*(a+c);
+      ans=(a+c)*num;
+      ask='共有 '+total+' '+unit+'，要把其中的 '+num+'/'+den+' 送到學校。學校會收到多少？';
+      why='先平分成 '+den+' 份，每份 '+(a+c)+' '+unit+'。取 '+num+' 份就是 '+(a+c)+' × '+num+' ＝ '+ans+'。';
+      step=a+c;
+    }else{
+      hint=alt?'先除以 10，算出 10% 有多少，再想想需要幾份。':'把比的兩個數加起來算總份數，再找出海邊占幾份。';
+      const m=pick(2,8,6),k=pick(3,11,10);
+      ans=alt?k*m:(10-m)*k;
+      ask=alt?'共有 '+(k*10)+' '+unit+'，其中 '+(m*10)+'% 要送上山。要送上山多少？':
+        '山上和海邊要分的數量比是 '+m+'：'+(10-m)+'，合計 '+(k*10)+' '+unit+'。海邊分到多少？';
+      why=alt?'每 10% 有 '+k+' '+unit+'，所以 '+(m*10)+'% 就有 '+k+' × '+m+' ＝ '+ans+'。':
+        '共 10 份，每份 '+k+' '+unit+'，海邊拿 '+(10-m)+' 份，所以是 '+ans+' '+unit+'。';
+      step=k;
+    }
+    const options=mix([ans,ans-step>=0?ans-step:ans+step*2,ans+step],n+11*grade);
+    return {ask,options,answer:options.indexOf(ans),why,hint};
+  }
+  function puzzle(n,grade){
+    const cols=grade<=2?2:3,rows=grade<=4?2:3;
+    const tiles=mix(Array.from({length:cols*rows},(_,i)=>i),n+52);
+    if(tiles.every((v,i)=>i===v))tiles.reverse();
+    return {cols,rows,tiles};
+  }
+  return {key,day,date,card,grades,stock,find,count,balance,read,earn,has,buy,stamps,english,math,puzzle};
+})();
