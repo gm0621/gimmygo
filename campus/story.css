@@ -1,0 +1,151 @@
+/* Season 1 · Detective club */
+.nextClue{background:#edf4ff;border-left:4px solid #457ad4;border-radius:6px 14px 14px 6px;padding:12px 18px;margin-top:14px;text-align:left}
+.nextClue b{color:#174b8a;font-size:.86rem;letter-spacing:.05em}
+.nextClue span{font-size:1.08rem;font-weight:900;color:#133b60}
+.nextClue p{margin:3px 0}
+.portrait{display:block;border-radius:50%;background:#c3edf3;flex:none;width:54px;aspect-ratio:1}
+.agentChip,#agentBar,.guide,.witness,.loot,.rank,.levelCard,.entry,.picks button,.entry button{display:flex;align-items:center;gap:12px}
+.agentChip{border:1px solid #b0dcd0;background:#ddf6ec;border-radius:15px;padding:6px 14px 6px 7px;text-align:left;font-weight:950;color:#13483e;line-height:1.28;gap:9px}
+.agentChip:hover{background:#c9f0df}
+.agentChip .portrait{width:46px}
+.agentChip b{display:block;font-size:.81rem;color:#06655d}
+.quest .tools p{line-height:1.42}
+.quest #mission .entryBtns .minor{justify-content:center}
+#agentBar{float:right;color:#08665f;gap:6px;font-size:.85rem;font-weight:850;margin-top:-7px}
+#agentBar .portrait{width:34px}
+#agentBar b{border-left:1px solid #c4d9cf;padding-left:9px;color:#335c6a}
+#challenge{clear:both}
+.leadDesk h1,.found h1{font-size:clamp(1.48rem,3.2vw,2.05rem);margin:8px 0}
+.leadDesk>p,.found>p,.journal>p{font-size:1.04rem;color:var(--muted);line-height:1.65}
+.paths{display:grid;grid-template-columns:1fr 1fr;gap:19px;margin:24px 0}
+.pathCard{position:relative;display:flex;flex-direction:column;align-items:stretch;border:2px solid #b6dcd5;border-radius:18px;background:#f5fbf9;box-shadow:0 4px #b6dcd5;overflow:hidden;text-align:left}
+.pathCard:nth-child(2){background:#fffbf0;border-color:#f3d398;box-shadow:0 4px #f3d398}
+.pathCard:hover{transform:translateY(-3px);border-color:#117769}
+.pathCard:nth-child(2):hover{border-color:#b77716}
+.pathPic{background:radial-gradient(#fff9 1px,transparent 1.5px) 0 0/12px 12px,#c4eee6;display:grid;place-items:center;padding:24px}
+.pathCard:nth-child(2) .pathPic{background-color:#ffe1a1}
+.pathCard .clueArt{width:84px;transform:rotate(-9deg);filter:drop-shadow(0 4px 0 #17394830)}
+.pathCard:nth-child(2) .clueArt{transform:rotate(9deg)}
+.pathInfo{padding:17px 21px 20px}
+.pathInfo strong,.pathInfo small,.pathInfo span{display:block}
+.pathInfo small{font-size:.82rem;letter-spacing:.08em;color:#126155;font-weight:950}
+.pathInfo strong{font-size:1.5rem;margin:3px 0}
+.pathInfo span{font-weight:750;color:#365971;font-size:1.05rem}
+.pathCard>b{background:#17384f;color:white;font-size:.8rem;padding:5px 10px;border-radius:20px;position:absolute;right:10px;top:10px}
+.guide{background:#edf4f6;border-radius:16px;text-align:left;padding:15px 18px;margin-top:19px}
+.guide>div{flex:1}
+.guide p{font-size:.91rem;color:var(--muted);margin-top:3px}
+.guide button{background:white!important}
+.witness{background:#e3f4ef;padding:18px 21px;border-radius:16px;flex-wrap:wrap;margin-bottom:22px;font-weight:950;font-size:1.2rem}
+.witness .clueArt{width:45px}
+.witness .blue{margin-left:auto}
+.witness p{width:100%;font-size:1.26rem;font-weight:750}
+.loot,.levelCard{border-radius:18px;background:#16374b;color:#fff;padding:24px;margin:20px auto;justify-content:center;gap:32px}
+.loot .portrait,.levelCard .portrait{width:159px;border:4px solid #fff9}
+.rank{justify-content:space-between;flex-wrap:wrap;gap:3px}
+.rank b{font-size:1.25rem}
+.rank small,.levelCard small,.loot small{font-size:.91rem}
+.levelCard p{color:#c6e7ef;font-size:.9rem;max-width:330px;margin-top:9px}
+.levelCard .rank small,.loot .rank small{color:#ffde82;font-weight:900}
+#warn:empty{padding:0}
+.xp{display:block;width:100%;height:9px;appearance:none;border:0;border-radius:16px;background:#456779;overflow:hidden;margin:9px 0 6px;accent-color:#ffda70}
+.xp::-webkit-progress-bar{background:#456779}
+.xp::-webkit-progress-value{background:#ffda70}
+.xp::-moz-progress-bar{background:#ffda70}
+.guide .xp,.guide .xp::-webkit-progress-bar{background:#c4d8dc}
+.guide .xp::-webkit-progress-value{background:#129a86}
+.guide .xp::-moz-progress-bar{background:#129a86}
+#wear{margin-top:10px}
+#wear .minor{padding:8px 13px;min-height:40px;background:#ffe188;color:#423214;border:0}
+.storyEnd{padding:17px 22px;background:#fff6d9;border:1px solid #f4dfa0;border-radius:15px;text-align:left;color:#584123;margin-top:20px;display:flow-root}
+.storyEnd p{margin:4px 0;line-height:1.65}
+.storyEnd .portrait{float:right;margin:0 0 6px 13px;width:76px}
+.storyEnd small{display:block;margin-top:9px}
+.caseResult .link{margin:10px auto}
+#postcard .portrait{width:75px;margin:0 auto 11px}
+.levelCard{margin:0 auto 16px}
+.looks{display:grid;gap:22px;grid-template-columns:1fr 1.2fr}
+.wardrobe h3{margin:18px 0 9px;font-size:1.11rem}
+.wardrobe h3 small{font-size:.82rem;color:#527381;font-weight:700;margin-left:8px}
+.picks{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.picks.animal{grid-template-columns:repeat(3,1fr)}
+.picks.gear{grid-template-columns:repeat(6,1fr)}
+.picks button,.entry button{border-radius:12px;background:white;border:1.5px solid #cfdee1;justify-content:center;line-height:1.45;font-size:.92rem;font-weight:850}
+.picks button{flex-direction:column;padding:9px 2px;gap:3px}
+.picks button:disabled{color:#556878;background:#edf1f3;border-style:dashed}
+.picks small{font-size:.82rem}
+.picks button:hover:not(:disabled),.entry button:hover{border-color:#088579;background:#edf9f5}
+.picks button[aria-pressed=true],.entry .known{background:#def6ee;color:#075a4f;border-color:#269b8a}
+.picks button[aria-pressed=true]{box-shadow:inset 0 0 0 1.5px #269b8a}
+.picks .portrait,.coat i{width:42px;height:42px;border-radius:50%}
+.coat i{box-shadow:inset 0 0 0 4px #122c361c}
+.gear svg{width:61px;height:44px}
+.gear :disabled svg{opacity:.67;filter:grayscale(1)}
+.journal h2{margin:6px 0}
+.entry{display:grid;grid-template-columns:1fr 1.3fr 1.3fr;padding:10px 0;border-bottom:1px solid #d4e1e6}
+.entry button{justify-content:flex-start;gap:9px;padding:9px 15px;text-align:left}
+.entry small{display:block;color:#41716f}
+.entry .clueArt{width:36px;flex:none}
+@media(prefers-reduced-motion:no-preference){
+ .found .portrait,.levelCard .portrait{animation:join .38s ease-out}
+ @keyframes join{0%{transform:scale(.8) rotate(-10deg)}60%{transform:scale(1.05) rotate(4deg)}}
+}
+@media(max-width:850px){
+ .quest .mapTop{flex-wrap:wrap}
+ .quest .mapNav{flex-wrap:wrap;gap:7px}
+ .agentChip{font-size:.9rem;padding:5px 8px;gap:6px}
+ .agentChip .portrait{width:36px}
+ .agentChip b{font-size:.74rem}
+ .picks.gear{grid-template-columns:repeat(3,1fr)}
+ .pathInfo{padding:14px}
+ .quest .mapNav .back{padding:6px 10px;font-size:.89rem}
+}
+@media(max-width:680px){
+ #agentBar{float:none;margin:0 0 7px}
+ .quest .taskLabel{margin-bottom:9px;font-size:.77rem}
+ .quest .mapNav{width:100%}
+ .quest .mapNav .back{padding:7px;font-size:.83rem}
+ .agentChip{margin-right:auto}
+ .paths{grid-template-columns:1fr;gap:14px;margin:17px 0 21px}
+ .pathCard{display:grid;grid-template-columns:24% 1fr}
+ .pathPic{padding:5px}
+ .pathCard .clueArt{width:87%;max-width:74px}
+ .pathInfo{padding:13px 10px}
+ .pathInfo strong{font-size:1.2rem}
+ .pathInfo span{font-size:.98rem}
+ .pathInfo small{letter-spacing:0;font-size:.73rem;padding-right:56px}
+ .pathCard>b{font-size:.7rem;padding:3px 6px;right:6px;top:8px}
+ .guide{flex-wrap:wrap;padding:12px;gap:10px}
+ .guide .minor{margin-left:auto;padding:7px 11px;min-height:38px;font-size:.9rem}
+ .guide .portrait{width:45px}
+ .guide p{font-size:.86rem}
+ .guide>div{flex-basis:calc(100% - 60px)}
+ .witness{gap:8px;padding:13px;font-size:1.04rem}
+ .witness .blue{font-size:.9rem;padding:9px 11px}
+ .witness .clueArt{width:35px}
+ .witness p{font-size:1.08rem}
+ .loot,.levelCard{gap:14px;padding:15px}
+ .levelCard{position:sticky;z-index:1;top:6px;box-shadow:0 4px 14px #102e4814}
+ .loot .portrait,.levelCard .portrait{width:clamp(76px,23vw,140px);border-width:2px}
+ .rank b{font-size:1.01rem}
+ .levelCard p,.loot small,.levelCard small{font-size:.78rem}
+ .levelCard p{margin-top:3px}
+ .looks{grid-template-columns:1fr;gap:0}
+ .picks{gap:6px}
+ .picks.scene{grid-template-columns:1fr 1fr}
+ .entry{grid-template-columns:1fr 1fr;gap:6px}
+ .entry>b{grid-column:1/-1}
+ .entry button{font-size:.86rem;padding:7px;gap:5px}
+ .entry .clueArt{width:28px}
+}
+@media(max-width:390px){
+ .quest .mapNav{gap:4px}
+ .quest .mapNav .back{padding:7px 5px;font-size:.79rem}
+ .agentChip{font-size:.8rem;padding:4px 5px}
+ .agentChip b{font-size:.7rem}
+ .picks button{font-size:.82rem}
+ #agentBar{font-size:.77rem}
+ .entry button{padding:6px 3px}
+ .pathPic{padding:1px}
+}
+@media(max-height:510px){.levelCard{position:static}}

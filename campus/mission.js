@@ -1,7 +1,6 @@
 'use strict';
-const stage=$('stage'),voice=$('player'), saved=getLocal('cases');
+const stage=$('stage'),voice=$('player');
 const steps=['聽證詞','配單字','找證據','抓語病','改寫','翻譯','寫短訊','開口說'];
-const count=()=>mysteries.filter((_,i)=>saved[i]?.done).length;
 const first=()=>Math.max(0,mysteries.findIndex((_,i)=>!saved[i]?.done));
 const pad=n=>String(n).padStart(2,'0');
 const button=(act,label,cls='minor',symbol='')=>'<button type="button" class="'+cls+'" data-act="'+act+'">'+(symbol?ico(symbol):'')+label+'</button>';
@@ -72,9 +71,12 @@ function leave(){
 }
 function page(name,body){
   leave();view=name;
+  // Keep refresh and shared links on the right case after changing screens.
+  const fragment={agent:'agent',story:'story-'+(id+1),task:'case-'+(id+1),map:String(id+1)}[name];
+  if(fragment&&location.hash!==('#'+fragment))history.replaceState(null,'','#'+fragment);
   stage.innerHTML=body+'<div id="warn" role="status">'+(canSave?'':'關閉此頁前，請注意進度無法儲存。')+'</div>';
   window.scrollTo(0,0);
-  document.title=(name==='map'?'時間膠囊之謎':name==='quiz'?'先修小考':name==='lock'?'開啟時間膠囊':info.title)+'｜國一先修';
+  document.title=(name==='map'?'時間膠囊之謎':name==='agent'?'我的偵探':name==='quiz'?'先修小考':name==='lock'?'開啟時間膠囊':info.title)+'｜國一先修';
 }
 function notify(head,sub='',kind=''){
   const box=$('feedback');
@@ -89,33 +91,40 @@ function focusNext(){
 }
 const stampRow=()=>'<div class="stamps" aria-label="已收集的密碼字母">'+mysteries.map((c,i)=>'<b class="'+(saved[i]?.done?'earned':'')+'">'+(saved[i]?.done?c.letter:'·')+'</b>').join('')+'</div>';
 function map(n=first()){
-  id=n;info=mysteries[n];
+  id=n;info=caseFile(n);
   const markers=mysteries.map((m,i)=>'<button class="marker '+(saved[i]?.done?'complete':'')+'" data-point="'+i+'" style="left:'+m.pos[0]+'%;top:'+m.pos[1]+'%" aria-label="第 '+(i+1)+' 站 '+m.place+' '+m.title+'"><b>'+(saved[i]?.done?ico('check'):i+1)+'</b><span>'+m.place+'</span></button>').join('');
   const unlock=count()===6;
   page('map','<div class="mapTop"><div><div class="eyebrow">GRADE 7 &nbsp; / &nbsp; 國一英語先修</div><h1>時間膠囊之謎</h1></div>'+
-    '<div class="mapNav"><a href="basic.html" class="back">'+ico('book')+'基礎複習</a>'+button('quiz','先修小考','back','pencil')+'</div></div>'+
+    '<div class="mapNav">'+agentChip()+'<a href="basic.html" class="back">'+ico('book')+'基礎複習</a>'+button('quiz','先修小考','back','pencil')+'</div></div>'+
     '<div class="explore"><div class="atlas" role="group" aria-label="選擇校園地點"><img alt="六個可探索的校園地點" src="../art/map.webp">'+markers+'</div><section id="mission" aria-live="polite"></section></div>'+
     '<section class="lockBar"><div class="lockIcon">'+ico(unlock?'badge':'hint')+'</div><div><h2>'+(unlock?'密碼集齊了！':'學長姐留下了一個時間膠囊')+'</h2><p>每破一案，拿到一個字母。集滿六個，拼出開鎖密碼。</p></div>'+stampRow()+(unlock?button('lock','開啟膠囊','cta'):'<b>'+count()+' / 6</b>')+'</section>');
   select(n);
 }
 function select(i){
-  id=i;info=mysteries[i];
+  id=i;info=caseFile(i);
+  if(location.hash!=='#'+(i+1))history.replaceState(null,'','#'+(i+1));
   const prior=saved[i],num=prior?.review.length;
   stage.querySelectorAll('.marker').forEach((x,j)=>x.setAttribute('aria-pressed',i===j));
   $('mission').innerHTML='<div class="place">'+ico('pin')+info.place+'<b>CASE '+pad(i+1)+'</b></div><h2>'+info.title+'</h2><div class="focus" lang="en">'+info.subtitle+'</div><p class="goal">'+info.goal+'</p>'+
-    '<div class="tools"><p>'+ico('book')+info.focus+'</p><p>'+ico('clock')+'8 步任務 · 約 15 分鐘</p></div>'+
-    '<div class="entryBtns">'+button('start',prior?.done?'重玩本案':prior?.step?'繼續第 '+(prior.step+1)+' 步':'開始調查','cta',prior?.done?'restart':'play')+
+    '<div class="tools"><p>'+ico('book')+info.focus+'</p><p>'+ico('clock')+'2 條路線 · 8 步任務 · 約 15 分鐘</p></div>'+
+    '<div class="entryBtns">'+button('start',prior?.done?'重玩本案':prior?.step?'繼續第 '+(prior.step+1)+' 步':currentLead(i)?'開始八步調查':'選路線開始調查','cta',prior?.done?'restart':'play')+
+    (currentLead(i)||prior?.step?button('story','調查路線 · '+collected(i)+' / 2','minor','map'):'')+
     (prior?.done&&num?button('review','複習 '+num+' 題','minor','restart'):'')+
     (window.BuddySpeech?button('ai','AI 發音練習','minor speechEntry','mic'):'')+'</div>';
 }
 function route(){
-  const m=location.hash.match(/^#(speak-|case-)?([1-6])$/);
+  const hash=location.hash;
+  const m=hash.match(/^#(speak-|case-|story-)?([1-6])$/);
   const last=getLocal('lastCase').id;
   map(m?Number(m[2])-1:Number.isInteger(last)&&mysteries[last]&&!saved[last]?.done?last:first());
-  if(m?.[1]==='speak-')openAI();
+  if(hash==='#agent')wardrobe();
+  if(m?.[1]==='story-')storyIntro();
+  if(m?.[1]==='speak-'){history.replaceState(null,'',hash);openAI()}
   if(m?.[1]==='case-')start(false);
 }
 function start(review){
+  if(!review&&!currentLead(id)&&!saved[id]?.step)return storyIntro();
+  info=caseFile(id);
   state=saved[id]||empty();
   mode=review?'review':state.done?'repeat':'normal';
   queue=review?[...state.review]:steps.map((_,i)=>i).slice(state.done?0:state.step);
@@ -136,15 +145,18 @@ function finish(title,detail){
     if(failed)add(state.review,idx);
     else state.review=remove(state.review,idx);
   }
+  const previousLevel=growth().level;
   if(mode==='normal'){
     state.step=idx+1;
     state.done=state.step===8;
   }
   persist();
+  if($('agentBar'))$('agentBar').outerHTML=agentBar();
   $('challenge').querySelectorAll('button:not([data-act^="play-"]),input,textarea').forEach(b=>b.disabled=true);
   if($('rec'))$('rec').replaceChildren();
+  if(previousLevel<growth().level)title+='　升上 Lv. '+growth().level+' '+growth().title+'！';
   notify(title,detail,'ok');
-  $('foot').innerHTML='<span class="tip">'+(idx<6?(failed?'已加入複習清單':'獨立解出'):'已完成自評')+'</span>'+button('next',queue.length>1?'下一步':mode==='normal'?'領取字母':'看成果','cta');
+  $('foot').innerHTML='<span class="tip">'+(mode==='normal'?'+10 XP · ':'')+(idx<6?(failed?'已加入複習清單':'獨立解出'):'已完成自評')+'</span>'+button('next',queue.length>1?'下一步':mode==='normal'?'領取字母':'看成果','cta');
   focusNext();
 }
 const shell=(title,right)=>'<div class="studyTop">'+button('map','回地圖','back','map')+'<strong>'+title+'</strong><b>'+right+'</b></div>';
@@ -159,7 +171,7 @@ function task(){
   const c=info;
   const nav=steps.map((s,i)=>'<li class="'+(i===idx?'now':(mode==='normal'&&i<idx)?'past':'')+'" '+(i===idx?'aria-current="step"':'')+'>'+s+'</li>').join('');
   page('task',shell('第 '+(id+1)+' 站 · '+info.place,mode==='review'?'複習 '+queue.length+' 題':(idx+1)+' / 8')+
-    '<ol class="trail">'+nav+'</ol><section class="desk work"><div class="taskLabel">CASE '+pad(id+1)+'　'+info.title+'</div><div id="challenge"></div>'+actionBox+'</section>'+
+    '<ol class="trail">'+nav+'</ol><section class="desk work">'+agentBar()+'<div class="taskLabel">CASE '+pad(id+1)+'　'+info.title+'</div><div id="challenge"></div>'+actionBox+'</section>'+
     (idx!==1?wordsPanel():''));
   const box=$('challenge'),foot=$('foot');
   foot.innerHTML=footHint()+(idx===4||idx===5?button('check','檢查答案','cta'):'<span class="tip">點選答案，立即核對</span>');
@@ -391,7 +403,7 @@ function results(){
   const review=state.review.length;
   page('results','<section class="desk caseResult"><div class="eyebrow">CASE '+pad(id+1)+'　/　'+info.place+'</div><div class="letter">'+info.letter+'</div>'+
     '<h1>'+info.title+'　破案！</h1><p>'+info.reward+'</p>'+stampRow()+
-    '<p class="stats">首次獨立解出 '+state.first.length+' / 6 題　·　'+(review?'待複習 '+review+' 題':'複習清單已清空')+'</p>'+
+    resultCard()+'<p class="stats">首次獨立解出 '+state.first.length+' / 6 題　·　'+(review?'待複習 '+review+' 題':'複習清單已清空')+'</p>'+
     '<ul class="outcome">'+steps.map((s,i)=>'<li>'+ico(state.review.includes(i)?'restart':'check')+s+'<span>'+(state.review.includes(i)?'再練':i>=6?'自評':'完成')+'</span></li>').join('')+'</ul>'+
     '<div class="buttons">'+button('map','回地圖','minor','map')+(review?button('review','只練錯題','minor','restart'):'')+(count()===6?button('lock','解開密碼','cta'):button('continue','下一個案子','cta'))+'</div></section>');
 }
@@ -440,14 +452,14 @@ function unlock(){
     notify('還沒打開。',guess.length<6?'要用完全部六個字母。':'想一想，明天、下個月、明年，都屬於哪個時間？','help');return;
   }
   page('lock','<section class="desk caseResult finale"><div class="eyebrow">F U T U R E　/　膠囊已開啟</div><h1>寫給未來的我</h1>'+
-    '<blockquote lang="en">Dear seventh grader,<br>We were nervous on our first day, too. A year from now, what will you be glad you tried?<br><b>— Your schoolmates</b></blockquote>'+
+    endingCard()+'<blockquote lang="en">Dear seventh grader,<br>We were nervous on our first day, too. A year from now, what will you be glad you tried?<br><b>— Your schoolmates</b></blockquote>'+
     '<p>學長姐也曾經緊張過。挑一個目標，替未來的自己留下英文小卡。</p><div class="buttons">'+['交新朋友','試新運動','讀英文書'].map((t,i)=>button('wish'+i,t,'minor')).join('')+'</div>'+
     '<div id="postcard" aria-live="polite"></div><div class="buttons">'+button('map','回地圖')+button('quiz','挑戰先修小考','cta')+'</div></section>');
 }
 function wish(i){
   const lines=[['make a new friend','say hello to a classmate tomorrow'],['try a new sport','join a game after school'],['read a book in English','read one page every night']][i];
   stage.querySelectorAll('[data-act^="wish"]').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
-  $('postcard').innerHTML='<small>BUDDY ENGLISH　 /　 6 CASES SOLVED</small><h2 lang="en">Dear future me,</h2><p lang="en">This year, I want to '+lines[0]+'. My first step is to '+lines[1]+'.</p>'+button('print','列印或另存小卡','minor','badge');
+  $('postcard').innerHTML=portrait()+'<small>BUDDY ENGLISH　 /　 6 CASES SOLVED</small><h2 lang="en">Dear future me,</h2><p lang="en">This year, I want to '+lines[0]+'. My first step is to '+lines[1]+'.</p>'+button('print','列印或另存小卡','minor','badge');
 }
 function next(){
   if(!answered)return;
@@ -466,6 +478,7 @@ stage.addEventListener('click',e=>{
   const b=e.target.closest('button');
   if(!b||b.disabled)return;
   const d=b.dataset,a=d.act;
+  if(storyClick(b))return;
   if(d.point!==undefined)return select(+d.point);
   if(d.tile!==undefined){
     const n=+d.tile;
