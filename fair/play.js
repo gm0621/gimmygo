@@ -166,7 +166,8 @@ function finish(){
     n<6?link(gradeURL(n+1),'升上'+fairStamps[n].grade+' ›','next'):count===6?link('./?v=15#album','讀畢業信 ›','next'):
     link(gradeURL(firstGap),'收集'+fairStamps[firstGap-1].grade+'印章 ›','next');
   paint('<div class="trophy"><div>'+fairArt(stamp.art)+'</div><section><b>'+(stamp.grade+' · '+FirstGrade.count(rows)+' / 4 堂')+'</b><h2>'+stamp.name+'，完成！</h2><p>'+lesson.outro+'</p></section></div>'+ending()+
-    '<div class="proceed">'+btn('restart',ico('restart')+'再玩一次')+onward+'</div>'+
+    '<div class="proceed">'+btn('restart',ico('restart')+'再玩一次')+
+    link('../classroom/?v=18&subject=english&mode=teach&lesson='+n+part,'換你當老師')+onward+'</div>'+
     '<section class="say"><h3>換你開口說</h3><p lang="en">'+lesson.line+'</p><span>'+lesson.meaning+'</span>'+
     '<div>'+btn('sample',ico('speaker')+'聽示範')+btn('speak',ico('mic')+'AI 跟讀練習','next')+'</div><small>自由練習，不用錄音也能過關。</small></section>'+
     (retry?'<div class="retry"><p>再自己答對一次，就能從複習清單移除。</p>'+retry+'</div>':'')+

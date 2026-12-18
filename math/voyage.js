@@ -73,6 +73,7 @@ function port(){
     '<p>跟吉米果解開六座燈塔的謎題，陪星鯨小澄找到回家的路。</p>'+
     '<div class="heroActions">'+(g.lamps===6?nav('final',g.ending?'重返星海':'開啟最終航線','gold'):next!==null?nav('sail-'+(next+1),ico('play')+'繼續'+islands[next>>1].name,'gold'):nav('tower-'+(nextIsland+1),ico('play')+(g.lamps?'前往'+islands[nextIsland].name:'開始第一站'),'gold'))+
     '<b class="lampCount">'+starIcon+g.lamps+' / 6 已點亮</b></div></div></section>'+
+    FirstGrade.classroom('math',7)+
     '<div class="deckHeader"><div><h2>選擇燈塔</h2><p>每塔任選一條航線，解開四題就能點燈。</p></div>'+profileChip()+'</div>'+
     '<div class="towers">'+islands.map((isle,i)=>{
       const hits=Number(clearRoute(2*i))+Number(clearRoute(2*i+1));

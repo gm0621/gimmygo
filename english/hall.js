@@ -9,7 +9,7 @@ function showStory(progress){
   const explicit=Number.isInteger(selected)&&selected>0&&selected<7;
   const [num,part]=explicit?[selected,FirstGrade.next(all[selected-1])||1]:resume;
   const selectedGrade=num;
-  $('firstYear').innerHTML=FirstGrade.library('english',all,selectedGrade);
+  $('firstYear').innerHTML=FirstGrade.classroom('english',explicit?num:0)+FirstGrade.library('english',all,selectedGrade);
   const active=part&&all[num-1][part-1].started;
   const entry=part>1?englishChapter(num,part):chapters[num-1];
   const button=!part?'翻開畢業紀念冊':num===1&&part===1&&!active?'從小一出發':(active?'繼續':'前往')+fairStamps[num-1].grade+'第 '+part+' 堂';

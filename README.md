@@ -2,9 +2,22 @@
 
 [![GimmyGo 吉米果](brand/logo.svg)](https://gm0621.github.io/gimmygo/)
 
-[吉米果冒險島](https://gm0621.github.io/gimmygo/?v=17) · [英文偵探社](https://gm0621.github.io/gimmygo/english/?v=15) · [數學探險隊](https://gm0621.github.io/gimmygo/math/?v=15)
+[吉米果冒險島](https://gm0621.github.io/gimmygo/?v=18) · [英文偵探社](https://gm0621.github.io/gimmygo/english/?v=18) · [數學探險隊](https://gm0621.github.io/gimmygo/math/?v=18)
 
 ## GimmyGo World 吉米果冒險島
+
+### 吉米果小教室
+
+| 玩法 | 英文偵探社 | 數學探險隊 |
+| --- | --- | --- |
+| 智慧複習 | [複習英文](https://gm0621.github.io/gimmygo/classroom/?v=18&subject=english&mode=review) | [複習數學](https://gm0621.github.io/gimmygo/classroom/?v=18&subject=math&mode=review) |
+| 換你當老師 | [教吉米果讀懂新課表](https://gm0621.github.io/gimmygo/classroom/?v=18&subject=english&mode=teach&lesson=72) | [教吉米果量彩帶](https://gm0621.github.io/gimmygo/classroom/?v=18&subject=math&mode=teach&lesson=24) |
+
+- 小一到小六每堂故事課各有一組練習，另有國一銜接、英文校園基礎課與水果市集。英文 37 組、數學 30 組，每組輪替三個例子。從年級選單或筆記本可指定單元。
+- 自動複習每輪三題。依課堂答錯與提示紀錄、複習日期、已學單元選同觀念的新題。沒有紀錄先從小一暖身。課堂原題仍可回原處重練。
+- 當小老師要幫吉米果訂正、選出原因，再批改另一個例子。牠第二次有可能答對，也可能再犯錯。每教完一個觀念會在該科筆記本蓋一枚印章，重玩不重複集章。
+- 兩種玩法共用該科的複習排程。獨立完成後，依裝置日期間隔 1、3、7、14 天，提早重玩不會拉長間隔。答錯或看提示後完成，明天再練。原本的課程星等、島上果幣和收藏維持各自規則。
+- 排程依照本機規則與自編題庫運作，保存在同一瀏覽器的 `gimmygo.learning.english.v1` 和 `gimmygo.learning.math.v1`。無須錄音。聽題使用裝置支援的朗讀功能，答題後的英文示範使用 Kokoro-82M 在本機預先合成，放在 `classroom/audio/`，依 `english.mjs` 的單元與例題順序編號。
 
 ### 海風郵局的每日來信
 

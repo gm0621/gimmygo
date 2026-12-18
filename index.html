@@ -11,19 +11,21 @@
 <link rel="icon" href="brand/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="world/island.css?v=17">
 <link rel="stylesheet" href="world/post.css?v=17">
+<link rel="stylesheet" href="classroom/entry.css?v=18">
 <script defer src="world/state.js?v=17"></script>
 <script defer src="world/art.js?v=17"></script>
 <script defer src="world/letters.js?v=17"></script>
 <script defer src="world/post.js?v=17"></script>
 <script defer src="world/office.js?v=17.1"></script>
 <script defer src="brand/hello.js?v=10"></script>
-<script defer src="world/world.js?v=17"></script>
+<script defer src="world/world.js?v=18"></script>
 </head>
 <body>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs><radialGradient id="orange" cx=".39" cy=".27" r=".73"><stop stop-color="#ffdc5f"/><stop offset=".63" stop-color="#ffaf22"/><stop offset="1" stop-color="#f67b0e"/></radialGradient></defs></svg>
 <header class="mast">
   <h1><img src="brand/wordmark.svg" alt="GimmyGo"><b lang="en">World</b><span>吉米果冒險島</span></h1>
   <nav aria-label="島上工具">
+    <a class="schoolJump" href="#school">吉米果小教室 ↓</a>
     <button id="sound" class="circle" aria-label="音效" aria-pressed="true" data-icon="sound"></button>
     <button class="book" data-open="guide" data-icon="book">冒險手冊</button>
   </nav>
@@ -41,11 +43,11 @@
       <button class="stars float" data-open="guide" data-icon="star" aria-label="找星星任務"><span id="stars">0 / 3</span></button>
       <button class="float money" data-counter data-open="shop" aria-label="果幣商店"></button>
     </div>
-    <a class="door enDoor" href="english/?v=15">
+    <a class="door enDoor" href="english/?v=18">
       <span class="sign"><span data-icon="glass"></span>英文偵探社<i data-icon="next"></i></span>
       <span class="score" id="enScore">0 / 24 堂</span>
     </a>
-    <a class="door mathDoor" href="math/?v=15">
+    <a class="door mathDoor" href="math/?v=18">
       <span class="sign"><span data-icon="math"></span>數學探險隊<i data-icon="next"></i></span>
       <span class="score" id="mathScore">0 / 24 堂</span>
     </a>
@@ -61,6 +63,11 @@
       <button data-open="closet" data-icon="shirt">角色養成</button>
       <button data-open="house" data-icon="home">布置小屋</button>
     </div>
+  </section>
+  <section id="school" class="schoolLinks" aria-labelledby="schoolTitle">
+    <div><img src="brand/guide.webp" alt=""><span><b id="schoolTitle">吉米果小教室</b><small>今天換你教我，好嗎？</small></span></div>
+    <div><strong>智慧複習</strong><a href="classroom/?v=18&subject=english&mode=review">英文 ›</a><a href="classroom/?v=18&subject=math&mode=review">數學 ›</a></div>
+    <div><strong>換你當老師</strong><a href="classroom/?v=18&subject=english&mode=teach">英文 ›</a><a href="classroom/?v=18&subject=math&mode=teach">數學 ›</a></div>
   </section>
   <button class="questCard" id="story" data-open="guide"><span id="gift"></span><span><b id="headline"></b><span id="message"></span></span><i data-icon="next"></i></button>
   <div class="below">

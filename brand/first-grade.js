@@ -31,7 +31,7 @@ const FirstGrade=(()=>{
     return [first,...extra].map(c=>[c.title||c.name,c.topic]);
   }
   function url(subject,p,n=1){
-    return (subject==='math'?'#summer-':'../english/grade.html?v=15#')+n+(p===1?'':'-'+p);
+    return (subject==='math'?'#summer-':'../english/grade.html?v=18#')+n+(p===1?'':'-'+p);
   }
   function art(n,p){
     if(p===1)return 'firstPic1 grid'+n;
@@ -82,6 +82,12 @@ const FirstGrade=(()=>{
       '<a class="'+(complete[i]?'earned':'')+'" href="'+url(subject,next(all[i])||4,i+1)+'"><span>'+grades[i]+' · '+count(all[i])+'/4</span><b>'+(complete[i]?'★ ':'')+prize+'</b></a>').join('')+
       '</div>'+(total===6?'<p class="lastPage">24 堂全破 · '+extra+'</p>':'<p>每讀完一個年級的四堂課，就能點亮一件收藏、長大一階。</p>')+'</section>';
   }
+  function classroom(subject,grade=0){
+    const base='../classroom/?v=18&subject='+subject+(grade?'&grade='+grade:'')+'&mode=';
+    return '<div class="schoolLinks"><div><img src="../brand/guide.webp" alt=""><span><b>吉米果小教室</b><small>今天換你教我，好嗎？</small></span></div>'+
+      '<a href="'+base+'review">'+ico('restart')+'智慧複習 ›</a>'+
+      '<a href="'+base+'teach">'+ico('cap')+'換你當老師 ›</a></div>';
+  }
   function library(subject,all,n,part=0){
     const total=all.reduce((t,rows)=>t+count(rows),0);
     return '<div class="yearLibrary" data-subject="'+subject+'"><div class="libKicker"><b>自由選課</b><span>已完成 '+total+' / 24 堂</span></div><div class="yearTabs">'+grades.map((label,i)=>
@@ -100,6 +106,8 @@ const FirstGrade=(()=>{
       const rows=subject==='math'?summerFirstRows(readSummer(getLocal('summers')),n):firstRows(n);
       box.querySelectorAll('[data-school-year]').forEach(b=>b.setAttribute('aria-pressed',b===tab));
       box.querySelector('.openBook').innerHTML=shelf(subject,rows,0,n);
+      const bar=box.previousElementSibling;
+      if(bar?.classList.contains('schoolLinks'))bar.outerHTML=classroom(subject,n);
       return;
     }
     const gift=event.target.closest('.firstGift');
@@ -121,5 +129,5 @@ const FirstGrade=(()=>{
       setTimeout(()=>ctx.close().catch(()=>{}),1500);
     }catch{/* The extra scene works without audio. */}
   });
-  return {grades,contents,library,journey,resume,books,url,image,next,count,shelf,report};
+  return {grades,contents,library,journey,resume,books,url,image,next,count,shelf,report,classroom};
 })();

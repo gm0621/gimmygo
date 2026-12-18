@@ -60,7 +60,8 @@ const SummerGame=(()=>{
     const pending=summerReview(s).length;
     show('<section class="summerCover"><div class="summerCopy"><b class="seaOverline">GimmyGo Math　／　小一到小六</b>'+
       '<h1>我和小澄的<span>六個夏天</span></h1><p>'+blurb+'</p><div class="seaActions">'+lead(go,ico('play')+label,'gold')+
-      lead('growth',companion()+'<span>成長冊<small>Lv. '+(count+1)+' · '+states[count]+'</small></span>','petLink')+'</div></div>'+picture(next)+'</section>'+FirstGrade.library('math',all,selectedGrade)+
+      lead('growth',companion()+'<span>成長冊<small>Lv. '+(count+1)+' · '+states[count]+'</small></span>','petLink')+'</div></div>'+picture(next)+'</section>'+
+      FirstGrade.classroom('math',explicit?selected:0)+FirstGrade.library('math',all,selectedGrade)+
       '<div class="deckHeader"><div><h2>六年音符地圖</h2><p>每年第一堂選一條路，過四關，找回一個音符。</p></div><b class="seaPill">♪ '+count+' / 6</b></div>'+
       '<div class="summerCards">'+summerChapters.map((c,i)=>{
         const clear=summerDone(s,i),num=Number(s.steps[2*i]===4)+Number(s.steps[2*i+1]===4);
@@ -162,6 +163,7 @@ const SummerGame=(()=>{
       '<div id="seaRead"><p>'+r[3]+back+'</p><p>'+c.close+'</p></div></div></div>'+
       '<div class="friend">'+companion()+'<div><b>Lv. '+(count+1)+' · '+states[count]+'</b><p>'+(g>=6?c.grade+' · '+FirstGrade.count(summerFirstRows(s,n))+' / 4 堂':'獲得'+c.gift+'　·　音符 '+count+' / 6')+'</p></div>'+(count?button('song','♫ 聽鯨歌'):'')+'</div>'+
       '<div class="seaActions">'+button('replay-'+k,'重玩這條路')+lead(year(g),'換條路線')+
+      '<a class="sub" href="../classroom/?v=18&subject=math&mode=teach&lesson='+n+p+'">換你當老師</a>'+
       (next<0?lead('encore','聽完整的歌 ›','gold'):lead(year(next),onward+' ›','primary'))+'</div></section>'+shelf(g),c.title+' · 完成','summerStoryPage');
   }
   function encore(){
@@ -191,7 +193,7 @@ const SummerGame=(()=>{
   document.addEventListener('submit',e=>{if(e.target.id==='seaAnswer'){e.preventDefault();check()}});
   document.addEventListener('click',e=>{
     const link=e.target.closest('.summerGame a');
-    if(link&&link.hash===location.hash){e.preventDefault();dispatch(location.hash.slice(1));return}
+    if(link?.hash && link.hash===location.hash){e.preventDefault();dispatch(location.hash.slice(1));return}
     const b=e.target.closest('.summerGame button');
     if(!b||b.disabled)return;
     if(b.dataset.tool!==undefined&&current&&!current.correct){
