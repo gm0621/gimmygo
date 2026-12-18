@@ -8,6 +8,9 @@ const fairArt=(()=>{
   const paw='<g fill="#bf734e"><ellipse cx="50" cy="65" rx="27" ry="19"/><ellipse cx="16" cy="41" rx="9" ry="13"/><ellipse cx="37" cy="27" rx="9" ry="13"/><ellipse cx="63" cy="27" rx="9" ry="13"/><ellipse cx="84" cy="41" rx="9" ry="13"/></g>';
   const prints=count=>Array.from({length:count},(_,i)=>'<g transform="translate('+(50+(i-count/2)*90/count)+' '+(50-45/count)+') scale('+.9/count+')">'+paw+'</g>').join('');
   const items={
+    apple:'<path d="M49 28C7 2 3 89 41 87q9-4 18 0 38-2 33-49-8-25-43-10" fill="#ff7063"/><path d="M50 30 44 9m6 13Q55 3 77 8 74 24 50 22" fill="#7ed48e"/>'+face,
+    banana:'<path d="M70 9h10Q101 82 24 84l-15-8Q63 65 70 9Z" fill="#ffe55b"/><path d="M16 78Q74 76 77 20" stroke="#df9832"/>',
+    water:'<path d="M50 6Q-13 86 50 90 113 86 50 6Z" fill="#65d6ff"/>'+face,
     paw,paw1:prints(1),paw2:prints(2),paw3:prints(3),
     bag:'<rect x="38" y="8" width="24" height="22" rx="9" fill="#dc9340"/><path d="M18 79V45q0-26 32-26t32 26v34q0 10-10 10H28q-10 0-10-10Z" fill="#ffd14e"/><rect x="27" y="59" width="46" height="24" rx="7" fill="#ffa53b"/><path d="M28 66h44M36 66v6"/><g transform="translate(0 -10)">'+face+'</g>',
     book:'<path d="M18 20q0-7 9-7h52v72H27q-9 0-9-8Z" fill="#5fbffa"/><path d="M80 71H26q-15 7 0 14h54Z" fill="white"/><path d="M29 15v55" stroke="#2176b9"/><g transform="translate(4 -10)">'+face+'</g>',

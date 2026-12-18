@@ -11,6 +11,7 @@ const seaLab=(()=>{
     return '<div class="seaCounter">'+control('minus-'+i,'減少'+label,'−',disabled(!v))+'<b>'+v+'</b>'+control('plus-'+i,'增加'+label,'+',disabled(full))+'</div>';
   }
   function initial(q){
+    if(q.kind==='model')return q.start||0;
     switch(q.kind){
       case 'teams':return Array(6).fill(false);
       case 'lamps':case 'matchShell':case 'school':
@@ -21,6 +22,7 @@ const seaLab=(()=>{
     }
   }
   function draw(q,v,r){
+    if(q.kind==='model')return Instruments.draw(q,v);
     const sum=Array.isArray(v)?v.reduce((a,b)=>a+Number(b),0):0;
     const total=q.kind==='time'?12:q.total;
     switch(q.kind){
@@ -50,11 +52,12 @@ const seaLab=(()=>{
         return visual+'<div class="seaPair">'+names.map((label,i)=>'<div><b>'+(i?'♪ ':'● ')+label+'</b>'+counter(i,v[i],label,time?sum===12:v[i]===28)+'</div>').join('')+'</div>'+(!time?control('round','增加一組燈','加一組 · '+q.pair[0]+' 金 ＋ '+q.pair[1]+' 藍',disabled(v.some((value,i)=>value+q.pair[i]>28))):'')+'<p class="seaSum" aria-live="polite">'+(time?'共 '+sum+' 格　·　還有 '+(12-sum)+' 格':'共 '+sum+' 盞'+(v[0]&&v[1]?'　·　金燈：藍燈 ＝ '+v.join('：'):''))+'</p>';
       }
       case 'pick':return '<div class="seaChoices">'+q.opts.map((label,i)=>'<button type="button" data-tool="pick-'+i+'" aria-pressed="'+(v===i)+'"><b>'+('ABC'[i])+'</b>'+label+'</button>').join('')+'</div>';
-      case 'number':return '<label class="seaNumber"><input type="text" autocomplete="off" inputmode="numeric" maxlength="10" id="seaNum" placeholder="？" aria-label="填入答案，單位'+q.unit+'"><b>'+q.unit+'</b></label>';
+      case 'number':return '<label class="seaNumber"><input type="text" autocomplete="off" inputmode="decimal" maxlength="10" id="seaNum" placeholder="？" aria-label="填入答案，單位'+q.unit+'"><b>'+q.unit+'</b></label>';
     }
   }
   function change(q,v,key){
     const [op,index]=key.split('-'),i=Number(index);
+    if(op==='shift')return Instruments.change(q,v,index);
     if(op==='pick')return i;
     if(op==='cell')return [i%7+1,Math.floor(i/7)+1];
     const out=v.slice();

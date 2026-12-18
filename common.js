@@ -56,9 +56,9 @@ const doneCount=()=>stationNames.filter((name,i)=>savedCampus[i]?.done).length;
 const night=isMath||document.body.classList.contains('quest');
 const logoFile=night?'wordmark-night':'wordmark';
 const backToHall=!isMath&&!englishHall;
-const backLink=backToHall?'../english/?v=14':'../?v=14';
+const backLink=backToHall?'../english/?v=15':'../?v=15';
 const subjectName=isMath?'Math':'English';
-const brandLink='<a class="brand" href="../?v=14" aria-label="GimmyGo 吉米果首頁"><img src="../brand/'+logoFile+'.svg" alt="GimmyGo"><span>'+subjectName+'</span></a>';
+const brandLink='<a class="brand" href="../?v=15" aria-label="GimmyGo 吉米果首頁"><img src="../brand/'+logoFile+'.svg" alt="GimmyGo"><span>'+subjectName+'</span></a>';
 $('nav').innerHTML=brandLink+'<nav><a class="navlink" href="'+backLink+'">'+ico(backToHall?'book':'home')+(backToHall?'英文館':'首頁')+'</a>'+
   '<button class="navlink" id="report" aria-label="學習紀錄">'+ico('chart')+'學習紀錄</button></nav>';
 document.querySelectorAll('[data-ico]').forEach(el=>el.outerHTML=ico(el.dataset.ico));
@@ -74,7 +74,7 @@ function mathReport(){
     return n?(lit(math,i)?'★ ':'')+n+' / 8 題'+(review?' · 複習 '+review+' 題':''):'尚未開始';
   };
   return (typeof summerReport==='function'?summerReport():'')+'<div class="summary">星鯨回航計畫 · 已點亮 '+totals(math).lamps+' / 6 座</div>'+
-    islands.map(({name},i)=>'<a class="reportLine" href="'+root+'math/?v=14#tower-'+(i+1)+'"><b>'+name+'</b><span>'+mathStatus(i)+'</span></a>').join('');
+    islands.map(({name},i)=>'<a class="reportLine" href="'+root+'math/?v=15#tower-'+(i+1)+'"><b>'+name+'</b><span>'+mathStatus(i)+'</span></a>').join('');
 }
 function englishReport(){
   const market=getLocal('fruit');

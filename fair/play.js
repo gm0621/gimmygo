@@ -50,15 +50,15 @@ function paint(html,mode){
   stop();
   document.title=stamp.grade+'英文・'+stamp.name+'｜GimmyGo English';
   stage.className='tone'+n;
-  stage.innerHTML='<div class="lessonHead"><div class="badge">'+fairArt(stamp.art)+'</div><div><p>'+stamp.grade+(n===1?' 第 '+part+' 堂':'')+'　·　'+year.role+'</p><h1>'+stamp.name+'</h1></div>'+
+  stage.innerHTML='<div class="lessonHead"><div class="badge">'+fairArt(stamp.art)+'</div><div><p>'+stamp.grade+' 第 '+part+' 堂'+'　·　'+year.role+'</p><h1>'+stamp.name+'</h1></div>'+
     btn('picker','自由選關','changeGrade')+'</div>'+
     '<div class="paper '+mode+'">'+html+'<p class="audioNote" id="audioNote" role="status"></p></div>';
   stage.focus({preventScroll:true});window.scrollTo(0,0);
 }
 function wordPicture(i,art){
   if(art)return fairArt(art);
-  if(n===3&&i<2)return '<span class="miniCakes">'+fairArt('cake').repeat(i+1)+'</span>';
-  if(n===4){
+  if(n===3&&part===1&&i<2)return '<span class="miniCakes">'+fairArt('cake').repeat(i+1)+'</span>';
+  if(n===4&&part===1){
     const [x,y]=[[49,21],[49,71],[85,71]][i];
     return '<svg class="fairArt" aria-hidden="true" viewBox="0 0 100 100"><g stroke="#233c5c" stroke-width="3.5" stroke-linejoin="round"><path d="M22 42h7v44h-7zm40 0h7v44h-7z" fill="#f9c384"/><rect x="14" y="34" width="63" height="12" rx="4" fill="#ffad60"/><circle cx="'+x+'" cy="'+y+'" r="12" fill="#ff6d79"/><path d="M'+(x-6)+' '+(y-2)+'q1-4 5-4" stroke="#fff" stroke-linecap="round" fill="none"/></g></svg>';
   }
@@ -159,31 +159,29 @@ function finish(){
   const retry=lesson.tasks.map((q,i)=>progress.review&(1<<i)?btn('review-'+i,'再練第 '+(i+1)+' 關'):'').join('');
   const all=fairStamps.map((_,i)=>i+1===n&&part===1?progress:gradeProgress(i+1));
   const count=all.filter(s=>s.earned).length;
-  const rows=firstRows();
-  if(n===1)rows[part-1]=progress;
-  const upcoming=n===1&&part<4?part+1:0;
+  const rows=firstRows(n);
+  rows[part-1]=progress;
   const firstGap=all.findIndex(s=>!s.earned)+1;
-  const next=n<6&&!all[n].earned?n+1:firstGap;
-  const onward=upcoming?link(gradeURL(1,upcoming),'第 '+upcoming+' 堂 · '+FirstGrade.books.english[upcoming-1][0]+' ›','next'):
-    n===1&&part===4?link(gradeURL(2),'升上小二 ›','next'):count===6?link('./?v=14#album','讀畢業信 ›','next'):
-    link(gradeURL(next),(next===n+1?'升上':'前往')+fairStamps[next-1].grade+' ›','next');
-  paint('<div class="trophy"><div>'+fairArt(stamp.art)+'</div><section><b>'+(n===1?'小一 · '+FirstGrade.count(rows)+' / 4 堂':count===6?'六枚印章，全部集滿！':'已集章 '+count+' / 6')+'</b><h2>'+stamp.name+'，完成！</h2><p>'+lesson.outro+'</p></section></div>'+ending()+
+  const onward=part<4?link(gradeURL(n,part+1),'第 '+(part+1)+' 堂 · '+FirstGrade.contents('english',n)[part][0]+' ›','next'):
+    n<6?link(gradeURL(n+1),'升上'+fairStamps[n].grade+' ›','next'):count===6?link('./?v=15#album','讀畢業信 ›','next'):
+    link(gradeURL(firstGap),'收集'+fairStamps[firstGap-1].grade+'印章 ›','next');
+  paint('<div class="trophy"><div>'+fairArt(stamp.art)+'</div><section><b>'+(stamp.grade+' · '+FirstGrade.count(rows)+' / 4 堂')+'</b><h2>'+stamp.name+'，完成！</h2><p>'+lesson.outro+'</p></section></div>'+ending()+
     '<div class="proceed">'+btn('restart',ico('restart')+'再玩一次')+onward+'</div>'+
     '<section class="say"><h3>換你開口說</h3><p lang="en">'+lesson.line+'</p><span>'+lesson.meaning+'</span>'+
     '<div>'+btn('sample',ico('speaker')+'聽示範')+btn('speak',ico('mic')+'AI 跟讀練習','next')+'</div><small>自由練習，不用錄音也能過關。</small></section>'+
     (retry?'<div class="retry"><p>再自己答對一次，就能從複習清單移除。</p>'+retry+'</div>':'')+
-    (n===1?FirstGrade.shelf('english',rows,part):'')+
-    (n===6?link('../campus/?v=14','挑戰國一先修 ›','bare bonus'):'') ,'won');
+    FirstGrade.shelf('english',rows,part,n)+
+    (n===6&&part===4?link('../campus/?v=15','挑戰國一先修 ›','bare bonus'):'') ,'won');
 }
 function route(){
   window.GimmySpeech?.close();
   const match=/^#([1-6])(?:-([2-4]))?$/.exec(location.hash);
-  if(!match||match[2]&&match[1]!=='1'){location.replace('./?v=14#fairTitle');return}
+  if(!match){location.replace('./?v=15#fairTitle');return}
   n=Number(match[1]);part=Number(match[2]||1);
   progress=gradeProgress(n,part);
   if(part>1){
-    lesson=firstEnglish[part-2];
-    stamp={grade:'小一',name:FirstGrade.books.english[part-1][0],art:lesson.art};
+    lesson=englishChapter(n,part);
+    stamp={grade:fairStamps[n-1].grade,name:FirstGrade.contents('english',n)[part-1][0],art:lesson.art};
     year={...lesson,title:stamp.name};
   }else{
     stamp=fairStamps[n-1];lesson=lessons[n-1];year=chapters[n-1];

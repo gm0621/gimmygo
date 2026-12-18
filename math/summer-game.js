@@ -1,15 +1,15 @@
 'use strict';
 const SummerGame=(()=>{
   let s=readSummer(getLocal('summers')),current=null,voice=null;
-  const list=summerChapters.concat(firstTides);
-  const part=g=>g===0?1:g>=6?g-4:0;
-  const year=g=>part(g)?FirstGrade.url('math',part(g)).slice(1):'summer-'+(g+1);
-  const tasks=(g,r)=>g<6?summerTasks(g,r):tideTasks(g,r);
-  const shelf=g=>FirstGrade.shelf('math',summerFirstRows(s),part(g));
+  const list=summerChapters.concat(firstTides,laterTides);
+  const part=summerPart,grade=summerGrade;
+  const year=g=>FirstGrade.url('math',part(g),grade(g)).slice(1);
+  const tasks=(g,r)=>g<6?summerTasks(g,r):g<9?tideTasks(g,r):laterTasks(g,r);
+  const shelf=g=>FirstGrade.shelf('math',summerFirstRows(s,grade(g)),part(g),grade(g));
   const path=k=>'route-'+(k+1);
   const lead=(to,text,css='sub')=>'<a href="#'+to+'" class="'+css+'">'+text+'</a>';
   const button=(action,text,css='sub',disabled=false)=>'<button type="button" data-sea="'+action+'" class="'+css+'" '+(disabled?'disabled':'')+'>'+text+'</button>';
-  const picture=g=>g>=6?FirstGrade.image('math',part(g),list[g].alt):'<div role="img" aria-label="'+list[g].alt+'" class="summerPic summerPic'+g+'"></div>';
+  const picture=g=>g>=6?FirstGrade.image('math',part(g),list[g].alt,grade(g)):'<div role="img" aria-label="'+list[g].alt+'" class="summerPic summerPic'+g+'"></div>';
   const states=['掌心幼鯨','浪花寶寶','追光小鯨','貝島歌手','乘風星鯨','月潮信使','星海巨鯨'];
   const companion=()=>whale({paint:0,worn:s.worn});
   const speak=()=>('speechSynthesis' in window&&'SpeechSynthesisUtterance' in window)?button('read',ico('speaker')+'朗讀','sub seaRead'):'';
@@ -47,18 +47,21 @@ const SummerGame=(()=>{
     page('<div class="summerGame '+cls+'">'+html+'</div>',title);
   }
   function roll(){
-    const count=summerCount(s),annual=summerNext(s),up=FirstGrade.next(summerFirstRows(s));
-    const resume=up>1&&(annual===0||annual===1&&!s.steps[2]&&!s.steps[3]);
-    const g=resume?up+4:annual,next=g<0?5:g;
+    const count=summerCount(s),all=mathYears(s);
+    const selected=Number(new URLSearchParams(location.search).get('grade'));
+    const explicit=Number.isInteger(selected)&&selected>0&&selected<7;
+    const [n,p]=explicit?[selected,FirstGrade.next(all[selected-1])||1]:FirstGrade.resume(all,grade(s.last>>1));
+    const g=p?summerSlot(n,p):-1,next=p?g:23;
+    const selectedGrade=n;
     const go=g<0?'encore':year(g);
-    const label=g<0?'聽完整的歌':g>=6?'小一第 '+part(g)+' 堂 ›':s.steps[g*2]||s.steps[g*2+1]?'繼續'+list[g].grade:g===0?'從小一出發':'前往'+list[g].grade;
+    const label=g<0?'聽完整的歌':g===0&&!all[0][0].started?'從小一出發':(all[n-1][p-1].started?'繼續':'前往')+list[g].grade+'第 '+p+' 堂';
     const blurb=g<0?'六個音符終於連在一起了。小澄唱完最後一句，星門緩緩打開。':
       g===0?'小一那年，你在潮池裡撿到一隻手掌大的星鯨。六個夏天後，牠要載你飛向星空。':list[g].opening;
     const pending=summerReview(s).length;
     show('<section class="summerCover"><div class="summerCopy"><b class="seaOverline">GimmyGo Math　／　小一到小六</b>'+
       '<h1>我和小澄的<span>六個夏天</span></h1><p>'+blurb+'</p><div class="seaActions">'+lead(go,ico('play')+label,'gold')+
-      lead('growth',companion()+'<span>成長冊<small>Lv. '+(count+1)+' · '+states[count]+'</small></span>','petLink')+'</div></div>'+picture(next)+'</section>'+shelf(-1)+
-      '<div class="deckHeader"><div><h2>自由選關</h2><p>每年第一堂選一條路，過四關，找回一個音符。</p></div><b class="seaPill">♪ '+count+' / 6</b></div>'+
+      lead('growth',companion()+'<span>成長冊<small>Lv. '+(count+1)+' · '+states[count]+'</small></span>','petLink')+'</div></div>'+picture(next)+'</section>'+FirstGrade.library('math',all,selectedGrade)+
+      '<div class="deckHeader"><div><h2>六年音符地圖</h2><p>每年第一堂選一條路，過四關，找回一個音符。</p></div><b class="seaPill">♪ '+count+' / 6</b></div>'+
       '<div class="summerCards">'+summerChapters.map((c,i)=>{
         const clear=summerDone(s,i),num=Number(s.steps[2*i]===4)+Number(s.steps[2*i+1]===4);
         return lead(year(i),picture(i)+'<span>'+c.grade+'</span><h3>'+c.title+'</h3><p>'+c.topic+'</p><b>'+
@@ -70,15 +73,24 @@ const SummerGame=(()=>{
   }
   function schedule(g){
     const c=list[g];
-    const from=g===6?0:g===1&&summerDone(s,8)?8:g-1;
-    const echo=g===6&&summerDone(s,0)?'你手中的'+list[0].routes[s.choices[0]][2]+'又亮了起來。':
-      g&&summerDone(s,from)?list[from].routes[s.choices[from]][4]:'';
+    const n=grade(g),p=part(g);
+    let from=p===1?(n===1?-1:summerSlot(n-1,4)):summerSlot(n,p-1);
+    if(from>=0&&p===1&&!summerDone(s,from))from=n-2;
+    const memory=from>=0&&summerDone(s,from)?list[from].routes[s.choices[from]]:null;
+    const echo=!memory?'':p===2?[
+      '你手中的'+memory[2]+'又亮了起來。',
+      memory[2]+'閃了兩次，貝殼島傳回來的光卻很微弱。',
+      '你把'+memory[2]+'收在耳邊。遠方的歌聲暫時停了，海獺端出點心。',
+      memory[2]+'迎風鼓起，新船該往哪裡開呢？',
+      memory[2]+'留住了第五個音。怎麼才能把它放進懷錶裡？',
+      memory[2]+'在星門後轉得飛快。前面還有一段試飛航道。'
+    ][n-1]:memory[4];
     const status=i=>s.steps[2*g+i]===4?'回顧結局':s.steps[2*g+i]?'繼續第 '+(s.steps[2*g+i]+1)+' 關':'出發';
-    show(head(c.grade+(part(g)?'第 '+part(g)+' 堂':'')+' · '+c.topic)+'<section class="panel summerStory"><div class="summerSpread">'+picture(g)+
-      '<div class="seaText"><div class="seaTopline"><b>第 '+(g>=6?1:g+1)+' 年 · '+c.role+'</b>'+speak()+'</div><h1>'+c.title+'</h1>'+
+    show(head(c.grade+'第 '+part(g)+' 堂'+' · '+c.topic)+'<section class="panel summerStory"><div class="summerSpread">'+picture(g)+
+      '<div class="seaText"><div class="seaTopline"><b>第 '+grade(g)+' 年 · '+c.role+'</b>'+speak()+'</div><h1>'+c.title+'</h1>'+
       '<div id="seaRead">'+(echo?'<p class="lastTime">'+echo+'</p>':'')+'<p>'+c.opening+'</p><p>'+c.clue+'</p></div></div></div>'+
       '<div class="routePick">'+c.routes.map(([name,desc],i)=>lead(path(g*2+i),'<div class="routeTag"><b>路線 '+('AB'[i])+'</b><span>'+status(i)+' ›</span></div><h2>'+name+'</h2><p>'+desc+'</p>','routeCard')).join('')+
-      '</div><div class="seaTopline"><span>也可以直接練習，不改變故事進度。</span>'+button('picker-'+g,'挑一題練習 ›')+'</div></section>'+(part(g)?shelf(g):''),c.title,'summerStoryPage');
+      '</div><div class="seaTopline"><span>也可以直接練習，不改變故事進度。</span>'+button('picker-'+g,'挑一題練習 ›')+'</div></section>'+shelf(g),c.title,'summerStoryPage');
   }
   function practice(g){
     const c=list[g];
@@ -95,9 +107,9 @@ const SummerGame=(()=>{
       '<div class="seaNotes">'+progressRow()+'</div><div class="seaActions">'+button('song','♫ 聽小澄唱歌','primary',!count)+(count===6?lead('encore','看畢業結局 ›','gold'):'')+'</div></div></div>'+
       '<h2 class="seaSubtitle">我的裝備</h2><p>點一下穿上，再點一下收好。同一位置可以換裝。</p>'+
       '<div class="kit">'+summerChapters.map((c,i)=>button('kit-'+i,c.grade+' · '+c.gift+'<small>'+(s.worn.includes(i)?'穿戴中':summerDone(s,i)?'穿上':'尚未取得')+'</small>',s.worn.includes(i)?'wearing':'',!summerDone(s,i))).join('')+'</div>'+
-      shelf(-1)+'<h2 class="seaSubtitle">六年航海日記</h2><div class="summerDiary">'+summerChapters.map((c,g)=>lead(year(g),picture(g)+'<div><b>'+c.grade+' · '+c.role+'</b><p>'+c.routes.map((route,r)=>s.steps[2*g+r]===4?route[2]:'').filter(Boolean).join('、').replace(/^$/,'還沒取得紀念物')+'</p></div>','diaryRow')).join('')+'</div>'+
+      FirstGrade.journey('math',mathYears(s))+FirstGrade.library('math',mathYears(s),grade(s.last>>1))+'<h2 class="seaSubtitle">六年航海日記</h2><div class="summerDiary">'+summerChapters.map((c,g)=>lead(year(g),picture(g)+'<div><b>'+c.grade+' · '+c.role+'</b><p>'+c.routes.map((route,r)=>s.steps[2*g+r]===4?route[2]:'').filter(Boolean).join('、').replace(/^$/,'還沒取得紀念物')+'</p></div>','diaryRow')).join('')+'</div>'+
       '<h2 class="seaSubtitle">再試一次 · '+pending.length+' 題</h2><p>'+(pending.length?'答錯或看過提示的題目，在這裡自己答對一次就會移除。':'目前沒有需要複習的題目。')+'</p>'+
-      '<div class="seaMenu">'+pending.map(([k,j])=>button('review-'+k+'-'+j,list[k>>1].grade+(k>=12?'第 '+part(k>>1)+' 堂':'')+' · '+list[k>>1].routes[k%2][0]+' · 第 '+(j+1)+' 關 ›','seaRow')).join('')+'</div></section>',
+      '<div class="seaMenu">'+pending.map(([k,j])=>button('review-'+k+'-'+j,list[k>>1].grade+'第 '+part(k>>1)+' 堂'+' · '+list[k>>1].routes[k%2][0]+' · 第 '+(j+1)+' 關 ›','seaRow')).join('')+'</div></section>',
       '小澄的成長冊','summerSmall');
   }
   function trial(k,i,mode='story'){
@@ -105,7 +117,7 @@ const SummerGame=(()=>{
     const g=k>>1,r=k%2,c=list[g],q=tasks(g,r)[i];
     current={k,i,mode,q,v:seaLab.initial(q),correct:false,helped:mode==='story'&&!!(s.helped[k]&(1<<i))};
     const tag=mode==='try'?'單關練習':mode==='review'?'再試一次':mode==='replay'?'重玩故事':'第 '+(i+1)+' 關';
-    const title=c.grade+(part(g)?'第 '+part(g)+' 堂':'')+' · '+c.routes[r][0];
+    const title=c.grade+'第 '+part(g)+' 堂'+' · '+c.routes[r][0];
     show(head(title,year(g),'回故事')+'<section class="panel seaTask"><div class="seaTopline"><b>'+tag+'</b><div class="seaDots">'+[0,1,2,3].map(v=>'<i class="'+(v===i?'now':v<i?'ok':'')+'"></i>').join('')+'</div>'+button('picker-'+g,'選關')+'</div>'+
       '<div class="seaAsk"><img src="../brand/guide.webp" alt="吉米果"><h1 id="seaRead">'+q.ask+'</h1>'+speak()+'</div>'+
       '<form id="seaAnswer"><div id="seaTools">'+seaLab.draw(q,current.v,r)+'</div><div class="seaActions handIn">'+
@@ -143,20 +155,21 @@ const SummerGame=(()=>{
     current=null;
     const g=k>>1,c=list[g],r=c.routes[k%2],count=summerCount(s);
     const back=g===5&&summerDone(s,0)?(s.choices[0]===0?'你打開第一年留下的金砂瓶。每一粒砂，都飛回了夜空。':'你舉起第一年留下的月光石。小澄輕輕親了親你的手，就像初見那天。'):'';
-    const next=g===0?6:g===8?1:g>=6?g+1:g<5&&!summerDone(s,g+1)?g+1:summerNext(s);
-    const onward=next>=6?'第 '+part(next)+' 堂 · '+list[next].title:next<0?'':(next===g+1||g===8?'升上':'前往')+list[next].grade;
+    const n=grade(g),p=part(g);
+    const next=p<4?summerSlot(n,p+1):n<6?summerSlot(n+1,1):summerNext(s);
+    const onward=p<4?'第 '+(p+1)+' 堂 · '+list[next].title:next<0?'':(n<6?'升上':'前往')+list[next].grade;
     show(head(c.grade+' · '+c.role)+'<section class="panel seaResult"><div class="summerSpread">'+picture(g)+'<div class="seaText"><div class="seaTopline"><b>帶回了'+r[2]+'</b>'+speak()+'</div><h1>'+c.title+'，完成！</h1>'+
       '<div id="seaRead"><p>'+r[3]+back+'</p><p>'+c.close+'</p></div></div></div>'+
-      '<div class="friend">'+companion()+'<div><b>Lv. '+(count+1)+' · '+states[count]+'</b><p>'+(g>=6?'小一 · '+FirstGrade.count(summerFirstRows(s))+' / 4 堂':'獲得'+c.gift+'　·　音符 '+count+' / 6')+'</p></div>'+(count?button('song','♫ 聽鯨歌'):'')+'</div>'+
+      '<div class="friend">'+companion()+'<div><b>Lv. '+(count+1)+' · '+states[count]+'</b><p>'+(g>=6?c.grade+' · '+FirstGrade.count(summerFirstRows(s,n))+' / 4 堂':'獲得'+c.gift+'　·　音符 '+count+' / 6')+'</p></div>'+(count?button('song','♫ 聽鯨歌'):'')+'</div>'+
       '<div class="seaActions">'+button('replay-'+k,'重玩這條路')+lead(year(g),'換條路線')+
-      (next<0?lead('encore','聽完整的歌 ›','gold'):lead(year(next),onward+' ›','primary'))+'</div></section>'+(part(g)?shelf(g):''),c.title+' · 完成','summerStoryPage');
+      (next<0?lead('encore','聽完整的歌 ›','gold'):lead(year(next),onward+' ›','primary'))+'</div></section>'+shelf(g),c.title+' · 完成','summerStoryPage');
   }
   function encore(){
     if(summerCount(s)<6)return atlas();
     const both=s.steps.slice(0,12).every(v=>v===4);
     const end=s.end===1?'你吹出第一次相遇的那聲「啾」。海面浮起一串熟悉的水泡。原來，鯨群一直都聽得到你。':'你把地圖攤在小澄背上。海獺、水母和碼頭上的朋友一起點燈，照出一條通往家人的路。';
     show(head('畢業篇')+'<section class="panel graduation">'+picture(5)+
-      '<div class="seaTopline"><b>♪ 6 / 6 個音符</b>'+button('song','♫ 播放六年旋律')+'</div><h1>換我載你，去看星星</h1><p>'+list[5].routes[s.choices[5]][4]+'小澄說：「小一那年，是你用手掌接住了我。現在，換我載你飛了。」</p>'+
+      '<div class="seaTopline"><b>♪ 6 / 6 個音符</b>'+button('song','♫ 播放六年旋律')+'</div><h1>換我載你，去看星星</h1><p>'+(summerDone(s,23)?list[23].routes[s.choices[23]][4]:list[5].routes[s.choices[5]][4])+'小澄說：「小一那年，是你用手掌接住了我。現在，換我載你飛了。」</p>'+
       (s.end?'<div class="seaLetter"><b>'+(s.end===1?'星鯨的回音':'整座港口的光')+'</b><p>'+end+'</p></div>':'<h2 class="seaSubtitle">出發前，你想怎麼跟港口道別？</h2>')+
       (both?'<p class="hiddenSong">隱藏尾聲 · 你們走過全部十二條路。小澄把十二件紀念物串成風鈴，留在初見的潮池。隔年，另一雙小手撿起風鈴，聽見了第一個音。</p>':'')+
       '<div class="seaActions">'+(s.end?button('end-0','換個結局'):button('end-1','吹一聲口哨','primary')+button('end-2','邀大家點燈','primary'))+
@@ -167,9 +180,9 @@ const SummerGame=(()=>{
     if(key===''||key==='years')roll();
     else if(key==='growth')atlas();
     else if(key==='encore')encore();
-    else if(/^summer-1-[2-4]$/.test(key))schedule(+key.slice(-1)+4);
+    else if(/^summer-[1-6]-[2-4]$/.test(key))schedule(summerSlot(+key[7],+key[9]));
     else if(/^summer-[1-6]$/.test(key))schedule(+key.slice(7)-1);
-    else if(/^route-([1-9]|1[0-8])$/.test(key)){
+    else if(/^route-([1-9]|[1-3][0-9]|4[0-8])$/.test(key)){
       const k=+key.slice(6)-1;
       if(s.steps[k]===4)result(k);else trial(k,s.steps[k]);
     }else return false;

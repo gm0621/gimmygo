@@ -48,3 +48,57 @@
  .firstGiftBox[open] svg{animation:chime .6s ease-out}
  @keyframes chime{20%,60%{transform:rotate(18deg)}40%,80%{transform:rotate(-15deg)}}
 }
+.firstThumb.grid2{background-position:100% 0}
+.firstThumb.grid3{background-position:0 50%}
+.firstThumb.grid4{background-position:100% 50%}
+.firstThumb.grid5{background-position:0 100%}
+.firstThumb.grid6{background-position:100% 100%}
+.firstPic.newScene,.firstThumb.newScene,.coverArt .firstPic.newScene{background-image:url(../fair/chapters.webp);background-size:314% 511%}
+.math .newScene:is(.firstThumb,.firstPic){background-image:url(../math/chapters.webp);background-size:322% 524%}
+.newScene.column2:is(.firstThumb,.firstPic){background-position-x:.5%}
+.newScene.column3:is(.firstThumb,.firstPic){background-position-x:48.2%}
+.newScene.column4:is(.firstThumb,.firstPic){background-position-x:96%}
+.math .newScene.column3:is(.firstThumb,.firstPic){background-position-x:46.3%}
+.math .newScene.column4:is(.firstThumb,.firstPic){background-position-x:94.6%}
+.newScene.row2{background-position-y:.3%}
+.newScene.row3{background-position-y:25.1%}
+.newScene.row4{background-position-y:50%}
+.newScene.row5{background-position-y:74.8%}
+.newScene.row6{background-position-y:99.6%}
+.math .newScene.row3{background-position-y:24.9%}
+.math .newScene.row4{background-position-y:48.8%}
+.math .newScene.row5{background-position-y:73.5%}
+.math .newScene.row6{background-position-y:98%}
+.yearLibrary{margin:22px auto 28px;font-weight:800}
+.yearLibrary .firstShelf{margin:10px auto 0}
+.libKicker{display:flex;align-items:center;justify-content:space-between;margin:0 4px 12px;gap:6px;font-size:.96rem}
+.libKicker b{font-size:1.4rem}
+.yearTabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(4px,1vw,12px)}
+.yearTabs button{background:white;border:2px solid #cde8df;border-radius:15px;padding:8px 1px;color:#155141;font-size:1.1rem;font-weight:900;line-height:1.4}
+.yearTabs button small{display:block;font-size:.85rem}
+.yearTabs button[aria-pressed=true]{color:white;background:#04765a;border-color:#04765a;box-shadow:0 3px #05563f}
+.math .yearLibrary{color:white}
+.math .yearTabs button{background:#24446e;color:white;border-color:#395d8d}
+.math .yearTabs button[aria-pressed=true]{background:#ffdb7c;color:#183454;border-color:#ffdb7c;box-shadow:0 3px #be843d}
+.growth .yearLibrary .libKicker{color:#183859}
+.yearTabs button:hover{border-color:#ffa631}
+.firstBook strong,.firstBook small{overflow-wrap:anywhere}
+#picker .yearLibrary,#album .yearLibrary{font-size:.94rem;margin-top:10px}
+#picker .firstShelf,#album .firstShelf{padding:10px}
+@media(max-width:570px){
+  .yearTabs button{font-size:.97rem;border-radius:11px}
+  .yearTabs button small{font-size:.77rem}
+  .libKicker b{font-size:1.18rem}
+  .firstShelf .firstTitle h2{font-size:1.02rem}
+}
+.yearTrail{margin:22px auto;padding:16px 12px;border:2px solid #cce6f6;background:#f0f9ff;border-radius:17px;text-align:left;color:#193c60}
+.yearTrail h2{font-size:1.15rem;margin:0 0 7px}
+.yearTrail p{font-weight:800;color:#365777;margin:4px 0;font-size:.96rem}
+.yearTrail>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px auto}
+.yearTrail a{color:#486480;background:#fff;padding:11px 6px;border:2px solid #cedeed;border-radius:12px;text-align:center}
+.yearTrail a.earned,.yearTrail .lastPage{background:#fff3d6;color:#764004;border-color:#ffce61}
+.yearTrail a:hover{border-color:#06a89e}
+.yearTrail span{display:block;font-weight:800;font-size:.82rem}
+.yearTrail b{font-size:.94rem}
+.yearTrail .lastPage{padding:10px;border-radius:12px}
+@media(max-width:560px){.yearTrail>div{grid-template-columns:repeat(2,minmax(0,1fr))}}

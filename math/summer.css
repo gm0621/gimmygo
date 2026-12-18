@@ -262,3 +262,11 @@
  .tidalFrame .pinkLine{gap:1px}
  .tidalFrame .matchShell button{min-height:52px}
 }
+.instrument{max-width:465px;background:#e7f6ff;border-radius:21px;padding:12px;margin:6px auto 12px;text-align:center}
+.measureArt{display:block;width:100%;max-height:224px}
+.instrument b{display:block;color:#16486d;font-size:1.1rem;margin:8px auto}
+.instrument>div{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;padding-bottom:4px}
+.instrument button{min-width:48px;min-height:48px;color:#133b64;border-radius:14px;padding:7px 12px;background:white;box-shadow:0 3px #a9cadd;font-size:1.05rem;font-weight:850}
+.instrument button:last-child{background:#ffda74;box-shadow:0 3px #edb557}
+.instrument button:disabled{opacity:.48}
+@media(max-width:420px){.instrument>div{gap:6px}.instrument button{padding-inline:7px;font-size:.93rem}}

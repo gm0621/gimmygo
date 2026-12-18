@@ -6,6 +6,27 @@ const blank = 40;
 // Each word is also a standalone listening exercise. Tips describe one thing
 // to try, without claiming that a particular sound was pronounced incorrectly.
 export const words = {
+  jump: ['JH AH M P','先發出 j 的聲音，最後合起雙唇，輕輕放開。'],
+  water: ['W AO T ER','先收圓嘴唇，第一拍念重一點。'],
+  together: ['T AH G EH DH ER','中間那一拍最重，結尾舌尖輕碰牙齒出聲。'],
+  much: ['M AH CH','先合上嘴唇，結尾短短送出 ch。'],
+  for: ['F AO R','上排牙齒碰下唇送氣，收尾舌尖往後。'],
+  see: ['S IY','先發出細細的 s，再把嘴角拉開。'],
+  on: ['AA N','張開嘴，收尾舌尖輕碰上排牙齒後方。'],
+  sunday: ['S AH N D EY','先念 sun，再念 day，前面重一點。'],
+  hat: ['HH AE T','輕輕呼氣，嘴巴張開，最後收住 t。'],
+  turn: ['T ER N','開頭是短短的 t，舌頭往後再收尾。'],
+  left: ['L EH F T','用舌尖起頭，最後輕輕連上 f 和 t。'],
+  welcome: ['W EH L K AH M','第一拍重一點，最後合起嘴唇。'],
+  our: ['AW ER','從張嘴滑到收圓，再加一點 r 的聲音。'],
+  eleven: ['IH L EH V AH N','分成三拍，第二拍念重一點。'],
+  if: ['IH F','母音短短的，尾音從下唇送氣。'],
+  rains: ['R EY N Z','先念 rain，最後讓喉嚨輕輕震動。'],
+  go: ['G OW','舌頭後方起音，尾音收圓嘴唇。'],
+  umbrella: ['AH M B R EH L AH','念三拍，中間的 brel 最重。'],
+  walk: ['W AO K','嘴唇收圓再張開，最後收住 k。'],
+  will: ['W IH L','起頭雙唇收圓，最後舌尖輕輕碰上方。'],
+  wait: ['W EY T','先收圓嘴唇，接著念長母音，收住 t。'],
   three: ['TH R IY', '舌尖輕碰上下牙齒中間送氣，再把嘴角拉開念 ee。'],
   thank: ['TH AE NG K', '舌尖輕碰牙齒送氣，張開嘴，最後輕輕收住 k。'],
   cats: ['K AE T S', '嘴巴張開念短母音，結尾讓 t 接著 s。'],
@@ -140,6 +161,24 @@ function distance({sound:target,word}, phone) {
 // to the original word of each phone, including omissions and extra speech.
 export function grade(tokens, phones) {
   const entries = tokens.map(t=>words[t.toLowerCase()]);
+  // Connected speech can reduce "for" and pronounce "our" like "are".
+  // Compare whole-word pronunciations, without relaxing the matching threshold.
+  let best=align(tokens,phones,entries);
+  for(const [i,token] of tokens.entries()){
+    const alternate={for:'F ER',our:'AA R'}[token.toLowerCase()];
+    if(!alternate)continue;
+    const variant=entries.slice();
+    variant[i]=[alternate,entries[i][1]];
+    const candidate=align(tokens,phones,variant);
+    if((candidate.score||0)>(best.score||0)){
+      best=candidate;
+      entries[i]=variant[i];
+    }
+  }
+  return best;
+}
+
+function align(tokens,phones,entries){
   const expected = entries.flatMap(([sounds], index) =>
     sounds.split(' ').map(sound => ({sound, index, word:tokens[index].toLowerCase()})));
   const m = expected.length, n = phones.length;
