@@ -9,10 +9,11 @@ const file=path=>new URL('../'+path,import.meta.url);
 const phones=line=>line.split(' ').map(sound=>({sound}));
 const fruits=['I like apples.','I like bananas.','I like oranges.'];
 const course=readFileSync(file('campus/course.js'),'utf8');
-const lines=runInNewContext(course+';audioLines.map(a=>a[1])').concat(fruits);
+const cases=runInNewContext(readFileSync(file('campus/cases.js'),'utf8')+';mysteries');
+const lines=runInNewContext(course+';audioLines.map(a=>a[1])').concat(fruits,cases.map(c=>c.talk[2]));
 
-test('all nine prompts have word audio, tips, and a complete phoneme reference',()=>{
-  assert.equal(lines.length,9);
+test('all fifteen prompts have word audio, tips, and a complete phoneme reference',()=>{
+  assert.equal(lines.length,15);
   for(const line of lines){
     const tokens=line.toLowerCase().match(/[a-z']+/g);
     const sounds=tokens.map(token=>{

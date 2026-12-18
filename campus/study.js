@@ -58,7 +58,7 @@ function showMap(id){
   }
   stationId=id;
   const markers=stations.map((s,i)=>'<button class="marker'+(savedCampus[i]?.done?' complete':'')+'" style="left:'+s.pos[0]+'%;top:'+s.pos[1]+'%" data-station="'+i+'" aria-label="第 '+(i+1)+' 站 '+s.place+'，'+s.title+(savedCampus[i]?.done?'，已完成':'')+'"><b>'+(savedCampus[i]?.done?ico('check'):i+1)+'</b><span>'+s.place+'</span></button>').join('');
-  changeScreen('<div class="mapTop"><h1>國一開學日</h1><div class="row status">'+ico('badge')+'已完成 '+doneCount()+' / 6 站</div></div>'+
+  changeScreen('<a class="minor" style="width:fit-content;margin-bottom:12px" href="./">回國一先修解謎</a><div class="mapTop"><h1>基礎複習</h1><div class="row status">'+ico('badge')+'已完成 '+doneCount()+' / 6 站</div></div>'+
     '<div class="explore"><div class="atlas" role="group" aria-label="選擇校園任務"><img src="../art/map.webp" alt="校園地圖，六個地點都能點選">'+markers+'</div><section id="mission" aria-live="polite"></section></div>');
   selectPlace(id);
 }
