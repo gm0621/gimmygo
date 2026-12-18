@@ -27,14 +27,14 @@ test('GimmyGo has two independent entry points and all local page assets resolve
 function openReport(subject){
   const reads=[];
   const seed={'buddy1.cases':{0:{step:4}},'buddy1.campus':{0:{step:3}},'buddy1.fruit':{step:2},
-    'buddy1.math':{steps:[4,0,2,-1],review:[2,0,9]}};
+    'buddy1.summers':{steps:[0,4,1]},'buddy1.math':{steps:[4,0,2,-1],review:[2,0,9]}};
   const report={},nav={},dialog={setAttribute(){},querySelector:()=>({}),showModal(){}};
   const document={
     body:{classList:{contains:key=>key===subject},append(){}},
     getElementById:id=>({report,nav})[id],createElement:()=>dialog,dispatchEvent(){},querySelectorAll:()=>[]
   };
   const localStorage={getItem(key){reads.push(key);return JSON.stringify(seed[key])}};
-  const sources=subject==='math'?['common.js','math/lessons.js','math/state.js']:['common.js','fair/stamps.js'];
+  const sources=subject==='math'?['common.js','math/lessons.js','math/state.js','math/summers.js','math/summer-state.js']:['common.js','fair/stamps.js'];
   runInNewContext(sources.map(read).join('\n'),{document,localStorage,Event:class{}});
   report.onclick();
   return {reads,html:dialog.innerHTML};
@@ -48,9 +48,11 @@ test('English report resumes all three English courses without reading math',()=
   assert.doesNotMatch(html,/星鯨|數學|#tower/);
 });
 
-test('Math report reads only existing voyages and counts completed review questions',()=>{
+test('Math report separates elementary adventures from junior voyages and counts review questions',()=>{
   const {reads,html}=openReport('math');
-  assert.deepEqual(reads,['buddy1.math']);
+  assert.deepEqual(reads,['buddy1.math','buddy1.summers']);
+  assert.match(html,/六個夏天 · 收集 1 \/ 6 個音符/);
+  assert.equal(html.match(/#summer-/g).length,6);
   assert.match(html,/已點亮 1 \/ 6 座/);
   assert.match(html,/★ 4 \/ 8 題 · 複習 1 題/);
   assert.match(html,/2 \/ 8 題 · 複習 1 題/);

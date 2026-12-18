@@ -2,7 +2,7 @@
 
 [![GimmyGo 吉米果](brand/logo.svg)](https://gm0621.github.io/gimmygo/)
 
-[選科首頁](https://gm0621.github.io/gimmygo/) · [英文偵探社](https://gm0621.github.io/gimmygo/english/?v=12) · [數學探險隊](https://gm0621.github.io/gimmygo/math/)
+[選科首頁](https://gm0621.github.io/gimmygo/) · [英文偵探社](https://gm0621.github.io/gimmygo/english/?v=12) · [數學探險隊](https://gm0621.github.io/gimmygo/math/?v=13)
 
 點首頁的吉米果，聽聽牠的兩句口頭禪「Give me a clue!」和「Give me a puzzle!」。英文、數學各有選課入口和學習紀錄，可以直接分享各館網址。請使用新版選科首頁更新書籤。使用原本的瀏覽器和個人檔案開啟，即可沿用已儲存的學習進度。
 
@@ -37,9 +37,26 @@
 
 「時間膠囊之謎」給國小六年級畢業、準備升國一的孩子。原本的「國一開學日」保留為基礎複習，兩種難度的進度分開記錄。「水果市集」從辨認水果到聽懂購物清單。
 
+## 國小數學 · 我和小澄的六個夏天
+
+[自由選關](https://gm0621.github.io/gimmygo/math/?v=13) · [小澄的成長冊](https://gm0621.github.io/gimmygo/math/?v=13#growth)
+
+第一年夏天，你在潮池裡遇見只有手掌大的星鯨。每年選一條路線、完成四關，小澄就長大一階、學會一個音，還能穿戴新裝備。兩條路線有不同的謎題和紀念物。六年各完成一條路線，就能播放六年旋律、選擇畢業結局。全部 12 條路線都玩過，還有隱藏尾聲。
+
+| 年級 | 故事 | 數學任務 |
+| --- | --- | --- |
+| 小一 | [潮池裡的星星](https://gm0621.github.io/gimmygo/math/?v=13#summer-1) | 點亮星星，練習 10 以內加減 |
+| 小二 | [水母提燈隊](https://gm0621.github.io/gimmygo/math/?v=13#summer-2) | 組隊點燈，從連加認識乘法 |
+| 小三 | [貝殼島的來信](https://gm0621.github.io/gimmygo/math/?v=13#summer-3) | 平分貝殼，判斷餘數怎麼處理 |
+| 小四 | [造一艘追風船](https://gm0621.github.io/gimmygo/math/?v=13#summer-4) | 鋪木筏，比較周長相同的長方形面積 |
+| 小五 | [消失的兩個音](https://gm0621.github.io/gimmygo/math/?v=13#summer-5) | 用十二格時間條練習異分母分數加減 |
+| 小六 | [星門亮起的夜晚](https://gm0621.github.io/gimmygo/math/?v=13#summer-6) | 按比例配燈，找出最多能搭幾組 |
+
+可直接選年級或挑單題練習。單關練習不改動故事進度。主線中答錯或使用提示的題目可在成長冊複習。支援語音合成的裝置可朗讀故事和題目。國小數學進度保存在目前瀏覽器的 `buddy1.summers`，與國一先修和英文各自分開。
+
 ## 數學先修 · 星鯨回航計畫
 
-[進入星港](https://gm0621.github.io/gimmygo/math/) · [第一站選航線](https://gm0621.github.io/gimmygo/math/?v=10#tower-1) · [我的星鯨](https://gm0621.github.io/gimmygo/math/?v=10#whale)
+[進入星港](https://gm0621.github.io/gimmygo/math/?v=13#port) · [第一站選航線](https://gm0621.github.io/gimmygo/math/?v=13#tower-1) · [我的星鯨](https://gm0621.github.io/gimmygo/math/?v=13#whale)
 
 小六升國一的自編數學探險。每座燈塔都有兩條獨立航線。孩子先操作教具、選擇方法，再自己輸入答案、辨別推理。每塔完成任一線可點燈。點亮六座後，算出回航時間即可看結局。探索全部 12 條航線能讀到隱藏故事。
 
@@ -126,4 +143,5 @@ python3 -m http.server 8439 --bind 127.0.0.1
 - 分支內容在 `campus/routes.js`，每條路線的英文證詞對應 `campus/clips/{案件編號}-path{路線編號}.mp3`，編號從 0 開始。偵探造型和路線存在 `buddy1.detective`，沿用原有 `buddy1.cases` 計算課程進度。
 - 先修課程在 `campus/cases.js`，對話、追問、指定句與例句音檔在 `campus/clips/`。基礎複習使用 `campus/course.js` 及 `campus/audio/`。修改文字時須同步更新音檔。
 - 麥克風需在 HTTPS 或 localhost 由使用者主動允許。可以不錄音完成課程。錄音與輸入句子不會由課程上傳或寫入瀏覽器儲存空間。進度存在目前裝置的 localStorage，不跨裝置同步。
-- 數學題目在 `math/lessons.js`，教具在 `math/lab.js`。偵探、星鯨夥伴與線索圖示使用 SVG 繪製，校園底圖與星港主視覺以內建 ImageGen 製作，英文為合成示範語音。Fredoka 與 Nunito 字型授權隨附於 `fruit/type/`。
+- 國小數學的故事與題目在 `math/summers.js`，教具在 `math/summer-lab.js`，六幅故事插圖以 ImageGen 製作。
+- 國一先修數學題目在 `math/lessons.js`，教具在 `math/lab.js`。偵探、星鯨夥伴與線索圖示使用 SVG 繪製，校園底圖與星港主視覺以內建 ImageGen 製作，英文為合成示範語音。Fredoka 與 Nunito 字型授權隨附於 `fruit/type/`。

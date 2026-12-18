@@ -1,0 +1,242 @@
+/* Six summers at the star harbour */
+.summerPic{width:100%;aspect-ratio:1.5;background:url(summers.webp) 0 0/202% 303% no-repeat;border-radius:16px}
+.summerPic1{background-position:100% 0}
+.summerPic2{background-position:0 50%}
+.summerPic3{background-position:100% 50%}
+.summerPic4{background-position:0 100%}
+.summerPic5{background-position:100% 100%}
+.summerGame .seaActions,.seaTopline,.seaFoot,.seaPet,.seaAsk,.seaNotes,.seaNumber,.seaPair,.seaCounter,.diaryRow,.bridge{display:flex;align-items:center;gap:13px}
+.summerGame .seaActions,.seaFoot,.bridge{flex-wrap:wrap}
+.summerCover,.summerSpread{display:grid;align-items:center;grid-template-columns:1fr 1.05fr;gap:clamp(19px,2.2vw,34px)}
+.summerCover{padding:11px;border-radius:28px;background:linear-gradient(115deg,#133969,#10427b 55%,#23558d);border:1px solid #9ee9ff5e;box-shadow:0 10px 25px #011a3f55}
+.summerCopy{padding:8px 0 14px clamp(15px,2.3vw,36px)}
+.seaOverline{font-size:clamp(.88rem,1.33vw,1.04rem);color:#85f4dc;letter-spacing:.05em}
+.summerCopy h1{font-size:clamp(2.06rem,4vw,3.36rem);margin:8px 0 14px;line-height:1.17}
+.summerCopy h1 span{display:block;color:#ffda80}
+.summerCopy>p{font-size:clamp(1rem,1.44vw,1.14rem);color:#e5f6ff;max-width:25em;line-height:1.6}
+.summerGame .seaActions{margin-top:21px}
+.summerCover .gold{min-height:60px;font-size:1.12rem;padding:10px 17px}
+.summerCover .petLink{background:#0e335e;min-height:62px}
+.summerCover .petLink small{font-size:.85rem}
+.summerCards,.summerDiary,.kit{display:grid;gap:14px;grid-template-columns:repeat(6,minmax(0,1fr))}
+.summerCard{display:block;background:#1d3c69;border:1px solid #82bef75c;border-radius:19px;position:relative;padding:6px;box-shadow:0 4px #040e237a;text-align:center}
+.summerCard span,.seaPill{background:#122942eb;color:#ffde86;border-radius:22px;padding:4px 11px;font-size:.92rem;white-space:nowrap}
+.summerCard span{position:absolute;top:11px;left:10px}
+.seaPill{color:#91ffeb;border:1px solid #92ffe777;padding:6px 15px;font-size:1rem}
+.summerCard h3{font-size:clamp(1rem,1.4vw,1.18rem);margin:11px 0 2px;color:white}
+.summerCard .summerPic{border-radius:13px 13px 8px 8px}
+.summerCard p{color:#bde1ff;font-size:.92rem}
+.summerCard>b{display:block;margin:9px 3px 5px;padding:6px;border-radius:11px;background:#325788;color:white}
+.summerCard.hasNote{border-color:#9aead2}
+.summerCard.hasNote>b{background:#abf6e4;color:#025b5f}
+.seaFoot{margin-top:26px}
+.bridge{background:linear-gradient(90deg,#302f66 4%,#25468be8 59%,#1a327054),url(../brand/starport.webp) right 45%/58% auto no-repeat;border-radius:16px;border:1px solid #768fd8;padding:18px 22px;flex:1;min-width:min(100%,370px)}
+.bridge b{color:#ffe090}
+.bridge span{font-size:1.24rem}
+.bridge small{color:#eaf2ff;font-size:.96rem}
+.summerSmall{max-width:820px;margin:auto}
+.summerStoryPage{max-width:1050px;margin:auto}
+.summerSpread .summerPic{box-shadow:0 5px #b6dbf8}
+.seaTopline{justify-content:space-between;color:#1c6999}
+.seaText h1{margin:8px 0 12px}
+#seaRead p{font-size:1.09rem;color:#243f64}
+#seaRead p+p{margin-top:9px}
+#seaRead p.lastTime{border-left:4px solid #40b3a1;color:#096b67;padding-left:12px;font-size:.97rem}
+.summerStory .routeCard p{margin:0}
+.summerStory .routeCard h2{margin-top:3px;font-size:1.33rem}
+.summerStory .seaTopline>.sub{flex:none}
+.summerGame .friend{margin-top:22px}
+.summerGame .friend .sub{background:#d8eaff}
+.summerGame .seaResult .seaActions,.summerGame .graduation .seaActions{justify-content:center}
+.seaRead{font-size:.91rem;gap:3px;padding:6px 10px;flex:none}
+.seaSubtitle{font-size:1.26rem;margin:23px 0 6px}
+.seaMenu{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:9px}
+.seaRow,.diaryRow,.kit button{border:2px solid #cfe2f6;box-shadow:0 3px #cfe2f6;background:#eef8ff;border-radius:15px;padding:12px 16px;font-size:1rem;text-align:left}
+.seaRow{min-height:50px;line-height:1.55}
+.seaNotes{margin:10px 0}
+.seaNotes span{text-align:center;font-size:.89rem;color:#617391}
+.seaNotes b{display:block;background:#e0e7f2;color:#667a95;font-size:1.3rem;line-height:34px;width:34px;border-radius:100%}
+.seaNotes .on b{background:#ffda74;color:#5b3700}
+.seaPet{gap:26px}
+.seaPet h1{margin:6px 0}
+.seaPet .seaActions{margin-top:11px}
+.seaPet .swim{display:grid;place-items:center;flex:none;width:35%;aspect-ratio:1.1;border-radius:23px;background:radial-gradient(ellipse at 26% 24%,#dbfffd,#80d4f9 58%,#459ddd)}
+.swim .whale{width:var(--pet)}
+.kit,.summerDiary{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.kit button{padding:10px 8px;text-align:center}
+.kit small{display:block;color:#315781;font-size:.8rem}
+.kit button:disabled{color:#60718c;background:#e4ebf4}
+.kit .wearing{background:#cbf6e8;color:#005e4c;border-color:#75d4bd;box-shadow:0 3px #75d4bd}
+.summerDiary{grid-template-columns:repeat(2,minmax(0,1fr))}
+.diaryRow{gap:10px;padding:8px}
+.diaryRow .summerPic{width:32%;flex:none;border-radius:9px}
+.diaryRow p{font-size:.89rem}
+.graduation .summerPic{max-width:495px;margin:0 auto 14px}
+.graduation h1{margin:11px 0}
+.graduation p{font-size:1.1rem}
+.seaLetter,.hiddenSong{margin-top:12px;border-radius:16px;background:#e9f6ff;padding:15px 21px}
+.hiddenSong{background:#fff4d7}
+.seaTask .seaTopline{margin-bottom:15px}
+.seaDots{display:flex;gap:5px;flex:1;max-width:275px}
+.seaDots i{height:10px;flex:1;border-radius:10px;background:#d9e6ed}
+.seaDots i.ok{background:#19b2a3}
+.seaDots i.now{background:#ffbf35}
+.seaAsk{background:#e9f5ff;border-radius:18px;gap:15px;padding:13px 15px}
+.seaAsk #seaRead{font-size:clamp(1.14rem,2.25vw,1.37rem);line-height:1.54;letter-spacing:0}
+.seaAsk img{width:clamp(55px,7vw,76px);flex:none}
+.seaAsk .seaRead{margin-left:auto;background:white}
+#seaTools{margin:20px auto 16px;text-align:center}
+.seaTask #seaAnswer .handIn,.summerGame #seaNext,.seaPair,.seaCounter,.seaNumber{justify-content:center}
+#seaNext:empty{margin-top:0}
+#seaFeedback:not(:empty){border-radius:16px;padding:15px 18px;line-height:1.63;margin-top:18px}
+.seaRight{background:#dbf8ed;color:#095c48}
+.seaHint{background:#fff0ce;color:#793a0b}
+#seaFeedback p{color:inherit}
+.seaRight span{display:block;margin-top:8px;padding-top:8px;border-top:1px dashed #33857366}
+.seaTiles,.seaBaskets,.seaGrid,.seaChoices{display:grid;gap:9px;margin:auto}
+.seaTiles{max-width:485px;grid-template-columns:repeat(5,1fr);padding:13px;background:#124676;border-radius:18px}
+.seaTiles button{border-radius:15px;background:#204b79;border:2px dashed #9cd4f0;display:flex;align-items:center;justify-content:center;min-height:46px}
+.seaTiles svg{display:block;width:90%;opacity:.25}
+.seaTiles [aria-pressed=true]{background:#fff8dd;border:2px solid #ffc04c}
+.seaTiles [aria-pressed=true] svg{opacity:1}
+.seaTiles.teams{grid-template-columns:repeat(3,minmax(0,1fr));max-width:540px}
+.teams button{padding:10px 2px}
+.teams svg{min-width:0;width:39%}
+.seaSum{font-size:1.1rem;font-weight:900;margin-top:12px}
+.seaBaskets{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.seaBaskets>div,.seaPair>div{background:#e6f1ff;border-radius:17px;padding:14px 8px 12px}
+.shellPile{display:flex;flex-wrap:wrap;align-content:center;justify-content:center;min-height:105px;background:white;border-radius:13px;margin:10px 0;padding:6px;color:#ffaf96;border-bottom:6px solid #e7b375}
+.shellPile svg{width:23%;max-width:39px}
+.blueShell .shellPile{color:#83bafb}
+.seaCounter{gap:7px;margin-top:6px}
+.seaCounter button{width:44px;height:44px;border-radius:12px;background:#2168c9;color:white;font-size:1.35rem;box-shadow:0 3px #144998}
+.seaCounter button:disabled{background:#b7cbe4;box-shadow:none;color:#244b78}
+.seaCounter b{font-size:1.23rem;min-width:27px}
+.seaGrid{max-width:460px;grid-template-columns:repeat(7,1fr);gap:3px;padding:8px;background:#8cd5eb;border-radius:14px}
+.seaGrid button{aspect-ratio:1.18;background:#d6f6ff;border-radius:6px;color:#814427;min-width:0;font-size:.89rem}
+.seaGrid button[aria-pressed=true]{background:#ffc986;border:1px solid #ac602b;box-shadow:inset 0 -3px #dda063}
+.seaBar,.lampRope{background:#133d6a;min-height:62px;margin-bottom:14px;padding:9px;display:flex;align-items:center;justify-content:center;border-radius:14px;gap:4px}
+.seaBar i{flex:1;font-style:normal;font-size:1.37rem;background:#f2f8ff38;height:48px;line-height:48px;border-radius:7px}
+.seaBar .sun{background:#ffc349;color:#72410c}
+.seaBar .wave{background:#8deeff;color:#17416b}
+.seaPair>div{color:#183e7a;width:clamp(138px,40%,215px)}
+.seaPair>div:first-child{color:#77460e;background:#fff0d2}
+.lampRope{flex-wrap:wrap;gap:0}
+.lampRope span{display:contents}
+.lampRope b{font-weight:750;color:#c5e4ff}
+#seaTools button[data-tool="round"]{margin:13px auto 1px;min-height:44px;padding:6px 17px;background:#e2f7f0;color:#00664c;border-radius:14px;box-shadow:0 3px #a4ddcc}
+#seaTools button[data-tool="round"]:disabled{opacity:.57}
+.lampRope .sun{color:#ffce50}
+.lampRope .wave{color:#5fd7ff}
+.lampRope svg{width:clamp(22px,3vw,38px)}
+.seaChoices{gap:11px}
+.seaChoices button{display:flex;align-items:center;gap:13px;background:#fff;box-shadow:0 3px #cbdef1;border:2px solid #cbdef1;border-radius:16px;padding:11px 14px;font-size:1.19rem;text-align:left}
+.seaChoices b{display:block;border-radius:9px;min-width:34px;text-align:center;background:#eff4ff;color:#265480}
+.seaChoices button[aria-pressed=true]{background:#dcf7ff;border-color:#1c92c2;box-shadow:0 3px #1c92c2}
+.seaNumber{padding:15px 4px;font-size:1.25rem}
+.seaNumber input{min-width:0;font-size:1.65rem;width:min(53%,185px);border:2px solid #4e88cc;border-radius:16px;padding:10px;text-align:center;background:white}
+@media(hover:hover){
+ .summerCard:hover,.diaryRow:hover,.seaRow:hover{transform:translateY(-3px);border-color:#72d7d7}
+ .seaChoices button:hover,.seaTiles button:hover{border-color:#ffbb46}
+}
+@media(prefers-reduced-motion:no-preference){
+ .swim .whale{animation:floatOn 4.6s ease-in-out infinite}
+ @keyframes floatOn{50%{transform:translateY(-7px) rotate(-3deg)}}
+}
+@media(max-width:990px){
+ .summerCards{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .summerCopy{padding:6px 0 10px 10px}
+ .summerCopy .seaActions{gap:10px;margin-top:14px}
+ .summerCover .gold{font-size:1rem;min-height:51px;padding:9px 13px}
+ .summerCover .petLink{min-height:54px;font-size:.91rem}
+ .summerCover .whale{width:47px}
+ .summerStoryPage #seaRead p{font-size:1rem}
+}
+@media(max-width:760px){
+ .summerCover,.summerSpread{grid-template-columns:1fr;gap:13px}
+ .summerCopy{order:2;padding:2px 8px 11px}
+ .summerCopy h1 span{display:inline}
+ .summerCopy h1{font-size:clamp(1.41rem,5.9vw,2.15rem);letter-spacing:0;margin:5px 0 9px}
+ .summerCover{padding:7px;border-radius:21px}
+ .summerHome,.summerStoryPage,.summerSmall{margin:auto;max-width:540px}
+ .summerStoryPage .routePick{grid-template-columns:1fr 1fr;gap:10px}
+ .summerStoryPage .routeCard{padding:12px}
+ .summerStoryPage .routeCard h2{font-size:1.13rem}
+ .summerStoryPage .routeCard p{font-size:.91rem}
+ .routeTag{flex-wrap:wrap}
+ .seaPet{flex-direction:column;text-align:center;gap:12px}
+ .seaPet .swim{width:100%;aspect-ratio:auto;height:155px}
+ .swim .whale{max-width:193px;width:calc(var(--pet) * .65)}
+ .seaNotes,.seaPet .seaActions{justify-content:center}
+ .seaNotes{gap:8px}
+ .seaNotes b{width:30px;line-height:30px}
+ .seaBaskets{gap:6px}
+ .seaBaskets>div{padding:10px 3px}
+ .seaCounter{gap:4px}
+ .seaCounter button{width:37px}
+ .shellPile{min-height:80px;margin:8px 2px;padding:3px}
+ .shellPile svg{width:32%}
+ .kit{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .summerDiary,.seaMenu{grid-template-columns:1fr}
+ .diaryRow .summerPic{width:24%}
+ .summerGame .navRow{justify-content:space-between}
+}
+@media(max-width:540px){
+ .summerCards{gap:10px 7px}
+ .summerCard{padding:4px;border-radius:14px}
+ .summerCard .summerPic{border-radius:10px}
+ .summerCard h3{font-size:clamp(.79rem,3.6vw,.97rem);margin:7px 0 3px}
+ .summerCard span{top:6px;left:5px;font-size:.76rem;padding:1px 6px}
+ .summerCard p{font-size:.8rem}
+ .summerCard>b{padding:4px;font-size:.82rem;margin:6px 0 3px}
+ .bridge{gap:3px 9px;padding:13px;background-size:auto,100% auto}
+ .bridge span{font-size:1.1rem}
+ .bridge small{display:block;width:100%}
+ .summerCopy>p{font-size:.96rem}
+ .summerGame .panel{padding:15px 12px}
+ .summerStory .seaTopline{font-size:.91rem}
+ .summerGame .navRow .sub{font-size:.85rem;gap:5px;padding:6px 10px}
+ .summerGame .navRow b{font-size:.91rem;text-align:center}
+ .summerGame .navRow .sub{flex:none}
+ .seaAsk{gap:7px;padding:11px 9px}
+ .seaAsk #seaRead{font-size:1.06rem}
+ .seaAsk img{width:43px}
+ .seaRead{font-size:.8rem;padding:6px 8px}
+ .seaTask .seaRead{display:grid;justify-items:center;gap:0;line-height:1.3}
+ .seaTask .seaTopline{gap:10px;margin-bottom:10px}
+ .seaTiles{padding:8px;gap:5px}
+ .seaTiles button{border-radius:10px;min-height:44px}
+ .seaTiles.teams{grid-template-columns:repeat(2,1fr)}
+ .seaGrid{padding:5px;gap:2px}
+ .seaGrid button{font-size:.78rem;aspect-ratio:.94}
+ .seaBar{gap:2px;min-height:50px;padding:6px}
+ .seaBar i{height:36px;line-height:36px;font-size:1rem}
+ .seaPair{gap:6px}
+ .seaPair>div{padding:9px 6px}
+ .seaChoices button{font-size:1.05rem;padding:10px}
+ .seaSum{font-size:.98rem}
+ .seaPill{padding:4px 9px;font-size:.93rem}
+ .summerGame .deckHeader h2{font-size:1.28rem}
+ .summerGame .deckHeader p{font-size:.87rem}
+ #seaTools{margin-top:12px}
+ .summerGame .friend .sub{font-size:.91rem}
+}
+@media(max-width:410px){
+ .summerCover .petLink{padding:5px 10px 5px 3px;gap:4px}
+ .summerCover .gold{padding-inline:10px}
+ .summerCover .petLink small{font-size:.77rem}
+ .seaBaskets .seaCounter{display:grid;grid-template-columns:1fr 1fr}
+ .seaBaskets .seaCounter b{grid-area:1/1/2/3}
+ .seaBaskets .seaCounter button{width:100%}
+ .summerStoryPage .routeTag{gap:4px;font-size:.78rem}
+}
+@media(max-width:359px){
+ .summerCover .petLink .whale{display:none}
+ .summerCover .petLink{padding-left:10px}
+ .summerCard h3{font-size:.83rem}
+ .summerCards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .summerGame .navRow .sub{padding:6px}
+ .summerStoryPage .routeCard{padding:10px}
+ .seaAsk img{display:none}
+ .summerStoryPage .seaTopline span{font-size:.8rem}
+}

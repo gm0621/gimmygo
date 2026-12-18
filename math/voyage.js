@@ -69,7 +69,7 @@ function port(){
   const unfinished=logbook.steps.findIndex((n,i)=>n>0&&!clearRoute(i));
   const next=!clearRoute(logbook.last)&&logbook.steps[logbook.last]?logbook.last:unfinished>=0?unfinished:null;
   const nextIsland=islands.findIndex((_,i)=>!lit(logbook,i));
-  page('<section class="hero"><div><b class="eyeline">'+starIcon+' 小六升國一　/　數學探險隊</b><h1>星鯨回航計畫</h1>'+
+  page('<div class="navRow">'+nav('years',ico('book')+' 數學館')+'<b>小六升國一</b></div><section class="hero"><div><b class="eyeline">'+starIcon+' 小六升國一　/　數學探險隊</b><h1>星鯨回航計畫</h1>'+
     '<p>跟吉米果解開六座燈塔的謎題，陪星鯨小澄找到回家的路。</p>'+
     '<div class="heroActions">'+(g.lamps===6?nav('final',g.ending?'重返星海':'開啟最終航線','gold'):next!==null?nav('sail-'+(next+1),ico('play')+'繼續'+islands[next>>1].name,'gold'):nav('tower-'+(nextIsland+1),ico('play')+(g.lamps?'前往'+islands[nextIsland].name:'開始第一站'),'gold'))+
     '<b class="lampCount">'+starIcon+g.lamps+' / 6 已點亮</b></div></div></section>'+
@@ -242,6 +242,7 @@ function ending(){
 function dispatch(){
   queue=null;
   const key=location.hash.slice(1);
+  if(SummerGame.dispatch(key))return;
   if(/^tower-[1-6]$/.test(key))return tower(+key.slice(6)-1);
   if(/^sail-([1-9]|1[0-2])$/.test(key))return playRoute(+key.slice(5)-1);
   if(key==='whale')return cabin();
@@ -252,12 +253,14 @@ function dispatch(){
 window.addEventListener('hashchange',dispatch);
 app.addEventListener('submit',event=>{
   event.preventDefault();
+  if(event.target.id==='seaAnswer')return;
   if(event.target.id==='exercise')return submit();
   if(matches({type:'number',answer:'3.5'},$('hours').value)){
     logbook.ending=true;save();ending();
   }else message('wrong','檢查兩段時間','逆風那一段是 18 ÷ (12 − 3) = 2 小時。後一段是 18 ÷ 12 小時，最後把兩段時間相加。');
 });
 app.addEventListener('click',event=>{
+  if(event.target.closest('.summerGame'))return;
   const b=event.target.closest('button');
   if(!b||b.disabled)return;
   const d=b.dataset;

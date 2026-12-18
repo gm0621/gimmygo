@@ -73,8 +73,8 @@ function mathReport(){
     const review=pending.filter(([route])=>Math.floor(route/2)===i).length;
     return n?(lit(math,i)?'★ ':'')+n+' / 8 題'+(review?' · 複習 '+review+' 題':''):'尚未開始';
   };
-  return '<div class="summary">星鯨回航計畫 · 已點亮 '+totals(math).lamps+' / 6 座</div>'+
-    islands.map(({name},i)=>'<a class="reportLine" href="'+root+'math/?v=10#tower-'+(i+1)+'"><b>'+name+'</b><span>'+mathStatus(i)+'</span></a>').join('');
+  return (typeof summerReport==='function'?summerReport():'')+'<div class="summary">星鯨回航計畫 · 已點亮 '+totals(math).lamps+' / 6 座</div>'+
+    islands.map(({name},i)=>'<a class="reportLine" href="'+root+'math/?v=13#tower-'+(i+1)+'"><b>'+name+'</b><span>'+mathStatus(i)+'</span></a>').join('');
 }
 function englishReport(){
   const market=getLocal('fruit');
