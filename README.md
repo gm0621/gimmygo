@@ -1,12 +1,20 @@
-# Buddy English + Math
+# GimmyGo 吉米果
 
-[直接選課](https://gm0621.github.io/buddy-english/) · [時間膠囊之謎](https://gm0621.github.io/buddy-english/campus/) · [基礎複習](https://gm0621.github.io/buddy-english/campus/basic.html) · [水果市集](https://gm0621.github.io/buddy-english/fruit/)
+[![GimmyGo 吉米果](brand/logo.svg)](https://gm0621.github.io/buddy-english/?v=10)
+
+[選科首頁](https://gm0621.github.io/buddy-english/?v=10) · [英文偵探社](https://gm0621.github.io/buddy-english/english/?v=10) · [數學探險隊](https://gm0621.github.io/buddy-english/math/?v=10)
+
+點首頁的吉米果，聽聽牠的兩句口頭禪「Give me a clue!」和「Give me a puzzle!」。英文、數學各有選課入口和學習紀錄，可以直接分享各館網址。沿用原本的 GitHub Pages 網址和瀏覽器儲存鍵，讓孩子可以接著上課。
+
+## 英文偵探社
+
+[時間膠囊之謎](https://gm0621.github.io/buddy-english/campus/?v=10) · [基礎複習](https://gm0621.github.io/buddy-english/campus/basic.html?v=10) · [水果市集](https://gm0621.github.io/buddy-english/fruit/?v=10)
 
 「時間膠囊之謎」給國小六年級畢業、準備升國一的孩子。原本的「國一開學日」保留為基礎複習，兩種難度的進度分開記錄。「水果市集」從辨認水果到聽懂購物清單。
 
 ## 數學先修 · 星鯨回航計畫
 
-[進入星港](https://gm0621.github.io/buddy-english/math/?v=9) · [第一站選航線](https://gm0621.github.io/buddy-english/math/?v=9#tower-1) · [我的星鯨](https://gm0621.github.io/buddy-english/math/?v=9#whale)
+[進入星港](https://gm0621.github.io/buddy-english/math/?v=10) · [第一站選航線](https://gm0621.github.io/buddy-english/math/?v=10#tower-1) · [我的星鯨](https://gm0621.github.io/buddy-english/math/?v=10#whale)
 
 小六升國一的自編數學探險。每座燈塔都有兩條獨立航線。孩子先操作教具、選擇方法，再自己輸入答案、辨別推理。每塔完成任一線可點燈。點亮六座後，算出回航時間即可看結局。探索全部 12 條航線能讀到隱藏故事。
 
@@ -23,7 +31,7 @@
 
 ## 國一先修 · 時間膠囊之謎
 
-[第一案選路線](https://gm0621.github.io/buddy-english/campus/?v=8#story-1) · [我的偵探與線索簿](https://gm0621.github.io/buddy-english/campus/?v=8#agent)
+[第一案選路線](https://gm0621.github.io/buddy-english/campus/?v=10#story-1) · [我的偵探與線索簿](https://gm0621.github.io/buddy-english/campus/?v=10#agent)
 
 第一季每案有兩條路線。先選證物或證人，聽一段英文、回答推理題。選擇會改變閱讀要找的段落、短訊任務、支線結局和下一案的開場。答錯有提示，回到線索簿可以補另一條路線。已破案的孩子解開新線索後就能看另一個結局。
 
@@ -63,7 +71,7 @@
 
 ## AI 發音練習
 
-[從校門口試練](https://gm0621.github.io/buddy-english/campus/#speak-1)。每站可直接從地圖進入，也能在口說步驟練習。水果市集的第五關會依孩子選的水果換句子。從地圖試練不會更改過關紀錄。
+[從校門口試練](https://gm0621.github.io/buddy-english/campus/?v=10#speak-1)。每站可直接從地圖進入，也能在口說步驟練習。水果市集的第五關會依孩子選的水果換句子。從地圖試練不會更改過關紀錄。
 
 1. 聽示範，再點單字慢慢聽。按「啟用 AI 評分」才會載入約 137 MB 的模型與推論程式，建議使用 Wi-Fi。瀏覽器允許時會快取這些公開檔案。
 2. 按「開始錄音」念整段英文，念完按「念完了，評分」。也可以用示範音試評，不必開麥克風。
@@ -89,7 +97,7 @@ python3 -m http.server 8439 --bind 127.0.0.1
 
 若有 Node.js，可執行 `node --test test/*.mjs` 檢查題目、音素比對與資源完整性。
 
-- GitHub Pages 從 main 分支根目錄發布。
+- GitHub Pages 從 main 分支根目錄發布。首頁使用 `brand/logo.svg`，各館有淺色與深色背景專用字標。吉米果與兩館插圖由 ImageGen 生成，網站使用 WebP 版本。
 - 分支內容在 `campus/routes.js`，每條路線的英文證詞對應 `campus/clips/{案件編號}-path{路線編號}.mp3`，編號從 0 開始。偵探造型和路線存在 `buddy1.detective`，沿用原有 `buddy1.cases` 計算課程進度。
 - 先修課程在 `campus/cases.js`，對話、追問、指定句與例句音檔在 `campus/clips/`。基礎複習使用 `campus/course.js` 及 `campus/audio/`。修改文字時須同步更新音檔。
 - 麥克風需在 HTTPS 或 localhost 由使用者主動允許。可以不錄音完成課程。錄音與輸入句子不會由課程上傳或寫入瀏覽器儲存空間。進度存在目前裝置的 localStorage，不跨裝置同步。

@@ -38,7 +38,7 @@ function speak(src,btn,slow=false){
 }
 const playClip=(num,btn,slow)=>speak('audio/'+stationId+'-'+num+'.mp3',btn,slow);
 function cleanUp(){
-  window.BuddySpeech?.close();
+  window.GimmySpeech?.close();
   stopSound();
   cancelMic();
   takeBlob=null;
@@ -47,7 +47,7 @@ function cleanUp(){
 function changeScreen(html){
   ui.innerHTML=html;
   window.scrollTo({top:0,behavior:'instant'});
-  document.title=(view==='map'?'國一開學日':current.title)+' · Buddy English';
+  document.title=(view==='map'?'國一開學日':current.title)+' · GimmyGo English';
 }
 function showMap(id){
   cleanUp();
@@ -58,7 +58,7 @@ function showMap(id){
   }
   stationId=id;
   const markers=stations.map((s,i)=>'<button class="marker'+(savedCampus[i]?.done?' complete':'')+'" style="left:'+s.pos[0]+'%;top:'+s.pos[1]+'%" data-station="'+i+'" aria-label="第 '+(i+1)+' 站 '+s.place+'，'+s.title+(savedCampus[i]?.done?'，已完成':'')+'"><b>'+(savedCampus[i]?.done?ico('check'):i+1)+'</b><span>'+s.place+'</span></button>').join('');
-  changeScreen('<a class="minor" style="width:fit-content;margin-bottom:12px" href="./">回國一先修解謎</a><div class="mapTop"><h1>基礎複習</h1><div class="row status">'+ico('badge')+'已完成 '+doneCount()+' / 6 站</div></div>'+
+  changeScreen('<a class="minor" style="width:fit-content;margin-bottom:12px" href="./?v=10">前往國一先修解謎</a><div class="mapTop"><h1>基礎複習</h1><div class="row status">'+ico('badge')+'已完成 '+doneCount()+' / 6 站</div></div>'+
     '<div class="explore"><div class="atlas" role="group" aria-label="選擇校園任務"><img src="../art/map.webp" alt="校園地圖，六個地點都能點選">'+markers+'</div><section id="mission" aria-live="polite"></section></div>');
   selectPlace(id);
 }
@@ -75,13 +75,13 @@ function selectPlace(id){
     '<ul class="glossary">'+tags+'</ul><div class="entryBtns">'+
     (review?iconButton('review','再練 '+review+' 題','restart','cta'):'')+
     iconButton('begin',done?'重玩本站':info.step?'繼續第 '+(Number(info.step)+1)+' 題':'開始任務',done?'restart':'play',review?'minor':'cta')+
-    (window.BuddySpeech?iconButton('pronounce','AI 發音練習','mic','minor speechEntry'):'')+'</div>';
+    (window.GimmySpeech?iconButton('pronounce','AI 發音練習','mic','minor speechEntry'):'')+'</div>';
 }
 function route(){
   const shortcut=location.hash.match(/^#speak-([1-6])$/);
   if(shortcut){
     showMap(Number(shortcut[1])-1);
-    if(window.BuddySpeech)openCoach();
+    if(window.GimmySpeech)openCoach();
     return;
   }
   const id=chosenStation();
@@ -95,7 +95,7 @@ function warmup(){
   changeScreen('<div class="studyTop">'+iconButton('map','校園地圖','map','back')+'<div class="place">'+stationIdLabel()+'</div><b>課前暖身</b></div>'+
     '<section class="desk warm"><p class="place">'+ico('listen')+'點選例句，聽一遍再跟著念。</p>'+
     '<h2 lang="en">'+current.focus+'</h2>'+examples+'<div id="audioNote" role="status"></div>'+
-    '<div class="coach"><img src="../fruit/art/buddy.webp" alt="Buddy"><p>'+lesson[2]+'</p></div>'+
+    '<div class="coach"><img src="../brand/guide.webp" alt="吉米果"><p>'+lesson[2]+'</p></div>'+
     '<div class="actions"><span class="tip">接下來有 6 個練習</span>'+iconButton('ready','開始練習','play','cta')+'</div></section>');
 }
 function startStation(retry){
@@ -156,7 +156,7 @@ function renderTask(){
   const steps=skills.map((skill,i)=>'<span class="'+(idx===i?'now':idx>i&&!reviewing?'past':'')+'">'+ico(idx>i&&!reviewing?'check':icons[i])+skill+'</span>').join('');
   changeScreen('<div class="studyTop">'+iconButton('map','校園地圖','map','back')+'<div class="place">'+stationIdLabel()+'</div><b>'+label+'</b></div>'+
     '<div class="steps">'+steps+'</div><section class="desk"><div id="challenge">'+taskBody()+'</div><div id="audioNote" role="status"></div>'+
-    '<div class="coach"><img alt="Buddy" src="../fruit/art/buddy.webp"><div id="explain" aria-live="polite"></div></div>'+
+    '<div class="coach"><img alt="吉米果" src="../brand/guide.webp"><div id="explain" aria-live="polite"></div></div>'+
     '<div class="actions" id="actions"></div></section>');
   if(idx===3){selectedWords=orderWords();drawWords()}
   if(idx===5)drawMic();
@@ -267,7 +267,7 @@ function result(){
   const all=other<0;
   const note=n?'可以再練 '+session.review.map(i=>skills[i]).join('、')+'。':'五題都已經能獨立完成。';
   const steps=skills.map((s,i)=>'<li>'+ico(icons[i])+'<b>'+s+'</b><span>'+(i===5?'已練習':session.review.includes(i)?'再練習':'已答對')+'</span></li>').join('');
-  changeScreen('<section class="result desk"><img class="portrait" src="../fruit/art/buddy.webp" alt="Buddy"><h1>'+(all?'六站完成！':current.title+'，過關！')+'</h1>'+
+  changeScreen('<section class="result desk"><img class="portrait" src="../brand/guide.webp" alt="吉米果"><h1>'+(all?'六站完成！':current.title+'，過關！')+'</h1>'+
    '<p>本站第一次獨立答對 '+session.first.length+' / 5 題。'+note+'</p><ul class="outcome">'+steps+'</ul>'+
    '<p class="recap" lang="en">'+audioLines[stationId][1]+'</p><div class="buttons">'+
    iconButton('map','回地圖','map')+(n?iconButton('review','再練 '+n+' 題','restart','cta'):all?'<a class="cta" href="../">回選課首頁</a>':iconButton('continue','下一站',null,'cta'))+
@@ -279,7 +279,7 @@ function finishTalk(){
 }
 function openCoach(){
   stopSound();
-  BuddySpeech.open({
+  GimmySpeech.open({
     title:stationIdLabel(), line:audioLines[stationId][1], translation:current.say[1],
     clip:'audio/'+stationId+'-1.mp3',previous:takeBlob,
     complete:view==='task'?finishTalk:null
@@ -287,7 +287,7 @@ function openCoach(){
 }
 function drawMic(msg=''){
   const enabled=navigator.mediaDevices?.getUserMedia&&window.MediaRecorder;
-  $('recorder').innerHTML=(window.BuddySpeech?iconButton('pronounce','AI 發音評分','mic','minor speechEntry'):'')+
+  $('recorder').innerHTML=(window.GimmySpeech?iconButton('pronounce','AI 發音評分','mic','minor speechEntry'):'')+
     (enabled?iconButton('record',takeURL?'再錄一次':'錄音練習','mic'):'<span>這裡沒有可用的錄音功能，請直接朗讀。</span>')+
     (takeURL?iconButton('playback','聽我的錄音','listen','blue'):'')+
     (msg?'<p role="status">'+msg+'</p>':'');

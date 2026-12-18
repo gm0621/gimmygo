@@ -15,7 +15,7 @@
 #warn:not(:empty){background:#ffeac5;color:#773615;position:sticky;bottom:0;text-align:center;padding:8px}
 .hero,.heroActions,.eyeline,.lampCount,.gold,.petLink,.tower,.tower>b,.extras,.navRow,.intro,.friend,.routeTag,.centerRow,.plain,.primary,.sub,.promptLine,.bottomRow,.xpTitle,.colors,.whaleProfile,.meter,.answer,.amount,.keyRow,.seaTop,.pans,.pans>div{display:flex;align-items:center}
 .hero{min-height:clamp(303px,28vw,355px);position:relative;isolation:isolate;border-radius:26px;border:1px solid #9ed4fc45;padding:30px clamp(22px,3.6vw,52px);background:#11264f;overflow:hidden;box-shadow:0 13px 32px #020d274d}
-.hero:before{content:"";position:absolute;inset:0 0 0 24%;background:linear-gradient(90deg,#11264f 0%,#11264fc9 13%,#11264f44 28%,transparent 45%),url(whale.webp) center 49%/cover no-repeat;z-index:-1}
+.hero:before{content:"";position:absolute;inset:0 0 0 32%;background:linear-gradient(90deg,#11264f 0%,#11264fd9 7%,#11264f22 20%,transparent 31%),url(../brand/starport.webp) center 21%/cover no-repeat;z-index:-1}
 .hero>div{width:43%}
 .hero h1{font-size:clamp(2rem,3.9vw,3.2rem);letter-spacing:.035em;margin:10px 0 12px;text-shadow:0 3px 13px #031731}
 .eyeline,.lampCount{gap:7px;color:#ffdc87;font-weight:950;font-size:.94rem;letter-spacing:.06em}
@@ -206,7 +206,7 @@ progress::-moz-progress-bar{background:#62e3cf}
 .beam{height:10px;background:#305385;border-radius:10px;margin:auto;width:min(100%,460px)}
 .pivot{border:solid transparent;border-width:0 19px 30px;border-bottom-color:#5082aa;width:0;margin:auto}
 @media(max-width:960px){
- .hero>div{width:52%}.hero:before{left:26%}
+ .hero>div{width:52%}.hero:before{left:34%}
  .hero p{max-width:300px}
  .towers{grid-template-columns:repeat(2,1fr)}
  .tower{padding:15px;gap:11px}
@@ -216,7 +216,7 @@ progress::-moz-progress-bar{background:#62e3cf}
  .math{--head:61px}
  #app{padding-top:16px}
  .hero{padding:0;align-items:end;border-radius:21px}
- .hero:before{inset:0 0 auto;height:49vw;background:linear-gradient(0deg,#11264f 0%,transparent 35%),url(whale.webp) center/cover}
+ .hero:before{inset:0 0 auto;height:49vw;background:linear-gradient(0deg,#11264f 0%,transparent 35%),url(../brand/starport.webp) center/cover}
  .hero>div{margin-top:37vw;padding:0 18px 19px;width:100%}
  .eyeline{font-size:.8rem;letter-spacing:.02em}
  .hero h1{font-size:1.8rem;margin:6px 0}

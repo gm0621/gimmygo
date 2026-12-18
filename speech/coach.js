@@ -2,7 +2,7 @@
 
 // Only the initial invitation is loaded with the lesson. Neither downloads
 // nor microphone access start until the learner chooses them.
-window.BuddySpeech=(()=>{
+window.GimmySpeech=(()=>{
   const base=new URL('.',document.currentScript.src);
   const paths={
     close:'M6 6l12 12M18 6L6 18', play:'M7 4v16l13-8z',
@@ -25,7 +25,7 @@ window.BuddySpeech=(()=>{
     dlg.setAttribute('aria-labelledby','spTitle');
     const el=name=>dlg.querySelector('.sp'+name);
     const chips=groups.map((word,i)=>'<button type="button" data-chip="'+i+'" aria-label="聽單字 '+tokens[i]+'">'+word+'</button>').join(' ');
-    dlg.innerHTML='<div class="spTop"><img src="../fruit/art/buddy.webp" alt="Buddy">'+
+    dlg.innerHTML='<div class="spTop"><img src="../brand/guide.webp" alt="吉米果">'+
       '<div><div class="spPlace">'+title+'</div><h2 id="spTitle">AI 發音評分</h2></div>'+
       '<button type="button" aria-label="關閉發音練習" data-speech="close">'+icon('close')+'</button></div>'+
       '<div class="spText"><div class="spChips" lang="en">'+chips+'</div><p>'+translation+'</p>'+

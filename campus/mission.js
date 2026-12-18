@@ -66,7 +66,7 @@ function clearTake(){
   }
 }
 function leave(){
-  window.BuddySpeech?.close();
+  window.GimmySpeech?.close();
   stopVoice();clearTake();
 }
 function page(name,body){
@@ -76,7 +76,7 @@ function page(name,body){
   if(fragment&&location.hash!==('#'+fragment))history.replaceState(null,'','#'+fragment);
   stage.innerHTML=body+'<div id="warn" role="status">'+(canSave?'':'關閉此頁前，請注意進度無法儲存。')+'</div>';
   window.scrollTo(0,0);
-  document.title=(name==='map'?'時間膠囊之謎':name==='agent'?'我的偵探':name==='quiz'?'先修小考':name==='lock'?'開啟時間膠囊':info.title)+'｜國一先修';
+  document.title=(name==='map'?'時間膠囊之謎':name==='agent'?'我的偵探':name==='quiz'?'先修小考':name==='lock'?'開啟時間膠囊':info.title)+'｜國一先修 · GimmyGo English';
 }
 function notify(head,sub='',kind=''){
   const box=$('feedback');
@@ -95,7 +95,7 @@ function map(n=first()){
   const markers=mysteries.map((m,i)=>'<button class="marker '+(saved[i]?.done?'complete':'')+'" data-point="'+i+'" style="left:'+m.pos[0]+'%;top:'+m.pos[1]+'%" aria-label="第 '+(i+1)+' 站 '+m.place+' '+m.title+'"><b>'+(saved[i]?.done?ico('check'):i+1)+'</b><span>'+m.place+'</span></button>').join('');
   const unlock=count()===6;
   page('map','<div class="mapTop"><div><div class="eyebrow">GRADE 7 &nbsp; / &nbsp; 國一英語先修</div><h1>時間膠囊之謎</h1></div>'+
-    '<div class="mapNav">'+agentChip()+'<a href="basic.html" class="back">'+ico('book')+'基礎複習</a>'+button('quiz','先修小考','back','pencil')+'</div></div>'+
+    '<div class="mapNav">'+agentChip()+'<a href="basic.html?v=10" class="back">'+ico('book')+'基礎複習</a>'+button('quiz','先修小考','back','pencil')+'</div></div>'+
     '<div class="explore"><div class="atlas" role="group" aria-label="選擇校園地點"><img alt="六個可探索的校園地點" src="../art/map.webp">'+markers+'</div><section id="mission" aria-live="polite"></section></div>'+
     '<section class="lockBar"><div class="lockIcon">'+ico(unlock?'badge':'hint')+'</div><div><h2>'+(unlock?'密碼集齊了！':'學長姐留下了一個時間膠囊')+'</h2><p>每破一案，拿到一個字母。集滿六個，拼出開鎖密碼。</p></div>'+stampRow()+(unlock?button('lock','開啟膠囊','cta'):'<b>'+count()+' / 6</b>')+'</section>');
   select(n);
@@ -110,7 +110,7 @@ function select(i){
     '<div class="entryBtns">'+button('start',prior?.done?'重玩本案':prior?.step?'繼續第 '+(prior.step+1)+' 步':currentLead(i)?'開始八步調查':'選路線開始調查','cta',prior?.done?'restart':'play')+
     (currentLead(i)||prior?.step?button('story','調查路線 · '+collected(i)+' / 2','minor','map'):'')+
     (prior?.done&&num?button('review','複習 '+num+' 題','minor','restart'):'')+
-    (window.BuddySpeech?button('ai','AI 發音練習','minor speechEntry','mic'):'')+'</div>';
+    (window.GimmySpeech?button('ai','AI 發音練習','minor speechEntry','mic'):'')+'</div>';
 }
 function route(){
   const hash=location.hash;
@@ -344,7 +344,7 @@ function branch(n){
   stage.querySelectorAll('.fork button').forEach((b,i)=>b.setAttribute('aria-pressed',i===n));
   $('follow').innerHTML='<div class="response"><b>同學追問</b><p lang="en">'+info.talk[4+n]+'</p>'+playButton(n?'b':'a','再聽一次','link')+'</div>'+
     '<p class="formNote">用自己的話回應兩個問題。可錄 25 秒回放自評，離開本題即刪除，不上傳。</p><div id="rec" class="buttons"></div>'+
-    '<details class="rule"><summary>需要靈感？試聽指定句</summary><p lang="en">'+info.talk[2]+'</p><p>'+info.talk[3]+'</p><div class="audioLine">'+playButton('model','聽示範')+(window.BuddySpeech?button('ai','AI 發音評分','minor speechEntry','mic'):'')+'</div><small>這裡只比對指定句。自由回答請自行回放，聽聽是否有說出原因或細節。</small></details>';
+    '<details class="rule"><summary>需要靈感？試聽指定句</summary><p lang="en">'+info.talk[2]+'</p><p>'+info.talk[3]+'</p><div class="audioLine">'+playButton('model','聽示範')+(window.GimmySpeech?button('ai','AI 發音評分','minor speechEntry','mic'):'')+'</div><small>這裡只比對指定句。自由回答請自行回放，聽聽是否有說出原因或細節。</small></details>';
   recorder();
   notify('把兩個問題連在一起回答。','自己說的內容和追問有關嗎？有用完整句子嗎？');
   $('foot').innerHTML=button('speakDone','我已回答並自評','cta','check');
@@ -354,9 +354,9 @@ function branch(n){
   if(b.getBoundingClientRect().bottom>innerHeight)follow.scrollIntoView({block:'nearest'});
 }
 function openAI(){
-  if(!window.BuddySpeech||recordToken)return;
+  if(!window.GimmySpeech||recordToken)return;
   stopVoice();
-  BuddySpeech.open({title:'第 '+(id+1)+' 站 · '+info.place,line:info.talk[2],translation:info.talk[3],clip:'clips/'+id+'-model.mp3',maxSeconds:16});
+  GimmySpeech.open({title:'第 '+(id+1)+' 站 · '+info.place,line:info.talk[2],translation:info.talk[3],clip:'clips/'+id+'-model.mp3',maxSeconds:16});
 }
 function recorder(text=''){
   if(!$('rec'))return;
@@ -459,7 +459,7 @@ function unlock(){
 function wish(i){
   const lines=[['make a new friend','say hello to a classmate tomorrow'],['try a new sport','join a game after school'],['read a book in English','read one page every night']][i];
   stage.querySelectorAll('[data-act^="wish"]').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
-  $('postcard').innerHTML=portrait()+'<small>BUDDY ENGLISH　 /　 6 CASES SOLVED</small><h2 lang="en">Dear future me,</h2><p lang="en">This year, I want to '+lines[0]+'. My first step is to '+lines[1]+'.</p>'+button('print','列印或另存小卡','minor','badge');
+  $('postcard').innerHTML=portrait()+'<small>GIMMYGO ENGLISH　 /　 6 CASES SOLVED</small><h2 lang="en">Dear future me,</h2><p lang="en">This year, I want to '+lines[0]+'. My first step is to '+lines[1]+'.</p>'+button('print','列印或另存小卡','minor','badge');
 }
 function next(){
   if(!answered)return;

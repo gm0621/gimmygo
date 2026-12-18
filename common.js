@@ -1,8 +1,8 @@
 'use strict';
 const $ = id=>document.getElementById(id);
-const isHome=document.body.classList.contains('home');
+const englishHall=document.body.classList.contains('english');
 const isMath=document.body.classList.contains('math');
-const root=isHome?'./':'../';
+const root='../';
 const paths={
   badge:'<path d="m6.5 14.5-2 7L9 20l3 2 3-2 4.5 1.5-2-7"/><circle cx="12" cy="9" r="7.5" fill="white"/><path d="m9 9 2 2 4-4"/>',
   play:'<path d="M6 4.7q0-2 2-1l12 7q2 1.3 0 2.6l-12 7q-2 1-2-1Z" fill="currentColor" stroke="none"/>',
@@ -51,36 +51,40 @@ function getLocal(key){
 function putLocal(key,data){
   try{localStorage.setItem('buddy1.'+key,JSON.stringify(data));return true}catch{return false}
 }
-const savedCampus=getLocal('campus');
+const savedCampus=isMath?{}:getLocal('campus');
 const doneCount=()=>stationNames.filter((name,i)=>savedCampus[i]?.done).length;
-const paw='<svg viewBox="0 0 40 40" class="logo" aria-hidden="true"><ellipse cx="6" cy="17" rx="4.4" ry="6.2" transform="rotate(-26 6 17)"/><ellipse cx="15" cy="10" rx="4.6" ry="6.3" transform="rotate(-10 15 10)"/><ellipse cx="26.5" cy="10.5" rx="4.6" ry="6.3" transform="rotate(16 26.5 10.5)"/><ellipse cx="34.4" cy="18.8" rx="4.3" ry="5.8" transform="rotate(27 34.4 18.8)"/><path d="M6 30c0-3.3 3.1-5.3 5.6-8.3 2.5-3 4.4-5 8-5 4 0 6.3 3.5 8 6 2.1 3.2 5.1 5.1 5.1 8.2 0 5.6-5.8 6.3-9.9 4.8-2.3-.8-4.9-.9-7.3-.3C9.1 37.2 6 34.4 6 30Z"/></svg>';
-$('nav').innerHTML='<a class="brand" href="'+root+'" aria-label="Buddy 選課首頁">'+paw+'Buddy<span>'+(isMath?'Math':isHome?'English + Math':'English')+'</span></a><nav>'+(isHome?'':'<a href="../" class="navlink">'+ico('home')+'選課</a>')+'<button class="navlink" id="report" aria-label="學習紀錄">'+ico('chart')+'學習紀錄</button></nav>';
+const night=isMath||document.body.classList.contains('quest');
+const logoFile=night?'wordmark-night':'wordmark';
+const backToHall=!isMath&&!englishHall;
+const backLink=backToHall?'../english/?v=10':'../?v=10';
+const subjectName=isMath?'Math':'English';
+const brandLink='<a class="brand" href="../?v=10" aria-label="GimmyGo 吉米果首頁"><img src="../brand/'+logoFile+'.svg" alt="GimmyGo"><span>'+subjectName+'</span></a>';
+$('nav').innerHTML=brandLink+'<nav><a class="navlink" href="'+backLink+'">'+ico(backToHall?'book':'home')+(backToHall?'英文館':'首頁')+'</a>'+
+  '<button class="navlink" id="report" aria-label="學習紀錄">'+ico('chart')+'學習紀錄</button></nav>';
 document.querySelectorAll('[data-ico]').forEach(el=>el.outerHTML=ico(el.dataset.ico));
 const stats=document.createElement('dialog');
 stats.setAttribute('aria-labelledby','reportTitle');
 document.body.append(stats);
-$('report').onclick=()=>{
-  document.dispatchEvent(new Event('report-open'));
-  const math=getLocal('math');
-  const towers=['潮汐塔','迴聲塔','月泉塔','風帆塔','星圖塔','星門塔'];
-  const routes=towers.map((_,i)=>[i*2,i*2+1].filter(n=>math.steps?.[n]===4).length);
+function mathReport(){
+  const math=readVoyage(getLocal('math'));
+  const pending=mistakes(math);
   const mathStatus=i=>{
-    const pair=[i*2,i*2+1];
-    const n=pair.reduce((sum,r)=>sum+(Number.isInteger(math.steps?.[r])&&math.steps[r]>=0&&math.steps[r]<=4?math.steps[r]:0),0);
-    const review=pair.reduce((sum,r)=>sum+[0,1,2,3].filter(k=>k<math.steps?.[r]&&(math.review?.[r]&(1<<k))).length,0);
-    return n?(routes[i]?'★ ':'')+n+' / 8 題'+(review?' · 複習 '+review+' 題':''):'尚未開始';
+    const n=math.steps[2*i]+math.steps[2*i+1];
+    const review=pending.filter(([route])=>Math.floor(route/2)===i).length;
+    return n?(lit(math,i)?'★ ':'')+n+' / 8 題'+(review?' · 複習 '+review+' 題':''):'尚未開始';
   };
-  const mathSummary='<details '+(isMath?'open':'')+'><summary class="summary" style="cursor:pointer">星鯨回航計畫 · 已點亮 '+routes.filter(Boolean).length+' / 6 座 ▾</summary>'+
-    towers.map((t,i)=>'<a class="reportLine" href="'+root+'math/?v=9#tower-'+(i+1)+'"><b>'+t+'</b><span>'+mathStatus(i)+'</span></a>').join('')+'</details>';
+  return '<div class="summary">星鯨回航計畫 · 已點亮 '+totals(math).lamps+' / 6 座</div>'+
+    islands.map(({name},i)=>'<a class="reportLine" href="'+root+'math/?v=10#tower-'+(i+1)+'"><b>'+name+'</b><span>'+mathStatus(i)+'</span></a>').join('');
+}
+function englishReport(){
   const market=getLocal('fruit');
   const cases=getLocal('cases');
   const count=caseNames.filter((_,i)=>cases[i]?.done).length;
-  stats.innerHTML='<div class="reportHead"><h2 id="reportTitle">學習紀錄</h2><button aria-label="關閉" class="close">'+ico('close')+'</button></div>'+
-    mathSummary+'<div class="summary"><b>水果市集</b><span>'+(market.done?'已通關':market.step?'已完成 '+market.step+' / 6 關':'還沒開始')+'</span></div>'+
+  return '<a href="../fruit/?v=10" class="summary"><b>水果市集</b><span>'+(market.done?'已通關':market.step?'已完成 '+market.step+' / 6 關':'還沒開始')+'</span></a>'+
     '<div class="summary"><b>時間膠囊之謎</b><span>已完成 '+count+' / 6 站</span></div>'+
     caseNames.map((name,i)=>{
       const s=cases[i],status=s?.done?(s.review.length?'可再練 '+s.review.length+' 題':'已破案'):s?'已完成 '+s.step+' / 8 步':'尚未開始';
-      return '<a class="reportLine" href="'+root+'campus/#'+(i+1)+'"><b>'+name+'</b><span>'+status+'</span></a>';
+      return '<a class="reportLine" href="'+root+'campus/?v=10#'+(i+1)+'"><b>'+name+'</b><span>'+status+'</span></a>';
     }).join('')+
     '<details><summary class="summary" style="cursor:pointer">基礎複習 · 已完成 '+doneCount()+' / 6 站 ▾</summary>'+
     stationNames.map((name,i)=>{
@@ -88,9 +92,14 @@ $('report').onclick=()=>{
       let status='尚未開始';
       if(s?.done)status=s.review?.length?'可再練 '+s.review.length+' 題':'已過關';
       else if(s?.step)status='已完成 '+s.step+' / 6 題';
-      return '<a class="reportLine" href="'+root+'campus/basic.html#'+(i+1)+'"><b>'+name+'</b><span>'+status+'</span></a>';
-    }).join('')+'</details>'+
-    '<p>答錯或看過提示的題目可以再練。進度只記在這個瀏覽器，不保存錄音和你輸入的文字。</p>';
+      return '<a class="reportLine" href="'+root+'campus/basic.html?v=10#'+(i+1)+'"><b>'+name+'</b><span>'+status+'</span></a>';
+    }).join('')+'</details>';
+}
+$('report').onclick=()=>{
+  document.dispatchEvent(new Event('report-open'));
+  stats.innerHTML='<div class="reportHead"><h2 id="reportTitle">'+(isMath?'數學':'英文')+'學習紀錄</h2><button aria-label="關閉" class="close">'+ico('close')+'</button></div>'+
+    (isMath?mathReport():englishReport())+
+    '<p>答錯或看過提示的題目可以再練。進度只記在這個瀏覽器。</p>';
   stats.querySelector('.close').onclick=()=>stats.close();
   stats.showModal();
 };
@@ -98,7 +107,7 @@ stats.onclick=e=>{
   const station=e.target.closest('.reportLine');
   if(station){
     stats.close();
-    if(!isHome&&station.pathname===location.pathname){
+    if(station.pathname===location.pathname){
       e.preventDefault();
       const hash=station.hash;
       if(location.hash===hash)window.dispatchEvent(new Event('hashchange'));
@@ -109,15 +118,3 @@ stats.onclick=e=>{
     if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)stats.close();
   }
 };
-if(isHome){
-  window.addEventListener('pageshow',()=>{
-    for(const key of Object.keys(savedCampus))delete savedCampus[key];
-    Object.assign(savedCampus,getLocal('campus'));
-    if(getLocal('fruit').done)$('fruitStart').innerHTML=ico('restart')+'再玩一次';
-    else if(getLocal('fruit').step)$('fruitStart').innerHTML=ico('play')+'繼續上課';
-    const mathSteps=getLocal('math').steps;
-    if(Array.isArray(mathSteps)&&mathSteps.some(n=>n>0)&&$('mathStart'))$('mathStart').innerHTML=ico('play')+'繼續航行';
-    const cases=getLocal('cases');
-    if(Object.keys(cases).length)$('campusStart').innerHTML=ico('map')+(caseNames.every((_,i)=>cases[i]?.done)?'查看膠囊':'繼續探索');
-  });
-}

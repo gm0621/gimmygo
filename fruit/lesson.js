@@ -66,8 +66,8 @@ function prepareDialogue(){
     stage===5 ? ['pair'+shopping,'Can I have '+requests[shopping][0]+', please?','可以給我'+requests[shopping][1]+'嗎？'] : null
   ][stage];
   const tasks=[
-    ['hand','點選一張水果卡回答 Buddy'],
-    ['ears','聽聽看，Buddy 在找哪一種水果？'],
+    ['hand','點選一張水果卡回答吉米果'],
+    ['ears','聽聽看，吉米果在找哪一種水果？'],
     ['ears','聽英文，選出正確的水果'],
     ['hand','選一個你喜歡的水果'],
     null,['basket','聽聽購物清單，選出兩種水果']
@@ -210,7 +210,7 @@ function win(audio,en,zh){
   setHeader();
   drawBubble();
   activity.querySelectorAll('.fruit').forEach(el=>el.disabled=true);
-  footer.innerHTML=btn('next',['下一關','下一關','選最愛的水果','跟著 Buddy 說','去買水果','領取獎勵'][stage],'','go');
+  footer.innerHTML=btn('next',['下一關','下一關','選最愛的水果','跟著吉米果說','去買水果','領取獎勵'][stage],'','go');
   shower(stage===5?55:20);
   play(audio);
 }
@@ -232,12 +232,12 @@ function drawPractice(){
   const row=html=>'<div class="lower">'+html+'</div>';
   const micAvailable = !!(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);
   const puzzle=btn('puzzle','用字卡拼句','blocks');
-  const ai=window.BuddySpeech?btn('pronounce','AI 發音評分','mic','play'):'';
+  const ai=window.GimmySpeech?btn('pronounce','AI 發音評分','mic','play'):'';
   const note=practiceNote||(!micAvailable?'沒有可用的麥克風，跟著念再用字卡拼句吧！':'錄音只在這台裝置分析或回放，離開本關就刪除。');
-  footer.innerHTML=instruction('mic','跟著 Buddy 說說看');
+  footer.innerHTML=instruction('mic','跟著吉米果說說看');
   if(recordingMode==='choose'){
     pad('<h2>換你說說看！</h2>'+row(ai+(micAvailable?btn('record','錄音練習','mic'):puzzle))+'<p role="status">'+note+'</p>');
-    footer.innerHTML=micAvailable?puzzle:instruction('ears','先聽 Buddy 示範，再自己試試看');
+    footer.innerHTML=micAvailable?puzzle:instruction('ears','先聽吉米果示範，再自己試試看');
   } else if(recordingMode==='asking'){
     pad('<h2>要使用麥克風嗎？</h2><p>允許後就會開始錄音，最多 8 秒。</p>'+row(puzzle));
   } else if(recordingMode==='recording'){
@@ -245,7 +245,7 @@ function drawPractice(){
   } else if(recordingMode==='saving'){
     pad('<p role="status">正在準備回放…</p>');
   } else if(recordingMode==='review'){
-    pad('<h2>聽聽看自己的聲音</h2>'+row(ai+btn('self','聽我的錄音','ears'))+'<p>跟 Buddy 比一比，也可以讓 AI 聽聽這段錄音。</p>');
+    pad('<h2>聽聽看自己的聲音</h2>'+row(ai+btn('self','聽我的錄音','ears'))+'<p>跟吉米果比一比，也可以讓 AI 聽聽這段錄音。</p>');
     footer.innerHTML=btn('record','重錄','mic')+btn('practiced','我練習好了','check','go');
   } else if(recordingMode==='puzzle'){
     const pieces=[2,0,1].map(i=>'<button type="button" class="btn word soft" lang="en" data-do="word" data-index="'+i+'" '+(i<progress?'disabled':'')+'>'+words[i]+'</button>').join('');
@@ -282,7 +282,7 @@ function chooseWord(button){
 }
 function release(stream){stream?.getTracks().forEach(track=>track.stop())}
 function discardRecording(){
-  window.BuddySpeech?.close();
+  window.GimmySpeech?.close();
   recordedBlob=null;
   stopAudio();
   clearInterval(recordTimer);
@@ -356,7 +356,7 @@ function summary(){
   drawBubble();
   const review=fruits.map(f=>'<button data-do="review" data-id="'+f+'" lang="en">'+fruitPic(f)+f+icon('speaker')+'</button>').join('');
   activity.innerHTML='<div class="pad"><div class="reward">'+icon('star').repeat(stars)+'</div><h2>今天的水果字卡</h2><div class="review">'+review+'</div><p>'+(speakingRoute==='puzzle'?'拼句':speakingRoute==='record'?'口說':'句型')+'練習完成 · 點水果再聽一次發音</p></div>';
-  footer.innerHTML=btn('restart','再玩一次','restart','go')+'<a class="btn soft" href="../">回選課首頁</a>';
+  footer.innerHTML=btn('restart','再玩一次','restart','go')+'<a class="btn soft" href="../english/?v=10">回英文館</a>';
   play('finish');
   shower(55);
 }
@@ -399,7 +399,7 @@ document.addEventListener('click',event=>{
     case 'resume': pauseMenu.close();break;
     case 'pronounce':
       stopAudio();
-      BuddySpeech.open({
+      GimmySpeech.open({
         title:'水果市集 · 第 5 關',line:words.join(' ')+'.',translation:plan.zh,
         clip:'voice/'+fave+'Like.mp3',previous:recordedBlob,maxSeconds:8,
         complete:()=>finishPractice('record')

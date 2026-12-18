@@ -4,16 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#fffefa">
-  <meta name="description" content="到水果市集和小狗 Buddy 一起找水果、聽英文、練習說出喜歡的水果。">
-  <title>水果市集 · Buddy English</title>
-  <link rel="icon" href="art/buddy.webp">
+  <meta name="description" content="到水果市集和吉米果一起找水果、聽英文、練習說出喜歡的水果。">
+  <title>水果市集 · GimmyGo English</title>
+  <link rel="icon" href="../brand/icon.svg" type="image/svg+xml">
   <link rel="preload" as="image" href="art/market.webp">
-  <link rel="preload" as="image" href="art/buddy.webp">
+  <link rel="preload" as="image" href="../brand/gimmy.webp">
   <link rel="preload" as="font" type="font/woff2" href="type/fredoka.woff2" crossorigin>
-  <link rel="stylesheet" href="lesson.css">
+  <link rel="stylesheet" href="lesson.css?v=10">
   <link rel="stylesheet" href="../speech/coach.css">
-  <script src="../speech/coach.js" defer></script>
-  <script src="lesson.js" defer></script>
+  <script src="../speech/coach.js?v=10" defer></script>
+  <script src="lesson.js?v=10" defer></script>
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -21,15 +21,6 @@
       <linearGradient id="gold" x1="0" y1="0" x2=".1" y2="1">
         <stop offset=".12" stop-color="#fff48b"/><stop offset=".5" stop-color="#ffd72a"/><stop offset=".95" stop-color="#ffaf08"/>
       </linearGradient>
-      <symbol id="paw" viewBox="0 0 40 40">
-        <g fill="currentColor" stroke="none">
-          <ellipse cx="6" cy="17" rx="4.4" ry="6.2" transform="rotate(-26 6 17)"/>
-          <ellipse cx="15.1" cy="9.6" rx="4.6" ry="6.3" transform="rotate(-10 15.1 9.6)"/>
-          <ellipse cx="26.5" cy="10.5" rx="4.6" ry="6.3" transform="rotate(16 26.5 10.5)"/>
-          <ellipse cx="34.4" cy="18.8" rx="4.3" ry="5.8" transform="rotate(27 34.4 18.8)"/>
-          <path d="M6 30c0-3.3 3.1-5.3 5.6-8.3 2.5-3 4.4-5 8-5 4 0 6.3 3.5 8 6 2.1 3.2 5.1 5.1 5.1 8.2 0 5.6-5.8 6.3-9.9 4.8-2.3-.8-4.9-.9-7.3-.3C9.1 37.2 6 34.4 6 30Z"/>
-        </g>
-      </symbol>
       <symbol id="star" viewBox="0 0 40 40">
         <path d="M17.1 4.8Q20-.7 23 4.8l4.2 7.3 8.1 1.5q5.7 1.1 1.6 5.7l-5.8 6.3 1.1 8.1q.6 5.6-4.6 3.3L20 33.4 12.3 37q-5.2 2.3-4.5-3.3l1.1-8.1-5.8-6.3q-4.1-4.6 1.6-5.7l8.2-1.5Z" fill="url(#gold)" stroke="#f29b09" stroke-width="1.7"/>
         <path d="m8 17 7.2-1.6L20 7" fill="none" stroke="#fff9b6" stroke-width="2.6"/>
@@ -49,7 +40,7 @@
     </defs>
   </svg>
   <header>
-    <a class="brand" href="../" aria-label="回選課首頁" lang="en"><svg class="logo" aria-hidden="true"><use href="#paw"/></svg>Buddy<span>English</span></a>
+    <a class="brand" href="../english/?v=10" aria-label="回吉米果英文館"><img src="../brand/wordmark.svg" alt="GimmyGo"><span>English</span></a>
     <div class="journey">
       <strong>水果市集</strong>
       <div id="track" role="progressbar" aria-label="關卡進度" aria-valuemin="0" aria-valuemax="6"></div>
@@ -63,9 +54,9 @@
   <main id="lesson">
     <div class="sky"></div>
     <div class="conversation">
-      <div class="puppy"><img src="art/buddy.webp" alt="小狗 Buddy 正在向你揮手" fetchpriority="high" draggable="false"></div>
-      <section class="bubble" aria-label="Buddy 老師">
-        <div class="name" lang="en"><svg aria-hidden="true"><use href="#paw"/></svg>Buddy</div>
+      <div class="guide"><img src="../brand/gimmy.webp" alt="吉米果正在向你揮手" fetchpriority="high" draggable="false"></div>
+      <section class="bubble" aria-label="吉米果老師">
+        <div class="name"><img src="../brand/icon.svg" alt="">吉米果</div>
         <div class="line" aria-live="polite" aria-atomic="true">
           <h1 id="prompt" lang="en"></h1>
           <p id="meaning" hidden></p>
@@ -90,7 +81,7 @@
       <p id="pauseNote"></p>
       <button class="btn play" data-do="resume" autofocus>繼續上課</button>
       <button class="btn soft" data-do="restart"><svg aria-hidden="true"><use href="#restart"/></svg>重新開始</button>
-      <a href="../" class="btn soft">回選課首頁</a>
+      <a href="../english/?v=10" class="btn soft">回英文館</a>
     </div>
   </dialog>
   <audio id="voice" preload="auto" src="voice/start.mp3"></audio>
