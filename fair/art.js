@@ -5,7 +5,14 @@ const fairArt=(()=>{
   const colors={red:'#ff635e',yellow:'#ffd454',blue:'#50b8f2'};
   const balloon=(color)=>'<path d="M48 67c-16 15 16 14 0 27" stroke="#477291" fill="none"/><path d="M45 63l-3 11h16l-4-11" fill="'+color+'"/><path d="M50 68C17 61 12 9 50 9s33 52 0 59Z" fill="'+color+'"/><path d="M33 30Q35 21 45 19" stroke="white" stroke-width="6" fill="none"/><g transform="translate(0 -10)">'+face+'</g>';
   const pet=(ear,color)=>ear+'<path d="M17 57q1-32 33-32t33 32q0 27-33 27T17 57Z" fill="'+color+'"/><ellipse cx="50" cy="63" rx="18" ry="13" fill="#fff6df" stroke="none"/>'+face+'<path d="M47 56h6l-3 3Z" fill="#784a45"/>';
+  const paw='<g fill="#bf734e"><ellipse cx="50" cy="65" rx="27" ry="19"/><ellipse cx="16" cy="41" rx="9" ry="13"/><ellipse cx="37" cy="27" rx="9" ry="13"/><ellipse cx="63" cy="27" rx="9" ry="13"/><ellipse cx="84" cy="41" rx="9" ry="13"/></g>';
+  const prints=count=>Array.from({length:count},(_,i)=>'<g transform="translate('+(50+(i-count/2)*90/count)+' '+(50-45/count)+') scale('+.9/count+')">'+paw+'</g>').join('');
   const items={
+    paw,paw1:prints(1),paw2:prints(2),paw3:prints(3),
+    bag:'<rect x="38" y="8" width="24" height="22" rx="9" fill="#dc9340"/><path d="M18 79V45q0-26 32-26t32 26v34q0 10-10 10H28q-10 0-10-10Z" fill="#ffd14e"/><rect x="27" y="59" width="46" height="24" rx="7" fill="#ffa53b"/><path d="M28 66h44M36 66v6"/><g transform="translate(0 -10)">'+face+'</g>',
+    book:'<path d="M18 20q0-7 9-7h52v72H27q-9 0-9-8Z" fill="#5fbffa"/><path d="M80 71H26q-15 7 0 14h54Z" fill="white"/><path d="M29 15v55" stroke="#2176b9"/><g transform="translate(4 -10)">'+face+'</g>',
+    pencil:'<g transform="rotate(39 50 50)"><rect x="37" y="6" width="26" height="22" rx="7" fill="#ffa3ab"/><path d="M37 26h26v44H37Z" fill="#ff5c56"/><path d="M37 70h26L50 94Z" fill="#ffe7af"/><path d="M46 86h8l-4 8Z" fill="#21384e"/><path d="M37 21h26M45 31v32"/></g>',
+    heart:'<path d="M50 86Q-9 46 18 23q16-13 32 6 17-19 32-6 27 23-32 63Z" fill="#ff7987"/>'+face,
     balloon:balloon(colors.red),blue:balloon(colors.blue),yellow:balloon(colors.yellow),
     cat:pet('<path d="M21 49L19 16q1-9 26 12h10q26-21 26-12l-2 33" fill="#ffaa55"/>','#ffbf69')+'<path d="m41 28 2 7m7-9v10m9-8-2 7" stroke="#b9662d"/><path d="M25 57 8 54m17 9-16 5m66-11 17-3m-17 9 16 5"/>',
     rabbit:pet('<path d="M32 43Q11 8 28 5q11-1 16 35M56 40Q61 4 72 5q17 3-4 38" fill="white"/>','#fff9fa'),

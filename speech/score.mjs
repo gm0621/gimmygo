@@ -6,6 +6,8 @@ const blank = 40;
 // Each word is also a standalone listening exercise. Tips describe one thing
 // to try, without claiming that a particular sound was pronounced incorrectly.
 export const words = {
+  three: ['TH R IY', '舌尖輕碰上下牙齒中間送氣，再把嘴角拉開念 ee。'],
+  thank: ['TH AE NG K', '舌尖輕碰牙齒送氣，張開嘴，最後輕輕收住 k。'],
   cats: ['K AE T S', '嘴巴張開念短母音，結尾讓 t 接著 s。'],
   cakes: ['K EY K S', '中間的母音像字母 A，最後輕輕送出 s。'],
   we: ['W IY', '先把嘴唇收圓，再拉開念長長的 ee。'],

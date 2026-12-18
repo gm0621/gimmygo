@@ -240,3 +240,25 @@
  .seaAsk img{display:none}
  .summerStoryPage .seaTopline span{font-size:.8rem}
 }
+/* Keep objects vertically paired when the learner compares or fills a row. */
+.shellRows,.tidalFrame{max-width:600px;margin:14px auto}
+.shellRows button{display:block;width:100%;border-radius:16px;border:3px solid #b1c9dc;padding:10px;background:#fff;margin:9px 0;font-size:1rem;color:#193859}
+.shellRows button[aria-pressed=true]{border-color:#197e76;background:#e1fcf5}
+.shellRows button span,.pinkLine,.seaTiles.matchShell,.oneTen{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;align-items:center;margin-top:7px;color:#ffa5aa}
+.shellRows button+button span,.seaTiles.matchShell svg{color:#ffcd57}
+.tidalFrame .seaTiles.matchShell,.tidalFrame .pinkLine{width:100%;max-width:100%;padding:6px 3px;border-radius:12px}
+.tidalFrame .matchShell button{border-radius:7px;min-width:0;min-height:47px;padding:0;border-width:1px}
+.tidalFrame svg,.shellRows svg{width:100%;display:block}
+.tidalFrame .seaTiles{max-width:360px}
+.tidalFrame .seaTiles svg{max-width:49px}
+.tidalFrame .seaTiles button:disabled{opacity:1}
+.tidalFrame .lamps button:not(:disabled) svg{filter:hue-rotate(155deg)}
+.tidalFrame .lamps button[aria-pressed=true]:not(:disabled){border-color:#6ddafa;background:#e9fafe}
+.oneTen{background:#dff8ff;border-radius:13px;padding:7px;max-width:390px;margin:0 auto 10px}
+.oneTen svg{filter:hue-rotate(-120deg)}
+@media(max-width:500px){
+ .oneTen{max-width:230px;grid-template-columns:repeat(5,1fr)}
+ .tidalFrame .matchShell{gap:1px}
+ .tidalFrame .pinkLine{gap:1px}
+ .tidalFrame .matchShell button{min-height:52px}
+}

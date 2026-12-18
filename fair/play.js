@@ -1,13 +1,16 @@
 'use strict';
 const stage=$('lesson');
-const pictureLabels={blue:'藍氣球',yellow:'黃氣球',balloon:'紅氣球',cat:'貓',dog:'狗',rabbit:'兔子'};
-let n,stamp,lesson,progress,idx,review,solved,tried,order,bank,player;
-const clip=part=>part==='route'?'../fair/voices/'+n+'-'+branch+'.mp3':'../fair/audio/'+n+'-'+part+'.mp3';
+const pictureLabels={bag:'書包',book:'書',pencil:'鉛筆',paw1:'1 個',paw2:'2 個',paw3:'3 個',blue:'藍氣球',yellow:'黃氣球',balloon:'紅氣球',cat:'貓',dog:'狗',rabbit:'兔子'};
+let n,part,stamp,lesson,progress,idx,review,solved,tried,order,bank,player;
+function clip(id){
+  if(id==='route'&&part===1)return '../fair/voices/'+n+'-'+branch+'.mp3';
+  return '../fair/audio/'+n+'-'+(part>1?part+'-':'')+(id==='route'?'path'+branch:id)+'.mp3';
+}
 const speechAvailable='speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
 const btn=(act,label,cls='soft')=>'<button type="button" class="'+cls+'" data-go="'+act+'">'+label+'</button>';
 const link=(url,label,cls='soft')=>'<a class="'+cls+'" href="'+url+'">'+label+'</a>';
 function save(){
-  if(!putLocal('fairEnglish'+n,progress))$('saveNote').textContent='這個瀏覽器無法保存進度，可以繼續玩。';
+  if(!putLocal(fairKey(n,part),progress))$('saveNote').textContent='這個瀏覽器無法保存進度，可以繼續玩。';
 }
 function stop(){
   player?.pause();
@@ -47,7 +50,7 @@ function paint(html,mode){
   stop();
   document.title=stamp.grade+'英文・'+stamp.name+'｜GimmyGo English';
   stage.className='tone'+n;
-  stage.innerHTML='<div class="lessonHead"><div class="badge">'+fairArt(stamp.art)+'</div><div><p>'+stamp.grade+'　·　'+year.role+'</p><h1>'+stamp.name+'</h1></div>'+
+  stage.innerHTML='<div class="lessonHead"><div class="badge">'+fairArt(stamp.art)+'</div><div><p>'+stamp.grade+(n===1?' 第 '+part+' 堂':'')+'　·　'+year.role+'</p><h1>'+stamp.name+'</h1></div>'+
     btn('picker','自由選關','changeGrade')+'</div>'+
     '<div class="paper '+mode+'">'+html+'<p class="audioNote" id="audioNote" role="status"></p></div>';
   stage.focus({preventScroll:true});window.scrollTo(0,0);
@@ -65,7 +68,7 @@ function warm(){
   const tiles=lesson.words.map(([en,zh,art],i)=>
     btn('word-'+(i+1),wordPicture(i,art)+'<b lang="en">'+en+'</b><span>'+zh+'</span>'+ico('speaker'),'word')).join('');
   paint(guide(review||freePlay?lesson.intro:year.bridge)+'<div class="warmTitle"><h2>先聽聽這三個</h2><span>點一下，跟著念</span></div>'+
-    '<div class="warmups">'+tiles+'</div><div class="proceed"><small>四關集一枚印章</small>'+
+    '<div class="warmups">'+tiles+'</div><div class="proceed"><small>'+(part>1?'四關完成這一堂':'四關集一枚印章')+'</small>'+
     btn('start',ico('play')+(freePlay?'回到練習':review?'回到複習':progress.step?'繼續第 '+(progress.step+1)+' 關':'出發闖關'),'next')+'</div>','introPage');
 }
 function scrambled(parts){
@@ -145,7 +148,7 @@ function pass(b){
   if($('transcript'))$('transcript').hidden=false;
   $('feedback').className='successBox';
   $('feedback').innerHTML='<b>'+ico('check')+' '+(review&&tried?'這次有提示，稍後可以再練！':'答對了！')+'</b><span>'+q.why+'</span>'+(!freePlay&&!review?'<p class="beat">'+year.beats[idx]+'</p>':'');
-  $('help').innerHTML=freePlay?btn('picker','再選一關')+btn('back','回到故事','next'):btn('next',review?'回到集章卡':idx===3?'領取印章':'下一關 ›','next');
+  $('help').innerHTML=freePlay?btn('picker','再選一關')+btn('back','回到故事','next'):btn('next',review?'回到集章卡':idx===3?(part===1?'領取印章':'收下紀念物'):'下一關 ›','next');
   $('help').querySelector('button').focus({preventScroll:true});
   if($('help').getBoundingClientRect().bottom>innerHeight)$('help').scrollIntoView({block:'nearest'});
   if(q.order)play('say');
@@ -154,27 +157,40 @@ function pass(b){
 function finish(){
   review=false;
   const retry=lesson.tasks.map((q,i)=>progress.review&(1<<i)?btn('review-'+i,'再練第 '+(i+1)+' 關'):'').join('');
-  const count=fairStamps.filter((s,i)=>i+1===n||gradeProgress(i+1).earned).length;
-  const all=fairStamps.map((_,i)=>i+1===n?progress:gradeProgress(i+1));
+  const all=fairStamps.map((_,i)=>i+1===n&&part===1?progress:gradeProgress(i+1));
+  const count=all.filter(s=>s.earned).length;
+  const rows=firstRows();
+  if(n===1)rows[part-1]=progress;
+  const upcoming=n===1&&part<4?part+1:0;
   const firstGap=all.findIndex(s=>!s.earned)+1;
   const next=n<6&&!all[n].earned?n+1:firstGap;
-  const onward=count===6?link('./?v=12#album','讀畢業信 ›','next'):
+  const onward=upcoming?link(gradeURL(1,upcoming),'第 '+upcoming+' 堂 · '+FirstGrade.books.english[upcoming-1][0]+' ›','next'):
+    n===1&&part===4?link(gradeURL(2),'升上小二 ›','next'):count===6?link('./?v=14#album','讀畢業信 ›','next'):
     link(gradeURL(next),(next===n+1?'升上':'前往')+fairStamps[next-1].grade+' ›','next');
-  paint('<div class="trophy"><div>'+fairArt(stamp.art)+'</div><section><b>'+(count===6?'六枚印章，全部集滿！':'已集章 '+count+' / 6')+'</b><h2>'+stamp.name+'，完成！</h2><p>'+lesson.outro+'</p></section></div>'+ending()+
+  paint('<div class="trophy"><div>'+fairArt(stamp.art)+'</div><section><b>'+(n===1?'小一 · '+FirstGrade.count(rows)+' / 4 堂':count===6?'六枚印章，全部集滿！':'已集章 '+count+' / 6')+'</b><h2>'+stamp.name+'，完成！</h2><p>'+lesson.outro+'</p></section></div>'+ending()+
     '<div class="proceed">'+btn('restart',ico('restart')+'再玩一次')+onward+'</div>'+
     '<section class="say"><h3>換你開口說</h3><p lang="en">'+lesson.line+'</p><span>'+lesson.meaning+'</span>'+
     '<div>'+btn('sample',ico('speaker')+'聽示範')+btn('speak',ico('mic')+'AI 跟讀練習','next')+'</div><small>自由練習，不用錄音也能過關。</small></section>'+
     (retry?'<div class="retry"><p>再自己答對一次，就能從複習清單移除。</p>'+retry+'</div>':'')+
-    (n===6?link('../campus/?v=12','挑戰國一先修 ›','bare bonus'):'') ,'won');
+    (n===1?FirstGrade.shelf('english',rows,part):'')+
+    (n===6?link('../campus/?v=14','挑戰國一先修 ›','bare bonus'):'') ,'won');
 }
 function route(){
   window.GimmySpeech?.close();
-  n=Number(location.hash.slice(1));
-  if(!Number.isInteger(n)||n<1||n>6){location.replace('./?v=12#fairTitle');return}
-  stamp=fairStamps[n-1];lesson=lessons[n-1];year=chapters[n-1];progress=gradeProgress(n);
+  const match=/^#([1-6])(?:-([2-4]))?$/.exec(location.hash);
+  if(!match||match[2]&&match[1]!=='1'){location.replace('./?v=14#fairTitle');return}
+  n=Number(match[1]);part=Number(match[2]||1);
+  progress=gradeProgress(n,part);
+  if(part>1){
+    lesson=firstEnglish[part-2];
+    stamp={grade:'小一',name:FirstGrade.books.english[part-1][0],art:lesson.art};
+    year={...lesson,title:stamp.name};
+  }else{
+    stamp=fairStamps[n-1];lesson=lessons[n-1];year=chapters[n-1];
+  }
   review=false;freePlay=false;
   const s=storyState();
-  if(progress.step===4||progress.started||hasScene(s,n-1))afterScene();
+  if(progress.step===4||progress.started||(part===1?hasScene(s,n-1):progress.choice!==null))afterScene();
   else openYear();
 }
 stage.onclick=e=>{
@@ -196,7 +212,7 @@ stage.onclick=e=>{
   }
   if(act==='next')return review||progress.step===4?finish():round(progress.step);
   if(act==='restart'){
-    progress={earned:true,started:false,step:0,assisted:0,review:0};
+    progress={choice:progress.choice,earned:true,started:false,step:0,assisted:0,review:0};
     openYear();return;
   }
   if(act==='review'){review=true;round(j);return}

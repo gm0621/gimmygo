@@ -13,6 +13,7 @@ const seaLab=(()=>{
   function initial(q){
     switch(q.kind){
       case 'teams':return Array(6).fill(false);
+      case 'lamps':case 'matchShell':case 'school':
       case 'stars':return Array.from({length:10},(_,i)=>i<q.start);
       case 'shells':return [0,0,0];
       case 'raft':case 'mix':case 'time':return [0,0];
@@ -23,6 +24,15 @@ const seaLab=(()=>{
     const sum=Array.isArray(v)?v.reduce((a,b)=>a+Number(b),0):0;
     const total=q.kind==='time'?12:q.total;
     switch(q.kind){
+      case 'compare':return '<div class="shellRows">'+q.counts.map((n,i)=>control('pick-'+i,(i?'金黃':'粉紅')+'那排，共 '+n+' 個','<b>'+(i?'金黃':'粉紅')+'</b><span>'+shell.repeat(n)+'</span>','aria-pressed="'+(v===i)+'"')).join('')+'</div>';
+      case 'lamps':case 'matchShell':case 'school':{
+        const group=q.kind==='school',pair=q.kind==='matchShell';
+        const fixed=group?'<div class="oneTen">'+jelly.repeat(10)+'</div>':pair?'<div class="pinkLine">'+shell.repeat(q.answer)+'</div>':'';
+        const unit=pair?shell:group?jelly:star;
+        const row=v.map((on,i)=>control('toggle-'+i,'第 '+(i+1)+' 格',unit,'aria-pressed="'+on+'" '+disabled(i<q.start))).join('');
+        return '<div class="tidalFrame">'+fixed+'<div class="seaTiles '+q.kind+'">'+row+'</div></div><p class="seaSum" aria-live="polite">'+
+          (group?'一隊 10 隻，另有 '+sum+' 隻':pair?'粉紅 '+q.answer+' 個　·　金黃 '+sum+' 個':'金燈 '+q.start+' 盞　·　藍燈 '+(sum-q.start)+' 盞')+'</p>';
+      }
       case 'stars':case 'teams':{
         const group=q.kind==='teams';
         const buttons=v.map((on,i)=>control('toggle-'+i,'第 '+(i+1)+(group?' 隊':' 格'),group?jelly.repeat(q.k):star,'aria-pressed="'+on+'"')).join('');
@@ -53,12 +63,17 @@ const seaLab=(()=>{
       if(q.kind==='shells'&&next.reduce((a,b)=>a+b,0)>q.total)return out;
       return next.some(x=>x>28)?out:next;
     }
-    if(op==='toggle')out[i]=!out[i];
+    if(op==='toggle'&&(q.kind==='stars'||q.kind==='teams'||i>=q.start))out[i]=!out[i];
     if(op==='minus')out[i]=Math.max(0,out[i]-1);
     if(op==='plus'&&out[i]<28&&out.reduce((a,b)=>a+b,0)<(q.total??(q.kind==='time'?12:56)))out[i]++;
     return out;
   }
   function feedback(q,v){
+    if(q.kind==='school'||q.kind==='matchShell'){
+      const count=v.filter(Boolean).length+(q.kind==='school'?10:0);
+      if(q.kind==='matchShell'&&count===q.answer)return '數量正確！把金黃貝殼移到粉紅貝殼正下方，讓它們一個對一個。';
+      return (count<q.answer?'還不夠，再補一點。':'多了一點，點亮著的格子可以拿掉。')+q.hint;
+    }
     if(q.kind==='stars'||q.kind==='teams'){
       const count=v.filter(Boolean).length;
       return '現在有 '+count+(q.kind==='stars'?' 顆，':' 隊，')+(count<q.answer?'還差一點，再多放一些。':'太多了，試著拿掉一些。');

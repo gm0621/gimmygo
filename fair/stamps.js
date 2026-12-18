@@ -7,11 +7,14 @@ const fairStamps=[
   {grade:'小五',name:'誰改了節目表',topic:'讀時間表',art:'clock'},
   {grade:'小六',name:'雨夜的星星燈',topic:'聽讀推理',art:'star'}
 ];
-function gradeProgress(n){
-  const raw=getLocal('fairEnglish'+n);
+function fairKey(n,part=1){return 'fairEnglish'+n+(part===1?'':'-'+part)}
+function firstRows(){return [1,2,3,4].map(p=>gradeProgress(1,p))}
+function gradeProgress(n,part=1){
+  const raw=getLocal(fairKey(n,part));
   const step=Number.isInteger(raw.step)&&raw.step>=0&&raw.step<=4?raw.step:0;
   const mask=value=>Number.isInteger(value)&&value>=0&&value<16?value:0;
-  return {started:raw.started===true||step>0,step,earned:raw.earned===true||step===4,
+  const choice=[0,1].includes(raw.choice)?raw.choice:null;
+  return {choice,started:raw.started===true||step>0,step,earned:raw.earned===true||step===4,
     assisted:mask(raw.assisted),review:mask(raw.review)&((1<<step)-1)};
 }
 function gradeLabel(s){
@@ -19,9 +22,9 @@ function gradeLabel(s){
   if(s.started)return '繼續第 '+(s.step+1)+' 關';
   return s.earned?'再玩一次':'開始';
 }
-function gradeURL(n){return '../english/grade.html?v=12#'+n}
+function gradeURL(n,part=1){return '../english/grade.html?v=14#'+n+(part===1?'':'-'+part)}
 function fairReport(){
   const total=fairStamps.filter((_,i)=>gradeProgress(i+1).earned).length;
-  return '<details open><summary class="summary" style="cursor:pointer">英文園遊會 · 已集章 '+total+' / 6 ▾</summary>'+
+  return (typeof FirstGrade==='undefined'?'':FirstGrade.report('english',firstRows()))+'<details open><summary class="summary" style="cursor:pointer">英文園遊會 · 已集章 '+total+' / 6 ▾</summary>'+
     fairStamps.map(({grade,name},i)=>'<a class="reportLine" href="'+gradeURL(i+1)+'"><b>'+grade+'　'+name+'</b><span>'+gradeLabel(gradeProgress(i+1))+'</span></a>').join('')+'</details>';
 }

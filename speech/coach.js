@@ -175,7 +175,7 @@ window.GimmySpeech=(()=>{
       note('首次下載約 137 MB，關閉視窗就會停止載入。');
       arm(60000);
       try {
-        worker=new Worker(new URL('worker.mjs?v=11',base),{type:'module'});
+        worker=new Worker(new URL('worker.mjs?v=14',base),{type:'module'});
         worker.onerror=failed;
         worker.onmessage=({data})=>{
           if(disposed||!worker)return;

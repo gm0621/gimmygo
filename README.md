@@ -2,15 +2,28 @@
 
 [![GimmyGo 吉米果](brand/logo.svg)](https://gm0621.github.io/gimmygo/)
 
-[選科首頁](https://gm0621.github.io/gimmygo/) · [英文偵探社](https://gm0621.github.io/gimmygo/english/?v=12) · [數學探險隊](https://gm0621.github.io/gimmygo/math/?v=13)
+[選科首頁](https://gm0621.github.io/gimmygo/) · [英文偵探社](https://gm0621.github.io/gimmygo/english/?v=14) · [數學探險隊](https://gm0621.github.io/gimmygo/math/?v=14)
 
 點首頁的吉米果，聽聽牠的兩句口頭禪「Give me a clue!」和「Give me a puzzle!」。英文、數學各有選課入口和學習紀錄，可以直接分享各館網址。請使用新版選科首頁更新書籤。使用原本的瀏覽器和個人檔案開啟，即可沿用已儲存的學習進度。
+
+## 小一連續故事 · 兩科各四堂
+
+兩科都能從原本的第一堂接著玩，也可以從選課頁直接進入任一堂。每堂四關，英文有兩段可選的開場對話，數學有兩條不同的解題路線。選擇會成為下一堂的線索。
+
+| 堂次 | 英文 · 紅氣球下的小爪印 | 數學 · 小澄的第一趟夜航 |
+|---|---|---|
+| 1 | [飛走的氣球](https://gm0621.github.io/gimmygo/english/grade.html?v=14#1) · 聽顏色 | [潮池裡的星星](https://gm0621.github.io/gimmygo/math/?v=14#summer-1) · 10 以內加減 |
+| 2 | [書包裡的爪印](https://gm0621.github.io/gimmygo/english/grade.html?v=14#1-2) · 顏色和文具 | [貝殼指的路](https://gm0621.github.io/gimmygo/math/?v=14#summer-1-2) · 一對一比較 |
+| 3 | [長椅下的鈴鐺](https://gm0621.github.io/gimmygo/english/grade.html?v=14#1-3) · 數到三 | [十盞星星燈](https://gm0621.github.io/gimmygo/math/?v=14#summer-1-3) · 湊十 |
+| 4 | [樹後的小客人](https://gm0621.github.io/gimmygo/english/grade.html?v=14#1-4) · 問候、道謝和道別 | [小水母回家](https://gm0621.github.io/gimmygo/math/?v=14#summer-1-4) · 認識 11～20 |
+
+原本小一的英文印章、數學音符都保留。每科完成四堂後，點選課頁下方的金鈴鐺或水母夜燈，就能讀到小二的邀請。數學每堂完成任一路線即可。當年第一堂會計入六年主線進度。英文的跟讀和兩科的單關練習都可以自由選用。
 
 ## 英文偵探社
 
 ### 小一到小六 · 紅氣球的約定
 
-[從小一出發](https://gm0621.github.io/gimmygo/english/grade.html?v=12#1) · [自由選關](https://gm0621.github.io/gimmygo/english/?v=12#fairTitle) · [成長紀念冊](https://gm0621.github.io/gimmygo/english/?v=12#album)
+[從小一出發](https://gm0621.github.io/gimmygo/english/grade.html?v=14#1) · [自由選關](https://gm0621.github.io/gimmygo/english/?v=14#fairTitle) · [成長紀念冊](https://gm0621.github.io/gimmygo/english/?v=14#album)
 
 小一放學時，一顆紅氣球帶你找到隊伍。從小一到小六的園遊會，你學著陪小貓遊行、幫客人點餐、找道具、當主持人，最後成為替新生帶路的迎新隊長。
 
@@ -18,16 +31,16 @@
 
 可以略過故事、重讀換路線，或從課程右上角選「自由選關」進入任一年級或單關練習。單關練習不改變主線進度。原本的英文園遊會印章和複習紀錄都能沿用，故事選擇和畢業留言存在同一個瀏覽器。
 
-每個年級先推出一堂可獨立試玩的短課。先點三張字卡聽示範，闖過四關收集印章，最後可以自由選擇 AI 跟讀。點「慢速」重播英文，或點「看文字」對照。答錯或用過提示會留下複習題，獨立答對後移除。重玩保留印章，每個年級分開記錄。
+小一有四堂課，小二到小六各有一堂可獨立試玩的短課。先點三張字卡聽示範，闖過四關收集印章，最後可以自由選擇 AI 跟讀。點「慢速」重播英文，或點「看文字」對照。答錯或用過提示會留下複習題，獨立答對後移除。重玩保留印章，每個年級分開記錄。
 
 | 年級與課程 | 本堂任務 | 試著說 |
 |---|---|---|
-| [小一 · 飛走的氣球](https://gm0621.github.io/gimmygo/english/grade.html?v=12#1) | 聽顏色找氣球 | It is red. |
-| [小二 · 動物大遊行](https://gm0621.github.io/gimmygo/english/grade.html?v=12#2) | 聽動物名稱、表達喜好 | I like cats. |
-| [小三 · 蛋糕訂單](https://gm0621.github.io/gimmygo/english/grade.html?v=12#3) | 分辨單複數、詢問與回答數量 | I want two cakes. |
-| [小四 · 魔術師的背包](https://gm0621.github.io/gimmygo/english/grade.html?v=12#4) | 聽懂位置、利用方位詞找物品 | The bag is next to the door. |
-| [小五 · 誰改了節目表](https://gm0621.github.io/gimmygo/english/grade.html?v=12#5) | 聽辨時間、讀節目表和更新通知 | The show starts at ten thirty. |
-| [小六 · 雨夜的星星燈](https://gm0621.github.io/gimmygo/english/grade.html?v=12#6) | 整合雨備公告與廣播，用 because 說明原因 | We can play inside because it is raining. |
+| [小一 · 飛走的氣球](https://gm0621.github.io/gimmygo/english/grade.html?v=14#1) | 聽顏色找氣球 | It is red. |
+| [小二 · 動物大遊行](https://gm0621.github.io/gimmygo/english/grade.html?v=14#2) | 聽動物名稱、表達喜好 | I like cats. |
+| [小三 · 蛋糕訂單](https://gm0621.github.io/gimmygo/english/grade.html?v=14#3) | 分辨單複數、詢問與回答數量 | I want two cakes. |
+| [小四 · 魔術師的背包](https://gm0621.github.io/gimmygo/english/grade.html?v=14#4) | 聽懂位置、利用方位詞找物品 | The bag is next to the door. |
+| [小五 · 誰改了節目表](https://gm0621.github.io/gimmygo/english/grade.html?v=14#5) | 聽辨時間、讀節目表和更新通知 | The show starts at ten thirty. |
+| [小六 · 雨夜的星星燈](https://gm0621.github.io/gimmygo/english/grade.html?v=14#6) | 整合雨備公告與廣播，用 because 說明原因 | We can play inside because it is raining. |
 
 這是吉米果自編的試玩路線，低年級以聽音看圖為主。中、高年級的活動設計參考[英語文領域課綱](https://www.bgp.kh.edu.tw/upload/21/104_49332/%E8%8B%B1%E8%AA%9E%E9%A0%98%E7%B6%B1.pdf#page=13)的聽說與閱讀重點。學習者可以跨年級選課。中文題目朗讀由裝置的語音功能提供，是否可用視瀏覽器與已安裝的語音而定。
 
@@ -39,24 +52,24 @@
 
 ## 國小數學 · 我和小澄的六個夏天
 
-[自由選關](https://gm0621.github.io/gimmygo/math/?v=13) · [小澄的成長冊](https://gm0621.github.io/gimmygo/math/?v=13#growth)
+[自由選關](https://gm0621.github.io/gimmygo/math/?v=14) · [小澄的成長冊](https://gm0621.github.io/gimmygo/math/?v=14#growth)
 
-第一年夏天，你在潮池裡遇見只有手掌大的星鯨。每年選一條路線、完成四關，小澄就長大一階、學會一個音，還能穿戴新裝備。兩條路線有不同的謎題和紀念物。六年各完成一條路線，就能播放六年旋律、選擇畢業結局。全部 12 條路線都玩過，還有隱藏尾聲。
+第一年夏天，你在潮池裡遇見只有手掌大的星鯨。每年在第一堂選一條路線、完成四關，小澄就長大一階、學會一個音，還能穿戴新裝備。兩條路線有不同的謎題和紀念物。六年各完成一條路線，就能播放六年旋律、選擇畢業結局。六年主線的 12 條路線都玩過，還有隱藏尾聲。
 
 | 年級 | 故事 | 數學任務 |
 | --- | --- | --- |
-| 小一 | [潮池裡的星星](https://gm0621.github.io/gimmygo/math/?v=13#summer-1) | 點亮星星，練習 10 以內加減 |
-| 小二 | [水母提燈隊](https://gm0621.github.io/gimmygo/math/?v=13#summer-2) | 組隊點燈，從連加認識乘法 |
-| 小三 | [貝殼島的來信](https://gm0621.github.io/gimmygo/math/?v=13#summer-3) | 平分貝殼，判斷餘數怎麼處理 |
-| 小四 | [造一艘追風船](https://gm0621.github.io/gimmygo/math/?v=13#summer-4) | 鋪木筏，比較周長相同的長方形面積 |
-| 小五 | [消失的兩個音](https://gm0621.github.io/gimmygo/math/?v=13#summer-5) | 用十二格時間條練習異分母分數加減 |
-| 小六 | [星門亮起的夜晚](https://gm0621.github.io/gimmygo/math/?v=13#summer-6) | 按比例配燈，找出最多能搭幾組 |
+| 小一 | [潮池裡的星星](https://gm0621.github.io/gimmygo/math/?v=14#summer-1) | 點亮星星，練習 10 以內加減 |
+| 小二 | [水母提燈隊](https://gm0621.github.io/gimmygo/math/?v=14#summer-2) | 組隊點燈，從連加認識乘法 |
+| 小三 | [貝殼島的來信](https://gm0621.github.io/gimmygo/math/?v=14#summer-3) | 平分貝殼，判斷餘數怎麼處理 |
+| 小四 | [造一艘追風船](https://gm0621.github.io/gimmygo/math/?v=14#summer-4) | 鋪木筏，比較周長相同的長方形面積 |
+| 小五 | [消失的兩個音](https://gm0621.github.io/gimmygo/math/?v=14#summer-5) | 用十二格時間條練習異分母分數加減 |
+| 小六 | [星門亮起的夜晚](https://gm0621.github.io/gimmygo/math/?v=14#summer-6) | 按比例配燈，找出最多能搭幾組 |
 
 可直接選年級或挑單題練習。單關練習不改動故事進度。主線中答錯或使用提示的題目可在成長冊複習。支援語音合成的裝置可朗讀故事和題目。國小數學進度保存在目前瀏覽器的 `buddy1.summers`，與國一先修和英文各自分開。
 
 ## 數學先修 · 星鯨回航計畫
 
-[進入星港](https://gm0621.github.io/gimmygo/math/?v=13#port) · [第一站選航線](https://gm0621.github.io/gimmygo/math/?v=13#tower-1) · [我的星鯨](https://gm0621.github.io/gimmygo/math/?v=13#whale)
+[進入星港](https://gm0621.github.io/gimmygo/math/?v=14#port) · [第一站選航線](https://gm0621.github.io/gimmygo/math/?v=14#tower-1) · [我的星鯨](https://gm0621.github.io/gimmygo/math/?v=14#whale)
 
 小六升國一的自編數學探險。每座燈塔都有兩條獨立航線。孩子先操作教具、選擇方法，再自己輸入答案、辨別推理。每塔完成任一線可點燈。點亮六座後，算出回航時間即可看結局。探索全部 12 條航線能讀到隱藏故事。
 
@@ -143,5 +156,6 @@ python3 -m http.server 8439 --bind 127.0.0.1
 - 分支內容在 `campus/routes.js`，每條路線的英文證詞對應 `campus/clips/{案件編號}-path{路線編號}.mp3`，編號從 0 開始。偵探造型和路線存在 `buddy1.detective`，沿用原有 `buddy1.cases` 計算課程進度。
 - 先修課程在 `campus/cases.js`，對話、追問、指定句與例句音檔在 `campus/clips/`。基礎複習使用 `campus/course.js` 及 `campus/audio/`。修改文字時須同步更新音檔。
 - 麥克風需在 HTTPS 或 localhost 由使用者主動允許。可以不錄音完成課程。錄音與輸入句子不會由課程上傳或寫入瀏覽器儲存空間。進度存在目前裝置的 localStorage，不跨裝置同步。
+- 小一續集內容在 `fair/first.js`、`math/first.js`。兩科共用的選課功能和六張 ImageGen 插畫在 `brand/first-grade.*`。英文續集按堂獨立保存，數學沿用 `buddy1.summers`，將新路線接在原來的 12 條之後。
 - 國小數學的故事與題目在 `math/summers.js`，教具在 `math/summer-lab.js`，六幅故事插圖以 ImageGen 製作。
 - 國一先修數學題目在 `math/lessons.js`，教具在 `math/lab.js`。偵探、星鯨夥伴與線索圖示使用 SVG 繪製，校園底圖與星港主視覺以內建 ImageGen 製作，英文為合成示範語音。Fredoka 與 Nunito 字型授權隨附於 `fruit/type/`。

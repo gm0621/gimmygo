@@ -1,0 +1,50 @@
+/* First grade. Each scene uses one column in the joint story illustration. */
+.firstShelf{--ink:#193b55;--paper:#fffdf6;--edge:#d3eae5;--chip:#ffda73;--hint:#41616b;--card:white;--good:#096853;--base:url(../fair/years.webp);margin:24px auto 28px;padding:clamp(12px,2vw,22px);border-radius:23px;border:2px solid var(--edge);background:var(--paper);color:var(--ink);text-align:left}
+.math .firstShelf{--ink:#fff;--paper:#132f56;--edge:#375985;--hint:#c0deff;--card:#214371;--good:#83f7d0;--base:url(../math/summers.webp)}
+.firstTitle,.firstShelf .firstBook{display:flex;align-items:center}
+.firstShelf .firstTitle{justify-content:space-between;gap:8px;margin-bottom:14px}
+.firstShelf .firstTitle h2{font-size:clamp(1.12rem,2.2vw,1.52rem);letter-spacing:0;color:var(--ink);margin:0;text-align:left}
+.firstTitle>b,.firstThumb>b,.firstBook em{border-radius:24px;font-size:.91rem;background:#ffdc80;color:#293a52;padding:4px 10px;font-weight:900;white-space:nowrap}
+.firstBooks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,1.4vw,16px)}
+.firstShelf .firstBook{position:relative;display:grid;grid-template-columns:1fr auto;gap:3px 4px;padding:6px 6px 11px;border-radius:17px;background:var(--card);border:2px solid var(--edge);color:var(--ink);text-decoration:none;min-width:0;box-shadow:0 3px #0c254414}
+.firstBook:is([aria-current],:hover,:focus-visible){border-color:#ffa32d;box-shadow:0 3px #f5a63e}
+.firstThumb{grid-column:1/-1;width:100%;aspect-ratio:1.5;border-radius:10px;position:relative}
+.firstThumb,.firstPic{background:url(first-grade.webp) 0 0/202% 303% no-repeat}
+.firstThumb.firstPic1{background-image:var(--base)}
+.math :is(.firstThumb,.firstPic):not(.firstPic1){background-position-x:100%}
+.firstThumb.firstPic3,.firstPic.firstPic3{background-position-y:50%}
+.firstThumb.firstPic4,.firstPic.firstPic4{background-position-y:100%}
+.firstThumb>b{position:absolute;top:6px;left:6px;background:#132b51e8;color:#fff;padding:3px 9px}
+.firstBook strong{grid-column:1/-1;margin:4px 3px 0;line-height:1.4;font-size:clamp(1rem,1.7vw,1.16rem)}
+.firstBook small{color:var(--hint);font-size:.92rem;margin-left:3px;font-weight:800}
+.firstBook em{font-size:.83rem;padding:3px 8px;font-style:normal}
+.firstBook.collected em{color:#075540;background:#a0f5da}
+.firstShelf>p{font-size:.97rem;color:var(--hint);font-weight:750;margin:14px 2px 0;line-height:1.6}
+.firstShelf:has(.collected:nth-child(4)):not(:has(.firstBook:not(.collected)))>p{color:var(--good)}
+#picker .firstBooks,.summerSmall .firstBooks,#album .firstBooks{grid-template-columns:repeat(2,minmax(0,1fr))}
+#picker .firstShelf,#album .firstShelf{margin:12px 0}
+@media(max-width:760px){
+  .firstBooks{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .firstTitle>b{padding:4px 8px;font-size:.84rem}
+  .firstBook small,.firstBook em{font-size:.81rem}
+}
+@media(max-width:440px){
+  .firstShelf{padding:9px}
+  .firstShelf .firstBook{padding:4px 4px 8px}
+  .firstBook strong{font-size:.95rem}
+  .firstBook small{grid-column:1/-1}
+  .firstBook em{position:absolute;right:5px;top:7px}
+  .firstThumb>b{top:3px;left:3px;font-size:.81rem}
+}
+.firstGiftBox{margin-top:12px;padding:10px;border-radius:14px;background:#e7fff4;color:#0d5347;font-weight:850}
+.math .firstGiftBox{background:#113966;color:#c1fcff;border:1px solid #52e7eb}
+.firstGift{font-size:1.09rem;cursor:pointer;display:flex;gap:12px;justify-content:center;align-items:center;list-style:none}
+.firstGift svg{width:52px}
+.firstGiftBox[open] svg{filter:drop-shadow(0 0 7px #ffdc58)}
+.math .firstGiftBox[open] svg{filter:drop-shadow(0 0 9px #54e9fc)}
+.firstSurprise{font-size:1rem;line-height:1.65;padding:8px 5px 0}
+.firstSurprise a{display:block;margin:10px auto 3px;width:fit-content;padding:10px 14px;background:#ffda73;color:#183d55;border-radius:13px}
+@media(prefers-reduced-motion:no-preference){
+ .firstGiftBox[open] svg{animation:chime .6s ease-out}
+ @keyframes chime{20%,60%{transform:rotate(18deg)}40%,80%{transform:rotate(-15deg)}}
+}
