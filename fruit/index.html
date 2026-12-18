@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fffefa">
+  <meta name="description" content="到水果市集和小狗 Buddy 一起找水果、聽英文、練習說出喜歡的水果。">
+  <title>水果市集 · Buddy English</title>
+  <link rel="icon" href="art/buddy.webp">
+  <link rel="preload" as="image" href="art/market.webp">
+  <link rel="preload" as="image" href="art/buddy.webp">
+  <link rel="preload" as="font" type="font/woff2" href="type/fredoka.woff2" crossorigin>
+  <link rel="stylesheet" href="lesson.css">
+  <script src="lesson.js" defer></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <linearGradient id="gold" x1="0" y1="0" x2=".1" y2="1">
+        <stop offset=".12" stop-color="#fff48b"/><stop offset=".5" stop-color="#ffd72a"/><stop offset=".95" stop-color="#ffaf08"/>
+      </linearGradient>
+      <symbol id="paw" viewBox="0 0 40 40">
+        <g fill="currentColor" stroke="none">
+          <ellipse cx="6" cy="17" rx="4.4" ry="6.2" transform="rotate(-26 6 17)"/>
+          <ellipse cx="15.1" cy="9.6" rx="4.6" ry="6.3" transform="rotate(-10 15.1 9.6)"/>
+          <ellipse cx="26.5" cy="10.5" rx="4.6" ry="6.3" transform="rotate(16 26.5 10.5)"/>
+          <ellipse cx="34.4" cy="18.8" rx="4.3" ry="5.8" transform="rotate(27 34.4 18.8)"/>
+          <path d="M6 30c0-3.3 3.1-5.3 5.6-8.3 2.5-3 4.4-5 8-5 4 0 6.3 3.5 8 6 2.1 3.2 5.1 5.1 5.1 8.2 0 5.6-5.8 6.3-9.9 4.8-2.3-.8-4.9-.9-7.3-.3C9.1 37.2 6 34.4 6 30Z"/>
+        </g>
+      </symbol>
+      <symbol id="star" viewBox="0 0 40 40">
+        <path d="M17.1 4.8Q20-.7 23 4.8l4.2 7.3 8.1 1.5q5.7 1.1 1.6 5.7l-5.8 6.3 1.1 8.1q.6 5.6-4.6 3.3L20 33.4 12.3 37q-5.2 2.3-4.5-3.3l1.1-8.1-5.8-6.3q-4.1-4.6 1.6-5.7l8.2-1.5Z" fill="url(#gold)" stroke="#f29b09" stroke-width="1.7"/>
+        <path d="m8 17 7.2-1.6L20 7" fill="none" stroke="#fff9b6" stroke-width="2.6"/>
+      </symbol>
+      <symbol id="pause" viewBox="0 0 24 24"><g stroke="none" fill="currentColor"><rect x="5.1" y="3.2" width="5.2" height="17.6" rx="2.3"/><rect x="13.7" y="3.2" width="5.2" height="17.6" rx="2.3"/></g></symbol>
+      <symbol id="speaker" viewBox="0 0 24 24"><path d="M2 10q0-1.6 1.4-1.6h3L11 4.5q1.3-1.2 1.3.5v14q0 1.7-1.3.5l-4.6-4H3.5Q2 15.5 2 14Z" fill="currentColor" stroke="currentColor" stroke-width="1.5"/><path d="M16 8.2a5.5 5.5 0 0 1 0 7.6M19 4.8a10 10 0 0 1 0 14.4"/></symbol>
+      <symbol id="turtle" viewBox="0 0 28 26"><path d="M2.5 16.4c.3-6 3.9-9.6 8.4-9.6 5.9 0 8.5 4.9 8.5 9.6H1.6M4.3 16.4v2.4a1.6 1.6 0 0 0 3.2.2l.4-2.6m6.2 0 .4 2.6a1.7 1.7 0 0 0 3.3-.3v-2.4m1.4.1c4 .1 7.2-1.2 7.2-4.4 0-2.2-1.5-3.8-3.6-3.8-2.4 0-3.4 1.4-4.6 3.9M7 16l2-4.3h3.8l2 4.3M9 11.7l-1.7-3.6m5.5 3.6L14.4 8"/><path stroke-width="2.5" d="M23.4 11.7h.1"/></symbol>
+      <symbol id="language" viewBox="0 0 24 24"><path d="m12.7 20.5 4.7-11 4.7 11m-7.6-3.9h5.8M2 5.6h12.4M8.3 3.1v2.5m3.4 0c-.1 4.2-3.6 9-9 11.1m1.6-8.1c1.4 3.1 3.3 5.1 6.7 6.6"/></symbol>
+      <symbol id="hand" viewBox="0 0 26 27"><path d="M7 14V6a2 2 0 0 1 4 0v6-2a2 2 0 0 1 4 0v2a2 2 0 0 1 4 0v1.5a2 2 0 0 1 4 0V17c0 4.6-2.2 8-7.7 8h-1c-3.3 0-5.5-1-7.5-3.8l-4-5.5c-1.6-2.1 1.3-4.4 3.1-2.6L7 14Z" fill="#fff5d9"/><path d="M2.5 8.3a6.9 6.9 0 0 1 13-3.9"/></symbol>
+      <symbol id="check" viewBox="0 0 24 24"><path d="m4.3 12.5 5.4 5.2 10-11" stroke-width="3.4"/></symbol>
+      <symbol id="restart" viewBox="0 0 24 24"><path d="M4 10a8.4 8.4 0 1 1 .8 6M4 4v6h6"/></symbol>
+      <symbol id="mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-3 0h6"/></symbol>
+      <symbol id="stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" fill="currentColor" rx="3"/></symbol>
+      <symbol id="basket" viewBox="0 0 24 24"><path d="M2 10h20l-2.2 9.5a2 2 0 0 1-2 1.5H6a2 2 0 0 1-2-1.5ZM5.5 10l4.2-7m8.8 7-4.2-7M9 14v3m6-3v3"/></symbol>
+      <symbol id="blocks" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="8" rx="1.5"/><rect x="2" y="13" width="8" height="8" rx="1.5"/><rect x="14" y="13" width="8" height="8" rx="1.5"/></symbol>
+      <symbol id="ears" viewBox="0 0 24 24"><path d="M3.5 16v-4.8a8.5 8.5 0 0 1 17 0v5"/><rect x="3.5" y="12" width="5" height="9" rx="2"/><rect x="15.5" y="12" width="5" height="9" rx="2"/></symbol>
+    </defs>
+  </svg>
+  <header>
+    <a class="brand" href="../" aria-label="回選課首頁" lang="en"><svg class="logo" aria-hidden="true"><use href="#paw"/></svg>Buddy<span>English</span></a>
+    <div class="journey">
+      <strong>水果市集</strong>
+      <div id="track" role="progressbar" aria-label="關卡進度" aria-valuemin="0" aria-valuemax="6"></div>
+      <b id="steps"></b>
+    </div>
+    <div class="options">
+      <div class="score"><svg class="star" aria-hidden="true"><use href="#star"/></svg><span id="stars"></span></div>
+      <button type="button" class="round" id="break" aria-label="暫停課程"><svg aria-hidden="true"><use href="#pause"/></svg></button>
+    </div>
+  </header>
+  <main id="lesson">
+    <div class="sky"></div>
+    <div class="conversation">
+      <div class="puppy"><img src="art/buddy.webp" alt="小狗 Buddy 正在向你揮手" fetchpriority="high" draggable="false"></div>
+      <section class="bubble" aria-label="Buddy 老師">
+        <div class="name" lang="en"><svg aria-hidden="true"><use href="#paw"/></svg>Buddy</div>
+        <div class="line" aria-live="polite" aria-atomic="true">
+          <h1 id="prompt" lang="en"></h1>
+          <p id="meaning" hidden></p>
+        </div>
+        <div class="listening" id="listening">
+          <button class="btn play" data-do="listen"><svg aria-hidden="true"><use href="#speaker"/></svg><span id="listenText">聽聽看</span></button>
+          <button class="btn soft" data-do="slower"><svg aria-hidden="true"><use href="#turtle"/></svg>慢慢聽</button>
+          <button class="btn soft" data-do="translate" aria-expanded="false" aria-controls="meaning"><svg aria-hidden="true"><use href="#language"/></svg><span id="zhText">看中文</span></button>
+        </div>
+      </section>
+    </div>
+    <div id="table"></div>
+    <section id="activity" aria-label="練習"></section>
+    <footer id="direction" aria-live="polite"></footer>
+    <div id="confetti" aria-hidden="true"></div>
+    <div id="notice" role="status"></div>
+  </main>
+  <dialog id="pauseMenu" aria-labelledby="pauseTitle">
+    <div class="pause-body">
+      <div class="rest"><svg aria-hidden="true"><use href="#pause"/></svg></div>
+      <h2 id="pauseTitle">休息一下</h2>
+      <p id="pauseNote"></p>
+      <button class="btn play" data-do="resume" autofocus>繼續上課</button>
+      <button class="btn soft" data-do="restart"><svg aria-hidden="true"><use href="#restart"/></svg>重新開始</button>
+      <a href="../" class="btn soft">回選課首頁</a>
+    </div>
+  </dialog>
+  <audio id="voice" preload="auto" src="voice/start.mp3"></audio>
+</body>
+</html>
