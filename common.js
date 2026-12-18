@@ -56,7 +56,7 @@ const doneCount=()=>stationNames.filter((name,i)=>savedCampus[i]?.done).length;
 const night=isMath||document.body.classList.contains('quest');
 const logoFile=night?'wordmark-night':'wordmark';
 const backToHall=!isMath&&!englishHall;
-const backLink=backToHall?'../english/?v=10':'../?v=10';
+const backLink=backToHall?'../english/?v=11':'../?v=11';
 const subjectName=isMath?'Math':'English';
 const brandLink='<a class="brand" href="../?v=10" aria-label="GimmyGo 吉米果首頁"><img src="../brand/'+logoFile+'.svg" alt="GimmyGo"><span>'+subjectName+'</span></a>';
 $('nav').innerHTML=brandLink+'<nav><a class="navlink" href="'+backLink+'">'+ico(backToHall?'book':'home')+(backToHall?'英文館':'首頁')+'</a>'+
@@ -98,7 +98,7 @@ function englishReport(){
 $('report').onclick=()=>{
   document.dispatchEvent(new Event('report-open'));
   stats.innerHTML='<div class="reportHead"><h2 id="reportTitle">'+(isMath?'數學':'英文')+'學習紀錄</h2><button aria-label="關閉" class="close">'+ico('close')+'</button></div>'+
-    (isMath?mathReport():englishReport())+
+    (isMath?mathReport():(typeof fairReport==='function'?fairReport():'')+englishReport())+
     '<p>答錯或看過提示的題目可以再練。進度只記在這個瀏覽器。</p>';
   stats.querySelector('.close').onclick=()=>stats.close();
   stats.showModal();

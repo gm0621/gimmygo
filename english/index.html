@@ -5,14 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f2fffb">
 <title>英文偵探社｜GimmyGo English 吉米果英文館</title>
-<meta name="description" content="跟著吉米果選一個英文故事。從水果市集的第一句話，到小六升國一的校園推理，練習聽說讀寫和 AI 發音。">
+<meta name="description" content="小一到小六，每個年級一堂英文園遊會。聽英文、找線索、練口說，接著挑戰小六升國一校園推理。">
 <meta property="og:title" content="GimmyGo 吉米果英文館｜英文偵探社">
 <meta property="og:image" content="https://gm0621.github.io/gimmygo/brand/detectives.webp">
 <link rel="icon" href="../brand/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../buddy.css?v=10">
 <link rel="stylesheet" href="../brand/gates.css?v=10">
-<script defer src="../common.js?v=10"></script>
-<script defer src="hall.js?v=10"></script>
+<script defer src="../common.js?v=11"></script>
+<script defer src="../fair/stamps.js?v=11"></script>
+<link rel="stylesheet" href="../fair/fair.css?v=11">
+<script defer src="../fair/art.js?v=11"></script>
+<script defer src="hall.js?v=11"></script>
 </head>
 <body class="gate english">
 <header id="nav"></header>
@@ -21,6 +24,12 @@
     <img class="mascot" src="../brand/guide.webp" alt="吉米果">
     <div><p lang="en">Give me a clue!</p><h1>英文<em>偵探社</em></h1></div>
   </div>
+  <section aria-labelledby="fairTitle" class="fairHall">
+    <div class="fairCaption"><h2 id="fairTitle">英文園遊會</h2><span id="stampCount"></span></div>
+    <p>選年級，跟吉米果逛一攤。過四關就能蓋章！</p>
+    <div id="gradeCards"></div>
+  </section>
+  <h2 class="moreStories">更多英文冒險</h2>
   <div class="doors">
     <a class="door market" href="../fruit/?v=10">
       <div class="photo"><img src="../fruit/art/market.webp" alt=""><img class="atMarket" src="../brand/guide.webp" alt="吉米果帶你逛市集"></div>

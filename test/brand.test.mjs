@@ -9,7 +9,7 @@ const read=path=>readFileSync(file(path),'utf8');
 test('GimmyGo has two independent entry points and all local page assets resolve',()=>{
   const home=read('index.html');
   assert.deepEqual([...home.matchAll(/class="door [^"]+" href="([^?"]+)/g)].map(m=>m[1]),['english/','math/']);
-  for(const path of ['index.html','english/index.html','math/index.html','campus/basic.html','campus/index.html','fruit/index.html']){
+  for(const path of ['index.html','english/index.html','english/grade.html','math/index.html','campus/basic.html','campus/index.html','fruit/index.html']){
     const html=read(path);
     assert.match(html,/<title>[^<]*GimmyGo/);
     assert.match(html,/brand\/icon\.svg/);
@@ -34,7 +34,7 @@ function openReport(subject){
     getElementById:id=>({report,nav})[id],createElement:()=>dialog,dispatchEvent(){},querySelectorAll:()=>[]
   };
   const localStorage={getItem(key){reads.push(key);return JSON.stringify(seed[key])}};
-  const sources=subject==='math'?['common.js','math/lessons.js','math/state.js']:['common.js'];
+  const sources=subject==='math'?['common.js','math/lessons.js','math/state.js']:['common.js','fair/stamps.js'];
   runInNewContext(sources.map(read).join('\n'),{document,localStorage,Event:class{}});
   report.onclick();
   return {reads,html:dialog.innerHTML};
@@ -42,7 +42,8 @@ function openReport(subject){
 
 test('English report resumes all three English courses without reading math',()=>{
   const {reads,html}=openReport('english');
-  assert.deepEqual(reads.sort(),['buddy1.campus','buddy1.cases','buddy1.fruit']);
+  assert.deepEqual([...new Set(reads)].sort(),['buddy1.campus','buddy1.cases',...Array.from({length:6},(_,i)=>'buddy1.fairEnglish'+(i+1)),'buddy1.fruit']);
+  assert.match(html,/英文園遊會/);
   for(const status of ['英文學習紀錄','已完成 4 / 8 步','已完成 3 / 6 題','已完成 2 / 6 關'])assert.ok(html.includes(status));
   assert.doesNotMatch(html,/星鯨|數學|#tower/);
 });

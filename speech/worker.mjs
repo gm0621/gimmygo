@@ -1,5 +1,5 @@
 import * as ort from './ort/ort.wasm.min.mjs';
-import {prepare, decode, grade} from './score.mjs?v=7';
+import {prepare, decode, grade} from './score.mjs?v=11';
 
 const modelHash='87d0debefeef6ebbc2b5e5bcdafeeebf171714c424abe517c66cedac198eba06';
 const wasmHash='4b884c203b0fa48d057be3332c65513ff85aa3c5bddd6946acc0fab7ecda001d';

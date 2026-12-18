@@ -8,6 +8,23 @@
 
 ## 英文偵探社
 
+### 小一到小六 · 英文園遊會
+
+每個年級先推出一堂可獨立試玩的短課。先點三張字卡聽示範，闖過四關收集印章，最後可以自由選擇 AI 跟讀。點「慢速」重播英文，或點「看文字」對照。答錯或用過提示會留下複習題，獨立答對後移除。重玩保留印章，每個年級分開記錄。
+
+| 年級與課程 | 本堂任務 | 試著說 |
+|---|---|---|
+| [小一 · 飛走的氣球](https://gm0621.github.io/gimmygo/english/grade.html?v=11#1) | 聽顏色找氣球 | It is red. |
+| [小二 · 動物大遊行](https://gm0621.github.io/gimmygo/english/grade.html?v=11#2) | 聽動物名稱、表達喜好 | I like cats. |
+| [小三 · 蛋糕訂單](https://gm0621.github.io/gimmygo/english/grade.html?v=11#3) | 分辨單複數、詢問與回答數量 | I want two cakes. |
+| [小四 · 魔術師的背包](https://gm0621.github.io/gimmygo/english/grade.html?v=11#4) | 聽懂位置、利用方位詞找物品 | The bag is next to the door. |
+| [小五 · 誰改了節目表](https://gm0621.github.io/gimmygo/english/grade.html?v=11#5) | 聽辨時間、讀節目表和更新通知 | The show starts at ten thirty. |
+| [小六 · 雨夜的星星燈](https://gm0621.github.io/gimmygo/english/grade.html?v=11#6) | 整合雨備公告與廣播，用 because 說明原因 | We can play inside because it is raining. |
+
+這是吉米果自編的試玩路線，低年級以聽音看圖為主。中、高年級的活動設計參考[英語文領域課綱](https://www.bgp.kh.edu.tw/upload/21/104_49332/%E8%8B%B1%E8%AA%9E%E9%A0%98%E7%B6%B1.pdf#page=13)的聽說與閱讀重點。學習者可以跨年級選課。中文題目朗讀由裝置的語音功能提供，是否可用視瀏覽器與已安裝的語音而定。
+
+### 更多英文冒險
+
 [時間膠囊之謎](https://gm0621.github.io/gimmygo/campus/?v=10) · [基礎複習](https://gm0621.github.io/gimmygo/campus/basic.html?v=10) · [水果市集](https://gm0621.github.io/gimmygo/fruit/?v=10)
 
 「時間膠囊之謎」給國小六年級畢業、準備升國一的孩子。原本的「國一開學日」保留為基礎複習，兩種難度的進度分開記錄。「水果市集」從辨認水果到聽懂購物清單。
@@ -79,7 +96,7 @@
 
 模型在裝置上辨識英文音素，程式依音素順序比對題目，將加權編輯距離除以兩列音素中較長的長度，再換算為 0 到 100 的相似度。逐字結果用來挑選練習提示。分數不評估語調、節奏或自由對話。兒童音高、口音、連音和環境噪音都可能影響結果，本課程尚未用兒童實錄驗證。請把分數當成練習參考，不列入通關條件。
 
-兩門課共用同一個本機評分程式。錄音不會上傳，AI 視窗的錄音只保留到重錄或關閉視窗，從原本回放功能帶入的錄音則在離開該題時釋放。分數不寫入學習紀錄。使用記憶體有限的裝置或不支援 WebAssembly SIMD 的瀏覽器時，可以關閉 AI 視窗，繼續原來的練習。
+英文園遊會、校園任務和水果市集共用同一個本機評分程式。錄音不會上傳，AI 視窗的錄音只保留到重錄或關閉視窗，從原本回放功能帶入的錄音則在離開該題時釋放。分數不寫入學習紀錄。使用記憶體有限的裝置或不支援 WebAssembly SIMD 的瀏覽器時，可以關閉 AI 視窗，繼續原來的練習。
 
 ### 語音資源
 

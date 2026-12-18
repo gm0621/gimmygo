@@ -356,7 +356,7 @@ function summary(){
   drawBubble();
   const review=fruits.map(f=>'<button data-do="review" data-id="'+f+'" lang="en">'+fruitPic(f)+f+icon('speaker')+'</button>').join('');
   activity.innerHTML='<div class="pad"><div class="reward">'+icon('star').repeat(stars)+'</div><h2>今天的水果字卡</h2><div class="review">'+review+'</div><p>'+(speakingRoute==='puzzle'?'拼句':speakingRoute==='record'?'口說':'句型')+'練習完成 · 點水果再聽一次發音</p></div>';
-  footer.innerHTML=btn('restart','再玩一次','restart','go')+'<a class="btn soft" href="../english/?v=10">回英文館</a>';
+  footer.innerHTML=btn('restart','再玩一次','restart','go')+'<a class="btn soft" href="../english/?v=11">回英文館</a>';
   play('finish');
   shower(55);
 }
