@@ -2,22 +2,23 @@
 
 [![GimmyGo 吉米果](brand/logo.svg)](https://gm0621.github.io/gimmygo/)
 
-[吉米果冒險島](https://gm0621.github.io/gimmygo/?v=20) · [英文偵探社](https://gm0621.github.io/gimmygo/english/?v=20) · [數學探險隊](https://gm0621.github.io/gimmygo/math/?v=20)
+[吉米果冒險島](https://gm0621.github.io/gimmygo/?v=21) · [英文偵探社](https://gm0621.github.io/gimmygo/english/?v=21) · [數學探險隊](https://gm0621.github.io/gimmygo/math/?v=21)
 
 ## GimmyGo World 吉米果冒險島
 
-### [學校同步](https://gm0621.github.io/gimmygo/school/?v=20)
+### [學校同步](https://gm0621.github.io/gimmygo/school/?v=21)
 
 從冒險島、英文館或數學館進入，選年級、學期、課本版本。用「老師教到」記住班級目前的課次，或讓系統自動接續。版本依科目記住，課次和調整依各版各冊保存，均可自由選課。
 
 #### 跟著課本學
 
-| 科目 | 康軒 | 翰林 | 南一 |
-| --- | --- | --- | --- |
-| 數學 | [小四下第六單元](https://gm0621.github.io/gimmygo/school/?v=20&subject=math&grade=4&term=2&publisher=kang&chapter=6) | [小四下第七單元](https://gm0621.github.io/gimmygo/school/?v=20&subject=math&grade=4&term=2&publisher=hanlin&chapter=7) | [小四下第七單元](https://gm0621.github.io/gimmygo/school/?v=20&subject=math&grade=4&term=2&publisher=nani&chapter=7) |
-| 英文 | [Cool ABC、Wonder World](https://gm0621.github.io/gimmygo/school/?v=20&subject=english&grade=3&term=1&publisher=kang) | [Hooray、Here We Go](https://gm0621.github.io/gimmygo/school/?v=20&subject=english&grade=3&term=1&publisher=hanlin) | [自訂配對](https://gm0621.github.io/gimmygo/school/?v=20&subject=english&grade=3&term=1&publisher=nani) |
+| 科目 | 康軒 | 翰林 | 何嘉仁 | 南一 |
+| --- | --- | --- | --- | --- |
+| 數學 | [小四下第六單元](https://gm0621.github.io/gimmygo/school/?v=21&subject=math&grade=4&term=2&publisher=kang&chapter=6) | [小四下第七單元](https://gm0621.github.io/gimmygo/school/?v=21&subject=math&grade=4&term=2&publisher=hanlin&chapter=7) | — | [小四下第七單元](https://gm0621.github.io/gimmygo/school/?v=21&subject=math&grade=4&term=2&publisher=nani&chapter=7) |
+| 英文 | [Cool ABC、Wonder World](https://gm0621.github.io/gimmygo/school/?v=21&subject=english&grade=3&term=1&publisher=kang) | [Hooray、Here We Go](https://gm0621.github.io/gimmygo/school/?v=21&subject=english&grade=3&term=1&publisher=hanlin) | [Fun World、Super Fun](https://gm0621.github.io/gimmygo/school/?v=21&subject=english&grade=3&term=1&publisher=hess) | [自訂配對](https://gm0621.github.io/gimmygo/school/?v=21&subject=english&grade=3&term=1&publisher=nani) |
 
-- 36 冊數學與 24 冊英文共 428 個主題入口，對應 191 組吉米果自編練習，每組 2 題。低年級英文按字母分組練習。教科書課序為公開資料的參考對照，可能與班級採用的版次不同。每冊有參考連結，詳見[對照範圍](curriculum/taiwan-elementary.md)。
+- 36 冊數學與 36 冊英文共 476 個單元入口，涵蓋 199 個主題。吉米果自編 239 組練習，每組 2 題。低年級英文按字母分組練習。教科書課序為公開資料的參考對照，可能與班級採用的版次不同。每冊有參考連結，詳見[對照範圍](curriculum/taiwan-elementary.md)。
+- 何嘉仁版有 12 冊，每冊 4 課，共 96 段新聽力。小一、小二先聽單字、認字母，小三到小六可用 Topic 或 Lesson 搜尋，還能用「老師教到」記住課次。
 - 「調整目錄」可為本冊第 1 至 16 單元選擇練習，也能逐課還原。英文選南一時從空白目錄開始，請依手上的教材配對。沒有串接校務系統，也沒有收錄出版社課文或試題。
 - 首次完成一組得 2 點，不同版本的同一主題計一次。答錯或使用提示會標記再練，獨立完成兩題即可清除標記。僅在這個瀏覽器的 `gimmygo.books.english.v1` 和 `gimmygo.books.math.v1` 記錄選擇和進度。英文示範以 Kokoro-82M 在本機合成，位於 `school/listen/`。
 
@@ -26,7 +27,7 @@
 試試搜尋「周長」「速度」「星期」，會跨年級找出相關課程。依[台灣國小課程設計](curriculum/taiwan-elementary.md)自編，學期編排供參考。小一、小二英文為選玩啟蒙，聽聲音選圖，不考拼字。
 
 - 小一至小六每學期每科各 4 組，共 96 組。每組分成觀念、動手排卡、生活應用和換你當老師，共 384 堂短課，可自由選擇起點。
-- [小三下英文點餐](https://gm0621.github.io/gimmygo/school/?v=20&subject=english&grade=3&term=2&unit=3&lesson=2)可以聽正常或慢速示範，點字卡組成訂單。[小四下數學甲板](https://gm0621.github.io/gimmygo/school/?v=20&subject=math&grade=4&term=2&unit=3&lesson=1)可以數格子、算圍繩，再幫吉米果訂正。
+- [小三下英文點餐](https://gm0621.github.io/gimmygo/school/?v=21&subject=english&grade=3&term=2&unit=3&lesson=2)可以聽正常或慢速示範，點字卡組成訂單。[小四下數學甲板](https://gm0621.github.io/gimmygo/school/?v=21&subject=math&grade=4&term=2&unit=3&lesson=1)可以數格子、算圍繩，再幫吉米果訂正。
 - 首次完成一堂短課得 2 點，集滿同組四堂再加 2 點，和冒險島的角色共用成長點數。故事印章、收藏和原本兩科各 24 堂的進度分開計算。每組都有回到對應故事的連結。
 - 筆記會標記需要再練的活動，完成後依 1、3、7、14 天排程。進度、最近選擇的學期和單元留在同一瀏覽器，存放在 `gimmygo.school.english.v1`、`gimmygo.school.math.v1` 和各自的 `.selection`、`.last`。數學讀題使用裝置語音。英語示範以 Kokoro-82M 在本機合成，`school/audio/` 每組 1 至 4 為例題，第 5 段為排卡。
 
@@ -34,8 +35,8 @@
 
 | 玩法 | 英文偵探社 | 數學探險隊 |
 | --- | --- | --- |
-| 智慧複習 | [複習英文](https://gm0621.github.io/gimmygo/classroom/?v=20&subject=english&mode=review) | [複習數學](https://gm0621.github.io/gimmygo/classroom/?v=20&subject=math&mode=review) |
-| 換你當老師 | [教吉米果讀懂新課表](https://gm0621.github.io/gimmygo/classroom/?v=20&subject=english&mode=teach&lesson=72) | [教吉米果量彩帶](https://gm0621.github.io/gimmygo/classroom/?v=20&subject=math&mode=teach&lesson=24) |
+| 智慧複習 | [複習英文](https://gm0621.github.io/gimmygo/classroom/?v=21&subject=english&mode=review) | [複習數學](https://gm0621.github.io/gimmygo/classroom/?v=21&subject=math&mode=review) |
+| 換你當老師 | [教吉米果讀懂新課表](https://gm0621.github.io/gimmygo/classroom/?v=21&subject=english&mode=teach&lesson=72) | [教吉米果量彩帶](https://gm0621.github.io/gimmygo/classroom/?v=21&subject=math&mode=teach&lesson=24) |
 
 - 小一到小六每堂故事課各有一組練習，另有國一銜接、英文校園基礎課與水果市集。英文 37 組、數學 30 組，每組輪替三個例子。從年級選單或筆記本可指定單元。
 - 自動複習每輪三題。依課堂答錯與提示紀錄、複習日期、已學單元選同觀念的新題。沒有紀錄先從小一暖身。課堂原題仍可回原處重練。

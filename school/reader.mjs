@@ -1,18 +1,23 @@
-import {getBook,bookKey,publishers,skills,selectChapter,matchChapter,mark} from './books.mjs?v=20';
+import {getBook,bookKey,publishersFor,practiceBank,selectChapter,matchChapter,practiceStatus,updatePractice} from './books.mjs?v=21';
 import {shuffle} from './course.mjs?v=20';
 
 const $=id=>document.getElementById(id);
 const numbers=Array.from({length:16},(_,i)=>i+1);
 export function openReader(context){
   const {subject,grade,term,publisher,semesterLabel,read,save,ico,fruit,growth,nickname,scene,here,url,storyHall,params,stop}=context;
-  const math=subject==='math',key=bookKey(subject),bank=skills[subject],heading=publishers[publisher];
+  const publishers=publishersFor(subject),bank=practiceBank(subject,publisher);
+  const math=subject==='math',key=bookKey(subject),heading=publishers[publisher];
   const book=getBook(subject,publisher,grade,term,read(key).custom);
   const {id,series,chapters,order}=book;
   const manual=!order.length;
-  const chapterName=n=>math?'第 '+n+' 單元':'Unit '+n;
+  const chapterName=n=>math?'第 '+n+' 單元':(book.lessons?'Lesson ':'Unit ')+n;
+  const fullName=c=>(c.topic?'Topic '+c.topic+' · ':'')+chapterName(c.n);
   const route=c=>url()+'&chapter='+c.n;
   const active=chapters.find(c=>c.n===Number(params.get('chapter')));
-  const state=()=>read(key).progress||{};
+  const state=()=>{
+    const saved=read(key).progress||{};
+    return Object.fromEntries(chapters.map(c=>[c.skill,practiceStatus(saved[c.skill],c)]));
+  };
   const pinned=chapters.find(c=>c.n===read(key).pinned?.[id]);
   const current=()=>selectChapter(chapters,state(),read(key).last?.[id],pinned?.n);
   const title=heading+' · '+series;
@@ -31,7 +36,7 @@ export function openReader(context){
   const reader=$('reader');
   reader.hidden=false;
   const query=$('query');
-  query.placeholder=math?'找本冊單元，例如 3、分數':'找本冊 Unit 或主題';
+  query.placeholder=math?'找本冊單元，例如 3、分數':book.lessons?'找 Topic、Lesson 或主題':'找本冊 Unit 或主題';
   const progress=state(),done=chapters.filter(c=>progress[c.skill]?.done).length;
   const review=chapters.filter(c=>progress[c.skill]?.review);
   const start=current();
@@ -47,7 +52,7 @@ export function openReader(context){
   <div class="brief">${manual?'<strong>自訂教材</strong> ':''}${note} ${linkToSource}</div>
   ${start?`<label class="teacherAt">${ico('book')}老師教到<select id="pin" aria-label="老師教到哪一課">
     <option value="">自動接續上次進度</option>
-    ${chapters.map(c=>`<option value="${c.n}" ${pinned===c?'selected':''}>${chapterName(c.n)}　${c.title}</option>`).join('')}
+    ${chapters.map(c=>`<option value="${c.n}" ${pinned===c?'selected':''}>${fullName(c)}　${c.title}</option>`).join('')}
   </select></label>`:''}
   <div class="bookTitle"><h2>${manual?'我的目錄':'跟著課本學'}</h2>
     <span id="bookScore">已練 ${done} / ${chapters.length} 課</span>
@@ -65,7 +70,7 @@ export function openReader(context){
   <div id="chapters"></div>
   <div class="bookFoot"><a href="${url(grade,term,subject,'free')}">${ico('tiles')} 自主學習 · 四堂短課 ›</a>
     <a href="${storyHall}">${ico('book')} 回${math?'數學':'英文'}館玩故事 ›</a></div>
-  <p class="edition">吉米果自編練習。新主題首次完成得 2 點，切換版本共用同主題紀錄。紀錄只保存在這個瀏覽器。</p>`;
+  <p class="edition">吉米果自編練習。每個主題首次完成得 2 點，換版本不重複計點。${math?'':'不同聽力題分開記錄。'}進度只保存在這個瀏覽器。</p>`;
   const render=()=>{
     const q=query.value.trim(),rows=chapters.filter(c=>matchChapter(c,q));
     $('readerHero').hidden=!!q;
@@ -73,7 +78,7 @@ export function openReader(context){
     $('chapters').innerHTML=rows.map(c=>{
       const s=progress[c.skill],status=c===pinned?'上課中':s?.review?'再練習':s?.done?'已完成':c===start?'從這開始':'練一練';
       return `<a href="${route(c)}" data-chapter="${c.n}" class="chapterRow ${s?.done?'finished':''} ${pinned===c?'pinned':''}">
-        <i>${s?.done?'✓':String(c.n).padStart(2,'0')}</i><div><small>${chapterName(c.n)}${c.edited?' · 自訂':''}</small>
+        <i>${s?.done?'✓':String(c.n).padStart(2,'0')}</i><div><small>${fullName(c)}${c.edited?' · 自訂':''}</small>
         <h3>${c.title}</h3></div><b>${status} ›</b></a>`;
     }).join('')||`<div class="empty">${q?'本冊沒有符合的課次。':'選好一課，這裡就會出現你的練習。'}
       ${q?'<button id="clearBook">清除搜尋 ×</button>':''}</div>`;
@@ -93,7 +98,7 @@ export function openReader(context){
   part.innerHTML=numbers.map(n=>`<option value="${n}">${chapterName(n)}</option>`).join('');
   // Put the age-appropriate topics first, then allow teachers to bridge other grades.
   const suggested=new Set();
-  for(const p of ['kang','hanlin','nani'])for(const t of [term,3-term]){
+  for(const p of Object.keys(publishers).filter(p=>p!=='free'))for(const t of [term,3-term]){
     for(const skill of getBook(subject,p,grade,t).order)suggested.add(skill);
   }
   const options=keys=>keys.map(k=>`<option value="${k}">${bank[k].title}</option>`).join('');
@@ -138,7 +143,7 @@ export function openReader(context){
     function record(passed){
       const data=read(key),progress={...data.progress};
       const old=progress[skill];
-      progress[skill]=mark(old,assisted,passed);
+      progress[skill]=updatePractice(old,active,assisted,passed);
       save(key,{...data,progress});
       return passed&&!old?.done;
     }
@@ -155,7 +160,7 @@ export function openReader(context){
         if($('transcript'))$('transcript').open=true;
       };
       if(item.voice){
-        const a=sound=new Audio('listen/'+skill+'-'+i+'.mp3');
+        const a=sound=new Audio('listen/'+(active.audio||skill)+'-'+i+'.mp3');
         a.playbackRate=slow ? .76 : 1;
         a.play().catch(()=>{if(a===sound)fail()});
       }else if(window.speechSynthesis&&window.SpeechSynthesisUtterance){
@@ -167,7 +172,7 @@ export function openReader(context){
     }
     function shelf(){
       const progress=state();
-      $('shelf').innerHTML=`<h2>${ico('book')} ${title}</h2><p>${semesterLabel}　·　${chapterName(active.n)}</p>
+      $('shelf').innerHTML=`<h2>${ico('book')} ${title}</h2><p>${semesterLabel}　·　${fullName(active)}</p>
         <div class="lessons">${chapters.map(c=>`<a href="${route(c)}" ${c===active?'aria-current="true"':''}><i>${c.n}</i>${c.title}
         <small>${progress[c.skill]?.review?'再練習':progress[c.skill]?.done?'✓':''}</small></a>`).join('')}</div>
         <a class="automatic" href="${url()}">${ico('tiles')} 換一本課本 ›</a>`;

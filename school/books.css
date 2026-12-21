@@ -44,6 +44,7 @@
 }
 @media(max-width:760px){
  #publishers{padding:6px;display:grid;grid-template-columns:1.2fr 1fr 1fr 1.25fr;gap:5px;margin-bottom:15px}
+ .english #publishers{grid-template-columns:1.23fr .82fr .82fr 1fr 1.27fr;gap:4px}
  #publishers strong{grid-column:1/-1;padding:3px 8px 0;font-size:14px;gap:5px}
  #publishers a{font-size:15px;padding:6px 2px;gap:3px;min-height:42px}
  #chapters{grid-template-columns:1fr;gap:13px}

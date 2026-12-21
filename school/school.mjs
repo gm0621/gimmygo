@@ -3,8 +3,8 @@ import {mathUnits} from './math.mjs?v=20';
 import {names,stages,journey,storylines,schoolKey,catalogue,findUnits,progress,attempt,complete,pending,matchTiles,shuffle,exampleIndex} from './course.mjs?v=20';
 import {dayNumber,dayLabel} from '../classroom/plan.mjs?v=20';
 import {model} from '../classroom/tools.mjs?v=20';
-import {bookKey,publishers} from './books.mjs?v=20';
-import {openReader} from './reader.mjs?v=20';
+import {bookKey,publishersFor} from './books.mjs?v=21';
+import {openReader} from './reader.mjs?v=21';
 
 const $=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
@@ -39,13 +39,14 @@ const grade=number(params.get('grade'),6)||number(preferred.grade,6)||1;
 const term=number(params.get('term'),2)||number(preferred.term,2)||1;
 const label=(g,t)=>names[g]+(t===1?'上':'下');
 const level=t=>label(t.grade,t.term);
+const publishers=publishersFor(subject);
 const chosen=params.get('publisher')||read(bookKey(subject)).publisher;
 const publisher=!params.has('unit')&&typeof chosen==='string'&&Object.hasOwn(publishers,chosen)?chosen:'free';
 const url=(g=grade,t=term,s=subject,p=s===subject?publisher:'')=>
-  `?v=20&subject=${s}&grade=${g}&term=${t}`+(p?'&publisher='+p:'');
+  `?v=21&subject=${s}&grade=${g}&term=${t}`+(p?'&publisher='+p:'');
 const home=t=>url(t.grade,t.term);
 const launch=(t,l,review=false)=>home(t)+'&unit='+t.part+'&lesson='+l+(review?'&review=1':'');
-const storyHall='../'+subject+'/?v=20&grade='+grade;
+const storyHall='../'+subject+'/?v=21&grade='+grade;
 const here=list.filter(t=>t.grade===grade&&t.term===term);
 const topic=here[number(params.get('unit'),4)-1],lesson=number(params.get('lesson'),4);
 const isReview=params.get('review')==='1'&&topic&&lesson&&!!(progress(records()[topic.id]).mask&(1<<(lesson-1)));
@@ -115,7 +116,7 @@ function library(){
   $('grade').onchange=e=>location.assign(url(+e.target.value));
   $('publishers').innerHTML=`<strong>${ico('book')} 課本版本</strong>`+
     Object.entries(publishers).map(([p,name])=>`<a data-publisher="${p}" href="${url(grade,term,subject,p)}" ${publisher===p?'aria-current="page"':''}>${name}${p==='nani'&&!math?'<small>自訂</small>':''}</a>`).join('');
-  if(params.has('publisher')&&!params.has('unit')){
+  if(params.has('publisher')&&!params.has('unit')&&Object.hasOwn(publishers,chosen)){
     const k=bookKey(subject);
     save(k,{...read(k),publisher});
   }
@@ -149,7 +150,7 @@ function library(){
     <p>可自由點選四堂短課，依課本目錄找同一個觀念。每堂首次完成得 2 點，全單元完成再得 2 點。這裡的進度和故事課分開，成長點數都給同一隻吉米果。</p>
     <p>選「再練一次」能重練卡住的活動。獨立答對後，依照 1、3、7、14 天間隔安排複習，需提示則排隔天。同一天重複答對不會跳級。學習紀錄只保存在這個瀏覽器。</p></details>
     </section><div class="moreLinks">
-    <a href="${due.length?launch(due[0].topic,due[0].lesson,true):'../classroom/?v=20&subject='+subject+'&grade='+grade}">${ico('review')} ${due.length?'本科待複習 '+due.length+' 組':'去小教室智慧複習'} ›</a>
+    <a href="${due.length?launch(due[0].topic,due[0].lesson,true):'../classroom/?v=21&subject='+subject+'&grade='+grade}">${ico('review')} ${due.length?'本科待複習 '+due.length+' 組':'去小教室智慧複習'} ›</a>
     <a href="${storyHall}">${ico('book')} 回${subjectName}館玩原本的故事 ›</a></div>`;
   showUnits();
 }

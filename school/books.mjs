@@ -1,8 +1,18 @@
 import {englishSkills} from './book-english.mjs?v=20';
 import {mathSkills} from './book-math.mjs?v=20';
-export const publishers={free:'自主學習',kang:'康軒',hanlin:'翰林',nani:'南一'};
+import {hessActivities,hessOrder} from './hess.mjs?v=21';
+const common={free:'自主學習',kang:'康軒',hanlin:'翰林'};
+const editions={
+  english:{...common,hess:'何嘉仁',nani:'南一'},
+  math:{...common,nani:'南一'}
+};
+export const publishersFor=subject=>editions[subject];
 export const bookKey=s=>'gimmygo.books.'+s+'.v1';
-export const skills={english:englishSkills,math:mathSkills};
+// Keep the original prompt for existing custom selections. HESS has its own
+// sentences and recordings, but uses the same progress key for a shared skill.
+export const skills={english:{...hessActivities,...englishSkills},math:mathSkills};
+const hessBank={...englishSkills,...hessActivities};
+export const practiceBank=(subject,publisher)=>subject==='english'&&publisher==='hess'?hessBank:skills[subject];
 
 // Stable concept IDs are shared across editions. One row per year, split at the semester.
 const mathOrder={
@@ -80,24 +90,34 @@ function source(subject,publisher,grade,term){
       link:'https://www.junyiacademy.org/topics/'+path};
   }
   if(publisher==='nani')return {series:'英文・自訂目錄',reference:'國家教育研究院・115 學年度審定清單',link:references.na};
+  if(publisher==='hess'){
+    const lower=grade<3;
+    const page=lower?'05/'+[16,19,20,21][serial-1]:'04';
+    return {series:lower?'Fun World '+serial:'Super Fun '+(serial-4),lessons:!lower,
+      reference:'何嘉仁・教材資源',link:'https://hessdigi.hess.com.tw/DigiLink/'+page};
+  }
   if(grade<=2)return {series:(kang?'Cool ABC ':'Hooray ')+serial,reference:kang?'康軒低年級教材架構':'學校公開教學計畫',
     link:kang?references.cool:references.ho[serial-1]};
   return {series:(kang?'Wonder World ':'Here We Go ')+(serial-4),reference:kang?'康軒課程架構表':'彰化縣陝西國小課程計畫',
     link:kang?references.ww:references.hw[serial-5]};
 }
 export function getBook(subject,publisher,grade,term,preferences={}){
-  const math=subject==='math',bank=skills[subject];
+  if(publisher==='free'||!Object.hasOwn(publishersFor(subject),publisher))throw new RangeError('Unknown textbook');
+  const math=subject==='math',bank=practiceBank(subject,publisher);
   const row=(math?mathOrder:englishOrder)[publisher]?.[grade-1];
-  const order=row?row.split(' / ')[term-1].split(' ').map(x=>math?'m'+x:x):[];
+  const order=publisher==='hess'?hessOrder[(grade-1)*2+term-1]:
+    row?row.split(' / ')[term-1].split(' ').map(x=>math?'m'+x:x):[];
   const id=publisher+'-'+grade+'-'+term;
+  const info=source(subject,publisher,grade,term);
   const custom=preferences?.[id]||{};
   const chapters=[];
   for(let n=1;n<=16;n++){
     const base=order[n-1];
     const skill=typeof custom[n]==='string'&&Object.hasOwn(bank,custom[n])?custom[n]:base;
-    if(skill)chapters.push({n,skill,base,edited:skill!==base,...bank[skill]});
+    const topic=info.lessons&&base?Math.ceil(n/2):null;
+    if(skill)chapters.push({n,skill,base,topic,edited:skill!==base,...bank[skill]});
   }
-  return {id,chapters,order,...source(subject,publisher,grade,term)};
+  return {id,chapters,order,...info};
 }
 
 export function selectChapter(chapters,progress,last,pinned){
@@ -108,10 +128,23 @@ export function selectChapter(chapters,progress,last,pinned){
   return chapters.slice(Math.max(index,0)).find(pending)||chapters.find(pending)||chapters[index]||chapters[0];
 }
 export const mark=(old,help,passed)=>({done:passed||old?.done===true,review:help});
+// The top-level done flag awards XP once per skill. Older saves only contain
+// the original exercise, so a new recording starts with a fresh checklist.
+export function practiceStatus(saved,chapter){
+  if(saved?.exercises)return saved.exercises[chapter.audio||chapter.skill];
+  return chapter.audio?undefined:saved;
+}
+export function updatePractice(saved,chapter,help,passed){
+  const result=mark(practiceStatus(saved,chapter),help,passed);
+  if(!chapter.audio&&!saved?.exercises)return result;
+  const exercises=saved?.exercises||(saved?{[chapter.skill]:saved}:{});
+  return {done:saved?.done===true||passed,exercises:{...exercises,[chapter.audio||chapter.skill]:result}};
+}
 export function matchChapter(chapter,query){
   const norm=s=>s.normalize('NFKC').toLowerCase().replace(/[\s・～–-]/g,'');
   const q=norm(query);
-  const number=q.match(/^(?:第|unit)?0*(\d{1,2})(?:課|單元)?$/);
+  if(chapter.topic&&q.startsWith('topic'))return q==='topic'+chapter.topic;
+  const number=q.match(/^(?:第|unit|lesson|l)?0*(\d{1,2})(?:課|單元)?$/);
   if(number&&+number[1]<=16)return chapter.n===+number[1];
   return [chapter.title,...chapter.items.map(i=>i.voice||i.prompt)].some(s=>norm(s).includes(q));
 }
