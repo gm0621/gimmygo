@@ -4,6 +4,8 @@ import {practiceBank} from '../school/books.mjs?v=26';
 import {englishUnits} from '../school/english.mjs?v=20';
 import {mathUnits} from '../school/math.mjs?v=20';
 import {explain} from '../school/exam-notes.mjs?v=26';
+import {adjustment,adjustedTask} from './coaching-levels.mjs?v=29';
+export {ratings} from './coaching-levels.mjs?v=29';
 
 const lessons={
   m95:{
@@ -61,13 +63,12 @@ function source(t){
   const bank=practiceBank(t.subject,edition);
   return Object.hasOwn(bank,skill)?{...bank[skill],skill}:null;
 }
-function prompt(q){
+function prompt(q,limit){
   const intro=q.spec?.[0]==='schedule'?'船班時間為 '+q.spec.slice(1).join('、')+'。':'';
-  const options=[...q.answers].sort().join('／');
+  const options=q.answers.slice(0,limit).sort().join('／');
   return intro+(q.voice?'念「'+q.voice+'」':'')+q.prompt+'（'+options+'）';
 }
-function activity(t,week){
-  const lesson=source(t);
+function activity(t,week,lesson,mode){
   if(!lesson){
     if(t.subject==='english')return {
       aim:'把學過的英文用在生活裡',ask:'請孩子打開這一關，挑一句最喜歡的話。問「這句是在什麼時候說的？可以演給我看嗎？」',
@@ -83,7 +84,7 @@ function activity(t,week){
   const explanation=explain({...q,tip,skill,id:skill+'-'+i});
   return {
     aim:en?'聽一句，找出關鍵字':'先說做法，再動手算或選答案',
-    ask:prompt(q),voice:q.voice,
+    ask:prompt(q,mode==='clue'?2:undefined),voice:q.voice,
     hint:en?'分段慢慢念，請孩子重複聽懂的一個詞，再看選項。':'遮住選項，先請孩子指出題目要找什麼，再畫圖或列式。',
     answer:`答案是「${q.answers[0]}」。${explanation}`,
     again:prompt(other),againVoice:other.voice,
@@ -98,17 +99,31 @@ function startHere(subject){
     again:'隔兩天再開同一單元，挑一題讓孩子先自己試。',check:'孩子能說出一個重點，家庭中心也能看到這次練習。',aim:'和孩子一起選一堂課'};
 }
 
+function practice(t,start){
+  const change=t.evidence?adjustment(t):null,lesson=source(t);
+  const base=activity(t,Math.abs(Math.floor(start/7)),lesson,change?.mode);
+  return {...(change?adjustedTask(t,change.mode,base,lesson):base),change,
+    title:t.title,reason:change?.reason||signal(t),minutes:t.subject==='english'?3:5,book:t.book,subject:t.subject,
+    key:t.key,pending:t.pending||0};
+}
+
 export function guides(r,subject='all'){
-  // Cover a second subject if possible, while keeping the first priority first.
-  const pool=r.units.length?r.units:r.current.topics;
+  // Prioritise units that still need help. A resolved unit can return for a
+  // check or challenge, without putting it back into the mistake notebook.
+  const topics=new Map(r.units.map(t=>[t.key,t]));
+  for(const t of r.followUps||[])topics.set(t.key,{...t,...topics.get(t.key)});
+  const priority=t=>t.evidence?.level==='retry'?5:t.pending&&t.evidence?4:t.pending?3:
+    t.evidence?.level==='support'?2:t.helped?1:0;
+  const pool=topics.size?[...topics.values()].sort((a,b)=>priority(b)-priority(a)):r.current.topics;
   if(!pool.length)return [startHere(subject)];
   const selected=[pool[0]];
+  // Keep at least one parent follow-up even after a busy week of new exams.
+  const followUp=pool.find(u=>u.evidence);
+  if(followUp&&!selected.includes(followUp))selected.push(followUp);
   const other=pool.find(u=>u.subject!==pool[0].subject);
-  if(other)selected.push(other);
+  if(other&&selected.every(u=>u.subject!==other.subject))selected.push(other);
   for(const t of pool)if(selected.length<3&&!selected.includes(t))selected.push(t);
-  return selected.map((t,i)=>({...activity(t,Math.abs(Math.floor(r.range.start/7))),day:['週一','週三','週五'][i],
-    title:t.title,reason:signal(t),minutes:t.subject==='english'?3:5,book:t.book,subject:t.subject,
-    key:t.key,pending:t.pending||0}));
+  return selected.map((t,i)=>({...practice(t,r.range.start),day:['週一','週三','週五'][i]}));
 }
 
 // Plain tables render even in mail clients that suppress external images.

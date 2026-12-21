@@ -1,4 +1,4 @@
-import {guides} from './coach.mjs?v=28';
+import {guides,ratings} from './coach.mjs?v=29';
 import {isEvent,summarize,unitKey,scopeKey} from '../school/exam-history.mjs?v=26';
 
 const day=86400000,shift=8*3600000;
@@ -100,7 +100,52 @@ function priority(rows,start){
   const units=[...weak.values()].sort((a,b)=>b.recent-a.recent||b.pending-a.pending||b.helped-a.helped);
   return {units,pending:pending.length,fixed};
 }
-export function report(events,now=Date.now(),requested='',subject='all'){
+// A vote refers to the report whose card was practised. On the next report
+// use only that same unit's new work, even when comparing partial weeks.
+export const feedbackDeadline=start=>midnight(start+13)+20*3600000;
+function followUps(feedback,range,valid,here,answers,subject){
+  const last=iso(range.start-7),votes=new Map();
+  for(const f of feedback){
+    if(f?.week!==last||!Object.hasOwn(ratings,f.level)||!Number.isFinite(f.updated)||
+      f.updated<midnight(range.start-7)||f.updated>=range.to||f.updated>=feedbackDeadline(range.start-7))continue;
+    if(!votes.has(f.unit)||votes.get(f.unit).updated<f.updated)votes.set(f.unit,f);
+  }
+  if(!votes.size)return [];
+  const known=new Map(counts(valid,answers).topics.map(t=>[t.key,t]));
+  const result=new Map(),steps=new Map();
+  for(const [key,{level,topic}] of votes){
+    // A repeated follow-up can outlive the two weeks of activity included in mail.
+    const t=known.get(key)||(topic?.title&&Object.hasOwn(subjects,topic.subject)&&key.startsWith(topic.subject+'.')?
+      {key,title:topic.title,subject:topic.subject,book:book(topic)}:null);
+    if(!t||(subject!=='all'&&subject!==t.subject))continue;
+    result.set(key,{key,subject:t.subject,title:t.title,book:t.book,
+      evidence:{level,solo:0,helped:0,right:0,total:0,fixed:0,attempts:0}});
+  }
+  for(const r of here){
+    if(r.kind==='activity'){
+      steps.set(taskKey(r),r);
+      continue;
+    }
+    if(r.kind==='drill'){
+      const item=answers.get(scopeKey(r)+'/'+r.key);
+      const e=item&&result.get(unitKey(r,item.skill))?.evidence;
+      if(e){e.attempts++;if(r.success)e.fixed++}
+      continue;
+    }
+    for(const u of r.units){
+      const e=result.get(unitKey(r,u.skill))?.evidence;
+      if(!e)continue;
+      if(r.kind==='exam'){e.right+=u.right;e.total+=u.total}
+      else{e.fixed+=u.right;e.attempts+=u.total}
+    }
+  }
+  for(const r of steps.values()){
+    const e=result.get(activityKey(r))?.evidence;
+    if(e)e[r.helped?'helped':'solo']++;
+  }
+  return [...result.values()];
+}
+export function report(events,now=Date.now(),requested='',subject='all',feedback=[]){
   const range=period(now,requested),{start,end,from,to}=range;
   const seen=new Set(),valid=events.filter(r=>{
     if(!isEvent(r)||r.legacy||r.time>=to||seen.has(r.id)||(subject!=='all'&&subject!==r.subject))return false;
@@ -124,7 +169,8 @@ export function report(events,now=Date.now(),requested='',subject='all'){
     return {subject:s,topics,comparison:examComparison(rows,before),improved:improvement(rows,before),diff,baseline:before.some(r=>r.kind==='activity'),
       activities:rows.filter(r=>r.kind==='activity').length,corrections:rows.filter(r=>r.kind==='drill'||r.kind==='redo').length};
   });
-  return {range,days,current,prior,courses,...priority(valid,from),hasPrior:!!previous.length,empty:!here.length,
+  return {range,days,current,prior,courses,...priority(valid,from),followUps:followUps(feedback,range,valid,here,answers,subject),
+    hasPrior:!!previous.length,empty:!here.length,
     earlier:valid.some(r=>r.time<from),unknown:events.some(r=>r.legacy&&(subject==='all'||r.subject===subject))};
 }
 

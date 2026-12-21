@@ -1,5 +1,5 @@
-import {period,iso,report,short,subjects} from './week.mjs?v=28';
-import {guides,diagram} from './coach.mjs?v=28';
+import {period,iso,report,short,subjects} from './week.mjs?v=29';
+import {guides,diagram} from './coach.mjs?v=29';
 
 const root='https://gm0621.github.io/gimmygo/family/';
 const escape=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -42,18 +42,19 @@ function practiceCard(g,i,start,text,pictures){
   const when=`${short(start+7+i*2)} ${g.day}　·　${g.minutes} 分鐘`;
   const title=[subjects[g.subject],g.title].filter(Boolean).join(' · ');
   const steps=[['照著問',g.ask],['卡住時',g.hint],['參考答案',g.answer],['換一題',g.again],['學會了嗎？',g.check]];
-  text.push('','【'+when+'】'+title,g.book||'',g.aim,g.reason,...steps.map(([k,v])=>k+'　'+v));
+  const aim=g.change?g.change.label+' · '+g.aim:g.aim;
+  text.push('','【'+when+'】'+title,g.book||'',aim,g.reason,...steps.map(([k,v])=>k+'　'+v));
   return `<div style="margin:16px 0 0;border:1px solid #d3e4e3;border-top:5px solid ${color};border-radius:15px;padding:16px 5%">
     <b style="font-size:14px;color:${color}">${when}</b>
     <h4 style="font-size:19px;margin:4px 0;line-height:1.45">${escape(title)}</h4>
     ${g.book?`<div style="color:#546e7a;font-size:14px">${escape(g.book)}</div>`:''}
-    <p style="margin:9px 0;color:${color}"><b>${escape(g.aim)}</b></p>
+    <p style="margin:9px 0;color:${color}"><b>${escape(aim)}</b></p>
     <p style="font-size:15px;color:#684416;background:#fff5da;padding:10px 12px;border-radius:10px;margin:6px 0">${escape(g.reason)}</p>
     ${steps.map(([label,value],j)=>`<p style="margin:12px 0 0;line-height:1.65;${j===3?'border-top:1px dashed #b6ccca;padding-top:12px':''}"><b style="color:${color}">${label}</b><br>${escape(value).replaceAll('\n','<br>')}</p>${pictures&&j===2?diagram(g.picture):''}`).join('')}
   </div>`;
 }
-function section({name,events},now,pictures){
-  const r=report(events,now),{days,activities,exams}=r.current;
+function section({name,events,feedback},now,pictures){
+  const r=report(events,now,'','all',feedback),{days,activities,exams}=r.current;
   const metrics=[['學習天數',days],['完成練習',activities],['模擬考',exams],['訂正成功',r.fixed]];
   const cards=guides(r),first=cards[0];
   const lead=first.key?`先花 ${first.minutes} 分鐘練「${first.title}」，${first.aim}。`:first.aim+'。';
@@ -77,7 +78,9 @@ function section({name,events},now,pictures){
     block('分數怎麼比？',['上週 → 本週，只比同冊、同單元、同題數的最近一次模擬考。'],'#496070');
   const title='下週陪孩子試試看';
   const focus=r.pending?`共 ${r.pending} 題待訂正。`:'已完成練習，這次試著不看提示。';
-  const intro=r.units.length?
+  const intro=r.followUps.length?
+    (r.pending?`共 ${r.pending} 題待訂正。`:'')+(r.empty?'本週還沒作答，先依上份週報的回饋安排練習。':
+      '已參考上份週報的家長陪學回饋和這週同單元的作答。')+'每次先練一張卡就好。':r.units.length?
     `${focus}${r.units.length>cards.length?'先選 '+cards.length+' 個單元，其他單元可在完整週報查看。':''}每次挑一個單元，先讓孩子試，再看答案。`:
     r.empty?'先和孩子一起確認學習紀錄。':'這週沒有待訂正或需提示的單元。可以挑一個熟悉的主題玩一輪。';
   text.push('',title,intro);
@@ -98,11 +101,11 @@ export function weeklyEmail({children,now,test=false,demo=false,key}){
   const subject=`GimmyGo｜${title} ${dates}`;
   const subtitle=`${dates}　截至台灣時間 ${short(end)} ${time}`;
   const sections=children.map(child=>section(child,now,children.length<=5));
-  const target=root+'?v=28&report='+iso(start);
-  const stop=root+'mail.html?v=28#stop='+encodeURIComponent(key);
-  const note='僅統計已同步的學習紀錄。每週日晚上 8 點開始寄送。';
+  const target=root+'?v=29&report='+iso(start);
+  const stop=root+'mail.html?v=29#stop='+encodeURIComponent(key);
+  const note=`練完後，在這份週報的陪練卡點選「家長陪學回饋」。${short(start+13)}（日）晚上 8 點前的回饋和已同步作答，會用來調整下一份週報的練習。`;
   const links=demo?'這是範例信件，沒有實際寄出。':
-    `<a style="color:#00695f" href="${escape(target)}">登入家庭中心看這一週的陪練卡與解析</a>　·　<a style="color:#526979" href="${stop}">取消訂閱</a>`;
+    `<a style="display:inline-block;color:white;background:#00695f;padding:11px 18px;border-radius:12px;margin:12px" href="${escape(target)}">登入家庭中心，填寫陪學回饋</a><br><a style="color:#526979" href="${stop}">取消訂閱</a>`;
   return {subject,html:sheet(headline(title,subtitle)+sections.map(c=>c.html).join('')+
     `<div style="font-size:14px;color:#526979;padding:18px 6%;text-align:center">${note}<br>${links}</div>`),
     text:[subject,subtitle,...sections.map(c=>c.text),note,demo?links:`家庭中心 ${target}\n取消訂閱 ${stop}`].join('\n\n')};

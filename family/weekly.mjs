@@ -1,5 +1,5 @@
-import {report,subjects,iso,short,civil} from './week.mjs?v=28';
-import {guides,signal,diagram} from './coach.mjs?v=28';
+import {report,subjects,iso,short,civil,feedbackDeadline} from './week.mjs?v=29';
+import {guides,ratings,signal,diagram} from './coach.mjs?v=29';
 import {readEntries,recoverSessions} from '../school/exam-history.mjs?v=26';
 
 const $=id=>document.getElementById(id);
@@ -7,18 +7,20 @@ const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replac
 const url=new URL(location.href),query=url.searchParams,demo=query.get('demo')==='1';
 const child=demo?null:query.get('child');
 const device=window.GimmyStore?.device;
-const back='./?v=28'+(child?'&child='+encodeURIComponent(child):'');
+const back='./?v=29'+(child?'&child='+encodeURIComponent(child):'');
 $('back').href=back;
 const filters=['all','english','math'];
 let subject=filters.includes(query.get('subject'))?query.get('subject'):'all';
 let requested=query.get('week'),data,range,loading=false;
+let saving=false,simulate;
+const scenarios=new Map();
 const delta=n=>n>0?'多 '+n:n<0?'少 '+Math.abs(n):'持平';
 const sign=n=>n>0?'+'+n:String(n);
 const dateRange=(s,e)=>short(s)+' – '+short(e);
 function badge(subject){return `<span class="tag ${subject}">${subjects[subject]}</span>`}
 function notebookLink(t){
   if(!t.pending)return '';
-  const params=new URLSearchParams({v:28,tab:'mistakes',subject:t.subject,unit:t.key});
+  const params=new URLSearchParams({v:29,tab:'mistakes',subject:t.subject,unit:t.key});
   if(demo){params.set('demo','1');params.set('from','weekly')}
   else if(child)params.set('child',child);
   return `<a class="jump" href="../school/progress.html?${esc(params)}">${demo?'試做範例錯題':child?'查看這個單元的錯題與解析':'到錯題本訂正這個單元'} ›</a>`;
@@ -62,23 +64,138 @@ function voiceButton(text){
   return text&&'speechSynthesis' in window&&'SpeechSynthesisUtterance' in window?
     `<button class="hear" data-voice="${esc(text)}">▶ 聽英文</button>`:'';
 }
+function feedbackTools(r,cards){
+  if(!demo&&!child)return '';
+  if(demo&&range.start!==range.current)return '<p class="sub">回到範例週就能試填家長陪學回饋。</p>';
+  const closed=Date.now()>=feedbackDeadline(range.start);
+  const prompt=demo?'在卡片下方選一項，再切換孩子的模擬作答。立刻看下週怎麼練，不會儲存或寄信。':
+    closed?'這份週報的回饋已截止，可以查看當時的選擇。':
+    `這份卡片請在 ${short(range.start+13)}（日）晚上 8 點前填寫或修改。下份週報會一起參考孩子的作答。`;
+  const previous=child&&range.start===range.current&&r.earlier&&Date.now()<feedbackDeadline(range.start-7);
+  if(!cards[0].key&&!previous)return '';
+  return `<div class="familyTip"><div><b>家長陪學回饋${demo?' · 試玩':''}</b>
+    <p>${previous?'這週正在練上週開出的題目嗎？請回上週的卡片填寫。':''}${cards[0].key?prompt:''}</p></div>
+    ${previous?'<button id="rateLast">回上週填寫 ›</button>':''}</div>`;
+}
+function choices(unit,week){
+  const selected=data.feedback?.find(f=>f.week===week&&f.unit===unit)?.level;
+  if(demo&&range.start!==range.current)return '';
+  if(!demo&&Date.now()>=feedbackDeadline(range.start))
+    return selected?`<p class="archived">當時回饋 · ${ratings[selected]}</p>`:'';
+  return `<div class="feedback" data-unit="${esc(unit)}" data-week="${week}">
+    <div class="rateHead"><b>這次孩子能自己做嗎？</b>
+      <button class="undo" data-rate="" ${selected?'':'hidden'}>清除</button></div>
+    <div class="votes" role="group" aria-label="家長陪學回饋">
+      ${Object.entries(ratings).map(([level,label])=>`<button data-rate="${level}" aria-pressed="${selected===level}">${label}</button>`).join('')}
+    </div>
+    <div class="saved" role="status">${selected?(demo?'已選擇 · 僅供試玩':'已儲存 · 可改選或清除'):''}</div>
+    ${demo?'<div class="simulation"></div>':''}
+  </div>`;
+}
+function demoPreview(el){
+  const unit=el.dataset.unit;
+  const box=el.querySelector('.simulation');
+  if(!data.feedback.some(f=>f.unit===unit)){box.replaceChildren();return}
+  const next=simulate(data,scenarios);
+  const g=guides(report(next.events,next.now,'','all',next.feedback)).find(t=>t.key===unit);
+  if(!g?.change)return;
+  const mode=scenarios.get(unit)||'solo',hasMistake=el.closest('article').querySelector('.jump');
+  box.innerHTML=`<label>模擬這週的作答<select data-scenario>
+    ${[['solo',hasMistake?'獨立完成，錯題也訂正了':'獨立完成'],['help',hasMistake?'用了提示，錯題還沒改對':'用過提示或重試'],['none','還沒練這個單元']].map(([value,label])=>
+      `<option value="${value}" ${value===mode?'selected':''}>${label}</option>`).join('')}</select></label>
+    <div class="peek" aria-live="polite">
+      <b>下週預覽 · ${g.change.label}</b><p>${esc(g.reason)}</p>
+      <strong>${esc(g.aim)}</strong><p>${esc(g.ask)}</p>${voiceButton(g.voice)}
+      <details><summary>提示與參考答案</summary><p>${esc(g.hint)}</p><p>${esc(g.answer)}</p></details>
+    </div>
+    <button class="letter" data-preview>預覽下週整封信 ›</button>`;
+}
+function refreshChoices(){
+  for(const el of document.querySelectorAll('.feedback')){
+    const saved=data.feedback?.find(f=>f.unit===el.dataset.unit&&f.week===el.dataset.week);
+    const level=saved?.level;
+    for(const b of el.querySelectorAll('[data-rate]')){
+      b.disabled=saving;
+      if(b.dataset.rate)b.setAttribute('aria-pressed',String(b.dataset.rate===level));
+      else b.hidden=!level;
+    }
+    if(demo&&el.dataset.selection!==(level||'')){
+      el.dataset.selection=level||'';
+      demoPreview(el);
+    }
+  }
+}
+async function rate(button){
+  if(saving||loading||(!child&&!demo))return;
+  const el=button.closest('.feedback'),{unit,week}=el.dataset,level=button.dataset.rate;
+  const message=el.querySelector('.saved');
+  saving=true;
+  message.textContent='儲存中…';
+  message.classList.remove('error');
+  try{
+    if(demo){
+      data.feedback=data.feedback.filter(f=>f.week!==week||f.unit!==unit);
+      if(level)data.feedback.push({week,unit,level,updated:data.now});
+      else scenarios.delete(unit);
+    }else{
+      refreshChoices();
+      const {parent}=await import('./api.mjs?v=26');
+      const result=await parent(level?'feedback':'clear_feedback',{child,unit,week,level});
+      if(!Array.isArray(result.feedback))throw Error('unavailable');
+      data.feedback=result.feedback;
+    }
+    message.textContent=level?(demo?'已選擇 · 試試切換下方的作答':'已儲存 · 下份週報會參考這次回饋'):'已清除回饋';
+  }catch(e){
+    message.classList.add('error');
+    message.textContent=/feedback_closed/.test(e.message)?'已過本週截止時間，請重新整理。':
+      /login_required|not_allowed|JWT/.test(e.message)?'尚未儲存，請回家庭中心重新登入。':'無法確認儲存，請檢查連線後再按一次。';
+  }finally{
+    saving=false;
+    refreshChoices();
+    if(demo&&level)el.scrollIntoView({block:'nearest'});
+    if(el.isConnected&&!level)el.querySelector('.votes button').focus({preventScroll:true});
+  }
+}
+$('report').addEventListener('change',e=>{
+  if(!demo||!e.target.matches('[data-scenario]'))return;
+  stopVoice();
+  const el=e.target.closest('.feedback');
+  scenarios.set(el.dataset.unit,e.target.value);
+  demoPreview(el);
+  el.querySelector('select').focus({preventScroll:true});
+});
+$('report').addEventListener('click',async e=>{
+  const vote=e.target.closest('[data-rate]');
+  if(vote)return rate(vote);
+  if(e.target.closest('#rateLast')){go(range.start-7);$('nextWeek').scrollIntoView();return}
+  if(!demo||!e.target.closest('[data-preview]'))return;
+  const next=simulate(data,scenarios);
+  const {weeklyEmail}=await import('./mail.mjs?v=29');
+  $('nextLetter').srcdoc=weeklyEmail({children:[next],now:next.now,demo:true}).html;
+  $('previewMail').showModal();
+});
+$('closePreview').onclick=()=>$('previewMail').close();
 function advice(r){
   const cards=guides(r,subject),remaining=r.units.filter(t=>!cards.some(g=>g.key===t.key));
+  const intro=r.followUps.length?(r.empty?'本週還沒作答，先依上份週報的回饋安排練習。':'已參考上份週報的陪學回饋和本週作答。'):r.units.length?
+    (r.pending?`共 ${r.pending} 題待訂正。`:'已完成練習，這次試著不看提示。'):r.empty?'':'這週沒有待訂正或需要提示的單元。';
   return `<section class="advice" id="nextWeek">
     <div class="row"><h3>下週陪孩子試試看</h3><b>${dateRange(range.start+7,range.start+13)}</b></div>
-    <p class="sub">${r.units.length?(r.pending?`共 ${r.pending} 題待訂正。`:'已完成練習，這次試著不看提示。'):r.empty?'':'這週沒有待訂正或需要提示的單元。'}先做第一張，讓孩子先回答，再打開提示或答案。</p>
+    <p class="sub">${intro}先做第一張，讓孩子先回答，再打開提示或答案。</p>
+    ${feedbackTools(r,cards)}
     <div class="guideGrid" data-count="${cards.length}">
-      ${cards.map((g,i)=>`<article class="card practice ${g.subject||'english'}">
+      ${cards.map((g,i)=>`<article class="card practice ${g.subject||'english'}"><div class="exercise">
         <div class="row"><b>${short(range.start+7+i*2)} ${g.day} · ${g.minutes} 分鐘</b>${g.subject?badge(g.subject):''}</div>
         <h4>${esc(g.title)}</h4><small>${esc(g.book)}</small>
-        <p class="whyNow">${esc(g.reason)}</p>
+        <p class="whyNow">${g.change?`<b>${g.change.label}</b><br>`:''}${esc(g.reason)}</p>
         <strong>${esc(g.aim)}</strong>
         <p class="ask">${esc(g.ask)}</p>${voiceButton(g.voice)}
         <details><summary>卡住時怎麼提示？</summary><p>${esc(g.hint)}</p></details>
         <details><summary>看參考答案</summary><p>${esc(g.answer)}</p>${diagram(g.picture)}</details>
         <details><summary>換一題，看看學會了嗎？</summary><p>${esc(g.again)}</p>${voiceButton(g.againVoice)}
           <details><summary>看答案和判斷方式</summary><p>${esc(g.check)}</p></details></details>
-        ${notebookLink(g)}
+        <div>${notebookLink(g)}</div></div>
+        ${(child||demo)&&g.key?choices(g.key,iso(range.start)):''}
       </article>`).join('')}
     </div>
     ${remaining.length?`<details class="rest"><summary>還有 ${remaining.length} 個單元，可以之後再練</summary>
@@ -103,7 +220,7 @@ $('report').addEventListener('click',event=>{
 window.addEventListener('pagehide',stopVoice);
 function draw(){
   stopVoice();
-  const r=report(data.events,data.now||Date.now(),requested,subject);
+  const r=report(data.events,data.now||Date.now(),requested,subject,data.feedback);
   range=r.range;
   const {current,start,end}=range,{activities,days,exams}=r.current;
   const period=iso(start).slice(0,4)+' / '+dateRange(start,start+6);
@@ -129,12 +246,13 @@ function draw(){
     <div class="metrics">${[[days,'學習天數'],[activities,'完成活動'],[exams,'模擬考卷'],[r.fixed,'訂正題數']].map(([v,k])=>`<div><b>${v}</b>${k}</div>`).join('')}</div>
     </section>
     ${advice(r)}
-    ${r.empty&&!demo?`<div class="empty">${child?'請確認孩子的裝置已完成同步。':'完成課程或交卷後就能看到這週的成果。'}<a href="weekly.html?v=28&demo=1">試看範例報告</a></div>`:''}
+    ${r.empty&&!demo?`<div class="empty">${child?'請確認孩子的裝置已完成同步。':'完成課程或交卷後就能看到這週的成果。'}<a href="weekly.html?v=29&demo=1">試看範例報告</a></div>`:''}
     <div class="grid">${calendar(r)}${comparisons(r)}</div>
     <div class="grid ${r.courses.length===1?'single':''}">${r.courses.map(course).join('')}</div>
     <footer>${period} · 台灣時間週一至週日${start===current?'，統計至 '+short(end):''}。${data.updated?'上次雲端同步 '+esc(new Date(data.updated).toLocaleString('zh-TW',{timeZone:'Asia/Taipei'}))+'。':''}
     <p>每個完成的關卡、短課或練習回合算一次活動，重練也計入。訂正題數只計這週由待訂正轉為已訂正、截至當時仍答對的題目。相同題目只算一次。</p>
     <p>課程活動從週報功能上線後開始記錄。先前有日期的考卷仍會列入，缺少原始日期的補存考卷不列入比較。${r.unknown?'這份紀錄中有補存的舊考卷。':''}</p></footer>`;
+  refreshChoices();
 }
 function go(start){requested=iso(start);draw()}
 $('prev').onclick=()=>go(range.start-7);
@@ -147,12 +265,14 @@ $('date').onchange=e=>{if(e.target.value){requested=e.target.value;draw()}};
 $('print').onclick=()=>{document.querySelectorAll('#report details').forEach(d=>d.open=true);window.print()};
 document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{subject=b.dataset.filter;draw()});
 async function load(){
-  if(loading)return;
+  if(loading||saving)return;
   loading=true;
   try{
     if(demo){
       $('demo').hidden=false;
-      data=(await import('./sample-week.mjs?v=26')).sampleWeek();
+      const {sampleWeek,sampleFollowUp}=await import('./sample-week.mjs?v=29');
+      data={...sampleWeek(),feedback:[]};
+      simulate=sampleFollowUp;
     }else if(child){
       const {parent}=await import('./api.mjs?v=26');
       data=await parent('view',{child});

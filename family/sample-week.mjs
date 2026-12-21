@@ -1,5 +1,6 @@
 import {sampleHistory} from '../school/sample-history.mjs?v=26';
-import {midnight,monday,civil} from './week.mjs?v=26';
+import {midnight,monday,civil,iso} from './week.mjs?v=29';
+import {unitKey} from '../school/exam-history.mjs?v=26';
 
 // A self-contained example from two complete weeks. No real profile is read.
 export function sampleWeek(now=Date.now()){
@@ -37,4 +38,25 @@ export function sampleWeek(now=Date.now()){
   practice(5,'math','review','41','找出圖形的規律');
   paper('math',6,5);
   return {name:'小橘子',events:rows,now:when(6,23)};
+}
+
+// Only used by the public sandbox. Simulate synced practice and corrections
+// as normal events, so the preview follows the same rules as a Sunday job.
+export function sampleFollowUp(sample,scenarios){
+  const start=monday(civil(sample.now)),events=[...sample.events];
+  const feedback=sample.feedback.filter(f=>f.week===iso(start));
+  const time=midnight(start+9)+16*3600000;
+  for(const {unit} of feedback){
+    const choice=scenarios.get(unit)||'solo';
+    if(choice==='none')continue;
+    const activity=sample.events.find(r=>r.kind==='activity'&&r.area==='book'&&unitKey(r,r.unit)===unit);
+    if(activity)events.push({...activity,id:'demo-task-'+events.length,time,helped:choice==='help'});
+    const exam=sample.events.findLast(r=>r.kind==='exam'&&r.mistakes.some(m=>unitKey(r,m.skill)===unit));
+    if(!exam)continue;
+    const m=exam.mistakes.find(m=>unitKey(exam,m.skill)===unit);
+    const {subject,grade,term,publisher}=exam,success=choice==='solo';
+    events.push({id:'demo-fix-'+events.length,time:time+60000,kind:'drill',subject,grade,term,publisher,
+      parent:exam.id,key:m.key,choice:success?m.answer:m.choices.find(c=>c!==m.answer),success});
+  }
+  return {name:sample.name,events,feedback,now:midnight(start+13)+20*3600000};
 }

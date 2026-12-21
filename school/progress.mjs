@@ -5,7 +5,7 @@ import {summarize,readEntries,correction,saveEntry,recoverSessions,readable} fro
 const $=id=>document.getElementById(id),panel=$('panel'),params=new URLSearchParams(location.search);
 const demo=params.get('demo')==='1';
 const child=demo?null:params.get('child');
-const familyLink='../family/?v=28'+(child?'&child='+encodeURIComponent(child):'');
+const familyLink='../family/?v=29'+(child?'&child='+encodeURIComponent(child):'');
 if(child){
   $('familyAccount').href=familyLink;
   $('weekly').href+='&child='+encodeURIComponent(child);
@@ -338,8 +338,8 @@ async function loadRecords(){
   if(!demo&&!child)try{await recoverSessions()}catch{recovered=false}
   try{
     if(demo&&params.get('from')==='weekly'){
-      rows=(await import('../family/sample-week.mjs?v=26')).sampleWeek().events.filter(readable).sort((a,b)=>a.time-b.time);
-      $('sample').querySelector('a').href='../family/weekly.html?v=28&demo=1';
+      rows=(await import('../family/sample-week.mjs?v=29')).sampleWeek().events.filter(readable).sort((a,b)=>a.time-b.time);
+      $('sample').querySelector('a').href='../family/weekly.html?v=29&demo=1';
       $('sample').querySelector('a').textContent='回週報範例 ›';
     }else rows=demo?(await import('./sample-history.mjs?v=26')).sampleHistory():await records();
     if(!recovered)$('issue').textContent='這個分頁有成績單無法補存。請確認瀏覽器儲存權限與空間。';
