@@ -1,4 +1,4 @@
-import {codeEmail,weeklyEmail} from '../../../family/mail.mjs';
+import {codeEmail,mailCards,weeklyEmail} from '../../../family/mail.mjs';
 
 const uuid=value=>typeof value==='string'&&/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(value);
 const mailbox=value=>typeof value==='string'&&/^[^@\s<>,;:"\\()]+@[\w.-]+\.[a-z]{2,}$/i.test(value);
@@ -48,8 +48,14 @@ export function createHandler({env,fetcher=fetch,sleep=ms=>new Promise(resolve=>
       const job=await admin('take',{ticket});
       if(job.empty)break;
       if(job.skip)continue;
-      let result='failed';
-      try{result=await deliver(job.address,weeklyEmail(job),'weekly/'+job.id)}
+      let result='retry';
+      try{
+        const cards=mailCards(job);
+        const {keys}=cards.length?await admin('issue_cards',{job:job.id,cards}):{keys:[]};
+        if(!Array.isArray(keys)||keys.length!==cards.length||!keys.every(uuid)||new Set(keys).size!==keys.length)
+          throw Error('incomplete_cards');
+        result=await deliver(job.address,weeklyEmail({...job,cardKeys:keys}),'weekly/'+job.id);
+      }
       catch{/* Do not log a family's records, address or unsubscribe link. */}
       await admin('settle',{id:job.id,result});
       if(result==='accepted')accepted=true;
@@ -74,7 +80,13 @@ export function createHandler({env,fetcher=fetch,sleep=ms=>new Promise(resolve=>
     const input=await request.json().catch(()=>null);
     const action=input?.action;
     try{
-      // These two actions accept only opaque capabilities. Neither can return family data.
+      // These actions accept opaque capabilities and never return family data.
+      if(action==='feedback'){
+        if(!uuid(input.key)||!['mastered','support','retry'].includes(input.level))return invalid();
+        const r=await admin('card_response',{key:input.key,level:input.level});
+        if(!r.saved)return reply({error:'expired'},410);
+        return reply({saved:true,sample:r.sample===true});
+      }
       if(action==='unsubscribe'){
         if(!uuid(input.key))return invalid();
         await admin('unsubscribe',{key:input.key});

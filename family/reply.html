@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src https://eahzxmrtifkamcgeavpf.supabase.co; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#e4f9ef">
+<title>家長陪學回饋｜GimmyGo 吉米果</title>
+<link rel="icon" href="../brand/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../classroom/class.css?v=20">
+<link rel="stylesheet" href="reply.css?v=30">
+<script type="module" src="reply.mjs?v=30"></script>
+</head>
+<body>
+<main>
+  <img class="word" src="../brand/wordmark.svg" alt="GimmyGo 吉米果">
+  <section>
+    <img class="mascot" src="../brand/guide.webp" alt="">
+    <div class="tag" id="tag">家長陪學回饋</div>
+    <div role="status" aria-live="polite" aria-atomic="true">
+      <h1 id="title">正在開啟回饋…</h1>
+      <p id="note">請稍候，看到已儲存就可以關閉此頁。</p>
+    </div>
+    <noscript>請開啟 JavaScript 後重新點選信中的按鈕，或到家庭中心填寫。</noscript>
+    <button id="again" hidden>重新送出</button>
+    <div id="edit" hidden>
+      <h2>想改選嗎？</h2>
+      <div role="group" aria-label="修改這個單元的回饋">
+        <button data-value="mastered">已經會了</button>
+        <button data-value="support">需要提示</button>
+        <button data-value="retry">還不太懂</button>
+      </div>
+    </div>
+  </section>
+  <a id="more" href="./?v=29">前往家庭中心 ›</a>
+</main>
+</body>
+</html>

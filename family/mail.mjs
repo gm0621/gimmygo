@@ -1,5 +1,5 @@
 import {period,iso,report,short,subjects} from './week.mjs?v=29';
-import {guides,diagram} from './coach.mjs?v=29';
+import {guides,diagram,ratings} from './coach.mjs?v=29';
 
 const root='https://gm0621.github.io/gimmygo/family/';
 const escape=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -37,7 +37,21 @@ function progress(c){
   if(!lines.length&&c.corrections)lines.push(`做了 ${c.corrections} 次訂正練習。`);
   return lines;
 }
-function practiceCard(g,i,start,text,pictures){
+const buttonColors={mastered:['#dcf6e9','#006247'],support:['#fff0bf','#754400'],retry:['#ffe5df','#953624']};
+function responses(token,text){
+  if(!token)return '';
+  const heading='家長陪學回饋 · 練完請點一下';
+  text.push(heading);
+  const cells=Object.entries(ratings).map(([level,label])=>{
+    const [bg,ink]=buttonColors[level];
+    const url=`${root}reply.html?v=30#${token}.${level}`;
+    text.push(label+'　'+url);
+    return `<td width="33%" bgcolor="${bg}" style="border-radius:10px"><a href="${escape(url)}" style="display:block;color:${ink};padding:13px 0;font:bold 14px/20px Arial,sans-serif;text-decoration:none">${label}</a></td>`;
+  });
+  return `<div style="border-top:1px dashed #b6ccca;margin-top:14px;padding-top:12px;font-size:15px"><b>${heading}</b>
+    <table role="presentation" width="100%" cellspacing="4" cellpadding="0" style="text-align:center;table-layout:fixed"> <tr>${cells.join('')}</tr></table></div>`;
+}
+function practiceCard(g,i,start,text,pictures,token){
   const color=g.subject==='math'?'#2f509b':'#00695f';
   const when=`${short(start+7+i*2)} ${g.day}　·　${g.minutes} 分鐘`;
   const title=[subjects[g.subject],g.title].filter(Boolean).join(' · ');
@@ -51,9 +65,15 @@ function practiceCard(g,i,start,text,pictures){
     <p style="margin:9px 0;color:${color}"><b>${escape(aim)}</b></p>
     <p style="font-size:15px;color:#684416;background:#fff5da;padding:10px 12px;border-radius:10px;margin:6px 0">${escape(g.reason)}</p>
     ${steps.map(([label,value],j)=>`<p style="margin:12px 0 0;line-height:1.65;${j===3?'border-top:1px dashed #b6ccca;padding-top:12px':''}"><b style="color:${color}">${label}</b><br>${escape(value).replaceAll('\n','<br>')}</p>${pictures&&j===2?diagram(g.picture):''}`).join('')}
+    ${responses(token,text)}
   </div>`;
 }
-function section({name,events,feedback},now,pictures){
+
+export function mailCards({children,now}){
+  return children.flatMap(({id,events,feedback})=>guides(report(events,now,'','all',feedback))
+    .filter(g=>g.key).map(g=>({child:id,unit:g.key,title:g.title})));
+}
+function section({name,events,feedback},now,pictures,tokens){
   const r=report(events,now,'','all',feedback),{days,activities,exams}=r.current;
   const metrics=[['學習天數',days],['完成練習',activities],['模擬考',exams],['訂正成功',r.fixed]];
   const cards=guides(r),first=cards[0];
@@ -85,7 +105,7 @@ function section({name,events,feedback},now,pictures){
     r.empty?'先和孩子一起確認學習紀錄。':'這週沒有待訂正或需提示的單元。可以挑一個熟悉的主題玩一輪。';
   text.push('',title,intro);
   html+=`<h3 style="font-size:21px;margin:24px 0 4px">${title}</h3>${intro}`;
-  html+=cards.map((g,i)=>practiceCard(g,i,r.range.start,text,pictures)).join('');
+  html+=cards.map((g,i)=>practiceCard(g,i,r.range.start,text,pictures,g.key?tokens.shift():null)).join('');
   if(r.pending)block('怎麼完成訂正？',['在孩子的配對裝置，從冒險島首頁打開「家長看板 · 錯題本」，選科目 → 錯題本 → 選單元 → 我來訂正。答對後會移到「已訂正」。家長帳號可以看解析，口頭練習不會改變紀錄。']);
   const next='答不出來時，先一起做一遍，隔天再試同一題。能自己答對並說出理由，就可以先停在這裡。';
   text.push(next);
@@ -93,19 +113,22 @@ function section({name,events,feedback},now,pictures){
   return {html:html+'</div>',text:text.join('\n')};
 }
 
-export function weeklyEmail({children,now,test=false,demo=false,key}){
+export function weeklyEmail({children,now,test=false,demo=false,key,cardKeys=[]}){
   const {start,end}=period(now);
   const dates=short(start)+' – '+short(end);
   const time=new Date(now+8*3600000).toISOString().slice(11,16);
   const title=(test?'試寄 · ':'')+'每週學習報告';
   const subject=`GimmyGo｜${title} ${dates}`;
   const subtitle=`${dates}　截至台灣時間 ${short(end)} ${time}`;
-  const sections=children.map(child=>section(child,now,children.length<=5));
+  const tokens=cardKeys.slice();
+  const sections=children.map(child=>section(child,now,children.length<=5,tokens));
+  if(tokens.length)throw Error('unexpected_cards');
   const target=root+'?v=29&report='+iso(start);
   const stop=root+'mail.html?v=29#stop='+encodeURIComponent(key);
-  const note=`練完後，在這份週報的陪練卡點選「家長陪學回饋」。${short(start+13)}（日）晚上 8 點前的回饋和已同步作答，會用來調整下一份週報的練習。`;
+  const note=cardKeys.length?`點選按鈕後，網頁會自動儲存該單元的回饋。${short(start+13)}（日）晚上 8 點前可改選，台灣時間。按鈕免登入，請勿轉寄這封信。`:
+    `練完後，在這份週報的陪練卡點選「家長陪學回饋」。${short(start+13)}（日）晚上 8 點前的回饋和已同步作答，會用來調整下一份週報的練習。`;
   const links=demo?'這是範例信件，沒有實際寄出。':
-    `<a style="display:inline-block;color:white;background:#00695f;padding:11px 18px;border-radius:12px;margin:12px" href="${escape(target)}">登入家庭中心，填寫陪學回饋</a><br><a style="color:#526979" href="${stop}">取消訂閱</a>`;
+    `<a style="display:inline-block;color:white;background:#00695f;padding:11px 18px;border-radius:12px;margin:12px" href="${escape(target)}">登入家庭中心查看或修改回饋</a><br><a style="color:#526979" href="${stop}">取消訂閱</a>`;
   return {subject,html:sheet(headline(title,subtitle)+sections.map(c=>c.html).join('')+
     `<div style="font-size:14px;color:#526979;padding:18px 6%;text-align:center">${note}<br>${links}</div>`),
     text:[subject,subtitle,...sections.map(c=>c.text),note,demo?links:`家庭中心 ${target}\n取消訂閱 ${stop}`].join('\n\n')};
