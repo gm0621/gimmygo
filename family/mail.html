@@ -8,14 +8,14 @@
 <title>週報信箱｜GimmyGo 吉米果</title>
 <link rel="icon" href="../brand/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../classroom/class.css?v=20">
-<link rel="stylesheet" href="family.css?v=35">
-<link rel="stylesheet" href="mail.css?v=35">
-<script type="module" src="mail-page.mjs?v=35.1"></script>
+<link rel="stylesheet" href="family.css?v=36">
+<link rel="stylesheet" href="mail.css?v=36">
+<script type="module" src="mail-page.mjs?v=36"></script>
 </head>
 <body>
 <header>
-  <a href="../?v=35"><img src="../brand/wordmark.svg" alt="GimmyGo"></a>
-  <h1>週報信箱</h1><a class="back" href="./?v=35">家庭中心</a>
+  <a href="../?v=36"><img src="../brand/wordmark.svg" alt="GimmyGo"></a>
+  <h1>週報信箱</h1><a class="back" href="./?v=36">家庭中心</a>
 </header>
 <main>
   <section id="settings" class="card" hidden>
@@ -25,22 +25,22 @@
       <img src="../brand/guide.webp" alt="">
     </div>
     <div class="inside">
-      <p>每個家庭每週一封，分開列出每位孩子的成果。每次用 3 到 5 分鐘，照著例題、提示和答案陪孩子練習。</p>
+      <p>週報每週一封，分開列出每位孩子的成果。每次用 3 到 5 分鐘，照著例題、提示和答案陪孩子練習。</p>
       <ol class="setup" id="steps">
         <li>家長用收信的信箱登入，為孩子建立暱稱。</li>
         <li>在家庭中心產生配對碼，讓孩子在自己的裝置選「我是孩子」完成配對，確認進度已同步。</li>
         <li>在這裡按「寄送驗證碼」，到信箱收取 6 位數字，輸入後按「確認並訂閱週報」。</li>
-        <li>想在複習到期時收到通知，再按「開啟複習提醒」。</li>
+        <li>想在複習前收到提醒或完成後知道成果，可分別開啟兩種通知。</li>
       </ol>
       <div id="accountInfo" hidden><span id="state"></span><b id="address"></b></div>
       <div id="familyInfo" hidden>
         <b id="names"></b>
         <p id="syncHint"></p>
-        <a href="./?v=35" id="pairLink">到家庭中心管理孩子與配對 ›</a>
+        <a href="./?v=36" id="pairLink">到家庭中心管理孩子與配對 ›</a>
       </div>
       <p class="notice" id="offline" hidden>寄信服務尚未設定完成。現在可以先預覽範例，完成設定後再回來訂閱或試寄。</p>
       <div id="guest" hidden>
-        <a href="./?v=35&return=mail" class="launch">家長登入後設定</a>
+        <a href="./?v=36&return=mail" class="launch">家長登入後設定</a>
         <p>請用家長自己的裝置。每個家庭只要設定一次。</p>
       </div>
       <form id="verify" hidden>
@@ -58,30 +58,38 @@
           <p>每個孩子有自己的「立即複習」連結，7 天內免登入，請勿轉寄。關閉提醒後，舊連結也會失效。</p>
           <button id="reminderSwitch" class="primary">開啟複習提醒</button>
         </div>
-        <button id="stop" class="text danger">取消週報與複習提醒</button>
+        <div class="reminder-settings results">
+          <h3>複習成果通知 <span id="resultState"></span></h3>
+          <p>孩子完成到期複習後，收一封成果信。看看哪些觀念已掌握、還能怎麼陪練，以及下次複習日期。</p>
+          <p>提醒信的題組會等整組做完。配對裝置上接連做的題目會合併，通常在最後一次同步後 2～3 分鐘寄出。每位孩子分開寄。</p>
+          <a class="peek" href="mail.html?v=36&demo=results">看看成果通知範例 ›</a>
+          <button id="resultSwitch" class="primary">開啟複習成果通知</button>
+        </div>
+        <button id="stop" class="text danger">取消週報與所有複習通知</button>
       </div>
       <p id="privacy" hidden>只會寄往驗證過的家長信箱。郵件由 Resend 寄送，含孩子暱稱和已同步的學習摘要。可隨時在此或信末退訂。</p>
     </div>
   </section>
   <section id="cancel" class="card" hidden>
     <h2>取消訂閱週報</h2>
-    <p id="cancelInfo">確認後，這個家庭將停止收到每週學習報告和到期複習提醒。學習紀錄仍會保留。</p>
-    <button class="primary" id="unsubscribe">確認取消週報與複習提醒</button>
+    <p id="cancelInfo">確認後，這個家庭將停止收到每週學習報告、到期提醒和複習成果通知。學習紀錄仍會保留。</p>
+    <button class="primary" id="unsubscribe">確認取消週報與所有複習通知</button>
   </section>
   <p id="message" role="status" aria-live="polite">正在開啟週報信箱…</p>
   <button class="secondary" id="reload" hidden>重新整理</button>
   <section id="sample" hidden>
     <div class="top">
-      <div><h2>週報範例信</h2><p>範例使用虛構紀錄。網頁版還能聽英文和試做訂正。</p></div>
-      <a class="launch" id="manage" href="mail.html?v=35">訂閱設定</a>
+      <div><h2 id="sampleTitle">週報範例信</h2><p id="sampleInfo">範例使用虛構紀錄。網頁版還能聽英文和試做訂正。</p></div>
+      <a class="launch" id="manage" href="mail.html?v=36">訂閱設定</a>
     </div>
-    <a class="secondary try" href="weekly.html?v=35&demo=1#nextWeek">試玩家長陪學回饋 ›</a>
+    <a class="secondary try" id="tryFeedback" href="weekly.html?v=36&demo=1#nextWeek">試玩家長陪學回饋 ›</a>
     <iframe id="letter" title="每週學習報告範例信" sandbox="allow-same-origin" referrerpolicy="no-referrer"></iframe>
-    <div class="more"><a class="secondary" href="weekly.html?v=35&demo=1">查看完整報告範例</a>
-      <a class="launch" href="mail.html?v=35">訂閱設定</a></div>
+    <div class="more"><a class="secondary" href="weekly.html?v=36&demo=1">查看完整報告範例</a>
+      <a class="launch" href="mail.html?v=36">訂閱設定</a></div>
   </section>
+  <a class="secondary try" id="demoResults" href="mail.html?v=36&demo=results" hidden>預覽孩子的複習成果通知 ›</a>
   <a class="secondary try" id="demoReview" href="review.html?v=35&demo=1" hidden>試玩提醒信裡的「立即複習」 ›</a>
-  <a class="secondary" id="preview" href="mail.html?v=35&demo=1" hidden>預覽週報範例信</a>
+  <a class="secondary" id="preview" href="mail.html?v=36&demo=1" hidden>預覽週報範例信</a>
 </main>
 <noscript>請開啟 JavaScript 以使用週報信箱。</noscript>
 </body>

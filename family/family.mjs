@@ -75,7 +75,7 @@ async function dashboard(id){
   $('who').textContent=user.email;
   profiles=await parent('list');
   if(profiles.length&&params.get('return')==='mail'){
-    location.replace('mail.html?v=35');
+    location.replace('mail.html?v=36');
     return;
   }
   const requested=params.get('report');

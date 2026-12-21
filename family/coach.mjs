@@ -91,6 +91,11 @@ function activity(t,week,lesson,mode){
     check:`答案是「${other.answers[0]}」。`+(en?'不用提示能選對，還能說出聽到的關鍵字。':'不用提示能答對，還能說出第一步怎麼想。')
   };
 }
+// Use a curriculum example, never a child's raw question or answer in mail.
+export function resultExample(topic,day){
+  const {ask,answer,picture}=activity(topic,Math.abs(day),source(topic));
+  return {ask,answer,picture};
+}
 function startHere(subject){
   const topic=subject==='english'?'英文':subject==='math'?'數學':'英文或數學';
   return {title:'先留下一次學習紀錄',day:'週一',minutes:5,reason:'本週沒有可安排的單元。若已上過課，先在孩子的家庭中心確認已同步。',

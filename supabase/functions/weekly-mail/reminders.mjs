@@ -25,7 +25,7 @@ export function reminderEmail(sheets,{keys,pause},sample=false){
   }).join('');
   const guide='第一次答對，7 天後再複習。第二次也答對，就完成這輪。答錯的題目會回到「待訂正」，可以再練 3 題類似題。';
   const privacy='連結 7 天內有效，免登入，請勿轉寄。已完成的題目會自動略過。';
-  const manage=root+'mail.html?v=35',stop=manage+'#pause='+pause;
+  const manage=root+'mail.html?v=36',stop=manage+'#pause='+pause;
   text.push('',guide,privacy);
   if(!sample)text.push('成果會列入家庭週報。','關閉複習提醒 '+stop,'管理訂閱 '+manage);
   const html=`<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
