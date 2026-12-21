@@ -3,8 +3,9 @@ import {mathUnits} from './math.mjs?v=20';
 import {names,stages,journey,storylines,schoolKey,catalogue,findUnits,progress,attempt,complete,pending,matchTiles,shuffle,exampleIndex} from './course.mjs?v=20';
 import {dayNumber,dayLabel} from '../classroom/plan.mjs?v=20';
 import {model} from '../classroom/tools.mjs?v=20';
-import {bookKey,publishersFor} from './books.mjs?v=22';
-import {openReader} from './reader.mjs?v=22';
+import {bookKey,publishersFor} from './books.mjs?v=23';
+import {openReader} from './reader.mjs?v=23';
+import {openExam} from './exam-ui.mjs?v=23';
 
 const $=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
@@ -43,12 +44,14 @@ const publishers=publishersFor(subject);
 const chosen=params.get('publisher')||read(bookKey(subject)).publisher;
 const publisher=!params.has('unit')&&typeof chosen==='string'&&Object.hasOwn(publishers,chosen)?chosen:'free';
 const url=(g=grade,t=term,s=subject,p=s===subject?publisher:'')=>
-  `?v=22&subject=${s}&grade=${g}&term=${t}`+(p?'&publisher='+p:'');
+  `?v=23&subject=${s}&grade=${g}&term=${t}`+(p?'&publisher='+p:'');
 const home=t=>url(t.grade,t.term);
 const launch=(t,l,review=false)=>home(t)+'&unit='+t.part+'&lesson='+l+(review?'&review=1':'');
-const storyHall='../'+subject+'/?v=22&grade='+grade;
+const storyHall='../'+subject+'/?v=23&grade='+grade;
 const here=list.filter(t=>t.grade===grade&&t.term===term);
 const topic=here[number(params.get('unit'),4)-1],lesson=number(params.get('lesson'),4);
+const exam=params.get('exam')==='1'&&!topic&&!params.has('chapter');
+const browse=(...args)=>url(...args)+(exam?'&exam=1':'');
 const isReview=params.get('review')==='1'&&topic&&lesson&&!!(progress(records()[topic.id]).mask&(1<<(lesson-1)));
 const today=dayNumber;
 const html=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
@@ -105,20 +108,34 @@ function showUnits(){
 function library(){
   document.title=semesterLabel+'｜學校同步 · GimmyGo';
   $('library').hidden=false;
-  $('english').href=url(grade,term,'english');
-  $('math').href=url(grade,term,'math');
+  $('english').href=browse(grade,term,'english');
+  $('math').href=browse(grade,term,'math');
   $(subject).setAttribute('aria-current','page');
-  $('first').href=url(grade,1);
-  $('second').href=url(grade,2);
+  $('first').href=browse(grade,1);
+  $('second').href=browse(grade,2);
   $(term===1?'first':'second').setAttribute('aria-current','true');
   $('grade').innerHTML=names.slice(1).map((name,i)=>`<option value="${i+1}">${name}</option>`).join('');
   $('grade').value=grade;
-  $('grade').onchange=e=>location.assign(url(+e.target.value));
+  $('grade').onchange=e=>location.assign(browse(+e.target.value));
   $('publishers').innerHTML=`<strong>${ico('book')} 課本版本</strong>`+
-    Object.entries(publishers).map(([p,name])=>`<a data-publisher="${p}" href="${url(grade,term,subject,p)}" ${publisher===p?'aria-current="page"':''}>${name}${p==='nani'&&!math?'<small>自訂</small>':''}</a>`).join('');
+    Object.entries(publishers).map(([p,name])=>`<a data-publisher="${p}" href="${browse(grade,term,subject,p)}" ${publisher===p?'aria-current="page"':''}>${name}${p==='nani'&&!math?'<small>自訂</small>':''}</a>`).join('');
   if(params.has('publisher')&&!params.has('unit')&&Object.hasOwn(publishers,chosen)){
     const k=bookKey(subject);
     save(k,{...read(k),publisher});
+  }
+  $('examDoor').href=url()+(exam?'':'&exam=1');
+  if(exam){
+    $('selfStudy').hidden=true;
+    $('query').parentElement.hidden=true;
+    $('examDoor').textContent='‹ 回單元練習';
+    $('heading').textContent='模擬考';
+    const link=document.querySelector('header .back').cloneNode(false);
+    link.id='practiceLink';
+    link.textContent='‹ 回練習';
+    link.href=url();
+    document.querySelector('header').append(link);
+    document.title=semesterLabel+'模擬考｜吉米果';
+    return openExam({subject,grade,term,publisher,semesterLabel,read,ico,fruit,here,url,stop,teachingAid});
   }
   if(publisher!=='free'){
     $('selfStudy').hidden=true;
@@ -150,7 +167,7 @@ function library(){
     <p>可自由點選四堂短課，依課本目錄找同一個觀念。每堂首次完成得 2 點，全單元完成再得 2 點。這裡的進度和故事課分開，成長點數都給同一隻吉米果。</p>
     <p>選「再練一次」能重練卡住的活動。獨立答對後，依照 1、3、7、14 天間隔安排複習，需提示則排隔天。同一天重複答對不會跳級。學習紀錄只保存在這個瀏覽器。</p></details>
     </section><div class="moreLinks">
-    <a href="${due.length?launch(due[0].topic,due[0].lesson,true):'../classroom/?v=22&subject='+subject+'&grade='+grade}">${ico('review')} ${due.length?'本科待複習 '+due.length+' 組':'去小教室智慧複習'} ›</a>
+    <a href="${due.length?launch(due[0].topic,due[0].lesson,true):'../classroom/?v=23&subject='+subject+'&grade='+grade}">${ico('review')} ${due.length?'本科待複習 '+due.length+' 組':'去小教室智慧複習'} ›</a>
     <a href="${storyHall}">${ico('book')} 回${subjectName}館玩原本的故事 ›</a></div>`;
   showUnits();
 }
@@ -358,6 +375,6 @@ function boot(){
   save(key+'.last',{id:topic.id});
   exercise();
 }
-window.addEventListener('pageshow',e=>{if(e.persisted){if(!topic||!lesson)library();else notebook()}});
+window.addEventListener('pageshow',e=>{if(e.persisted&&!exam){if(!topic||!lesson)library();else notebook()}});
 window.addEventListener('pagehide',stop);
 boot();

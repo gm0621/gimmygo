@@ -158,7 +158,7 @@
 
   function openPanel(id){
     stop();
-    if(id==='math'||id==='english'){location.assign(id+'/?v=22');return}
+    if(id==='math'||id==='english'){location.assign(id+'/?v=23');return}
     for(const d of dialogs)if(d.open)d.close();
     if(['daily','shop','album'].includes(id)){office.open(id);id='office'}
     if(id==='closet'){

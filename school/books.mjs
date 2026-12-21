@@ -1,8 +1,8 @@
 import {englishSkills} from './book-english.mjs?v=20';
-import {mathSkills} from './book-math.mjs?v=22';
+import {mathSkills} from './book-math.mjs?v=23';
 import {hessActivities,hessOrder} from './hess.mjs?v=21';
-import {listeningPool} from './listening-pool.mjs?v=22';
-import {mathPool} from './math-pool.mjs?v=22';
+import {listeningPool} from './listening-pool.mjs?v=23';
+import {mathPool} from './math-pool.mjs?v=23';
 import {shuffle} from './course.mjs?v=20';
 const common={free:'自主學習',kang:'康軒',hanlin:'翰林'};
 const editions={

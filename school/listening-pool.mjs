@@ -1,9 +1,9 @@
 // Two listening situations per topic. Each target has a spoken form and
 // a child-facing answer. A question always carries its own hint and recording.
 export const listeningPool={};
-function add(id,voice,prompt,answers,tip){
+function add(id,voice,prompt,answers,tip,keyword){
   const list=listeningPool[id]??=[];
-  list.push({voice,prompt,answers,tip,clip:`extra-${id}-${list.length}`});
+  list.push({voice,prompt,answers,tip,keyword,clip:`extra-${id}-${list.length}`});
 }
 function letters(id,words){
   const names=words.split(' ');
@@ -49,7 +49,7 @@ function scenes(id,targets,first,second){
       const [word,answer=word]=rows[j],other=rows[(j+1)%4][0];
       const fill=s=>s.replaceAll('@',word).replaceAll('#',other);
       const answers=[answer,...[1,2+i].map(offset=>{const [v,a=v]=rows[(j+offset)%4];return a})];
-      add(id,fill(line),prompt,answers,fill(tip));
+      add(id,fill(line),prompt,answers,fill(tip),word);
     }
   }
 }

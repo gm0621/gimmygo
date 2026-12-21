@@ -9,10 +9,11 @@
 <link rel="icon" href="../brand/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../classroom/class.css?v=20">
 <link rel="stylesheet" href="school.css?v=20">
-<link rel="stylesheet" href="books.css?v=22">
+<link rel="stylesheet" href="books.css?v=23">
+<link rel="stylesheet" href="exam.css?v=23">
 <script defer src="../world/state.js?v=20"></script>
 <script defer src="../world/art.js?v=17"></script>
-<script type="module" src="school.mjs?v=22"></script>
+<script type="module" src="school.mjs?v=23"></script>
 </head>
 <body>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs>
@@ -27,9 +28,9 @@
   <symbol id="review" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1 7m-1-7V4m0 6h6M12 8v5l3 2"/></symbol>
 </defs></svg>
 <header>
-  <a href="../?v=22" aria-label="GimmyGo 首頁"><img src="../brand/wordmark.svg" alt="GimmyGo"></a>
-  <h1><a id="heading" href="./?v=22">學校同步</a></h1>
-  <a class="back" href="../?v=22">‹ 回冒險島</a>
+  <a href="../?v=23" aria-label="GimmyGo 首頁"><img src="../brand/wordmark.svg" alt="GimmyGo"></a>
+  <h1><a id="heading" href="./?v=23">學校同步</a></h1>
+  <a class="back" href="../?v=23">‹ 回冒險島</a>
 </header>
 <main>
   <div id="library" hidden>
@@ -37,7 +38,10 @@
       <div class="subjectTabs"><a id="english">英文</a><a id="math">數學</a></div>
       <select id="grade" aria-label="選年級"></select>
       <div id="semester"><a id="first">上學期</a><a id="second">下學期</a></div>
-      <label class="finder"><svg class="icon" aria-hidden="true"><use href="#find"/></svg><input type="search" id="query" aria-label="搜尋本科所有年級的單元" maxlength="50" autocomplete="off" placeholder="搜尋單元"></label>
+      <div class="lookup">
+        <label class="finder"><svg class="icon" aria-hidden="true"><use href="#find"/></svg><input type="search" id="query" aria-label="搜尋本科所有年級的單元" maxlength="50" autocomplete="off" placeholder="搜尋單元"></label>
+        <a id="examDoor"><svg class="icon" aria-hidden="true"><use href="#pen"/></svg>模擬考</a>
+      </div>
     </div>
     <nav id="publishers" aria-label="選擇課本版本"></nav>
     <section id="reader" hidden></section>
@@ -49,6 +53,7 @@
     <p class="edition">依臺灣課綱自編，學期順序供參考。學校版本不同，可直接搜尋課本單元。小一、小二英文為啟蒙活動。</p>
     </div>
   </div>
+  <section id="exam" tabindex="-1" hidden></section>
   <div id="layout" hidden>
     <section id="desk" aria-label="學習任務" tabindex="-1"></section>
     <aside><section id="shelf"></section><a id="hall"></a></aside>
