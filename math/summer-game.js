@@ -142,6 +142,7 @@ const SummerGame=(()=>{
       notifyHelp();feedback(false,'再試試看',seaLab.feedback(q,t.v));return;
     }
     silence();t.correct=true;
+    globalThis.GimmyStore?.learn?.('math','story',grade(k>>1),''+grade(k>>1)+part(k>>1),list[k>>1].topic,i,t.helped);
     if(mode==='story'||mode==='review'){summerPass(s,k,i,t.helped);saveBook()}
     $('seaAnswer').querySelectorAll('button,input').forEach(b=>b.disabled=true);
     $('seaAnswer').querySelector('.handIn').hidden=true;

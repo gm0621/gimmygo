@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ebfaf4">
+<meta name="referrer" content="no-referrer">
+<title>每週學習報告｜GimmyGo 吉米果</title>
+<link rel="icon" href="../brand/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../classroom/class.css?v=20">
+<link rel="stylesheet" href="weekly.css?v=26">
+<script src="store.js?v=26"></script>
+<script type="module" src="weekly.mjs?v=26"></script>
+</head>
+<body>
+<header>
+  <a href="../?v=26"><img src="../brand/wordmark.svg" alt="GimmyGo"></a>
+  <h1>每週學習報告</h1><a class="back" id="back" href="./?v=26">家庭中心</a>
+</header>
+<main>
+  <aside id="demo" hidden>範例報告 · 使用虛構的兩週學習紀錄，不影響孩子的進度。<a href="./?v=26">回家庭中心</a></aside>
+  <div id="tools" hidden>
+    <div class="range">
+      <button id="prev" aria-label="上一週">‹</button><button id="period" title="選擇週內任一天"></button>
+      <input type="date" id="date" aria-label="選擇週內任一天">
+      <button id="next" aria-label="下一週">›</button>
+    </div>
+    <button id="today">本週</button>
+    <div class="switch" role="group" aria-label="科目">
+      <button data-filter="all">全部</button><button data-filter="english">英文</button><button data-filter="math">數學</button>
+    </div>
+    <button id="print">列印報告</button>
+  </div>
+  <div id="status" role="status">正在整理學習紀錄…</div>
+  <div id="report"></div>
+</main>
+<noscript>請開啟 JavaScript 查看週報。</noscript>
+</body>
+</html>

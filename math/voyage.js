@@ -149,6 +149,7 @@ function submit(){
   const before=progress().rank;
   checked=true;
   const gained=complete(logbook,routeId,step,helped);
+  globalThis.GimmyStore?.learn?.('math','story',7,'7'+((routeId>>1)+1),islands[routeId>>1].topic,step,helped);
   save();
   $('lab').querySelectorAll('button,input').forEach(b=>b.disabled=true);
   const g=progress();

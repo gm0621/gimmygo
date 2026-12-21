@@ -160,9 +160,11 @@ function createOffice({current,ring,use}){
   }
   function reward(){
     if(!problem||dayChanged())return;
-    const {i,q}=problem;problem=null;puzzle=null;
+    const {i,q,attempts,hintUsed}=problem;problem=null;puzzle=null;
     log=read();
     const fresh=Post.earn(log,n,i);
+    if(fresh&&i<2)globalThis.GimmyStore?.learn?.(i===0?'english':'math','daily',log.grade,
+      'daily'+Post.card(n),i===0?'每日聽力 · '+Letters[Post.card(n)].word:'每日數學 · '+Letters[Post.card(n)].unit,i,attempts||hintUsed);
     if(fresh)save();
     const done=today()===3;
     const next=[0,1,2].find(j=>!complete(j));
@@ -270,7 +272,7 @@ function createOffice({current,ring,use}){
     if(d.task!==undefined){launch(+d.task);return}
     if(!problem)return;
     if(d.listen!==undefined){listen();return}
-    if(d.hint!==undefined){$('clue').textContent=problem.q.hint;return}
+    if(d.hint!==undefined){problem.hintUsed=true;$('clue').textContent=problem.q.hint;return}
     if(d.answer!==undefined){answer(+d.answer,b);return}
     if(d.tile!==undefined){tile(+d.tile);return}
     if(d.reveal!==undefined){

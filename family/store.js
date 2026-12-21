@@ -11,6 +11,21 @@
   const same=()=>JSON.parse(localStorage.getItem(key))?.device===device?.device;
   const store=window.GimmyStore={
     key,device,space,same,
+    learn(subject,area,grade,unit,title,task,helped,term=0,publisher=''){
+      // Stage a copy synchronously so following a link immediately after a win
+      // doesn't lose the event while IndexedDB is opening.
+      const time=Date.now(),id=globalThis.crypto?.randomUUID?.()||time+'-'+Math.random().toString(36).slice(2);
+      const entry={id,time,kind:'activity',subject,area,grade,unit:String(unit),title,
+        task:String(task),helped:!!helped,term,publisher};
+      const db=space+'gimmygo.exam.history.v1',pending=db+'.entry.'+id;
+      try{
+        if(!same())return;
+        localStorage.setItem(pending,JSON.stringify(entry));
+      }catch{/* IndexedDB may still be available. */}
+      import(new URL('../school/exam-history.mjs?v=26',base)).then(async m=>{
+        if(m.isActivity(entry)&&same())await m.saveEntry(entry,db);
+      }).catch(()=>{if(device)window.dispatchEvent(new Event('gimmy-dirty'))});
+    },
     getItem(k){return localStorage.getItem(space+k)},
     setItem(k,value){
       if(!same())throw Error('account changed');
@@ -31,6 +46,6 @@
   }
   try{sessionStorage.removeItem('gimmygo.parent.v1')}catch{}
   const query=new URLSearchParams(location.search);
-  if((query.get('demo')==='1'||query.has('child'))&&location.pathname.endsWith('/progress.html'))return;
-  store.ready=import(new URL('sync.mjs?v=25',base)).then(m=>m.watch(store));
+  if((query.get('demo')==='1'||query.has('child'))&&/\/(progress|weekly)\.html$/.test(location.pathname))return;
+  store.ready=import(new URL('sync.mjs?v=26',base)).then(m=>m.watch(store));
 })();

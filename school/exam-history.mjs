@@ -1,5 +1,5 @@
-import {markPaper,examScope,restorePaper} from './exam.mjs?v=25';
-import {explain} from './exam-notes.mjs?v=25';
+import {markPaper,examScope,restorePaper} from './exam.mjs?v=26';
+import {explain} from './exam-notes.mjs?v=26';
 
 const space=globalThis.GimmyStore?.space||'';
 export const historyDB=space+'gimmygo.exam.history.v1';
@@ -51,7 +51,7 @@ export function summarize(rows){
   for(const r of rows){
     if(r.kind==='drill'){
       const note=notes.get(identity(r,r.key));
-      if(note){note.resolved=r.success;note.checked=r.time}
+      if(note&&note.resolved!==r.success){note.resolved=r.success;note.checked=r.time}
       continue;
     }
     if(r.kind==='exam'){
@@ -67,7 +67,7 @@ export function summarize(rows){
     }
     for(const id of r.correct){
       const note=notes.get(identity(r,id));
-      if(note){note.resolved=true;note.checked=r.time}
+      if(note&&!note.resolved){note.resolved=true;note.checked=r.time}
     }
     for(const item of r.mistakes){
       const key=identity(r,item.key),prev=notes.get(key);
@@ -105,7 +105,10 @@ function transact(row,dbName=historyDB){
 }
 
 export async function saveEntry(record,dbName=historyDB,notify=true){
-  try{await transact(record,dbName)}
+  try{
+    await transact(record,dbName);
+    if(record.kind==='activity')try{localStorage.removeItem(dbName+'.entry.'+record.id)}catch{}
+  }
   catch{localStorage.setItem(dbName+'.entry.'+record.id,JSON.stringify(record))}
   if(notify&&space)window.dispatchEvent(new Event('gimmy-dirty'));
 }
@@ -124,12 +127,24 @@ export function readable(r){
       Array.isArray(m.choices)&&m.choices.includes(m.answer));
 }
 
-export async function readEntries(){
+export function isActivity(r){
+  return r?.kind==='activity'&&typeof r.id==='string'&&Number.isFinite(r.time)&&
+    ['english','math'].includes(r.subject)&&Number.isInteger(r.grade)&&r.grade>=1&&r.grade<=7&&
+    ['school','book','story','review','teach','daily'].includes(r.area)&&
+    typeof r.title==='string'&&r.title.length>0&&r.title.length<=96&&
+    typeof r.unit==='string'&&/^[a-zA-Z0-9._-]{1,48}$/.test(r.unit)&&
+    typeof r.task==='string'&&typeof r.helped==='boolean'&&[0,1,2].includes(r.term)&&
+    typeof r.publisher==='string'&&/^[a-z]{0,12}$/.test(r.publisher);
+}
+export const isEvent=r=>readable(r)||isActivity(r);
+
+export async function readEntries(includeActivities=false){
   const byId=new Map();
+  const valid=includeActivities?isEvent:readable;
   let available=false;
   try{
     const rows=await transact();
-    for(const r of rows)if(readable(r))byId.set(r.id,r);
+    for(const r of rows)if(valid(r))byId.set(r.id,r);
     available=true;
   }catch{/* Fall back to the storage used by older browsers. */}
   try{
@@ -137,7 +152,7 @@ export async function readEntries(){
       if(key.startsWith(prefix)){
         try{
           const row=JSON.parse(localStorage.getItem(key));
-          if(readable(row)&&key===prefix+row.id&&!byId.has(row.id))byId.set(row.id,row);
+          if(valid(row)&&key===prefix+row.id&&!byId.has(row.id))byId.set(row.id,row);
         }catch{/* Leave one unreadable entry alone. */}
       }
     }
@@ -161,7 +176,7 @@ export async function recoverSessions(){
     try{state=JSON.parse(sessionStorage.getItem(key))}catch{continue}
     if(![state?.original,state].some(s=>s?.finished===true&&!s.submission?.saved))continue;
     const [,subject,publisher,y,t]=parts,grade=Number(y),term=Number(t);
-    const {bookKey,publishersFor}=await import('./books.mjs?v=25');
+    const {bookKey,publishersFor}=await import('./books.mjs?v=26');
     if(!Object.hasOwn(publishersFor(subject),publisher))continue;
     let custom,here;
     try{custom=JSON.parse(localStorage.getItem(space+bookKey(subject)))?.custom}catch{/* Optional mapping. */}

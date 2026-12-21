@@ -1,6 +1,6 @@
-import {rpc,problem} from './api.mjs?v=25';
-import {merge,collect,allowed,equal,safeState,resumePath} from './merge.mjs?v=25';
-import {historyDB,readEntries,saveEntry,readable} from '../school/exam-history.mjs?v=25';
+import {rpc,problem} from './api.mjs?v=26';
+import {merge,collect,allowed,equal,safeState,resumePath} from './merge.mjs?v=26';
+import {historyDB,readEntries,saveEntry,isEvent} from '../school/exam-history.mjs?v=26';
 
 const home=new URL('../',import.meta.url);
 const label='gimmygo.resume.v1';
@@ -10,7 +10,7 @@ export async function connect(device,copy){
   if(copy){
     const local=collect(),prev=collect(s);
     for(const [k,v] of Object.entries(merge({},local,prev)))localStorage.setItem(s+k,JSON.stringify(v));
-    for(const r of await readEntries())await saveEntry(r,s+'gimmygo.exam.history.v1',false);
+    for(const r of await readEntries(true))await saveEntry(r,s+'gimmygo.exam.history.v1',false);
   }
   localStorage.setItem(GimmyStore.key,JSON.stringify(device));
 }
@@ -50,7 +50,7 @@ export function watch(s){
     for(let n=0;n<60;n++){
       const now=collect(space),patch={};
       for(const [k,v] of Object.entries(now))if(!equal(saved.state[k],v))patch[k]=v;
-      const events=(await readEntries()).filter(r=>!known.has(r.id)).slice(0,6);
+      const events=(await readEntries(true)).filter(r=>!known.has(r.id)).slice(0,6);
       if(!s.same())return;
       const res=await rpc('device','sync',{token,rev:saved.rev,patch,events});
       if(!s.same())return;
@@ -65,7 +65,7 @@ export function watch(s){
         }
         saved.state=res.state||{};
         for(const e of res.events){
-          if(known.has(e.id)||!readable(e))continue;
+          if(known.has(e.id)||!isEvent(e))continue;
           await saveEntry(e,historyDB,false);
           known.add(e.id);changed=true;
         }
@@ -91,7 +91,7 @@ export function watch(s){
         return true;
       }catch(e){
         if(e.message==='device_expired'){
-          clearDevice(s);location.replace(new URL('family/?v=25&expired=1',home));
+          clearDevice(s);location.replace(new URL('family/?v=26&expired=1',home));
         }
         status(problem(e)+' 目前進度保留在這台裝置。','error');
         return false;

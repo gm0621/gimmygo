@@ -1,13 +1,14 @@
-import {publishersFor} from './books.mjs?v=25';
+import {publishersFor} from './books.mjs?v=26';
 import {names,shuffle} from './course.mjs?v=20';
-import {summarize,readEntries,correction,saveEntry,recoverSessions,readable} from './exam-history.mjs?v=25';
+import {summarize,readEntries,correction,saveEntry,recoverSessions,readable} from './exam-history.mjs?v=26';
 
 const $=id=>document.getElementById(id),panel=$('panel'),params=new URLSearchParams(location.search);
 const demo=params.get('demo')==='1';
 const child=demo?null:params.get('child');
-const familyLink='../family/?v=25'+(child?'&child='+encodeURIComponent(child):'');
+const familyLink='../family/?v=26'+(child?'&child='+encodeURIComponent(child):'');
 if(child){
   $('familyAccount').href=familyLink;
+  $('weekly').href+='&child='+encodeURIComponent(child);
   $('familyAccount').textContent='回家庭中心';
   $('familyName').textContent='正在讀取家庭紀錄…';
   $('privacy').textContent='家長檢視模式，訂正請使用孩子的配對裝置。';
@@ -17,7 +18,7 @@ if(child){
 }
 async function records(){
   if(!child)return readEntries();
-  const {parent}=await import('../family/api.mjs?v=25');
+  const {parent}=await import('../family/api.mjs?v=26');
   const r=await parent('view',{child});
   $('familyName').textContent=r.name+' · 家長檢視';
   return r.events.filter(readable).sort((a,b)=>a.time-b.time);
@@ -34,7 +35,7 @@ const book=r=>names[r.grade]+(r.term===1?'上':'下')+' · '+r.series;
 const kind=r=>r.kind==='redo'?'錯題重做':'模擬考';
 const topicText=t=>t.label+' · '+t.title;
 const option=(v,label)=>`<option value="${esc(v)}">${esc(label)}</option>`;
-const url=r=>'./?v=25&exam=1&subject='+r.subject+'&grade='+r.grade+'&term='+r.term+'&publisher='+r.publisher;
+const url=r=>'./?v=26&exam=1&subject='+r.subject+'&grade='+r.grade+'&term='+r.term+'&publisher='+r.publisher;
 const mascot='<img class="guide" src="../brand/guide.webp" alt="">';
 let rows=[],subject=params.get('subject'),tab=tabs.includes(params.get('tab'))?params.get('tab'):'trend';
 let filtered=[],stats,view='pending',focusUnit='',page=0,chartIndex,chosen=null,player;
@@ -51,7 +52,7 @@ function filter(){
   filtered=rows.filter(r=>r.subject===subject&&(!grade||r.grade===+grade)&&(!term||r.term===+term)&&(!publisher||r.publisher===publisher));
   stats=summarize(filtered);
   const last=stats.exams.at(-1);
-  $('newExam').href=demo?'progress.html?v=25&subject='+subject:url({subject,grade:grade||last?.grade||1,term:term||last?.term||1,publisher:publisher||last?.publisher||'kang'});
+  $('newExam').href=demo?'progress.html?v=26&subject='+subject:url({subject,grade:grade||last?.grade||1,term:term||last?.term||1,publisher:publisher||last?.publisher||'kang'});
   $('newExam').textContent=demo?'回我的紀錄 ›':'去模擬考 ›';
   if(child){$('newExam').href=familyLink;$('newExam').textContent='回家庭中心'}
   show('newExam',!child);
@@ -87,7 +88,7 @@ function empty(){
     <p>交卷後，這裡會記下成績、各單元答對的題數和錯題。完成第二份，就能連起兩次的分數。</p>
     <div>${hasFilters?'<button class="soft" data-action="reset">清除篩選</button>':''}
     <a class="go" href="${$('newExam').href}">${child?'回家庭中心':demo?'回我的紀錄':'開始'+subjectName+'模擬考'} ›</a>
-    ${demo||child?'':`<a class="soft" href="progress.html?v=25&demo=1&subject=${subject}&tab=${tab}">看看範例</a>`}</div></section>`;
+    ${demo||child?'':`<a class="soft" href="progress.html?v=26&demo=1&subject=${subject}&tab=${tab}">看看範例</a>`}</div></section>`;
 }
 function overview(){
   const {exams,average,pending,topics}=stats,last=exams.at(-1),prev=exams.at(-2);
@@ -334,7 +335,7 @@ async function loadRecords(){
   let recovered=true;
   if(!demo&&!child)try{await recoverSessions()}catch{recovered=false}
   try{
-    rows=demo?(await import('./sample-history.mjs?v=25')).sampleHistory():await records();
+    rows=demo?(await import('./sample-history.mjs?v=26')).sampleHistory():await records();
     if(!recovered)$('issue').textContent='這個分頁有成績單無法補存。請確認瀏覽器儲存權限與空間。';
     show('issue',!recovered);
   }catch{

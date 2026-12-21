@@ -3,7 +3,7 @@ export const project='https://eahzxmrtifkamcgeavpf.supabase.co';
 const apikey='sb_publishable_S_0f7_zjuONNM1xt709hpA_mOpOddkU';
 let client;
 export async function auth(){
-  if(!client)client=import('./auth-vendor.mjs?v=25').then(({AuthClient})=>new AuthClient({
+  if(!client)client=import('./auth-vendor.mjs?v=26').then(({AuthClient})=>new AuthClient({
     url:project+'/auth/v1',headers:{apikey},storageKey:'gimmygo.parent.v1',
     storage:sessionStorage,persistSession:true,detectSessionInUrl:false,autoRefreshToken:true
   }));

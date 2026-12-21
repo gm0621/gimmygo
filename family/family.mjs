@@ -1,7 +1,7 @@
-import {auth,parent,problem,rpc} from './api.mjs?v=25';
-import {connect,disconnect} from './sync.mjs?v=25';
-import {collect,resumePath} from './merge.mjs?v=25';
-import {readable,summarize} from '../school/exam-history.mjs?v=25';
+import {auth,parent,problem,rpc} from './api.mjs?v=26';
+import {connect,disconnect} from './sync.mjs?v=26';
+import {collect,resumePath} from './merge.mjs?v=26';
+import {readable,summarize} from '../school/exam-history.mjs?v=26';
 
 const $=id=>document.getElementById(id), params=new URLSearchParams(location.search);
 const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -52,7 +52,7 @@ bind('logout',async()=>{
   const client=await auth();
   const {error}=await client.signOut({scope:'local'});
   if(error)throw error;
-  location.replace('./?v=25');
+  location.replace('./?v=26');
 });
 function adding(on){
   show('create',on);show('cancel',!!profiles.length);
@@ -102,7 +102,7 @@ function subjectCard(r,subject){
   const books=Object.values(data['gimmygo.books.'+subject+'.v1']?.progress||{}).filter(k=>k?.done).length;
   const rows=r.events.filter(x=>readable(x)&&x.subject===subject).sort((a,b)=>a.time-b.time);
   const {exams,pending}=summarize(rows);
-  const url='../school/progress.html?v=25&child='+r.id+'&subject='+subject;
+  const url='../school/progress.html?v=26&child='+r.id+'&subject='+subject;
   return `<article class="subject ${subject}">
     <h3>${m?'數學探險隊':'英文偵探社'}</h3>
     <div class="top"><span>故事課程</span><b>${stories} / 24 堂</b></div><div class="bar"><i style="width:${stories/24*100}%"></i></div>
@@ -126,7 +126,7 @@ async function load(id){
     <img src="../brand/guide.webp" alt=""><div><h2>${esc(r.name)} 的冒險</h2><p>${r.updated?'上次同步 · ':''}${format(r.updated)}</p></div>
     <button class="primary" id="generate">產生配對碼</button></div>
     <div class="card" id="pairingCode" hidden></div>
-    <div class="top actionRow"><button id="refresh" class="secondary">更新進度</button><small>${r.devices.length?'已配對 '+r.devices.length+' 台裝置':'在孩子的裝置打開家庭中心，選「我是孩子」。'}</small></div>
+    <div class="top actionRow"><a class="launch weekLink" href="weekly.html?v=26&child=${r.id}">每週學習報告</a><button id="refresh" class="secondary">更新進度</button><small>${r.devices.length?'已配對 '+r.devices.length+' 台裝置':'在孩子的裝置打開家庭中心，選「我是孩子」。'}</small></div>
     <div class="cards">${subjectCard(r,'english')}${subjectCard(r,'math')}</div>
     <details class="card devices"><summary>管理裝置與檔案（${r.devices.length}）</summary>
       <ul>${r.devices.map((d,i)=>`<li><div>裝置 ${i+1} · ${esc(d.id.slice(0,6))}<br><small>配對於 ${format(d.created)}<br>到期於 ${format(d.expires)}</small></div>
@@ -190,7 +190,7 @@ bind('pair',async()=>{
       if(error)throw error;
     }
     await connect(pending,$('import').checked);
-    location.replace('./?v=25');
+    location.replace('./?v=26');
   });
   bind('cancelPair',async()=>{
     await rpc('device','leave',{token:pending.token});pending=null;role(true);
@@ -204,10 +204,10 @@ async function kid(){
     <small>已配對 · 裝置 ${esc(d.device.slice(0,6))}</small><h2 class="profileName">${esc(d.name)} 的冒險</h2>
     <p id="syncStatus" role="status">正在讀取雲端進度…</p></div></div>
     <div class="card"><h2>準備好繼續冒險了嗎？</h2>
-    <div class="actionRow"><a class="launch" id="resume" hidden>接著上次學</a><a class="secondary" href="../?v=25">前往冒險島</a>
+    <div class="actionRow"><a class="launch" id="resume" hidden>接著上次學</a><a class="secondary" href="../?v=26">前往冒險島</a>
     <button class="secondary" id="syncNow">立即同步</button></div>
     <p>換裝置前，先確認這裡顯示「已同步」。請家長在手機登入自己的家庭中心，就能看到最新進度。</p>
-    <div class="actionRow"><a class="text" href="../school/progress.html?v=25">我的成績和錯題</a>
+    <div class="actionRow"><a class="secondary weekLink" href="weekly.html?v=26">每週學習報告</a><a class="text" href="../school/progress.html?v=26">我的成績和錯題</a>
     <button class="text danger" id="leave">解除配對，回到登入頁</button></div></div>`;
   const update=()=>{
     const path=resumePath(collect(store.space)['gimmygo.resume.v1']?.path);
@@ -219,7 +219,7 @@ async function kid(){
   bind('leave',async()=>{
     if(!confirm('解除配對後，這台裝置會回到訪客模式。雲端檔案會保留。'))return;
     if(!await store.sync())return;
-    await disconnect();location.replace('./?v=25');
+    await disconnect();location.replace('./?v=26');
   });
   update();
 }

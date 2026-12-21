@@ -126,6 +126,7 @@ function help(wrong){
 function pass(b){
   solved=true;
   const bit=1<<idx,q=lesson.tasks[idx];
+  globalThis.GimmyStore?.learn?.('english','story',n,''+n+part,stamp.name,idx,tried);
   stop();
   if(freePlay){
     // No stamp or review credit when jumping straight to a puzzle.

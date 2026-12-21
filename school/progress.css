@@ -184,4 +184,7 @@ button.metric{color:#ffeaad;border:1px solid #fff4c454;background:#fff6c110;bord
 #familyBar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px;padding:10px 16px;border-radius:15px;background:var(--mint);color:var(--deep)}
 #familyBar a{flex:none;color:var(--accent);font-weight:950;text-decoration:underline}
 #familyName{overflow-wrap:anywhere}
-@media print{#familyAccount{display:none}}
+#familyBar{flex-wrap:wrap}
+#weekly{margin-left:auto}
+@media(max-width:550px){#familyName{width:100%}#weekly{margin-left:0}}
+@media print{#familyAccount,#weekly{display:none}}

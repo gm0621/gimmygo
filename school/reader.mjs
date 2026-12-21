@@ -1,4 +1,4 @@
-import {getBook,bookKey,publishersFor,practiceBank,selectChapter,matchChapter,practiceStatus,updatePractice,drawRound} from './books.mjs?v=25';
+import {getBook,bookKey,publishersFor,practiceBank,selectChapter,matchChapter,practiceStatus,updatePractice,drawRound} from './books.mjs?v=26';
 import {shuffle} from './course.mjs?v=20';
 
 const $=id=>document.getElementById(id);
@@ -146,6 +146,7 @@ export function openReader(context){
       const old=progress[skill];
       progress[skill]=updatePractice(old,active,assisted,passed);
       save(key,{...data,progress});
+      if(passed)globalThis.GimmyStore?.learn?.(subject,'book',grade,skill,active.title,active.n,assisted,term,publisher);
       return passed&&!old?.done;
     }
     function pause(){

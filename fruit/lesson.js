@@ -166,6 +166,7 @@ function play(clip,slow=false,source=null){
   voice.play().catch(failed);
 }
 function wrong(card,f){
+  plan.helped=true;
   if(stage<3&&!misses.includes(plan.fruit))misses.push(plan.fruit);
   card.classList.remove('tried');
   void card.offsetWidth;
@@ -201,6 +202,7 @@ function pick(card){
 function win(audio,en,zh){
   if(success)return;
   success=true;
+  globalThis.GimmyStore?.learn?.('english','story',1,'fruit','水果市集',stage,plan.helped);
   stars++;
   keepProgress();
   shown=true;

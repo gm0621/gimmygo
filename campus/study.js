@@ -235,6 +235,7 @@ function checkChoice(button){
 function succeed(message){
   if(finished)return;
   finished=true;
+  globalThis.GimmyStore?.learn?.('english','story',7,'b'+(stationId+1),stationNames[stationId],idx,!firstTry);
   cleanUp();
   if(idx<5){
     session.review=session.review.filter(i=>i!==idx);
