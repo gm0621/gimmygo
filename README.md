@@ -2,16 +2,25 @@
 
 [![GimmyGo 吉米果](brand/logo.svg)](https://gm0621.github.io/gimmygo/)
 
-[吉米果冒險島](https://gm0621.github.io/gimmygo/?v=18) · [英文偵探社](https://gm0621.github.io/gimmygo/english/?v=18) · [數學探險隊](https://gm0621.github.io/gimmygo/math/?v=18)
+[吉米果冒險島](https://gm0621.github.io/gimmygo/?v=19) · [英文偵探社](https://gm0621.github.io/gimmygo/english/?v=19) · [數學探險隊](https://gm0621.github.io/gimmygo/math/?v=19)
 
 ## GimmyGo World 吉米果冒險島
+
+### [學校同步](https://gm0621.github.io/gimmygo/school/?v=19)
+
+從冒險島、英文館或數學館進入，選年級和上、下學期。試試搜尋「周長」「速度」「星期」，會跨年級找出相關課程。依[台灣國小課程設計](curriculum/taiwan-elementary.md)自編，學期編排供參考。小一、小二英文為選玩啟蒙，聽聲音選圖，不考拼字。教材沒有綁定出版社或學校帳號。
+
+- 小一至小六每學期每科各 4 組，共 96 組。每組分成觀念、動手排卡、生活應用和換你當老師，共 384 堂短課，可自由選擇起點。
+- [小三下英文點餐](https://gm0621.github.io/gimmygo/school/?v=19&subject=english&grade=3&term=2&unit=3&lesson=2)可以聽正常或慢速示範，點字卡組成訂單。[小四下數學甲板](https://gm0621.github.io/gimmygo/school/?v=19&subject=math&grade=4&term=2&unit=3&lesson=1)可以數格子、算圍繩，再幫吉米果訂正。
+- 首次完成一堂短課得 2 點，集滿同組四堂再加 2 點，和冒險島的角色共用成長點數。故事印章、收藏和原本兩科各 24 堂的進度分開計算。每組都有回到對應故事的連結。
+- 筆記會標記需要再練的活動，完成後依 1、3、7、14 天排程。進度、最近選擇的學期和單元留在同一瀏覽器，存放在 `gimmygo.school.english.v1`、`gimmygo.school.math.v1` 和各自的 `.selection`、`.last`。數學讀題使用裝置語音。英語示範以 Kokoro-82M 在本機合成，`school/audio/` 每組 1 至 4 為例題，第 5 段為排卡。
 
 ### 吉米果小教室
 
 | 玩法 | 英文偵探社 | 數學探險隊 |
 | --- | --- | --- |
-| 智慧複習 | [複習英文](https://gm0621.github.io/gimmygo/classroom/?v=18&subject=english&mode=review) | [複習數學](https://gm0621.github.io/gimmygo/classroom/?v=18&subject=math&mode=review) |
-| 換你當老師 | [教吉米果讀懂新課表](https://gm0621.github.io/gimmygo/classroom/?v=18&subject=english&mode=teach&lesson=72) | [教吉米果量彩帶](https://gm0621.github.io/gimmygo/classroom/?v=18&subject=math&mode=teach&lesson=24) |
+| 智慧複習 | [複習英文](https://gm0621.github.io/gimmygo/classroom/?v=19&subject=english&mode=review) | [複習數學](https://gm0621.github.io/gimmygo/classroom/?v=19&subject=math&mode=review) |
+| 換你當老師 | [教吉米果讀懂新課表](https://gm0621.github.io/gimmygo/classroom/?v=19&subject=english&mode=teach&lesson=72) | [教吉米果量彩帶](https://gm0621.github.io/gimmygo/classroom/?v=19&subject=math&mode=teach&lesson=24) |
 
 - 小一到小六每堂故事課各有一組練習，另有國一銜接、英文校園基礎課與水果市集。英文 37 組、數學 30 組，每組輪替三個例子。從年級選單或筆記本可指定單元。
 - 自動複習每輪三題。依課堂答錯與提示紀錄、複習日期、已學單元選同觀念的新題。沒有紀錄先從小一暖身。課堂原題仍可回原處重練。

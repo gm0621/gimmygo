@@ -56,9 +56,9 @@ const doneCount=()=>stationNames.filter((name,i)=>savedCampus[i]?.done).length;
 const night=isMath||document.body.classList.contains('quest');
 const logoFile=night?'wordmark-night':'wordmark';
 const backToHall=!isMath&&!englishHall;
-const backLink=backToHall?'../english/?v=18':'../?v=18';
+const backLink=backToHall?'../english/?v=19':'../?v=19';
 const subjectName=isMath?'Math':'English';
-const brandLink='<a class="brand" href="../?v=18" aria-label="GimmyGo 吉米果首頁"><img src="../brand/'+logoFile+'.svg" alt="GimmyGo"><span>'+subjectName+'</span></a>';
+const brandLink='<a class="brand" href="../?v=19" aria-label="GimmyGo 吉米果首頁"><img src="../brand/'+logoFile+'.svg" alt="GimmyGo"><span>'+subjectName+'</span></a>';
 $('nav').innerHTML=brandLink+'<nav><a class="navlink" href="'+backLink+'">'+ico(backToHall?'book':'home')+(backToHall?'英文館':'首頁')+'</a>'+
   '<button class="navlink" id="report" aria-label="學習紀錄">'+ico('chart')+'學習紀錄</button></nav>';
 document.querySelectorAll('[data-ico]').forEach(el=>el.outerHTML=ico(el.dataset.ico));

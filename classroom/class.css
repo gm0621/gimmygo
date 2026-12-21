@@ -238,3 +238,4 @@ details p{margin-top:8px}
   .dot{width:25px;height:25px}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+#syncMode{display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;background:var(--accent);color:white;border-radius:16px;margin-top:20px;padding:12px}

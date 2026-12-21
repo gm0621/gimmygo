@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e6f8ee">
+<title>學校同步｜GimmyGo 吉米果</title>
+<meta name="description" content="國小一年級到六年級，按年級、學期或單元關鍵字選英文與數學課。和吉米果一起動手練習、當小老師。">
+<link rel="icon" href="../brand/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../classroom/class.css?v=19">
+<link rel="stylesheet" href="school.css?v=19">
+<script defer src="../world/state.js?v=19"></script>
+<script defer src="../world/art.js?v=17"></script>
+<script type="module" src="school.mjs?v=19"></script>
+</head>
+<body>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs>
+  <radialGradient id="orange" cx=".39" cy=".27" r=".73"><stop stop-color="#ffdc5f"/><stop offset=".63" stop-color="#ffaf22"/><stop offset="1" stop-color="#f67b0e"/></radialGradient>
+  <symbol id="audio" viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2zM16 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
+  <symbol id="idea" viewBox="0 0 24 24"><path d="M9 17c0-3-4-3-4-8a7 7 0 0 1 14 0c0 5-4 5-4 8zM10 21h4M9 9l3 3 3-3m-3 3v4"/></symbol>
+  <symbol id="pen" viewBox="0 0 24 24"><path d="M3 21l5-1L21 7 17 3 4 16zM14 6l4 4M4 16l4 4"/></symbol>
+  <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q6 3 2 5v14q4-2 10 1 6-3 10-1V5q-4-2-10 1zM12 6v14"/></symbol>
+  <symbol id="teach" viewBox="0 0 24 24"><path d="m2 9 10-5 10 5-10 5zM6 11v6q6 5 12 0v-6m4-1v6"/></symbol>
+  <symbol id="find" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+  <symbol id="tiles" viewBox="0 0 24 24"><path d="M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z"/></symbol>
+  <symbol id="review" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1 7m-1-7V4m0 6h6M12 8v5l3 2"/></symbol>
+</defs></svg>
+<header>
+  <a href="../?v=19" aria-label="GimmyGo 首頁"><img src="../brand/wordmark.svg" alt="GimmyGo"></a>
+  <h1><a id="heading" href="./?v=19">學校同步</a></h1>
+  <a class="back" href="../?v=19">‹ 回冒險島</a>
+</header>
+<main>
+  <div id="library" hidden>
+    <div class="filters">
+      <div class="subjectTabs"><a id="english">英文</a><a id="math">數學</a></div>
+      <select id="grade" aria-label="選年級"></select>
+      <div id="semester"><a id="first">上學期</a><a id="second">下學期</a></div>
+      <label class="finder"><svg class="icon" aria-hidden="true"><use href="#find"/></svg><input type="search" id="query" aria-label="搜尋本科所有年級的單元" maxlength="50" autocomplete="off" placeholder="搜尋單元"></label>
+    </div>
+    <section id="feature"></section>
+    <div id="unitHead"><h2 id="unitTitle"></h2><button id="clear" hidden>回本學期 ×</button><span id="termCount" role="status"></span></div>
+    <section id="units" aria-label="單元與短課"></section>
+    <section id="notes"></section>
+    <p class="edition">依臺灣課綱自編，學期順序供參考。學校版本不同，可直接搜尋課本單元。小一、小二英文為啟蒙活動。</p>
+  </div>
+  <div id="layout" hidden>
+    <section id="desk" aria-label="學習任務" tabindex="-1"></section>
+    <aside><section id="shelf"></section><a id="hall"></a></aside>
+  </div>
+  <p id="warning" role="alert" hidden>這個瀏覽器無法儲存，離開後可能會失去進度。</p>
+  <p id="audioNote" role="status"></p>
+  <noscript>請開啟 JavaScript 以使用學校同步模式。</noscript>
+</main>
+</body>
+</html>

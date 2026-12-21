@@ -47,9 +47,20 @@ const Island = (() => {
     if(read('fruit').done===true) extra++;
     return {english,math,extra};
   }
+  // A completed school unit grants the same ten points as a story chapter.
+  // Count the four distinct lessons and a two-point bonus for the full set.
+  function schoolXP(records){
+    let total=0;
+    for(const [id,record] of Object.entries(records||{})){
+      const mask=record?.mask;
+      if(!/^[1-6][12][1-4]$/.test(id)||!Number.isInteger(mask)||mask<1||mask>15)continue;
+      total+=2*[1,2,4,8].filter(bit=>mask&bit).length+(mask===15?2:0);
+    }
+    return total;
+  }
   function stats(s,lessons){
     const count=s.stars.filter(Boolean).length;
-    const xp=(lessons.english+lessons.math+lessons.extra)*10+(count+Number(s.dressed)+Number(s.nest))*5;
+    const xp=(lessons.english+lessons.math+lessons.extra)*10+(count+Number(s.dressed)+Number(s.nest))*5+(lessons.school||0);
     const level=ranks.filter(([need])=>xp>=need).length-1;
     const [base,title]=ranks[level], next=ranks[level+1]?.[0];
     return {count,xp,level,title,next,percent:next?(xp-base)*100/(next-base):100,...lessons};
@@ -82,5 +93,5 @@ const Island = (() => {
     });
     return s;
   }
-  return {key,ranks,hats,scarves,items,name,courses,stats,lock,hatLock,position,restore,between};
+  return {key,ranks,hats,scarves,items,name,courses,schoolXP,stats,lock,hatLock,position,restore,between};
 })();

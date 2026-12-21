@@ -18,6 +18,7 @@
   };
   function sync(){
     lessons=Island.courses(k=>read('buddy1.'+k));
+    lessons.school=Island.schoolXP(read('gimmygo.school.english.v1'))+Island.schoolXP(read('gimmygo.school.math.v1'));
     state=Island.restore(read(Island.key),lessons,office.sync());
     refresh();
   }
@@ -68,7 +69,7 @@
     for(const el of [walker,$('portrait'),$('preview'),$('roomPet')])el.innerHTML=fruit(state,level);
     $('tip').textContent=count<3?'點小路散步，找出島上的 '+(3-count)+' 顆星星！':
       !state.nest?'小澄想回家了，去小屋擺上牠的玩偶吧！':
-      !state.dressed?'幫吉米果換一條喜歡的領巾吧！':'點選建築出發，每完成一堂新課就能得到 10 點！';
+      !state.dressed?'幫吉米果換一條喜歡的領巾吧！':'點選建築出發，每完成一堂新故事課就能得到 10 點！';
     const story=count<3
       ?[4,'小澄的星星掉在島上了！',['「啾！」聽，是小澄在呼喚你。找回 3 顆星，就能帶小澄玩偶回家。','小澄點亮了尾巴，再找到兩顆星，就能看清回家的路。','海面上浮出一道金光，還差最後一顆！'][count],'guide']
       :!(4 in state.room)?[4,'「啾！我找到回家的路了！」','小澄送來一隻藍色的小鯨魚。把牠放進橘子小屋吧！','house']
@@ -157,7 +158,7 @@
 
   function openPanel(id){
     stop();
-    if(id==='math'||id==='english'){location.assign(id+'/?v=18');return}
+    if(id==='math'||id==='english'){location.assign(id+'/?v=19');return}
     for(const d of dialogs)if(d.open)d.close();
     if(['daily','shop','album'].includes(id)){office.open(id);id='office'}
     if(id==='closet'){
@@ -233,7 +234,7 @@
       row('把家具帶回家','第一次布置 +5 點 · 送水母夜燈',state.nest,'house');
     $('enTotal').textContent=english+'/24';
     $('mathTotal').textContent=math+'/24';
-    $('guide').querySelector('.privacy').textContent=(extra?'其他冒險已累積 '+(extra*10)+' 點。':'')+'暱稱、布置和進度只保存在這台裝置的這個瀏覽器。';
+    $('guide').querySelector('.privacy').textContent='學校同步已累積 '+lessons.school+' 點。'+(extra?'其他冒險已累積 '+(extra*10)+' 點。':'')+'暱稱、布置和進度只保存在這台裝置的這個瀏覽器。';
   }
 
   const floor=$('floor'),placed=$('placed');
@@ -361,7 +362,7 @@
       if($('office').open)office.redraw();
       if($('closet').open)closet();
       if($('house').open)room();
-    }else if(e.key===null||e.key===Island.key||e.key.startsWith('buddy1.'))reload();
+    }else if(e.key===null||e.key===Island.key||e.key.startsWith('buddy1.')||e.key.startsWith('gimmygo.school.'))reload();
   });
   const office=createOffice({
     ring,

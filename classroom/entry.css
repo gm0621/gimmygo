@@ -37,3 +37,32 @@
 .schoolJump{background:#ffda77;color:#643e08;border:2px solid white;padding:9px 14px;border-radius:16px;box-shadow:0 3px #d99846;font-weight:900;white-space:nowrap}
 #school:target{outline:3px solid #0b9c83;outline-offset:4px}
 @media(max-width:960px){.schoolJump{display:none}}
+.schoolLinks .syncMode{background:#26599b;color:#fff;box-shadow:0 3px #153362}
+#school{display:grid;grid-template-columns:auto repeat(3,1fr);gap:8px;padding:10px 14px}
+#school>div:not(:first-child){display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;text-align:center;min-width:0;padding-left:12px;border-left:2px dashed #e6daba}
+#school strong{grid-column:1/-1;padding:0;border:none;font-size:16px}
+#school a{font-size:16px;padding:6px;min-height:42px}
+#school .syncDoors strong{color:#184f8b}
+@media(max-width:980px){
+ #school{grid-template-columns:repeat(3,1fr);padding:10px 12px 15px}
+ #school>div.syncDoors{border:0;padding-left:0}
+ .schoolLinks:not(#school) a{font-size:15px;padding:8px 10px}
+}
+@media(max-width:800px){
+ .schoolLinks:has(.syncMode){display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px 10px 14px}
+ .schoolLinks:has(.syncMode)>div{grid-column:1/-1}
+ .schoolLinks:not(#school) a{padding:7px 3px}
+ .schoolLinks .icon{display:none}
+}
+@media(max-width:580px){
+ #school{grid-template-columns:repeat(2,1fr);gap:12px 8px}
+ #school>div.syncDoors{grid-column:1/-1;grid-template-columns:1fr 1fr 1fr;border:0;background:#ffebbd;padding:7px 8px 10px;border-radius:17px}
+ #school .syncDoors strong{grid-column:auto;font-weight:950}
+ #school>div:nth-child(3){border:none;padding-left:0}
+ .schoolLinks:not(#school) a{font-size:14px}
+}
+@media(max-width:369px){
+ .schoolLinks:not(#school) a{font-size:13px}
+ #school strong,#school a{font-size:14px}
+ #school>div:not(:first-child){gap:5px}
+}

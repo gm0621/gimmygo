@@ -31,7 +31,7 @@ const FirstGrade=(()=>{
     return [first,...extra].map(c=>[c.title||c.name,c.topic]);
   }
   function url(subject,p,n=1){
-    return (subject==='math'?'#summer-':'../english/grade.html?v=18#')+n+(p===1?'':'-'+p);
+    return (subject==='math'?'#summer-':'../english/grade.html?v=19#')+n+(p===1?'':'-'+p);
   }
   function art(n,p){
     if(p===1)return 'firstPic1 grid'+n;
@@ -83,8 +83,9 @@ const FirstGrade=(()=>{
       '</div>'+(total===6?'<p class="lastPage">24 堂全破 · '+extra+'</p>':'<p>每讀完一個年級的四堂課，就能點亮一件收藏、長大一階。</p>')+'</section>';
   }
   function classroom(subject,grade=0){
-    const base='../classroom/?v=18&subject='+subject+(grade?'&grade='+grade:'')+'&mode=';
+    const base='../classroom/?v=19&subject='+subject+(grade?'&grade='+grade:'')+'&mode=';
     return '<div class="schoolLinks"><div><img src="../brand/guide.webp" alt=""><span><b>吉米果小教室</b><small>今天換你教我，好嗎？</small></span></div>'+
+      (grade===7?'':'<a class="syncMode" href="../school/?v=19&subject='+subject+(grade?'&grade='+grade:'')+'">'+ico('book')+'學校同步 ›</a>')+
       '<a href="'+base+'review">'+ico('restart')+'智慧複習 ›</a>'+
       '<a href="'+base+'teach">'+ico('cap')+'換你當老師 ›</a></div>';
   }
