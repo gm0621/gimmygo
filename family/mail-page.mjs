@@ -156,7 +156,7 @@ async function start(){
   if(token!==null){
     if(stopPractice){
       $('cancel').querySelector('h2').textContent='關閉加強練習成果通知';
-      $('cancelInfo').textContent='確認後停止寄送加強練習成果。週報、到期提醒、複習成果信和練習進度都會保留。';
+      $('cancelInfo').textContent='確認後停止寄送加強練習成果，先前信中的「繼續加強練習」連結也會失效。週報、到期提醒、複習成果信和練習進度都會保留。';
       $('unsubscribe').textContent='確認關閉加強練習成果通知';
     }else if(stopResults){
       $('cancel').querySelector('h2').textContent='關閉複習成果通知';
@@ -181,9 +181,11 @@ async function start(){
       resize();new ResizeObserver(resize).observe(body);
       // Keep the mail preview sandboxed. Open only the local fictional
       // exercise in the parent so the child can interact with it.
-      if(demo==='results'||demo==='practice')body.querySelectorAll('a').forEach((link,slot)=>{
+      if(demo==='results'||demo==='practice')body.querySelectorAll('a').forEach(link=>{
         link.addEventListener('click',e=>{
-          e.preventDefault();location.assign('review.html?v=37&mode=boost&demo=1&slot='+(demo==='practice'?1:slot));
+          e.preventDefault();
+          const preview=new URL(link.href);
+          if(preview.pathname.endsWith('/review.html'))location.assign('review.html'+preview.search);
         });
       });
     };
@@ -193,8 +195,8 @@ async function start(){
       $('sampleInfo').textContent='使用虛構的學習紀錄，不會寄信。';
       show('tryFeedback',false);
       frame.title=$('sampleTitle').textContent;
-      frame.srcdoc=practice?(await import('./practice-sample.mjs?v=38')).samplePracticeEmail().html:
-        (await import('./result-sample.mjs?v=37')).sampleResultEmail().html;
+      frame.srcdoc=practice?(await import('./practice-sample.mjs?v=39')).samplePracticeEmail().html:
+        (await import('./result-sample.mjs?v=39')).sampleResultEmail().html;
     }else{
       const [{weeklyEmail},{sampleWeek}]=await Promise.all([import('./mail.mjs?v=36'),import('./sample-week.mjs?v=34')]);
       const sample=sampleWeek();

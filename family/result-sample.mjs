@@ -32,10 +32,13 @@ export function sampleResults(now=Date.now(),withEnglish=false){
 export const sampleResultEmail=(now,keys=[])=>resultEmail(collectResults(sampleResults(now,true)).summary,{sample:true,keys});
 
 export async function demoBoost(slot=0){
-  const {advanceBoost}=await import('../school/boost.mjs?v=37');
+  const {advanceBoost}=await import('../school/boost.mjs?v=39');
   const job=sampleResults(Date.now(),true);
   const scope=collectResults(job).summary.groups.strengthen[slot].scope;
-  const ctx={scope,events:job.events,sample:true,state:{}};
+  return demoSession(advanceBoost,scope,job.events);
+}
+export function demoSession(advanceBoost,scope,events){
+  const ctx={scope,events,sample:true,state:{}};
   return input=>{
     const {response,change,error}=advanceBoost({...ctx,now:Date.now()},input);
     if(error)throw Error('409');

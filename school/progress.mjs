@@ -1,6 +1,6 @@
 import {reviewDate,taiwanDay,dueNow,scheduled,reviewQuestion,reviewEntry} from './retention.mjs?v=34';
 import {similarPool} from './similar.mjs?v=34';
-import {openTraining,openCheck,reviewMiss} from './training.mjs?v=34';
+import {openTraining,openCheck,reviewMiss} from './training.mjs?v=39';
 import {publishersFor} from './books.mjs?v=26';
 import {names,shuffle} from './course.mjs?v=20';
 import {newID,summarize,trainingEntry,readEntries,correction,saveEntry,recoverSessions,readable} from './exam-history.mjs?v=34';

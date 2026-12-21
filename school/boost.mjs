@@ -1,6 +1,7 @@
 import {readable,summarize,trainingEntry} from './exam-history.mjs?v=34';
-import {similarPool} from './similar.mjs?v=34';
-import {gradeSet} from './training-core.mjs?v=34';
+import {similarPool} from './similar.mjs?v=39';
+import {nextSet} from './adaptive.mjs?v=39';
+import {gradeSet} from './training-core.mjs?v=39';
 import {scheduleAfter,taiwanDay} from './retention.mjs?v=34';
 import {lessonTitle} from '../family/coach.mjs?v=36';
 
@@ -23,7 +24,7 @@ function makeSession(note,slot){
   // question that just reopened this note.
   const offset=3*(note.rounds||0)+(note.lastReview?1+note.lastReview.review.stage:0);
   return {slot,rounds:note.rounds||0,choices:[],hints:[false,false,false],
-    questions:[0,1,2].map(i=>question(pool[(offset+i)%pool.length]))};
+    questions:nextSet(pool,offset,note.practice).map(question)};
 }
 function scopeNotes(ctx){
   const {unit,refs}=ctx.scope;
@@ -56,6 +57,7 @@ export function advanceBoost(ctx,input){
   if(opening){
     const subject=note.exam.subject;
     const response={sample,qid:q.id,title:lessonTitle({subject,key:note.unit}),subject,
+      ...(q.step?{step:q.step,goal:q.goal}:{}),
       prompt:q.prompt,voice:q.voice,choices:q.choices,index,round:(state.redos||0)+1,
       remaining:remaining.length,help:run.hints[index]?q.hint:null,
       marks:run.choices.map((choice,i)=>choice!==run.questions[i].correct?'miss':run.hints[i]?'hint':'pass')};

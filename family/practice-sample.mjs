@@ -1,7 +1,7 @@
-import {sampleResults} from './result-sample.mjs?v=37';
+import {sampleResults,demoSession} from './result-sample.mjs?v=39';
 import {collectResults} from './result-mail.mjs?v=38';
-import {advanceBoost} from '../school/boost.mjs?v=37';
-import {collectPractice,practiceEmail} from './practice-report.mjs?v=38';
+import {advanceBoost} from '../school/boost.mjs?v=39';
+import {collectPractice,practiceEmail} from './practice-report.mjs?v=39';
 
 // Use the actual three-question grading flow in the isolated preview.
 export function samplePractice(now=Date.now()){
@@ -35,3 +35,9 @@ export function samplePractice(now=Date.now()){
   return {name:source.name,ids,events,now};
 }
 export const samplePracticeEmail=now=>practiceEmail(collectPractice(samplePractice(now)).summary,{sample:true});
+
+export function demoContinue(slot=1){
+  const job=samplePractice();
+  const topic=collectPractice(job).summary.topics[slot];
+  return topic?.scope?demoSession(advanceBoost,topic.scope,job.events):()=>({sample:true,done:true});
+}

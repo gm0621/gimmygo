@@ -92,7 +92,7 @@ function bridge(id,q){
       question(`x ＋ ${b} ＝ ${a+b}，x 是多少？`,[a,a+b,a+2*b],'等號兩邊減去同一個數。',`${a+b} − ${b} ＝ ${a}。`);
   });
 }
-function match(q,original){
+export function match(q,original){
   const text=q.prompt,src=original.prompt;
   // Mixed topics often alternate two operations in the bank.
   const signals=[/剩|少|減|−|找回|取走|用掉/,/共|合起|加|＋/,/每|平均/,/時|分/,/比|差/,/幾倍|乘|×/,/面積|平方/,/周長|圍/,/左/,/右/];

@@ -1,4 +1,4 @@
-import {advanceBoost} from '../../../school/boost.mjs?v=37';
+import {advanceBoost} from '../../../school/boost.mjs?v=39';
 
 export async function boostRequest(input,{admin,uuid,reply}){
   const {action,key,qid,choice}=input;

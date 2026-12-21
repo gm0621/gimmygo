@@ -1,4 +1,4 @@
-import {collectPractice,practiceEmail} from '../../../family/practice-report.mjs?v=38';
+import {collectPractice,practiceEmail} from '../../../family/practice-report.mjs?v=39';
 import {collectResults,resultEmail} from '../../../family/result-mail.mjs?v=37';
 
 export async function sendResults(ticket,{admin,deliver,sleep,uuid}){
@@ -20,11 +20,10 @@ export async function sendResults(ticket,{admin,deliver,sleep,uuid}){
         const {summary,keys=[]}=ready;
         const practice=summary.kind==='practice';
         if(practice!==!!job.isPractice)throw Error('wrong_report');
-        if(!practice){
-          const issued=summary.groups.strengthen.flatMap((t,i)=>t.scope?[keys[i]]:[]);
-          if(!issued.every(uuid)||new Set(issued).size!==issued.length)throw Error('missing_links');
-        }
-        const mail=practice?practiceEmail(summary,{pause:ready.pause}):resultEmail(summary,{pause:ready.pause,keys});
+        const topics=practice?summary.topics:summary.groups.strengthen;
+        const issued=topics.flatMap((t,i)=>t.scope?[keys[i]]:[]);
+        if(!issued.every(uuid)||new Set(issued).size!==issued.length)throw Error('missing_links');
+        const mail=(practice?practiceEmail:resultEmail)(summary,{pause:ready.pause,keys});
         result=await deliver(ready.address,mail,'result/'+id);
       }
     }catch{/* Retry without logging names, event data or credentials. */}

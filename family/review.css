@@ -34,3 +34,6 @@ section{background:white;border-radius:28px;box-shadow:var(--shadow);padding:cla
 #boostHint{border:1px solid #f0ca73;background:#fff8e6;color:#814706;padding:10px 15px;border-radius:30px}
 #tip{padding:12px 15px;border-radius:14px;margin-top:10px}
 #later{white-space:pre-line}
+#plan{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:12px;color:#164c58;background:#edf9f6;border-radius:14px;padding:11px 14px;font-size:15px;line-height:1.55}
+#level{color:#00695f}
+#plan:not([hidden])+#ask{margin-top:14px}

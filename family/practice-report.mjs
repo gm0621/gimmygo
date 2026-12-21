@@ -58,10 +58,17 @@ export function collectPractice({name,now,ids,events,practiceSince=0}){
     const status=pending?'practice':passed?'mastered':'updated';
     const dates=[...new Set(queue.filter(n=>trained.has(n)).map(n=>n.plan.due))];
     if(dates.length&&(earliest==null||dates[0]<earliest))earliest=dates[0];
-    topics.push({title,status,pending,sets,count:total(sets,'count'),right:total(sets,'right'),
+    // Practice the child's latest unfinished sets before other open notes
+    // in this unit. Only these references can ever be used by this link.
+    const open=notes.filter(n=>!n.resolved).sort((a,b)=>Number(trained.has(b))-Number(trained.has(a)));
+    const refs=open.map(n=>({parent:n.exam.id,number:n.item.number,review:n.lastReview?.id||null}));
+    const first=open[0]?.practice;
+    const focus=first?.right<3?'miss':first?.hints?'hint':'unit';
+    topics.push({title,status,pending,sets,...(pending?{scope:{unit,refs},focus}:{}),count:total(sets,'count'),right:total(sets,'right'),
       dates:dates.map(day=>({date:resultDate(day),due:day<=today}))});
   }
-  // No raw prompts, responses, keys, child ids or event ids in the snapshot.
+  // The worker uses the references to mint opaque links. No question text,
+  // hint content or selected answers are needed to render the report.
   return {summary:{kind:'practice',name,day:resultDate(taiwanDay(latest)),topics,
     rounds:total(topics,'count'),right:total(topics,'right'),
     next:earliest==null?null:{date:resultDate(earliest),due:earliest<=today,
@@ -86,12 +93,15 @@ const styles={
 function guidance(t){
   if(t.status==='mastered')return '已經能不看提示，自己答對一整回 3 題。';
   if(t.status==='updated')return '訂正紀錄已更新，請到錯題本查看目前的進度。';
+  if(t.focus==='hint')return '上回用了提示。先讓孩子做二選一暖身，再挑戰原本卡住的觀念。答完請孩子說說為什麼這樣選。';
+  if(t.focus==='miss')return '先從二選一開始，重練答錯的觀念。請孩子說說兩個選項哪裡不同，再試著獨立完成最後一題。';
+  if(t.focus==='unit')return '同單元還有待訂正的題目。請孩子先讀題，說說要找什麼，再自己選答案。';
   const last=t.sets.at(-1).last;
   const why=last.right===3&&last.hints?'最後一回全部答對了，再試著不看提示完成。':last.right<3?
     '先請孩子說說上一回哪裡卡住，再一起看解析。':'這組已過關，同單元還有其他題目。';
   return why+'還有 '+t.pending+' 題待訂正。';
 }
-export function practiceEmail(data,{pause,sample=false}={}){
+export function practiceEmail(data,{pause,sample=false,keys=[]}={}){
   const {name,day,topics,rounds,right,next}=data;
   const mastered=topics.filter(t=>t.status==='mastered').length;
   const subject='GimmyGo｜'+(sample?'試寄 · ':'')+'孩子的加強練習成果與下次複習';
@@ -103,7 +113,7 @@ export function practiceEmail(data,{pause,sample=false}={}){
   const what=next?next.titles.join('、')+'。'+(next.due?'':'當天 00:00 起開放。')+'請從孩子裝置首頁點「到期複習」。':
     topics.some(t=>t.pending)?'在同一回獨立答對 3 題後，系統會安排 3 天後複習。':'這些練習目前沒有待複習的題目。';
   text.push('','下次複習 · 台灣時間',when,what);
-  const cards=topics.map(t=>{
+  const cards=topics.map((t,slot)=>{
     const [label,color,bg]=styles[t.status];
     const heading=t.title+' · '+t.count+' 回';
     text.push('',label+'　'+heading);
@@ -116,23 +126,32 @@ export function practiceEmail(data,{pause,sample=false}={}){
     const advice=guidance(t);
     const dates=t.dates.map(d=>(d.due?'已到期 · ':'下次複習 · ')+d.date);
     text.push(advice,...dates);
+    const path=url+'review.html?v=39&mode=boost';
+    const link=t.status==='practice'&&t.scope&&(keys[slot]?path+'#'+keys[slot]:
+      sample?path+'&demo=1&resume=1&slot='+slot:null);
+    const cta='繼續加強練習';
+    if(link)text.push(cta+' '+link);
     return `<div style="padding:16px 5%;background:${bg};border-radius:18px;margin:14px 0">
       <b style="color:${color};font-size:14px">${label}</b>
       <div style="font-size:19px;font-weight:bold;color:${color}">${escape(heading)}</div>
       ${lines}
       <div style="border-top:1px solid #ccdeda;padding-top:10px;margin-top:10px;font-size:15px">${advice}</div>
       ${dates.map(d=>'<b style="color:'+color+';font-size:15px">'+d+'</b>').join('<br>')}
+      ${link?'<a href="'+escape(link)+'" style="display:block;margin-top:14px;border-radius:14px;text-align:center;text-decoration:none;font-weight:bold;padding:13px;background:#00695f;color:#fff">'+cta+' ›</a>':''}
     </div>`;
   }).join('');
-  const help=topics.some(t=>t.pending)?
+  const hasLink=topics.some(t=>t.status==='practice'&&t.scope);
+  const help=hasLink?'每回先自己試，需要時可以點「給我提示」。答錯或用了提示，下回會依最新作答調整。'+
+    (sample?'這組示範題不會寄出後續通知。':'連結 7 天內免登入，會儲存作答，請勿轉寄。逾期可從錯題本繼續。'):
+    topics.some(t=>t.pending)?
     '在孩子的裝置打開「錯題本 → 待訂正 → 練類似題」。先讓孩子自己試，需要時再看提示，下一回再挑戰獨立完成。':
     '請孩子挑一題當小老師，說說自己怎麼找到答案。隔幾天再試一次，看看還記不記得。';
   const rule='每回 3 題，只比較同一組錯題的練習。獨立全對後隔 3 天複習，第一次複習答對再隔 7 天確認。';
-  const manage=url+'mail.html?v=38',stop=manage+'#practice='+pause;
-  const target=sample?url+'review.html?v=37&mode=boost&demo=1&slot=1':url+'?v=38';
-  const action=sample?'試玩英文加強練習':'登入家庭中心看錯題本';
-  text.push('','陪孩子的下一步',help,rule,action+' '+target);
-  if(!sample)text.push('關閉加強練習成果通知 '+stop,'管理訂閱 '+manage);
+  const manage=url+'mail.html?v=39',stop=manage+'#practice='+pause;
+  const target=url+'?v=39';
+  const action='登入家庭中心看錯題本';
+  text.push('','陪孩子的下一步',help,rule);
+  if(!sample)text.push(action+' '+target,'關閉加強練習成果通知 '+stop,'管理訂閱 '+manage);
   const html=`<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
   <body style="margin:0;background:#eaf6f2;color:#193851;font:16px/1.65 Arial,'PingFang TC',sans-serif;overflow-wrap:anywhere">
   <div style="max-width:600px;margin:auto;background:#fff">
@@ -152,8 +171,8 @@ export function practiceEmail(data,{pause,sample=false}={}){
       ${cards}
       <b style="font-size:18px;color:#00665d">陪孩子的下一步</b>
       <div style="margin-top:6px">${help}</div>
-      <a href="${escape(target)}" style="display:block;text-align:center;text-decoration:none;background:#ffd055;color:#593708;border-radius:14px;margin:16px 0;font-weight:bold;padding:13px">${action} ›</a>
-      <div style="color:#4f6a7d;font-size:14px">${rule}</div>
+      ${sample?'':'<p><a href="'+target+'" style="color:#00695f;font-weight:bold">'+action+' ›</a></p>'}
+      <div style="color:#4f6a7d;font-size:14px;margin-top:8px">${rule}</div>
       ${sample?'':'<p style="font-size:14px"><a href="'+stop+'">關閉加強練習成果通知</a>　·　<a href="'+manage+'">管理訂閱</a></p>'}
     </div>
   </div></body></html>`;

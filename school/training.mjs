@@ -1,4 +1,4 @@
-import {setQuestions,gradeSet} from './training-core.mjs?v=34';
+import {setQuestions,gradeSet} from './training-core.mjs?v=39';
 
 function add(parent,tag,name,text){
   const el=document.createElement(tag);

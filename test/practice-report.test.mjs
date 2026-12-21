@@ -65,15 +65,15 @@ test('only canonical labels and nickname in the rendered message, independent op
     if(e.item)e.item.title='sensitive';
     if(e.practice)e.practice.mistakes.forEach(m=>m.selected='sensitive');
   }
-  const ticket=id(),pause=id(),jobId=id(),lease=id();
+  const ticket=id(),pause=id(),jobId=id(),lease=id(),link=id();
   let saved;const queue=[{...job,id:jobId,lease,isPractice:true},{id:jobId,lease,retry:true,isPractice:true}];
   const messages=[],settled=[];
-  await sendResults(ticket,{uuid:x=>x===pause,sleep:async()=>{},admin:async(action,p)=>{
+  await sendResults(ticket,{uuid:x=>x===pause||x===link,sleep:async()=>{},admin:async(action,p)=>{
     if(action==='take_results')return queue.shift()||{empty:true};
     if(action==='settle_results'){settled.push(p.result);return {}}
     assert.equal(action,'prepare_results');
     if(p.summary)saved=p.summary;
-    return {summary:saved,pause,address:'test@example.org'};
+    return {summary:saved,pause,keys:[null,link],address:'test@example.org'};
   },deliver:async(address,mail,key)=>{
     assert.equal(address,'test@example.org');assert.equal(key,'result/'+jobId);
     messages.push(mail);return messages.length===1?'retry':'accepted';
@@ -82,9 +82,11 @@ test('only canonical labels and nickname in the rendered message, independent op
   assert.match(messages[0].html,/&lt;kid&gt;/);
   for(const body of [messages[0].text,messages[0].html]){
     assert.ok(body.includes('#practice='+pause));
-    assert.doesNotMatch(body,/sensitive|demo-miss|#results=|#pause=|#stop=|mode=boost/);
+    assert.doesNotMatch(body,/sensitive|demo-miss|#results=|#pause=|#stop=|miss-color|retry-color/);
+    assert.equal(body.split('繼續加強練習').length,2);
+    assert.ok(body.includes('mode=boost#'+link));
   }
-  assert.doesNotMatch(JSON.stringify(saved),/sensitive|demo-miss|retry-color/);
+  assert.doesNotMatch(JSON.stringify(saved),/sensitive|demo-miss|prompt|selected/);
 });
 test('only a signed-in parent can opt in, public input cannot select learner, address or report',async()=>{
   const owner=id(),key=id(),calls=[];
