@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ebfaf4">
+<meta name="referrer" content="no-referrer">
+<title>週報信箱｜GimmyGo 吉米果</title>
+<link rel="icon" href="../brand/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../classroom/class.css?v=20">
+<link rel="stylesheet" href="family.css?v=27">
+<link rel="stylesheet" href="mail.css?v=27">
+<script type="module" src="mail-page.mjs?v=27"></script>
+</head>
+<body>
+<header>
+  <a href="../?v=27"><img src="../brand/wordmark.svg" alt="GimmyGo"></a>
+  <h1>週報信箱</h1><a class="back" href="./?v=27">家庭中心</a>
+</header>
+<main>
+  <section id="settings" class="card" hidden>
+    <div class="intro">
+      <div><small>每週日 · 台灣時間晚上 8 點</small>
+        <h2>把這週的進步，<br>寄到你的信箱</h2></div>
+      <img src="../brand/guide.webp" alt="">
+    </div>
+    <div class="inside">
+      <p>每個家庭每週一封信，分別回顧每個孩子的英文、數學成果和需要加強的單元，再一起安排下週的練習。</p>
+      <div id="accountInfo" hidden><span id="state"></span><b id="address"></b></div>
+      <p class="notice" id="offline" hidden>寄信服務尚未設定完成。現在可以先預覽範例，完成設定後再回來訂閱或試寄。</p>
+      <div id="guest" hidden>
+        <a href="./?v=27&return=mail" class="launch">家長登入後設定</a>
+        <p>請在家長自己的裝置登入，並先建立孩子檔案。</p>
+      </div>
+      <form id="verify" hidden>
+        <label>6 位數驗證碼<input type="text" id="otp" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="one-time-code" placeholder="請查看收件匣"></label>
+        <p>驗證碼 10 分鐘內有效。確認後即同意每週收到家庭學習報告。</p>
+        <button class="primary">確認並訂閱週報</button>
+      </form>
+      <button id="request" class="primary" hidden>寄送驗證碼</button>
+      <div id="active" hidden>
+        <p id="latest"></p>
+        <button id="test" class="primary">寄一封測試週報</button>
+        <button id="stop" class="text danger">取消訂閱</button>
+      </div>
+      <p id="privacy" hidden>只會寄往驗證過的家長信箱。郵件由 Resend 寄送，含孩子暱稱和已同步的學習摘要。可隨時在此或信末退訂。</p>
+    </div>
+  </section>
+  <section id="cancel" class="card" hidden>
+    <h2>取消訂閱週報</h2>
+    <p id="cancelInfo">確認後，這個家庭將停止收到每週學習報告。學習紀錄仍會保留。</p>
+    <button class="primary" id="unsubscribe">確認取消訂閱</button>
+  </section>
+  <p id="message" role="status" aria-live="polite">正在開啟週報信箱…</p>
+  <button class="secondary" id="reload" hidden>重新整理</button>
+  <section id="sample" hidden>
+    <div class="top">
+      <div><h2>週報範例信</h2><p>虛構的學習紀錄，沒有實際寄出。</p></div>
+      <a class="launch" id="manage" href="mail.html?v=27">訂閱設定</a>
+    </div>
+    <iframe id="letter" title="每週學習報告範例信" sandbox="allow-same-origin" referrerpolicy="no-referrer"></iframe>
+    <div class="more"><a class="secondary" href="weekly.html?v=27&demo=1">查看完整報告範例</a>
+      <a class="launch" href="mail.html?v=27">訂閱設定</a></div>
+  </section>
+  <a class="secondary" id="preview" href="mail.html?v=27&demo=1" hidden>預覽週報範例信</a>
+</main>
+<noscript>請開啟 JavaScript 以使用週報信箱。</noscript>
+</body>
+</html>

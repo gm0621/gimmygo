@@ -6,7 +6,7 @@ const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replac
 const url=new URL(location.href),query=url.searchParams,demo=query.get('demo')==='1';
 const child=demo?null:query.get('child');
 const device=window.GimmyStore?.device;
-const back='./?v=26'+(child?'&child='+encodeURIComponent(child):'');
+const back='./?v=27'+(child?'&child='+encodeURIComponent(child):'');
 $('back').href=back;
 const filters=['all','english','math'];
 let subject=filters.includes(query.get('subject'))?query.get('subject'):'all';

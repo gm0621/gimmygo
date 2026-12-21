@@ -52,7 +52,7 @@ bind('logout',async()=>{
   const client=await auth();
   const {error}=await client.signOut({scope:'local'});
   if(error)throw error;
-  location.replace('./?v=26');
+  location.replace('./?v=27');
 });
 function adding(on){
   show('create',on);show('cancel',!!profiles.length);
@@ -67,12 +67,16 @@ bind('create',async()=>{
   const child=await parent('create',{name});
   $('name').value='';
   await dashboard(child.id);
-  await makeCode(child.id);
+  if(params.get('return')!=='mail')await makeCode(child.id);
 });
 async function dashboard(id){
   show('welcome',false);show('parent',true);
   $('who').textContent=user.email;
   profiles=await parent('list');
+  if(profiles.length&&params.get('return')==='mail'){
+    location.replace('mail.html?v=27');
+    return;
+  }
   $('profiles').innerHTML=profiles.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
   selected=profiles.find(c=>c.id===id)?.id||profiles[0]?.id;
   adding(!selected);
@@ -126,7 +130,7 @@ async function load(id){
     <img src="../brand/guide.webp" alt=""><div><h2>${esc(r.name)} 的冒險</h2><p>${r.updated?'上次同步 · ':''}${format(r.updated)}</p></div>
     <button class="primary" id="generate">產生配對碼</button></div>
     <div class="card" id="pairingCode" hidden></div>
-    <div class="top actionRow"><a class="launch weekLink" href="weekly.html?v=26&child=${r.id}">每週學習報告</a><button id="refresh" class="secondary">更新進度</button><small>${r.devices.length?'已配對 '+r.devices.length+' 台裝置':'在孩子的裝置打開家庭中心，選「我是孩子」。'}</small></div>
+    <div class="top actionRow"><a class="launch weekLink" href="weekly.html?v=27&child=${r.id}">每週學習報告</a><button id="refresh" class="secondary">更新進度</button><small>${r.devices.length?'已配對 '+r.devices.length+' 台裝置':'在孩子的裝置打開家庭中心，選「我是孩子」。'}</small></div>
     <div class="cards">${subjectCard(r,'english')}${subjectCard(r,'math')}</div>
     <details class="card devices"><summary>管理裝置與檔案（${r.devices.length}）</summary>
       <ul>${r.devices.map((d,i)=>`<li><div>裝置 ${i+1} · ${esc(d.id.slice(0,6))}<br><small>配對於 ${format(d.created)}<br>到期於 ${format(d.expires)}</small></div>
@@ -190,7 +194,7 @@ bind('pair',async()=>{
       if(error)throw error;
     }
     await connect(pending,$('import').checked);
-    location.replace('./?v=26');
+    location.replace('./?v=27');
   });
   bind('cancelPair',async()=>{
     await rpc('device','leave',{token:pending.token});pending=null;role(true);
@@ -204,10 +208,10 @@ async function kid(){
     <small>已配對 · 裝置 ${esc(d.device.slice(0,6))}</small><h2 class="profileName">${esc(d.name)} 的冒險</h2>
     <p id="syncStatus" role="status">正在讀取雲端進度…</p></div></div>
     <div class="card"><h2>準備好繼續冒險了嗎？</h2>
-    <div class="actionRow"><a class="launch" id="resume" hidden>接著上次學</a><a class="secondary" href="../?v=26">前往冒險島</a>
+    <div class="actionRow"><a class="launch" id="resume" hidden>接著上次學</a><a class="secondary" href="../?v=27">前往冒險島</a>
     <button class="secondary" id="syncNow">立即同步</button></div>
     <p>換裝置前，先確認這裡顯示「已同步」。請家長在手機登入自己的家庭中心，就能看到最新進度。</p>
-    <div class="actionRow"><a class="secondary weekLink" href="weekly.html?v=26">每週學習報告</a><a class="text" href="../school/progress.html?v=26">我的成績和錯題</a>
+    <div class="actionRow"><a class="secondary weekLink" href="weekly.html?v=27">每週學習報告</a><a class="text" href="../school/progress.html?v=26">我的成績和錯題</a>
     <button class="text danger" id="leave">解除配對，回到登入頁</button></div></div>`;
   const update=()=>{
     const path=resumePath(collect(store.space)['gimmygo.resume.v1']?.path);
@@ -219,7 +223,7 @@ async function kid(){
   bind('leave',async()=>{
     if(!confirm('解除配對後，這台裝置會回到訪客模式。雲端檔案會保留。'))return;
     if(!await store.sync())return;
-    await disconnect();location.replace('./?v=26');
+    await disconnect();location.replace('./?v=27');
   });
   update();
 }

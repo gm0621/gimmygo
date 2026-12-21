@@ -1,0 +1,108 @@
+import {codeEmail,weeklyEmail} from '../../../family/mail.mjs';
+
+const uuid=value=>typeof value==='string'&&/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(value);
+const mailbox=value=>typeof value==='string'&&/^[^@\s<>,;:"\\()]+@[\w.-]+\.[a-z]{2,}$/i.test(value);
+const allowed=['status','request','verify','test','stop'];
+
+export function createHandler({env,fetcher=fetch,sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms))}){
+  const project=env('SUPABASE_URL');
+  const secret=env('SUPABASE_SERVICE_ROLE_KEY')||JSON.parse(env('SUPABASE_SECRET_KEYS')||'{}').default;
+  const apikey=env('SUPABASE_ANON_KEY')||JSON.parse(env('SUPABASE_PUBLISHABLE_KEYS')||'{}').default;
+  const sender=env('WEEKLY_FROM')?.trim(),key=env('RESEND_API_KEY')?.trim();
+  const ready=mailbox(sender)&&!!key;
+  async function admin(action,payload){
+    const headers={apikey:secret,'Content-Type':'application/json'};
+    if(!secret.startsWith('sb_secret_'))headers.Authorization='Bearer '+secret;
+    const response=await fetcher(project+'/rest/v1/rpc/gimmy_mail_admin',{
+      method:'POST',headers,body:JSON.stringify({action,payload}),signal:AbortSignal.timeout(10000)
+    });
+    if(!response.ok)throw Error('database');
+    return response.json();
+  }
+  async function owner(request){
+    const Authorization=request.headers.get('Authorization');
+    if(!Authorization?.startsWith('Bearer '))return null;
+    const response=await fetcher(project+'/auth/v1/user',{
+      headers:{apikey,Authorization},signal:AbortSignal.timeout(8000)
+    });
+    if(!response.ok)return null;
+    const user=await response.json();
+    return uuid(user.id)&&user.email&&!user.is_anonymous?user.id:null;
+  }
+  async function deliver(address,mail,id){
+    if(!mailbox(address))return 'failed';
+    try{
+      const r=await fetcher('https://api.resend.com/emails',{
+        method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json','Idempotency-Key':id},
+        body:JSON.stringify({from:'GimmyGo 吉米果 <'+sender+'>',to:[address],...mail}),
+        signal:AbortSignal.timeout(8000)
+      });
+      if(r.ok&&(await r.json()).id)return 'accepted';
+      return r.status>=500||[408,429].includes(r.status)?'retry':'failed';
+    }catch{return 'retry'}
+  }
+  async function dispatch(ticket,limit){
+    let accepted=false;
+    for(let i=0;i<limit;i++){
+      if(i)await sleep(650);
+      const job=await admin('take',{ticket});
+      if(job.empty)break;
+      if(job.skip)continue;
+      let result='failed';
+      try{result=await deliver(job.address,weeklyEmail(job),'weekly/'+job.id)}
+      catch{/* Do not log a family's records, address or unsubscribe link. */}
+      await admin('settle',{id:job.id,result});
+      if(result==='accepted')accepted=true;
+    }
+    return accepted;
+  }
+  return async request=>{
+    const origin=request.headers.get('Origin');
+    const headers={'Cache-Control':'no-store','Vary':'Origin',
+      'Access-Control-Allow-Headers':'authorization, content-type, apikey, x-client-info',
+      'Access-Control-Allow-Methods':'POST, OPTIONS'};
+    const reply=(data,status=200)=>Response.json(data,{headers,status});
+    if(origin){
+      if(origin!=='https://gm0621.github.io'&&!/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin))
+        return reply({error:'origin'},403);
+      headers['Access-Control-Allow-Origin']=origin;
+    }
+    if(request.method==='OPTIONS')return new Response(null,{status:204,headers});
+    if(request.method!=='POST')return reply({error:'method'},405);
+    const invalid=()=>reply({error:'bad_request'},400);
+    if(!request.headers.get('Content-Type')?.startsWith('application/json')||Number(request.headers.get('Content-Length'))>1024)return invalid();
+    const input=await request.json().catch(()=>null);
+    const action=input?.action;
+    try{
+      // These two actions accept only opaque capabilities. Neither can return family data.
+      if(action==='unsubscribe'){
+        if(!uuid(input.key))return invalid();
+        await admin('unsubscribe',{key:input.key});
+        return reply({ok:true});
+      }
+      if(action==='dispatch'){
+        if(!uuid(input.ticket))return invalid();
+        if(!ready)return reply({error:'unavailable'},503);
+        await dispatch(input.ticket,8);
+        return reply({ok:true});
+      }
+      if(!allowed.includes(action))return invalid();
+      const id=await owner(request);
+      if(!id)return reply({error:'login'},401);
+      if(!ready&&['request','test'].includes(action))return reply({error:'unavailable'});
+      const payload={owner:id};
+      if(action==='verify'){
+        if(typeof input.code!=='string'||!/^\d{6}$/.test(input.code))return reply({error:'incorrect'});
+        payload.code=input.code;
+      }
+      const r=await admin(action,payload);
+      if(r.error)return reply({error:r.error});
+      if(action==='request'){
+        const result=await deliver(r.address,codeEmail(r.code),'confirm/'+r.request);
+        return reply(result==='accepted'?{pending:true}:{error:'provider'});
+      }
+      if(action==='test')return reply(await dispatch(r.ticket,1)?{accepted:true}:{error:'provider'});
+      return reply({active:r.active,pending:r.pending,latest:r.latest,acceptedAt:r.acceptedAt,ready});
+    }catch{return reply({error:'unavailable'},503)}
+  };
+}
