@@ -1,6 +1,9 @@
 import {englishSkills} from './book-english.mjs?v=20';
-import {mathSkills} from './book-math.mjs?v=20';
+import {mathSkills} from './book-math.mjs?v=22';
 import {hessActivities,hessOrder} from './hess.mjs?v=21';
+import {listeningPool} from './listening-pool.mjs?v=22';
+import {mathPool} from './math-pool.mjs?v=22';
+import {shuffle} from './course.mjs?v=20';
 const common={free:'自主學習',kang:'康軒',hanlin:'翰林'};
 const editions={
   english:{...common,hess:'何嘉仁',nani:'南一'},
@@ -115,9 +118,33 @@ export function getBook(subject,publisher,grade,term,preferences={}){
     const base=order[n-1];
     const skill=typeof custom[n]==='string'&&Object.hasOwn(bank,custom[n])?custom[n]:base;
     const topic=info.lessons&&base?Math.ceil(n/2):null;
-    if(skill)chapters.push({n,skill,base,topic,edited:skill!==base,...bank[skill]});
+    if(!skill)continue;
+    const activity=bank[skill];
+    const original=activity.items.map((item,index)=>({
+      ...item,tip:activity.tip,clip:math?null:`${activity.audio||skill}-${index}`
+    }));
+    const extra=math?mathPool[skill]:listeningPool[skill];
+    chapters.push({n,skill,base,topic,edited:skill!==base,...activity,items:[...original,...extra]});
   }
   return {id,chapters,order,...info};
+}
+
+// Save indices, never answers or a student's choices. The first two slots are
+// the original pair for that edition. The remaining slots are shared by topic.
+export function drawRound(items,history){
+  const ids=items.map((_,i)=>i);
+  const valid=Array.isArray(history)&&history.length%2===0&&
+    new Set(history).size===history.length&&history.every(id=>ids.includes(id));
+  const previous=valid?history:[];
+  const seen=previous.length===items.length?[]:previous;
+  // Keep both questions fresh across cycle boundaries, including the v21 pair.
+  const skip=seen.length?seen:previous.length?previous.slice(-2):[0,1];
+  const candidates=shuffle(ids.filter(id=>!skip.includes(id)));
+  const first=candidates.shift(),a=items[first];
+  const different=id=>a.answers[0]!==items[id].answers[0];
+  const varied=id=>a.voice?a.prompt!==items[id].prompt:first%2!==id%2;
+  const second=candidates.find(id=>different(id)&&varied(id))??candidates.find(different)??candidates[0];
+  return {items:[a,items[second]],history:[...seen,first,second],round:seen.length/2+1,total:items.length/2};
 }
 
 export function selectChapter(chapters,progress,last,pinned){

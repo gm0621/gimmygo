@@ -82,3 +82,22 @@
  .teacherAt select{padding:5px 0;font-size:14px}
 }
 #question.compareLength{white-space:pre-line;text-align:left;width:fit-content;line-height:1.7}
+
+.roundTrack,.roundMeter,.roundMeter span{display:flex;align-items:center}
+.roundTrack{justify-content:space-between;margin:0 5px 14px;gap:10px;flex-wrap:wrap}
+.roundTrack .track{margin:0}
+.roundMeter{gap:10px;font-size:14px;font-weight:900;color:var(--accent);white-space:nowrap}
+.roundMeter span{gap:4px}
+.roundMeter i{width:17px;height:8px;border-radius:5px;background:#e3edf1}
+.roundMeter .past{background:var(--accent)}
+.roundMeter .current{background:#ffbd35;box-shadow:inset 0 -2px #ea941d}
+#again{margin:0}
+#advance #continue{justify-content:center;min-height:45px}
+@media(max-width:580px){
+  .roundTrack{margin:0 1px 8px;gap:4px}
+  .roundMeter{flex-direction:column;gap:2px;font-size:12px}
+  .roundMeter i{width:12px;height:5px}
+  .roundMeter span{gap:3px}
+  #advance:has(#again){display:grid;grid-template-columns:1fr 1fr}
+  #advance #continue,#again{font-size:14px;white-space:normal;text-align:center;line-height:1.4;padding:8px 5px}
+}

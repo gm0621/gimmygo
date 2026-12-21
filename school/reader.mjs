@@ -1,4 +1,4 @@
-import {getBook,bookKey,publishersFor,practiceBank,selectChapter,matchChapter,practiceStatus,updatePractice} from './books.mjs?v=21';
+import {getBook,bookKey,publishersFor,practiceBank,selectChapter,matchChapter,practiceStatus,updatePractice,drawRound} from './books.mjs?v=22';
 import {shuffle} from './course.mjs?v=20';
 
 const $=id=>document.getElementById(id);
@@ -29,8 +29,6 @@ export function openReader(context){
   if(active){
     $('library').hidden=true;
     $('layout').hidden=false;
-    const data=read(key);
-    save(key,{...data,last:{...data.last,[id]:active.n}});
     return play();
   }
   const reader=$('reader');
@@ -41,7 +39,7 @@ export function openReader(context){
   const review=chapters.filter(c=>progress[c.skill]?.review);
   const start=current();
   const startText=start?(progress[start.skill]?.done?'再挑戰':done?'繼續練':'開始練')+' · '+chapterName(start.n):'配對我的第一課';
-  const fact=pinned?'老師教到「'+pinned.title+'」':manual?'看課本目錄，幫我把課次和練習配在一起。':'找到老師教的那一課，和我一起解兩道任務吧！';
+  const fact=pinned?'老師教到「'+pinned.title+'」':manual&&!start?'看課本目錄，幫我把課次和練習配在一起。':'每課 10 題，每次抽 2 題。陪我玩 5 回合，題目不重複！';
   reader.innerHTML=`<section id="readerHero"><div class="intro">
     <div class="coach">${fruit()}</div>
     <div class="introText"><span>${semesterLabel}　/　${heading}${manual?'・自行配對':''}</span>
@@ -137,7 +135,10 @@ export function openReader(context){
 
   function play(){
     const desk=$('desk');
-    const {skill,tip,items}=active;
+    const {skill}=active;
+    const data=read(key);
+    const {items,history,round,total}=drawRound(active.items,data.draws?.[skill]);
+    save(key,{...data,last:{...data.last,[id]:active.n},draws:{...data.draws,[skill]:history}});
     let i=0,assisted=false,solved=false,sound;
     const next=chapters[chapters.indexOf(active)+1];
     function record(passed){
@@ -160,7 +161,7 @@ export function openReader(context){
         if($('transcript'))$('transcript').open=true;
       };
       if(item.voice){
-        const a=sound=new Audio('listen/'+(active.audio||skill)+'-'+i+'.mp3');
+        const a=sound=new Audio('listen/'+item.clip+'.mp3');
         a.playbackRate=slow ? .76 : 1;
         a.play().catch(()=>{if(a===sound)fail()});
       }else if(window.speechSynthesis&&window.SpeechSynthesisUtterance){
@@ -181,10 +182,15 @@ export function openReader(context){
     }
     function ask(){
       solved=false;
-      const item=items[i],choices=shuffle(item.answers);
+      const item=items[i],tip=item.tip,choices=shuffle(item.answers);
       const phrase=math?'':`<div class="spoken" lang="en">${item.voice}</div>`;
       desk.innerHTML=`<div class="taskhead"><a href="${url()}">‹ 回目錄</a><b>${heading} · ${chapterName(active.n)}${active.edited?'（自訂）':''}</b><span>${semesterLabel}</span></div>
-        <ol class="track"><li class="${i?'done':'now'}"><b>1</b>找線索</li><li class="${i?'now':''}"><b>2</b>換你挑戰</li></ol>
+        <div class="roundTrack">
+          <span class="roundMeter">第 ${round} / ${total} 回合
+            <span aria-hidden="true">${Array.from({length:total},(_,j)=>`<i class="${j<round-1?'past':j===round-1?'current':''}"></i>`).join('')}</span>
+          </span>
+          <ol class="track"><li class="${i?'done':'now'}"><b>1</b>找線索</li><li class="${i?'now':''}"><b>2</b>換你挑戰</li></ol>
+        </div>
         <div class="board"><div class="meta"><span>${active.title}</span><div class="sounds">
           <button class="listen" data-play>${ico('audio')}${math?'讀題':'聽英文'}</button>${math?'':'<button class="listen" data-slow>慢速</button>'}
         </div></div>
@@ -204,6 +210,7 @@ export function openReader(context){
         if(b.matches('[data-play],[data-slow]'))return listen(b.hasAttribute('data-slow'));
         pause();
         if(solved){
+          if(b.id==='again'){play();return}
           if(b.id==='next'){i=1;ask()}
           return;
         }
@@ -225,11 +232,11 @@ export function openReader(context){
         const bonus=i&&record(true);
         const message=i?(assisted?'跟著提示完成，已標記再練習！':'兩題都答對了！'):'答對了！';
         feedback.innerHTML=`<b>${message}${bonus?'　成長點數 +2':''}</b><p>${!math?item.voice+'　':''}${item.answers[0]}　·　${tip}</p>`;
-        $('advance').innerHTML=i?`<a class="more" href="${url()}">回目錄</a>
-          <a class="go" id="continue" href="${next?route(next):url()}">${next?'下一課 · '+chapterName(next.n):'看本冊進度'} ›</a>`:
+        $('advance').innerHTML=i?`<button class="go" id="again">${round===total?'重新洗牌，再玩兩題':'再玩兩題'} ›</button>
+          <a id="continue" class="listen" href="${next?route(next):url()}">${next?'下一課 · '+chapterName(next.n):'看本冊進度'} ›</a>`:
           '<button id="next" class="go">下一題 ›</button>';
         shelf();
-        $(i?'continue':'next').focus({preventScroll:true});
+        $(i?'again':'next').focus({preventScroll:true});
         $('advance').scrollIntoView({block:'nearest'});
       };
     }

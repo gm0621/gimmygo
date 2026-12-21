@@ -2,6 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,statSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
+import {drawRound} from '../school/books.mjs';
+import {listeningPool} from '../school/listening-pool.mjs';
+import {mathPool} from '../school/math-pool.mjs';
 import {getBook,skills,bookKey,selectChapter,matchChapter,mark,publishersFor,practiceStatus,updatePractice} from '../school/books.mjs';
 const Island=runInNewContext(readFileSync(new URL('../world/state.js',import.meta.url),'utf8')+'\nIsland');
 const volumes=(subject,publisher)=>Array.from({length:12},(_,i)=>getBook(subject,publisher,1+(i>>1),1+i%2));
@@ -48,7 +51,7 @@ test('HESS is English-only with four Fun World and eight Super Fun volumes',()=>
   assert.deepEqual(books[11].order,['past','where','future','owner']);
   const all=books.flatMap(b=>b.chapters);
   assert.equal(new Set(all.map(c=>c.audio)).size,48);
-  assert.equal(new Set(all.flatMap(c=>c.items.map(i=>i.voice))).size,96);
+  assert.equal(new Set(all.flatMap(c=>c.items.slice(0,2).map(i=>i.voice))).size,96);
   assert.ok(all.every(c=>c.audio==='hess-'+c.skill));
   assert.equal(Island.bookXP(key=>key===bookKey('english')?{progress:Object.fromEntries(all.map(c=>[c.skill,{done:true}]))}:{}),96);
 });
@@ -89,7 +92,7 @@ test('different listening exercises keep separate checklists and preserve old cr
   }
 });
 
-test('all 476 chapter links resolve to playable activities with two distinct questions and complete audio',()=>{
+test('all 476 chapter links resolve to ten distinct questions with matching tips and complete audio',()=>{
   let total=0;
   for(const [subject,bank] of Object.entries(skills)){
     const covered=new Set();
@@ -100,15 +103,17 @@ test('all 476 chapter links resolve to playable activities with two distinct que
         total++;covered.add(c.skill);
         assert.equal(c.n,i+1);
         assert.ok(!c.edited&&c.tip&&c.title);
-        assert.equal(c.items.length,2);
+        assert.equal(c.items.length,10);
+        assert.equal(new Set(c.items.map(q=>(q.voice||q.prompt).toLowerCase())).size,10,c.title);
         assert.notEqual(c.items[0].answers[0],c.items[1].answers[0]);
         c.items.forEach((item,n)=>{
-          assert.ok(item.prompt);
+          assert.ok(item.prompt&&item.tip);
           assert.equal(new Set(item.answers).size,3,c.title);
           assert.ok(item.answers.every(a=>a.trim()&&!/NaN|undefined/.test(a)));
           if(subject==='english'){
             assert.ok(item.voice);
-            assert.ok(statSync(new URL('../school/listen/'+(c.audio||c.skill)+'-'+n+'.mp3',import.meta.url)).size>1000);
+            if(n<2)assert.equal(item.clip,(c.audio||c.skill)+'-'+n);
+            assert.ok(statSync(new URL('../school/listen/'+item.clip+'.mp3',import.meta.url)).size>1000);
           }
         });
       });
@@ -158,4 +163,74 @@ test('replaying a topic across publishers shares review status and counts growth
   assert.equal(progress[k].review,false);
   s[bookKey('english')]={progress:{age:{done:true},abc:{done:'yes'}}};
   assert.equal(Island.bookXP(read),4);
+});
+
+test('each topic gets eight extras with valid answer choices, including custom English maps',()=>{
+  assert.deepEqual(new Set(Object.keys(mathPool)),new Set(Object.keys(skills.math)));
+  assert.deepEqual(new Set(Object.keys(listeningPool)),new Set(Object.keys(skills.english)));
+  assert.equal(Object.values(mathPool).flat().length,1024);
+  assert.equal(new Set(Object.values(listeningPool).flat().map(q=>q.clip)).size,568);
+  const value=s=>{
+    const fraction=s.match(/^(\d+)\/(\d+)$/);
+    return fraction?+fraction[1]/+fraction[2]:Number.isFinite(+s)?+s:s;
+  };
+  for(const [key,list] of Object.entries({...mathPool,...listeningPool})){
+    assert.equal(list.length,8);
+    for(const item of list){
+      assert.equal(new Set(item.answers.map(value)).size,3,key+' '+item.prompt);
+      assert.ok(!/[#@]|NaN|undefined/.test([item.prompt,item.tip,item.voice,...item.answers].join(' ')));
+    }
+    if(listeningPool[key]){
+      const c=getBook('english','nani',2,1,{'nani-2-1':{9:key}}).chapters[0];
+      assert.equal(c.items.length,10);
+      assert.deepEqual(c.items.slice(2),list);
+    }
+  }
+});
+
+test('five rounds exhaust the deck, including an interrupted visit, without an immediate boundary repeat',()=>{
+  for(const list of [getBook('english','hess',1,2),getBook('math','nani',6,1)]){
+    for(const {items} of list.chapters){
+      let history,previous=[0,1];
+      for(let cycle=0;cycle<30;cycle++){
+        const seen=new Set();
+        for(let n=1;n<=5;n++){
+          const draw=drawRound(items,history);
+          assert.equal(draw.round,n);
+          assert.equal(draw.total,5);
+          assert.equal(draw.items.length,2);
+          const ids=draw.items.map(item=>items.indexOf(item));
+          for(const id of ids){
+            assert.ok(id>=0&&!seen.has(id)&&!previous.includes(id));
+            seen.add(id);
+          }
+          previous=ids;
+          history=JSON.parse(JSON.stringify(draw.history));
+          assert.equal(history.length,n*2);
+        }
+        assert.equal(seen.size,10);
+      }
+      for(const bad of ['abc',[2],[-1,9],[0,10],[3,3],[{},1]]){
+        assert.equal(drawRound(items,bad).round,1);
+      }
+    }
+  }
+});
+
+test('variable math problems match independent calculations',()=>{
+  const check=(id,answer)=>{
+    for(const {prompt,answers} of mathPool['m'+id]){
+      const values=prompt.match(/\d+(?:\.\d+)?/g).map(Number);
+      assert.equal(+answers[0],+answer(prompt,...values).toFixed(6),prompt);
+    }
+  };
+  check(31,(p,x,y)=>p.includes('−')?x-y:x+y);
+  check(66,(p,x,y)=>p.includes('剩')?x%y:Math.floor(x/y));
+  check(95,(p,x,y)=>p.includes('圍')?2*(x+y):x*y);
+  check(110,(p,x,y)=>p.includes('−')?x-y:x+y);
+  check(118,(p,x,y)=>p.includes('三角')?x*y/2:x*y);
+  check(124,(_,x,y,z)=>Math.max(Math.abs(y-x),Math.abs(z-y)));
+  check(143,(_,x,y)=>x/y);
+  check(150,(_,x,h,y,k)=>(x*h+y*k)/(h+k));
+  check(157,(p,x,y)=>p.includes('雞有')?(4*x-y)/2:(y-2*x)/2);
 });
