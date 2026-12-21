@@ -59,7 +59,7 @@ export function trainingEntry(note,practice){
     key:item.key,parent:r.id,success:practice.success,practice};
 }
 
-export function summarize(rows){
+export function summarize(rows,{onPractice}={}){
   const exams=[],units=new Map(),notes=new Map(),reviews=[];
   for(const r of [...rows].sort(byTime)){
     if(r.kind==='drill'){
@@ -75,6 +75,7 @@ export function summarize(rows){
       }
       if(r.task==='similar'){
         if(!note||note.exam.id!==r.parent)continue;
+        onPractice?.(r,note);
         note.rounds=(note.rounds||0)+1;
         note.practice=r.practice;
         if(r.success&&!note.plan&&!note.retained){

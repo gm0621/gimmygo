@@ -24,6 +24,8 @@ function topic(key,subject){
   return {title:label+(source(t)?.title||(daily?'每日任務':quest?'故事任務':'單元練習')),course:t};
 }
 
+export {topic as resultTopic,date as resultDate};
+
 // Only accepted reviews in the current batch count. Replay the entire notebook
 // to reject stale syncs and to reflect later corrections and other due dates.
 export function collectResults({name,events,ids,now,anchors=[]}){

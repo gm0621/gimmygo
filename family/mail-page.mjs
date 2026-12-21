@@ -2,10 +2,11 @@ import {auth,project,parent} from './api.mjs?v=26';
 
 const $=id=>document.getElementById(id);
 const show=(id,yes=true)=>$(id).hidden=!yes;
-window.addEventListener('hashchange',()=>{if(/^#(pause|results|stop)=/.test(location.hash))location.reload()});
+window.addEventListener('hashchange',()=>{if(/^#(pause|results|practice|stop)=/.test(location.hash))location.reload()});
 const fragment=new URLSearchParams(location.hash.slice(1));
 const pause=fragment.has('pause'),stopResults=fragment.has('results');
-const token=fragment.get(stopResults?'results':pause?'pause':'stop');
+const stopPractice=fragment.has('practice');
+const token=fragment.get(stopPractice?'practice':stopResults?'results':pause?'pause':'stop');
 if(token!==null)history.replaceState(null,'',location.pathname+location.search);
 const demo=new URLSearchParams(location.search).get('demo');
 const reasons={
@@ -38,7 +39,7 @@ function failed(e){
 }
 async function call(action,props={}){
   const headers={'Content-Type':'application/json'};
-  if(!['unsubscribe','pause_reminders','pause_results'].includes(action)){
+  if(!['unsubscribe','pause_reminders','pause_results','pause_practice_results'].includes(action)){
     const {data:{session}}=await (await auth()).getSession();
     if(!session||session.user.id!==account)throw Error('login');
     headers.Authorization='Bearer '+session.access_token;
@@ -79,18 +80,19 @@ function update(status){
   $('names').textContent=hasKids?'週報包含 '+profiles.map(p=>p.name).join('、'):'還沒有孩子檔案';
   $('syncHint').textContent=!hasKids?'請先新增孩子，再回來訂閱。沒有孩子檔案時會暫停寄送。':
     profiles.some(p=>!p.updated)?'有孩子尚無同步紀錄。請在家庭中心產生配對碼，再由孩子完成一堂課並同步。':'只統計週日晚上 8 點前已同步的進度。換裝置時，請先確認孩子的配對暱稱。';
-  const enabled=status.reminders===true;
-  $('reminderState').textContent=enabled?'已開啟':'未開啟';
-  $('reminderSwitch').textContent=enabled?'關閉複習提醒':'開啟複習提醒';
-  $('reminderSwitch').setAttribute('aria-pressed',String(enabled));
-  $('reminderSwitch').className=enabled?'secondary':'primary';
-  show('reminderSwitch',enabled||ready);
-  const results=status.results===true;
-  $('resultState').textContent=results?'已開啟':'未開啟';
-  $('resultSwitch').textContent=results?'關閉複習成果通知':'開啟複習成果通知';
-  $('resultSwitch').setAttribute('aria-pressed',String(results));
-  $('resultSwitch').className=results?'secondary':'primary';
-  show('resultSwitch',results||ready);
+  for(const [prefix,label,value] of [
+    ['reminder','複習提醒',status.reminders],
+    ['result','複習成果通知',status.results],
+    ['practice','加強練習成果通知',status.practiceResults]
+  ]){
+    const enabled=value===true,id=prefix+'Switch';
+    $(prefix+'State').textContent=enabled?'已開啟':'未開啟';
+    $(id).textContent=(enabled?'關閉':'開啟')+label;
+    $(id).setAttribute('aria-pressed',String(enabled));
+    $(id).className=enabled?'secondary':'primary';
+    show(id,enabled||ready);
+  }
+  show('demoPractice',!active);
   show('demoResults',!active);
   show('active',active);show('test',ready&&active&&hasKids);show('verify',hasKids&&!active&&pending);
   $('nextSend').textContent=active&&ready&&hasKids?'下次預計於 '+nextSunday(Date.now())+'（日）晚上 8 點開始寄送，台灣時間。':'';
@@ -131,22 +133,32 @@ bind('resultSwitch',async()=>{
   update(result);
   message(result.results?'已開啟！下次孩子完成到期複習並同步後，您就會收到成果信。':'已關閉複習成果通知。週報與到期提醒的設定不變。',true);
 });
+bind('practiceSwitch',async()=>{
+  const enabled=$('practiceSwitch').getAttribute('aria-pressed')!=='true';
+  const result=await call('set_practice_results',{enabled});
+  update(result);
+  message(result.practiceResults?'已開啟！孩子完成一回加強練習並同步後，您就會收到成果通知。':'已關閉加強練習成果通知。其他訂閱維持原設定。',true);
+});
 bind('stop',async()=>{
   if(!confirm('確認取消這個家庭的週報與所有複習通知？學習紀錄會保留。'))return message('');
   update(await call('stop'));
   message('已取消週報訂閱。',true);
 });
 bind('unsubscribe',async()=>{
-  await call(stopResults?'pause_results':pause?'pause_reminders':'unsubscribe',{key:token});
+  await call(stopPractice?'pause_practice_results':stopResults?'pause_results':pause?'pause_reminders':'unsubscribe',{key:token});
   show('unsubscribe',false);
   history.replaceState(null,'',location.pathname+location.search);
-  $('cancelInfo').textContent=stopResults?'複習成果通知已關閉或連結已失效。週報與到期提醒的設定不變。':pause?'這封信的提醒設定已關閉或先前已經失效。週報設定不變。':'此連結對應的訂閱已停用或先前已經取消。';
+  $('cancelInfo').textContent=stopPractice?'加強練習成果通知已關閉或連結已失效。其他訂閱維持原設定。':stopResults?'複習成果通知已關閉或連結已失效。週報與到期提醒的設定不變。':pause?'這封信的提醒設定已關閉或先前已經失效。週報設定不變。':'此連結對應的訂閱已停用或先前已經取消。';
   message('');
 });
 $('reload').onclick=()=>location.reload();
 async function start(){
   if(token!==null){
-    if(stopResults){
+    if(stopPractice){
+      $('cancel').querySelector('h2').textContent='關閉加強練習成果通知';
+      $('cancelInfo').textContent='確認後停止寄送加強練習成果。週報、到期提醒、複習成果信和練習進度都會保留。';
+      $('unsubscribe').textContent='確認關閉加強練習成果通知';
+    }else if(stopResults){
       $('cancel').querySelector('h2').textContent='關閉複習成果通知';
       $('cancelInfo').textContent='確認後停止寄送孩子的複習成果，舊的加強練習連結也將失效。週報、到期提醒與學習紀錄都會保留。';
       $('unsubscribe').textContent='確認關閉複習成果通知';
@@ -157,9 +169,10 @@ async function start(){
     }
     show('cancel');message('');return;
   }
-  show('demoReview',demo!=='results');
+  show('demoPractice',demo!=='practice');
+  show('demoReview',demo!=='results'&&demo!=='practice');
   show('demoResults',demo!=='results');
-  if(demo==='1'||demo==='results'){
+  if(['1','results','practice'].includes(demo)){
     const frame=$('letter');
     const resize=()=>{if(frame.contentDocument?.body)frame.style.height=Math.ceil(frame.contentDocument.body.getBoundingClientRect().height)+'px'};
     frame.onload=()=>{
@@ -168,19 +181,20 @@ async function start(){
       resize();new ResizeObserver(resize).observe(body);
       // Keep the mail preview sandboxed. Open only the local fictional
       // exercise in the parent so the child can interact with it.
-      if(demo==='results')body.querySelectorAll('a').forEach((link,slot)=>{
+      if(demo==='results'||demo==='practice')body.querySelectorAll('a').forEach((link,slot)=>{
         link.addEventListener('click',e=>{
-          e.preventDefault();location.assign('review.html?v=37&mode=boost&demo=1&slot='+slot);
+          e.preventDefault();location.assign('review.html?v=37&mode=boost&demo=1&slot='+(demo==='practice'?1:slot));
         });
       });
     };
-    if(demo==='results'){
-      $('sampleTitle').textContent='複習成果通知範例';
+    if(demo==='results'||demo==='practice'){
+      const practice=demo==='practice';
+      $('sampleTitle').textContent=practice?'加強練習成果信':'複習成果通知範例';
       $('sampleInfo').textContent='使用虛構的學習紀錄，不會寄信。';
       show('tryFeedback',false);
-      frame.title='複習成果通知範例';
-      const {sampleResultEmail}=await import('./result-sample.mjs?v=37');
-      frame.srcdoc=sampleResultEmail().html;
+      frame.title=$('sampleTitle').textContent;
+      frame.srcdoc=practice?(await import('./practice-sample.mjs?v=38')).samplePracticeEmail().html:
+        (await import('./result-sample.mjs?v=37')).sampleResultEmail().html;
     }else{
       const [{weeklyEmail},{sampleWeek}]=await Promise.all([import('./mail.mjs?v=36'),import('./sample-week.mjs?v=34')]);
       const sample=sampleWeek();

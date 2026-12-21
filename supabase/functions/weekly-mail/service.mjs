@@ -8,7 +8,7 @@ import {exercises} from './exercises.mjs';
 
 const uuid=value=>typeof value==='string'&&/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(value);
 const mailbox=value=>typeof value==='string'&&/^[^@\s<>,;:"\\()]+@[\w.-]+\.[a-z]{2,}$/i.test(value);
-const allowed=['status','request','verify','test','stop','set_reminders','set_results'];
+const allowed=['status','request','verify','test','stop','set_reminders','set_results','set_practice_results'];
 
 export function createHandler({env,fetcher=fetch,sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms))}){
   const project=env('SUPABASE_URL');
@@ -88,7 +88,7 @@ export function createHandler({env,fetcher=fetch,sleep=ms=>new Promise(resolve=>
     try{
       if(['boost_open','boost_hint','boost_answer'].includes(action))return await boostRequest(input,{admin,uuid,reply});
       if(action==='review_open'||action==='review_answer')return await reviewRequest(input,{admin,uuid,reply});
-      if(action==='pause_reminders'||action==='pause_results'){
+      if(action==='pause_reminders'||action==='pause_results'||action==='pause_practice_results'){
         if(!uuid(input.key))return invalid();
         await admin(action,{key:input.key});
         return reply({ok:true});
@@ -152,7 +152,7 @@ export function createHandler({env,fetcher=fetch,sleep=ms=>new Promise(resolve=>
       if(!id)return reply({error:'login'},401);
       if(!ready&&['request','test'].includes(action))return reply({error:'unavailable'});
       const payload={owner:id};
-      if(action==='set_reminders'||action==='set_results'){
+      if(action==='set_reminders'||action==='set_results'||action==='set_practice_results'){
         if(typeof input.enabled!=='boolean')return invalid();
         if(input.enabled&&!ready)return reply({error:'unavailable'});
         payload.enabled=input.enabled;
@@ -168,7 +168,7 @@ export function createHandler({env,fetcher=fetch,sleep=ms=>new Promise(resolve=>
         return reply(result==='accepted'?{pending:true}:{error:'provider'});
       }
       if(action==='test')return reply(await dispatch(r.ticket,1)?{accepted:true}:{error:'provider'});
-      return reply({active:r.active,pending:r.pending,latest:r.latest,acceptedAt:r.acceptedAt,reminders:r.reminders===true,results:r.results===true,ready});
+      return reply({active:r.active,pending:r.pending,latest:r.latest,acceptedAt:r.acceptedAt,reminders:r.reminders===true,results:r.results===true,practiceResults:r.practiceResults===true,ready});
     }catch{return reply({error:'unavailable'},503)}
   };
 }

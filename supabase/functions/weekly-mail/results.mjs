@@ -1,3 +1,4 @@
+import {collectPractice,practiceEmail} from '../../../family/practice-report.mjs?v=38';
 import {collectResults,resultEmail} from '../../../family/result-mail.mjs?v=37';
 
 export async function sendResults(ticket,{admin,deliver,sleep,uuid}){
@@ -9,7 +10,7 @@ export async function sendResults(ticket,{admin,deliver,sleep,uuid}){
     const {id,lease}=job;
     let result='retry';
     try{
-      const batch=job.retry?{}:collectResults(job);
+      const batch=job.retry?{}:job.isPractice?collectPractice(job):collectResults(job);
       if(batch.hold)result='hold';
       else if(batch.skip)result='skipped';
       else{
@@ -17,9 +18,13 @@ export async function sendResults(ticket,{admin,deliver,sleep,uuid}){
         if(ready.skip)continue;
         if(!uuid(ready.pause)||!ready.summary)throw Error('missing_summary');
         const {summary,keys=[]}=ready;
-        const issued=summary.groups.strengthen.flatMap((t,i)=>t.scope?[keys[i]]:[]);
-        if(!issued.every(uuid)||new Set(issued).size!==issued.length)throw Error('missing_links');
-        const mail=resultEmail(summary,{pause:ready.pause,keys});
+        const practice=summary.kind==='practice';
+        if(practice!==!!job.isPractice)throw Error('wrong_report');
+        if(!practice){
+          const issued=summary.groups.strengthen.flatMap((t,i)=>t.scope?[keys[i]]:[]);
+          if(!issued.every(uuid)||new Set(issued).size!==issued.length)throw Error('missing_links');
+        }
+        const mail=practice?practiceEmail(summary,{pause:ready.pause}):resultEmail(summary,{pause:ready.pause,keys});
         result=await deliver(ready.address,mail,'result/'+id);
       }
     }catch{/* Retry without logging names, event data or credentials. */}
