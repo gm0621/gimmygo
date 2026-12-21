@@ -2,7 +2,10 @@ import {auth,project,parent} from './api.mjs?v=26';
 
 const $=id=>document.getElementById(id);
 const show=(id,yes=true)=>$(id).hidden=!yes;
-const token=new URLSearchParams(location.hash.slice(1)).get('stop');
+const fragment=new URLSearchParams(location.hash.slice(1));
+const pause=fragment.has('pause');
+const token=fragment.get(pause?'pause':'stop');
+if(token!==null)history.replaceState(null,'',location.pathname+location.search);
 const demo=new URLSearchParams(location.search).get('demo')==='1';
 const reasons={
   unavailable:'寄信服務暫時無法使用，請稍後再試。',
@@ -34,7 +37,7 @@ function failed(e){
 }
 async function call(action,props={}){
   const headers={'Content-Type':'application/json'};
-  if(action!=='unsubscribe'){
+  if(!['unsubscribe','pause_reminders'].includes(action)){
     const {data:{session}}=await (await auth()).getSession();
     if(!session||session.user.id!==account)throw Error('login');
     headers.Authorization='Bearer '+session.access_token;
@@ -75,6 +78,12 @@ function update(status){
   $('names').textContent=hasKids?'週報包含 '+profiles.map(p=>p.name).join('、'):'還沒有孩子檔案';
   $('syncHint').textContent=!hasKids?'請先新增孩子，再回來訂閱。沒有孩子檔案時會暫停寄送。':
     profiles.some(p=>!p.updated)?'有孩子尚無同步紀錄。請在家庭中心產生配對碼，再由孩子完成一堂課並同步。':'只統計週日晚上 8 點前已同步的進度。換裝置時，請先確認孩子的配對暱稱。';
+  const enabled=status.reminders===true;
+  $('reminderState').textContent=enabled?'已開啟':'未開啟';
+  $('reminderSwitch').textContent=enabled?'關閉複習提醒':'開啟複習提醒';
+  $('reminderSwitch').setAttribute('aria-pressed',String(enabled));
+  $('reminderSwitch').className=enabled?'secondary':'primary';
+  show('reminderSwitch',enabled||ready);
   show('active',active);show('test',ready&&active&&hasKids);show('verify',hasKids&&!active&&pending);
   $('nextSend').textContent=active&&ready&&hasKids?'下次預計於 '+nextSunday(Date.now())+'（日）晚上 8 點開始寄送，台灣時間。':'';
   show('request',hasKids&&ready&&!active);show('reload',!ready);
@@ -102,23 +111,37 @@ bind('test',async()=>{
   await call('test');
   message('測試週報已交給郵件服務，請稍後查看收件匣和垃圾郵件匣。',true);
 });
+bind('reminderSwitch',async()=>{
+  const enabled=$('reminderSwitch').getAttribute('aria-pressed')!=='true';
+  const result=await call('set_reminders',{enabled});
+  update(result);
+  message(result.reminders?'已開啟！有新到期的題目時，傍晚 6 點起會寄一封提醒信。':'已關閉到期複習提醒。週日學習報告照常寄送。',true);
+});
 bind('stop',async()=>{
-  if(!confirm('確認取消這個家庭的週報訂閱？學習紀錄會保留。'))return message('');
+  if(!confirm('確認取消這個家庭的週報和複習提醒？學習紀錄會保留。'))return message('');
   update(await call('stop'));
   message('已取消週報訂閱。',true);
 });
 bind('unsubscribe',async()=>{
-  await call('unsubscribe',{key:token});
+  await call(pause?'pause_reminders':'unsubscribe',{key:token});
   show('unsubscribe',false);
   history.replaceState(null,'',location.pathname+location.search);
-  $('cancelInfo').textContent='此連結對應的訂閱已停用或先前已經取消。';
+  $('cancelInfo').textContent=pause?'這封信的提醒設定已關閉或先前已經失效。週報設定不變。':'此連結對應的訂閱已停用或先前已經取消。';
   message('');
 });
 $('reload').onclick=()=>location.reload();
 async function start(){
-  if(token!==null){show('cancel');message('');return}
+  if(token!==null){
+    if(pause){
+      $('cancel').querySelector('h2').textContent='關閉到期複習提醒';
+      $('cancelInfo').textContent='週日學習報告會繼續寄送。已寄出的複習連結將失效，學習紀錄會保留。';
+      $('unsubscribe').textContent='確認關閉複習提醒';
+    }
+    show('cancel');message('');return;
+  }
+  show('demoReview');
   if(demo){
-    const [{weeklyEmail},{sampleWeek}]=await Promise.all([import('./mail.mjs?v=34'),import('./sample-week.mjs?v=34')]);
+    const [{weeklyEmail},{sampleWeek}]=await Promise.all([import('./mail.mjs?v=35'),import('./sample-week.mjs?v=34')]);
     const sample=sampleWeek(),frame=$('letter');
     const resize=()=>{if(frame.contentDocument?.body)frame.style.height=Math.ceil(frame.contentDocument.body.getBoundingClientRect().height)+'px'};
     frame.onload=()=>{resize();new ResizeObserver(resize).observe(frame.contentDocument.body)};

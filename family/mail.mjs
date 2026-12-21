@@ -128,8 +128,8 @@ export function weeklyEmail({children,now,test=false,demo=false,key,cardKeys=[]}
   const tokens=cardKeys.slice();
   const sections=children.map(child=>section(child,now,children.length<=5,tokens));
   if(tokens.length)throw Error('unexpected_cards');
-  const target=root+'?v=34&report='+iso(start);
-  const stop=root+'mail.html?v=34#stop='+encodeURIComponent(key);
+  const target=root+'?v=35&report='+iso(start);
+  const stop=root+'mail.html?v=35#stop='+encodeURIComponent(key);
   const note=cardKeys.length?`點選按鈕後會自動儲存家長回饋。按「立即練習」完成兩題。答錯會自動加入錯題本，按「練類似題」再挑戰 3 題。${demo?'作答只記在試玩範例。':'作答會納入下一份週報。'}${short(start+13)}（日）晚上 8 點（台灣時間）截止。按鈕免登入，請勿轉寄這封信。`:
     `練完後，在這份週報的陪練卡點選「家長陪學回饋」。${short(start+13)}（日）晚上 8 點前的回饋和已同步作答，會用來調整下一份週報的練習。`;
   const links=demo?'這是範例信件，沒有實際寄出。':

@@ -1,3 +1,4 @@
+import {sendReminders,reviewRequest} from './reminders.mjs';
 import {similarPool} from '../../../school/similar.mjs?v=34';
 import {codeEmail,mailCards,weeklyEmail} from '../../../family/mail.mjs';
 import {previewFor} from './preview.mjs';
@@ -5,7 +6,7 @@ import {exercises} from './exercises.mjs';
 
 const uuid=value=>typeof value==='string'&&/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(value);
 const mailbox=value=>typeof value==='string'&&/^[^@\s<>,;:"\\()]+@[\w.-]+\.[a-z]{2,}$/i.test(value);
-const allowed=['status','request','verify','test','stop'];
+const allowed=['status','request','verify','test','stop','set_reminders'];
 
 export function createHandler({env,fetcher=fetch,sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms))}){
   const project=env('SUPABASE_URL');
@@ -83,6 +84,18 @@ export function createHandler({env,fetcher=fetch,sleep=ms=>new Promise(resolve=>
     const input=await request.json().catch(()=>null);
     const action=input?.action;
     try{
+      if(action==='review_open'||action==='review_answer')return await reviewRequest(input,{admin,uuid,reply});
+      if(action==='pause_reminders'){
+        if(!uuid(input.key))return invalid();
+        await admin(action,{key:input.key});
+        return reply({ok:true});
+      }
+      if(action==='dispatch_reminders'){
+        if(!uuid(input.ticket))return invalid();
+        if(!ready)return reply({error:'unavailable'},503);
+        await sendReminders(input.ticket,{admin,deliver,sleep,uuid});
+        return reply({ok:true});
+      }
       if(['practice','miss','similar'].includes(action)){
         const {key,exercise,attempt,choices,hints,parent,index,round}=input;
         const size=action==='practice'?2:action==='miss'?1:3;
@@ -135,6 +148,11 @@ export function createHandler({env,fetcher=fetch,sleep=ms=>new Promise(resolve=>
       if(!id)return reply({error:'login'},401);
       if(!ready&&['request','test'].includes(action))return reply({error:'unavailable'});
       const payload={owner:id};
+      if(action==='set_reminders'){
+        if(typeof input.enabled!=='boolean')return invalid();
+        if(input.enabled&&!ready)return reply({error:'unavailable'});
+        payload.enabled=input.enabled;
+      }
       if(action==='verify'){
         if(typeof input.code!=='string'||!/^\d{6}$/.test(input.code))return reply({error:'incorrect'});
         payload.code=input.code;
@@ -146,7 +164,7 @@ export function createHandler({env,fetcher=fetch,sleep=ms=>new Promise(resolve=>
         return reply(result==='accepted'?{pending:true}:{error:'provider'});
       }
       if(action==='test')return reply(await dispatch(r.ticket,1)?{accepted:true}:{error:'provider'});
-      return reply({active:r.active,pending:r.pending,latest:r.latest,acceptedAt:r.acceptedAt,ready});
+      return reply({active:r.active,pending:r.pending,latest:r.latest,acceptedAt:r.acceptedAt,reminders:r.reminders===true,ready});
     }catch{return reply({error:'unavailable'},503)}
   };
 }

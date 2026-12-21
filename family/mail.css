@@ -43,3 +43,10 @@ main{padding-bottom:50px}
 #sample .top{gap:8px}
 #sample .top>div{flex:1;min-width:160px}
 #sample .top .launch{flex:none}
+.reminder-settings{margin:18px 0 8px;background:#edf8f3;border:1px solid #bfe6d8;border-radius:18px;padding:16px}
+.reminder-settings h3{display:flex;justify-content:space-between;align-items:center;font-size:18px;gap:10px}
+.reminder-settings p{font-size:15px;line-height:1.6;margin:9px 0}
+#reminderState{border-radius:16px;font-size:14px;color:#006451;background:white;padding:5px 10px}
+#reminderSwitch{margin-top:4px;width:100%;min-height:46px}
+#reminderSwitch[aria-pressed=true]{background:white;color:#136454}
+#demoReview{margin-top:12px}
