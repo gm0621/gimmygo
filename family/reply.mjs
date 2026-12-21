@@ -14,10 +14,42 @@ function expired(){
   $('edit').hidden=$('again').hidden=true;
   message('無法使用這個連結','連結可能已過期或不完整。請從原本的週報重新點選，或到家庭中心查看。');
 }
+function stopVoice(){
+  if('speechSynthesis' in window)speechSynthesis.cancel();
+}
+window.addEventListener('pagehide',stopVoice);
+function voice(button,text){
+  button.hidden=!text||!('speechSynthesis' in window&&'SpeechSynthesisUtterance' in window);
+  button.textContent='▶ 聽英文';
+  button.onclick=()=>{
+    stopVoice();
+    const speech=new SpeechSynthesisUtterance(text);
+    speech.lang='en-US';speech.rate=0.82;
+    speech.onerror=e=>{if(!['interrupted','canceled'].includes(e.error))button.textContent='請照著上方的句子念'};
+    speechSynthesis.speak(speech);
+  };
+}
+function showPreview(p,sample){
+  const box=$('preview');
+  box.querySelectorAll('details').forEach(d=>d.open=false);
+  box.dataset.mode=p.mode;
+  $('duration').textContent=p.subject+' · '+p.minutes+' 分鐘';
+  $('lesson').textContent=p.title;
+  $('level').textContent=p.label;
+  $('reason').textContent=(p.scenario||'')+p.why;
+  for(const field of ['aim','ask','hint','answer','check'])$(field).textContent=p[field];
+  $('againAsk').textContent=p.again;
+  voice($('listen'),p.voice);
+  voice($('listenAgain'),p.againVoice);
+  $('timing').textContent=sample?'這是試寄範例，改選後可立即比較不同練法。回饋只記在這個範例單元。':
+    '這是目前的建議。'+p.cutoff+'（日）晚上 8 點（台灣時間）會依最新作答和其他單元的進度，選出最多三張陪練卡。';
+  box.hidden=false;
+}
 async function record(choice){
   if(!match||busy||!Object.hasOwn(labels,choice))return;
   busy=true;done=true;level=choice;
-  $('again').hidden=true;
+  stopVoice();
+  $('again').hidden=$('preview').hidden=true;
   for(const b of buttons)b.disabled=true;
   message(`正在儲存「${labels[level]}」`,'請稍候，看到已儲存就可以關閉此頁。');
   try{
@@ -34,11 +66,12 @@ async function record(choice){
     if(result.sample){
       $('tag').textContent='家長陪學回饋 · 試寄體驗';
       $('more').href='weekly.html?v=29&demo=1#nextWeek';
-      $('more').textContent='試玩下週練習預覽 ›';
+      $('more').textContent='試玩完整週報 ›';
     }
-    message(`已儲存「${labels[saved]}」`,(result.sample?'這次只儲存在範例單元。':'下週會一起參考這個單元的回饋和孩子的作答。')+'\n可以關閉此頁，回信裡填下一個單元。');
+    message(`已儲存「${labels[saved]}」`,result.preview?'':'這次回饋已儲存。暫時無法顯示練習，請稍後再點一次。');
     $('edit').hidden=false;
     for(const b of buttons)b.setAttribute('aria-pressed',String(b.dataset.value===saved));
+    if(result.preview)showPreview(result.preview,result.sample);
   }catch{
     message('還沒確認儲存成功',`請確認網路連線，再送出「${labels[level]}」。重試不會多算一筆。`);
     $('again').hidden=false;

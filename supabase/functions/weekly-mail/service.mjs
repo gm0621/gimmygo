@@ -1,4 +1,5 @@
 import {codeEmail,mailCards,weeklyEmail} from '../../../family/mail.mjs';
+import {previewFor} from './preview.mjs';
 
 const uuid=value=>typeof value==='string'&&/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(value);
 const mailbox=value=>typeof value==='string'&&/^[^@\s<>,;:"\\()]+@[\w.-]+\.[a-z]{2,}$/i.test(value);
@@ -83,9 +84,13 @@ export function createHandler({env,fetcher=fetch,sleep=ms=>new Promise(resolve=>
       // These actions accept opaque capabilities and never return family data.
       if(action==='feedback'){
         if(!uuid(input.key)||!['mastered','support','retry'].includes(input.level))return invalid();
-        const r=await admin('card_response',{key:input.key,level:input.level});
+        const r=await admin('save_and_preview',{key:input.key,level:input.level});
         if(!r.saved)return reply({error:'expired'},410);
-        return reply({saved:true,sample:r.sample===true});
+        const receipt={saved:true,sample:r.sample===true};
+        try{
+          if(r.context)receipt.preview=previewFor(r.context,input.level,receipt.sample);
+        }catch{/* A preview failure must not turn a confirmed save into an error. */}
+        return reply(receipt);
       }
       if(action==='unsubscribe'){
         if(!uuid(input.key))return invalid();

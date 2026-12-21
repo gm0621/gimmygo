@@ -10,7 +10,8 @@
 
 - 在卡片下方選「已經會了」「需要提示」或「還不太懂」，再切換模擬作答，就可以看下週的練習和整封範例信。試玩只用虛構資料，重新載入即清除。
 - 正式週報信中，每個陪練單元下方都有三個回饋按鈕。點一下後請等到網頁顯示「已儲存」，選錯可直接改選。同一孩子、週次與單元只保留一筆回饋，不會改變成績與錯題本。按鈕免登入，持有連結的人可以修改該單元回饋，請勿轉寄。下一個週日晚上 8 點（台灣時間）截止，退訂、換信箱或刪除孩子檔案也會讓原連結失效。
-- 也可登入家庭中心，選孩子和該份週報，在網頁陪練卡填寫、修改或清除。從本週週報按「回上週填寫」可回到上一期。信件的按鈕只用來送出回饋，不會提供其他家庭資料。公開範例預覽不含正式回饋連結。
+- 儲存完成後，頁面會立即預覽該單元下週的難度、調整理由、實際練習、提示、解答及另一道驗收題。改選會重新計算。預覽使用與週報相同的規則，週日結算時依最新作答和各單元的優先順序決定最終安排。免登入頁面只顯示課程內容與建議，沒有孩子姓名、分數及原始作答。
+- 也可登入家庭中心，選孩子和該份週報，在網頁陪練卡填寫、修改或清除。從本週週報按「回上週填寫」可回到上一期。公開範例預覽不含正式回饋連結。
 - 下一份週報使用上份回饋和這週同科、同冊、同版本、同單元的練習、模擬考與訂正。相同活動步驟採最近一次結果。依紀錄選「一起拆小步」「留一個提示」「換題確認」或「進階挑戰」。只有家長回報已學會，且本週有獨立完成或答對的新題、無待訂正和其他需協助的紀錄時才加深。只做過訂正或尚無作答時不會直接升級。每週最多安排三張卡，先顧及需要協助的單元。未填回饋時依原週報選題。
 
 ### [週報範例信](https://gm0621.github.io/gimmygo/family/mail.html?v=29&demo=1) · [訂閱設定](https://gm0621.github.io/gimmygo/family/mail.html?v=29)
@@ -24,7 +25,7 @@
 #### 管理員設定
 
 1. 在 [Resend](https://resend.com/domains) 完成寄件網域驗證，建議使用僅允許該網域發信的 [API 金鑰](https://resend.com/api-keys)。在 [Supabase Edge Function Secrets](https://supabase.com/dashboard/project/eahzxmrtifkamcgeavpf/functions/secrets) 設定 `RESEND_API_KEY` 與 `WEEKLY_FROM`，後者只填該網域的完整寄件地址，勿加名稱或尖括號。不要將憑證貼進聊天、前端或 Git。設定後重新整理訂閱頁，從自己的家長帳號完成驗證及試寄。介面顯示交給郵件服務代表 Resend 已接受，請另確認送達。
-2. 新環境先依「雲端實作與維護」建立家庭資料庫，再套用[週報訂閱與排程](supabase/migrations/20261221000300_weekly_mail.sql) 與[家長陪學回饋](supabase/migrations/20261221000400_parent_feedback.sql)、[週報信件按鈕](supabase/migrations/20261221000500_mail_responses.sql)。若更換專案或站址，請更新 SQL 的函式網址、前端專案設定、服務允許來源與信件連結。每週日 UTC 12:00 至 14:55 每 5 分鐘檢查一次，每批至多 8 戶，暫時失敗最多嘗試 3 次。以家庭與週次避免重複建立週報，再以固定寄件識別碼要求 Resend 去重。上線前請確認寄送額度能容納訂閱數。
+2. 新環境先依「雲端實作與維護」建立家庭資料庫，再套用[週報訂閱與排程](supabase/migrations/20261221000300_weekly_mail.sql) 與[家長陪學回饋](supabase/migrations/20261221000400_parent_feedback.sql)、[週報信件按鈕](supabase/migrations/20261221000500_mail_responses.sql) 與[回饋後的練習預覽](supabase/migrations/20261221000600_mail_preview.sql)。若更換專案或站址，請更新 SQL 的函式網址、前端專案設定、服務允許來源與信件連結。每週日 UTC 12:00 至 14:55 每 5 分鐘檢查一次，每批至多 8 戶，暫時失敗最多嘗試 3 次。以家庭與週次避免重複建立週報，再以固定寄件識別碼要求 Resend 去重。上線前請確認寄送額度能容納訂閱數。
 3. 服務入口為 [weekly-mail](supabase/functions/weekly-mail/index.ts)，部署時將它和共用的 [週報計算](family/week.mjs) 及 [郵件範本](family/mail.mjs) 用 esbuild 的 `--bundle --format=esm --platform=neutral --target=es2022` 打包。在獨立的 CLI 工作目錄放入產出的 `supabase/functions/weekly-mail/index.ts`，執行 `supabase functions deploy weekly-mail --use-api --no-verify-jwt --project-ref <專案代號>`。只有此函式自行驗證家長的 Supabase Auth 工作階段，背景寄送和信末退訂各自使用用途受限的隨機憑證。瀏覽器無權直接讀寫寄送佇列。
 4. 以 `node --test test/*.test.mjs` 執行測試。測試用模擬郵件服務，不會向真實信箱發信。
 

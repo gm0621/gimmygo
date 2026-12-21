@@ -10,8 +10,8 @@
 <title>家長陪學回饋｜GimmyGo 吉米果</title>
 <link rel="icon" href="../brand/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../classroom/class.css?v=20">
-<link rel="stylesheet" href="reply.css?v=30">
-<script type="module" src="reply.mjs?v=30"></script>
+<link rel="stylesheet" href="reply.css?v=31">
+<script type="module" src="reply.mjs?v=31"></script>
 </head>
 <body>
 <main>
@@ -26,13 +26,32 @@
     <noscript>請開啟 JavaScript 後重新點選信中的按鈕，或到家庭中心填寫。</noscript>
     <button id="again" hidden>重新送出</button>
     <div id="edit" hidden>
-      <h2>想改選嗎？</h2>
+      <h2>點選下方按鈕可修改回饋</h2>
       <div role="group" aria-label="修改這個單元的回饋">
         <button data-value="mastered">已經會了</button>
         <button data-value="support">需要提示</button>
         <button data-value="retry">還不太懂</button>
       </div>
     </div>
+    <article id="preview" hidden aria-live="polite">
+      <div class="heading"><h2>下週練習預覽</h2><span id="duration"></span></div>
+      <h3 id="lesson"></h3>
+      <div class="level" id="level"></div>
+      <p id="reason"></p>
+      <div class="question">
+        <b id="aim"></b>
+        <p id="ask"></p>
+        <button class="hear" id="listen" hidden>▶ 聽英文</button>
+      </div>
+      <details><summary>孩子卡住時怎麼提示？</summary><p id="hint"></p></details>
+      <details><summary>看參考答案</summary><p id="answer"></p></details>
+      <details><summary>換一題，看看會了嗎？</summary>
+        <p id="againAsk"></p>
+        <button class="hear" id="listenAgain" hidden>▶ 聽英文</button>
+        <details><summary>看答案和判斷方式</summary><p id="check"></p></details>
+      </details>
+      <p id="timing"></p>
+    </article>
   </section>
   <a id="more" href="./?v=29">前往家庭中心 ›</a>
 </main>

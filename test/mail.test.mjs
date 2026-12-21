@@ -47,7 +47,7 @@ function setup({configured=true,provider=200,auth=true}={}){
     if(action==='request')return Response.json({code:'012345',address:job.address,request:'check-id'});
     if(action==='test')return Response.json({ticket});
     if(action==='issue_cards')return Response.json({keys:keys.slice(0,body.payload.cards.length)});
-    if(action==='card_response')return Response.json(body.payload.key===keys[0]?{saved:true,name:'private'}:{error:'expired'});
+    if(action==='save_and_preview')return Response.json(body.payload.key===keys[0]?{saved:true,name:'private'}:{error:'expired'});
     if(action==='take'){
       if(taken)return Response.json({empty:true});
       taken=true;return Response.json(job);
@@ -137,7 +137,7 @@ test('every active unit in each sibling section gets three scoped choices in bot
 
 test('mail response only accepts a scoped key and valid level, never returns family data',async()=>{
   const {run,calls,sent}=setup({auth:false});
-  for(const action of ['issue_cards','card_response'])assert.equal((await run(action,{},false)).status,400);
+  for(const action of ['issue_cards','card_response','save_and_preview'])assert.equal((await run(action,{},false)).status,400);
   for(const fields of [{},{key:keys[0],level:'not-a-level'},{key:'bad',level:'support'}]){
     assert.equal((await run('feedback',fields,false)).status,400);
   }
@@ -145,7 +145,7 @@ test('mail response only accepts a scoped key and valid level, never returns fam
   const fields={key:keys[0],level:'support'};
   const result=await run('feedback',{...fields,owner,child:'someone',unit:'other'},false);
   assert.deepEqual(await result.json(),{saved:true,sample:false});
-  assert.deepEqual(calls[0],{action:'card_response',payload:fields});
+  assert.deepEqual(calls[0],{action:'save_and_preview',payload:fields});
   assert.equal((await run('feedback',{...fields,key:keys[1]},false)).status,410);
   assert.equal(sent.length,0);
 });

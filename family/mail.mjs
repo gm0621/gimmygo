@@ -40,11 +40,11 @@ function progress(c){
 const buttonColors={mastered:['#dcf6e9','#006247'],support:['#fff0bf','#754400'],retry:['#ffe5df','#953624']};
 function responses(token,text){
   if(!token)return '';
-  const heading='家長陪學回饋 · 練完請點一下';
+  const heading='家長陪學回饋 · 點一下看下週怎麼練';
   text.push(heading);
   const cells=Object.entries(ratings).map(([level,label])=>{
     const [bg,ink]=buttonColors[level];
-    const url=`${root}reply.html?v=30#${token}.${level}`;
+    const url=`${root}reply.html?v=31#${token}.${level}`;
     text.push(label+'　'+url);
     return `<td width="33%" bgcolor="${bg}" style="border-radius:10px"><a href="${escape(url)}" style="display:block;color:${ink};padding:13px 0;font:bold 14px/20px Arial,sans-serif;text-decoration:none">${label}</a></td>`;
   });

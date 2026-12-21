@@ -58,7 +58,7 @@ function source(t){
   if(edition==='free'){
     if(!/^[1-6][12][1-4]$/.test(skill)||!skill.startsWith(grade+term))return null;
     const unit=(t.subject==='math'?mathUnits:englishUnits)[(+grade-1)*8+(+term-1)*4+Number(skill[2])-1];
-    return {items:unit.examples,tip:unit.rule,skill};
+    return {items:unit.examples,tip:unit.rule,skill,title:unit.title};
   }
   const bank=practiceBank(t.subject,edition);
   return Object.hasOwn(bank,skill)?{...bank[skill],skill}:null;
@@ -99,6 +99,9 @@ function startHere(subject){
     again:'隔兩天再開同一單元，挑一題讓孩子先自己試。',check:'孩子能說出一個重點，家庭中心也能看到這次練習。',aim:'和孩子一起選一堂課'};
 }
 
+export function lessonTitle(t){
+  return source(t)?.title||(t.key.split('.')[2]==='daily'?'每日任務':'故事任務');
+}
 function practice(t,start){
   const change=t.evidence?adjustment(t):null,lesson=source(t);
   const base=activity(t,Math.abs(Math.floor(start/7)),lesson,change?.mode);
