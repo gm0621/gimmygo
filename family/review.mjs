@@ -1,6 +1,9 @@
 const $=id=>document.getElementById(id);
 const show=(id,yes=true)=>$(id).hidden=!yes;
 const say=(id,text)=>$(id).textContent=text;
+// Some mail clients reuse the current tab for a sibling's link. A change
+// to the fragment alone leaves this document and its old key alive.
+window.addEventListener('hashchange',()=>{if(location.hash)location.reload()});
 const key=location.hash.slice(1);
 if(location.hash)history.replaceState(null,'',location.pathname+location.search);
 const demo=!key&&new URLSearchParams(location.search).get('demo')==='1';

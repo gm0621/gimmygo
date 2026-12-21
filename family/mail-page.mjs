@@ -2,6 +2,7 @@ import {auth,project,parent} from './api.mjs?v=26';
 
 const $=id=>document.getElementById(id);
 const show=(id,yes=true)=>$(id).hidden=!yes;
+window.addEventListener('hashchange',()=>{if(/^#(pause|stop)=/.test(location.hash))location.reload()});
 const fragment=new URLSearchParams(location.hash.slice(1));
 const pause=fragment.has('pause');
 const token=fragment.get(pause?'pause':'stop');
