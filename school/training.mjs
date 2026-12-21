@@ -1,4 +1,4 @@
-import {setQuestions,gradeSet} from './training-core.mjs?v=33';
+import {setQuestions,gradeSet} from './training-core.mjs?v=34';
 
 function add(parent,tag,name,text){
   const el=document.createElement(tag);
@@ -122,7 +122,7 @@ export function openTraining({title,pool,round=0,save,onClose,sample=false}){
     const status=add(body,'p','train-note');
     status.setAttribute('role','status');
     if(state==='saved'){
-      status.textContent=(sample?'試玩完成，沒有改變正式成績。':'這回已存入錯題本。')+(result.success?'✓ 已掌握，移到「已訂正」。':'這題還在「待訂正」。');
+      status.textContent=(sample?'試玩完成，沒有改變正式成績。':'這回已存入錯題本。')+(result.success?'✓ 已掌握，移到「已訂正」。首次掌握後隔 3 天複習。':'這題還在「待訂正」。');
       add(body,'button','train-primary',result.success?'回錯題本':'再練 3 題 ›').onclick=result.success?dismiss:()=>{round++;start()};
       if(!result.success)add(body,'button','train-back','先休息，回錯題本').onclick=dismiss;
     }else if(state==='failed'){
@@ -132,4 +132,85 @@ export function openTraining({title,pool,round=0,save,onClose,sample=false}){
     focus(score);
   }
   dialog.showModal();start();
+}
+
+// A delayed check is a single independent answer. Reveal the explanation
+// after selecting, and keep the same attempt on a storage retry.
+export function openCheck({title,stage,q,save,onClose,sample=false}){
+  const dialog=add(document.body,'dialog','training recall-test');
+  dialog.setAttribute('aria-label','到期複習 · '+title);
+  const top=add(dialog,'div','train-top');
+  const icon=add(top,'img');
+  icon.src=new URL('../brand/guide.webp',import.meta.url).href;icon.alt='';
+  const heading=add(top,'div');
+  add(heading,'b',null,title);
+  add(heading,'div',null,'到期複習 · 第 '+(stage+1)+' / 2 次');
+  const close=add(top,'button',null,'✕');
+  close.setAttribute('aria-label','回錯題本');
+  const body=add(dialog,'div','train-body');
+  add(body,'p','train-note','自己試一題，選好後就能看解析。');
+  const prompt=add(body,'h2',null,q.prompt);
+  const stop=()=>window.speechSynthesis?.cancel();
+  if(q.voice&&'speechSynthesis' in window&&'SpeechSynthesisUtterance' in window){
+    add(add(body,'div','train-tools'),'button',null,'▶ 聽英文').onclick=()=>{
+      stop();
+      const a=new SpeechSynthesisUtterance(q.voice);
+      a.lang='en-US';a.rate=.8;speechSynthesis.speak(a);
+    };
+  }
+  const picks=add(body,'div','train-picks');
+  const feedback=add(body,'div','train-msg');
+  feedback.hidden=true;
+  feedback.setAttribute('role','status');
+  const status=add(body,'p','train-note');
+  status.setAttribute('role','status');
+  const action=add(body,'button','train-primary');
+  action.hidden=true;
+  let busy=false,accepted=false,retrain=false,choice;
+  const answer=q.choices[q.correct];
+  close.onclick=()=>dialog.close();
+  dialog.oncancel=e=>{if(busy)e.preventDefault()};
+  dialog.onclose=()=>{stop();dialog.remove();onClose(accepted,retrain)};
+  async function submit(){
+    busy=close.disabled=action.hidden=true;
+    status.textContent='正在儲存…';
+    try{
+      const result=await save(choice);
+      accepted=result.applied;
+      status.textContent=(sample?'試玩結果只留在這個頁面。':'')+result.message;
+      const failed=accepted&&choice!==answer;
+      action.textContent=failed?'練類似題 · 3 題 ›':'回錯題本';
+      action.onclick=()=>{retrain=failed;dialog.close()};
+      if(failed)add(body,'button','train-back','先回錯題本').onclick=()=>dialog.close();
+    }catch{
+      status.textContent='還沒存好，請檢查裝置的儲存空間後重試。';
+      action.textContent='重新儲存';action.onclick=submit;
+    }
+    busy=close.disabled=action.hidden=false;
+    action.focus({preventScroll:true});action.scrollIntoView({block:'nearest'});
+  }
+  const options=q.choices.slice();
+  for(let i=options.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [options[i],options[j]]=[options[j],options[i]];
+  }
+  options.forEach((value,i)=>{
+    const button=add(picks,'button',null,'ABC'[i]+'　'+value);
+    button.onclick=()=>{
+      if(choice!==undefined)return;
+      choice=value;stop();
+      [...picks.children].forEach((b,j)=>{
+        b.disabled=true;
+        if(options[j]===answer)b.className='pass';
+        else if(b===button)b.className='retry';
+      });
+      const pass=choice===answer;
+      feedback.hidden=false;feedback.classList.add(pass?'pass':'retry');
+      add(feedback,'b',null,pass?'還記得，答對了！':'答案是「'+answer+'」。');
+      add(feedback,'p',null,q.reason);
+      submit();
+    };
+  });
+  dialog.showModal();
+  prompt.tabIndex=-1;prompt.focus({preventScroll:true});
 }

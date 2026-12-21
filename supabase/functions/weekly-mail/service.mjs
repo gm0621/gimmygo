@@ -1,4 +1,4 @@
-import {similarPool} from '../../../school/similar.mjs?v=33';
+import {similarPool} from '../../../school/similar.mjs?v=34';
 import {codeEmail,mailCards,weeklyEmail} from '../../../family/mail.mjs';
 import {previewFor} from './preview.mjs';
 import {exercises} from './exercises.mjs';

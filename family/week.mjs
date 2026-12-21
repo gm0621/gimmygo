@@ -1,5 +1,6 @@
-import {guides,ratings} from './coach.mjs?v=33';
-import {isEvent,summarize,byTime,unitKey,scopeKey} from '../school/exam-history.mjs?v=33';
+import {reviewSummary} from './review-summary.mjs?v=34';
+import {guides,ratings} from './coach.mjs?v=34';
+import {isEvent,summarize,byTime,unitKey,scopeKey} from '../school/exam-history.mjs?v=34';
 
 const day=86400000,shift=8*3600000;
 export const civil=ms=>Math.floor((ms+shift)/day);
@@ -64,10 +65,10 @@ function counts(rows,answers){
         t.right+=u.right;t.total+=u.total;
       }
     }else{
-      if(r.task!=='mail-miss')corrections++;
+      if(!['mail-miss','spaced'].includes(r.task))corrections++;
       const units=r.kind==='redo'?r.units:[answers.get(scopeKey(r)+'/'+r.key)].filter(Boolean);
       for(const u of units){
-        const t=add(r.mailUnit||unitKey(r,u.skill),r,u.title,r.task==='mail-miss'?'週報錯題':r.task==='similar'?'類似題':'錯題訂正');
+        const t=add(r.mailUnit||unitKey(r,u.skill),r,u.title,r.task==='spaced'?'到期複習':r.task==='mail-miss'?'週報錯題':r.task==='similar'?'類似題':'錯題訂正');
         if(r.task==='similar')t.training={count:(t.training?.count||0)+1,...r.practice};
       }
     }
@@ -90,19 +91,18 @@ function improvement(rows,prior){
   const before=latest(prior),after=latest(rows);
   return [...new Set([...after].filter(([k,r])=>before.get(k)?.helped&&!r.helped).map(([,r])=>r.title))];
 }
-function priority(rows,start){
+function priority(rows,start,history){
   const practice=new Map(),weak=new Map();
-  const past=rows.filter(r=>r.kind!=='activity');
   // Evaluate progress at the end of the selected week, never with later corrections.
-  const {notebook,pending}=summarize(past);
+  const {notebook,pending}=history;
   const fixed=notebook.filter(n=>n.resolved&&n.checked>=start).length;
   for(const n of pending){
     if(!weak.has(n.unit))weak.set(n.unit,{key:n.unit,subject:n.exam.subject,title:n.item.title,
       book:book(n.exam),pending:0,recent:0,helped:0,skips:0});
     const u=weak.get(n.unit);
     u.pending++;
-    if(n.exam.time>=start)u.recent++;
-    if(n.item.selected===null)u.skips++;
+    if((n.reopened||n.exam.time)>=start)u.recent++;
+    if(!n.reopened&&n.item.selected===null)u.skips++;
   }
   for(const r of rows){
     if(r.kind!=='activity'||r.time<start)continue;
@@ -150,7 +150,8 @@ function followUps(feedback,range,valid,here,answers,subject){
       if(r.task==='mail-miss')continue;
       const item=answers.get(scopeKey(r)+'/'+r.key);
       const e=item&&result.get(r.mailUnit||unitKey(r,item.skill))?.evidence;
-      if(e){e.attempts++;if(r.success)e.fixed++}
+      if(e&&r.task==='spaced'){e[r.success?'solo':'helped']++;if(!r.success)e.reviewMiss=true}
+      else if(e){e.attempts++;if(r.success)e.fixed++}
       continue;
     }
     for(const u of r.units){
@@ -171,10 +172,13 @@ function followUps(feedback,range,valid,here,answers,subject){
 }
 export function report(events,now=Date.now(),requested='',subject='all',feedback=[]){
   const range=period(now,requested),{start,end,from,to}=range;
-  const seen=new Set(),valid=events.filter(r=>{
+  const seen=new Set(),scoped=events.filter(r=>{
     if(!isEvent(r)||r.legacy||r.time>=to||seen.has(r.id)||(subject!=='all'&&subject!==r.subject))return false;
     seen.add(r.id);return true;
   }).sort(byTime);
+  const history=summarize(scoped.filter(r=>r.kind!=='activity'));
+  const accepted=new Set(history.reviews.map(item=>item.event));
+  const valid=scoped.filter(r=>r.task!=='spaced'||accepted.has(r));
   const here=valid.filter(r=>r.time>=from);
   const previous=valid.filter(r=>r.time>=midnight(start-7)&&r.time<midnight(end-6));
   const answers=new Map();
@@ -191,9 +195,9 @@ export function report(events,now=Date.now(),requested='',subject='all',feedback
     const rows=here.filter(select),before=previous.filter(select),topics=current.topics.filter(select);
     const diff=rows.filter(r=>r.kind==='activity').length-before.filter(r=>r.kind==='activity').length;
     return {subject:s,topics,comparison:examComparison(rows,before),improved:improvement(rows,before),diff,baseline:before.some(r=>r.kind==='activity'),
-      activities:rows.filter(r=>r.kind==='activity').length,corrections:rows.filter(r=>r.kind==='drill'&&r.task!=='mail-miss'||r.kind==='redo').length};
+      activities:rows.filter(r=>r.kind==='activity').length,corrections:rows.filter(r=>r.kind==='drill'&&!['mail-miss','spaced'].includes(r.task)||r.kind==='redo').length};
   });
-  return {range,days,current,prior,courses,...priority(valid,from),followUps:followUps(feedback,range,valid,here,answers,subject),
+  return {range,days,current,prior,courses,reviews:reviewSummary(history,range),...priority(valid,from,history),followUps:followUps(feedback,range,valid,here,answers,subject),
     hasPrior:!!previous.length,empty:!here.length,
     earlier:valid.some(r=>r.time<from),unknown:events.some(r=>r.legacy&&(subject==='all'||r.subject===subject))};
 }

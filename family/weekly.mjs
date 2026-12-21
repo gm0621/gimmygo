@@ -1,13 +1,13 @@
-import {report,subjects,iso,short,civil,feedbackDeadline,quizSummary} from './week.mjs?v=33';
-import {guides,ratings,signal,diagram} from './coach.mjs?v=33';
-import {readEntries,recoverSessions} from '../school/exam-history.mjs?v=33';
+import {report,subjects,iso,short,civil,feedbackDeadline,quizSummary} from './week.mjs?v=34';
+import {guides,ratings,signal,diagram} from './coach.mjs?v=34';
+import {readEntries,recoverSessions} from '../school/exam-history.mjs?v=34';
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const url=new URL(location.href),query=url.searchParams,demo=query.get('demo')==='1';
 const child=demo?null:query.get('child');
 const device=window.GimmyStore?.device;
-const back='./?v=33'+(child?'&child='+encodeURIComponent(child):'');
+const back='./?v=34'+(child?'&child='+encodeURIComponent(child):'');
 $('back').href=back;
 const filters=['all','english','math'];
 let subject=filters.includes(query.get('subject'))?query.get('subject'):'all';
@@ -20,8 +20,12 @@ const dateRange=(s,e)=>short(s)+' – '+short(e);
 function badge(subject){return `<span class="tag ${subject}">${subjects[subject]}</span>`}
 function notebookLink(t){
   if(!t.pending)return '';
-  const params=new URLSearchParams({v:33,tab:'mistakes',subject:t.subject,unit:t.key});
-  if(demo){params.set('demo','1');params.set('from','weekly')}
+  const params=new URLSearchParams({v:34,tab:'mistakes',subject:t.subject,unit:t.key});
+  if(demo){
+    params.set('demo','1');
+    if(query.get('recall')==='1'){params.set('recall','1');params.set('view','review')}
+    else params.set('from','weekly');
+  }
   else if(child)params.set('child',child);
   return `<a class="jump" href="../school/progress.html?${esc(params)}">${demo?'試做範例錯題':child?'查看這個單元的錯題與解析':'到錯題本訂正這個單元'} ›</a>`;
 }
@@ -171,7 +175,7 @@ $('report').addEventListener('click',async e=>{
   if(e.target.closest('#rateLast')){go(range.start-7);$('nextWeek').scrollIntoView();return}
   if(!demo||!e.target.closest('[data-preview]'))return;
   const next=simulate(data,scenarios);
-  const {weeklyEmail}=await import('./mail.mjs?v=33');
+  const {weeklyEmail}=await import('./mail.mjs?v=34');
   $('nextLetter').srcdoc=weeklyEmail({children:[next],now:next.now,demo:true}).html;
   $('previewMail').showModal();
 });
@@ -219,6 +223,20 @@ $('report').addEventListener('click',event=>{
   speechSynthesis.speak(utterance);
 });
 window.addEventListener('pagehide',stopVoice);
+function reviewPanel(r){
+  const {lines,count,passed,returned,due}=r.reviews;
+  if(!lines.length)return '';
+  const params=new URLSearchParams({v:34,tab:'mistakes',view:due?'review':returned?'pending':'resolved'});
+  if(child)params.set('child',child);
+  if(subject!=='all')params.set('subject',subject);
+  if(demo){params.set('demo','1');params.set('recall','1');params.set('view','review')}
+  return `<section class="card recall">
+    <h3>隔幾天，還記得嗎？</h3>
+    <div class="recallStats">${[[count,'本週複習'],[passed,'獨立答對'],[returned,'答錯回練'],[due,'到期未做']].map(([v,label])=>`<div><b>${v}</b>${label}</div>`).join('')}</div>
+    ${lines.slice(count?1:0).map(l=>`<p>${esc(l)}</p>`).join('')}
+    <a class="jump" href="../school/progress.html?${esc(params)}">${child?'查看孩子最新錯題本':demo?'試玩到期複習':due?'去做到期複習':'去看最新錯題本'} ›</a>
+  </section>`;
+}
 function draw(){
   stopVoice();
   const r=report(data.events,data.now||Date.now(),requested,subject,data.feedback);
@@ -246,8 +264,9 @@ function draw(){
     <h2>${headline}</h2><p>${desc}</p></div>
     <div class="metrics">${[[days,'學習天數'],[activities,'完成活動'],[exams,'模擬考卷'],[r.fixed,'訂正題數']].map(([v,k])=>`<div><b>${v}</b>${k}</div>`).join('')}</div>
     </section>
+    ${reviewPanel(r)}
     ${advice(r)}
-    ${r.empty&&!demo?`<div class="empty">${child?'請確認孩子的裝置已完成同步。':'完成課程或交卷後就能看到這週的成果。'}<a href="weekly.html?v=33&demo=1">試看範例報告</a></div>`:''}
+    ${r.empty&&!demo?`<div class="empty">${child?'請確認孩子的裝置已完成同步。':'完成課程或交卷後就能看到這週的成果。'}<a href="weekly.html?v=34&demo=1">試看範例報告</a></div>`:''}
     <div class="grid">${calendar(r)}${comparisons(r)}</div>
     <div class="grid ${r.courses.length===1?'single':''}">${r.courses.map(course).join('')}</div>
     <footer>${period} · 台灣時間週一至週日${start===current?'，統計至 '+short(end):''}。${data.updated?'上次雲端同步 '+esc(new Date(data.updated).toLocaleString('zh-TW',{timeZone:'Asia/Taipei'}))+'。':''}
@@ -271,8 +290,9 @@ async function load(){
   try{
     if(demo){
       $('demo').hidden=false;
-      const {sampleWeek,sampleFollowUp}=await import('./sample-week.mjs?v=33');
+      const {sampleWeek,sampleFollowUp}=await import('./sample-week.mjs?v=34');
       data={...sampleWeek(),feedback:[]};
+      if(query.get('recall')==='1')data=(await import('../school/review-sample.mjs?v=34')).reviewWeek(data.now);
       simulate=sampleFollowUp;
     }else if(child){
       const {parent}=await import('./api.mjs?v=26');

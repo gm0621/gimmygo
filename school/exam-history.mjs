@@ -1,3 +1,4 @@
+import {applyReview,validReview,scheduleAfter} from './retention.mjs?v=34';
 import {markPaper,examScope,restorePaper} from './exam.mjs?v=26';
 import {explain} from './exam-notes.mjs?v=26';
 
@@ -49,7 +50,8 @@ export function correction(owner,item,choice){
 // A Sunday evening miss and later practice can share the same Monday timestamp.
 export const byTime=(a,b)=>a.time-b.time||
   (a.answeredAt??a.mailQuiz?.answeredAt??a.time)-(b.answeredAt??b.mailQuiz?.answeredAt??b.time)||
-  Number(b.task==='mail-miss')-Number(a.task==='mail-miss');
+  Number(b.task==='mail-miss')-Number(a.task==='mail-miss')||
+  (a.task==='spaced'&&b.task==='spaced'?(a.id<b.id?-1:a.id>b.id?1:0):0);
 export function trainingEntry(note,practice){
   const {exam:r,item}=note,now=Date.now();
   return {id:newID(),kind:'drill',task:'similar',time:Math.max(now,r.time),answeredAt:now,
@@ -58,7 +60,7 @@ export function trainingEntry(note,practice){
 }
 
 export function summarize(rows){
-  const exams=[],units=new Map(),notes=new Map();
+  const exams=[],units=new Map(),notes=new Map(),reviews=[];
   for(const r of [...rows].sort(byTime)){
     if(r.kind==='drill'){
       const key=identity(r,r.key),note=notes.get(key);
@@ -67,15 +69,24 @@ export function summarize(rows){
           rounds:note?.rounds||0,missed:note?.missed||[]});
         continue;
       }
+      if(r.task==='spaced'){
+        if(applyReview(note,r))reviews.push({event:r,unit:note.unit,title:note.item.title});
+        continue;
+      }
       if(r.task==='similar'){
         if(!note||note.exam.id!==r.parent)continue;
         note.rounds=(note.rounds||0)+1;
         note.practice=r.practice;
+        if(r.success&&!note.plan&&!note.retained){
+          note.plan=scheduleAfter(r);
+          note.reopened=null;
+        }
         const missed=new Map((note.missed||[]).map(m=>[m.prompt,m]));
         for(const m of r.practice.mistakes)missed.set(m.prompt,m);
         note.missed=[...missed.values()];
       }
-      if(note&&note.resolved!==r.success){note.resolved=r.success;note.checked=r.time}
+      if(note&&!r.success){note.plan=null;note.retained=false}
+      if(note&&note.resolved!==r.success){note.resolved=r.success;note.checked=r.time;if(r.success)note.reopened=null}
       continue;
     }
     if(r.kind==='exam'){
@@ -91,7 +102,7 @@ export function summarize(rows){
     }
     for(const id of r.correct){
       const note=notes.get(identity(r,id));
-      if(note&&!note.resolved){note.resolved=true;note.checked=r.time}
+      if(note&&!note.resolved){note.resolved=true;note.checked=r.time;note.reopened=null}
     }
     for(const item of r.mistakes){
       const key=identity(r,item.key),prev=notes.get(key);
@@ -99,14 +110,14 @@ export function summarize(rows){
         times:(prev?.times||0)+(r.kind==='exam'?1:0)});
     }
   }
-  const notebook=[...notes.values()].sort((a,b)=>b.exam.time-a.exam.time||a.item.number-b.item.number);
+  const notebook=[...notes.values()].sort((a,b)=>(b.reopened||b.exam.time)-(a.reopened||a.exam.time)||a.item.number-b.item.number);
   const pending=notebook.filter(n=>!n.resolved);
   for(const n of pending){
     const u=units.get(n.unit);
     if(u)u.pending=(u.pending||0)+1;
   }
   const topics=[...units.values()].sort((a,b)=>b.errors-a.errors||a.right/a.total-b.right/b.total||b.exam.time-a.exam.time);
-  return {exams,topics,notebook,pending,average:exams.length?Math.round(exams.reduce((n,r)=>n+r.score,0)/exams.length):null};
+  return {exams,topics,notebook,pending,reviews,average:exams.length?Math.round(exams.reduce((n,r)=>n+r.score,0)/exams.length):null};
 }
 
 function transact(row,dbName=historyDB){
@@ -139,11 +150,12 @@ export async function saveEntry(record,dbName=historyDB,notify=true){
 
 // Ignore a damaged entry without hiding the rest of the child's history.
 export function readable(r){
-  if(r?.kind==='drill'&&(r.task==='mail-miss'||r.task==='similar')){
+  if(r?.kind==='drill'&&(r.task==='mail-miss'||r.task==='similar'||r.task==='spaced')){
     const m=r.item,p=r.practice;
     if(typeof r.id!=='string'||!Number.isFinite(r.time)||typeof r.key!=='string'||typeof r.success!=='boolean'||
       !['english','math'].includes(r.subject)||!Number.isInteger(r.grade)||r.grade<1||r.grade>7||
       ![0,1,2].includes(r.term)||typeof r.publisher!=='string'||!/^[a-z]{0,12}$/.test(r.publisher))return false;
+    if(r.task==='spaced')return validReview(r);
     if(r.task==='mail-miss')return typeof r.mailUnit==='string'&&r.mailUnit.startsWith(r.subject+'.'+r.grade+'.')&&
       m?.key===r.key&&[1,2].includes(m.number)&&[m.prompt,m.answer,m.selected,m.title,m.skill,m.reason].every(s=>typeof s==='string')&&
       Array.isArray(m.choices)&&m.choices.includes(m.answer)&&m.choices.includes(m.selected)&&!r.success;

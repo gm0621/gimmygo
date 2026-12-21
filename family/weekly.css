@@ -168,3 +168,9 @@ footer{padding:4px 8px}
  .simulation{padding-inline:9px}.simulation select{font-size:14px}
 }
 @media print{.feedback,.familyTip,#previewMail{display:none!important}.practice{display:block}}
+.recall{margin:16px 0;border-top:5px solid #4077c6}
+.recallStats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}
+.recallStats div{padding:10px 4px;background:#eff5ff;color:#244b83;border-radius:14px;text-align:center;font-weight:850;font-size:14px}
+.recallStats b{display:block;font-size:24px}
+.recall p{margin:7px 0;line-height:1.6}
+@media(max-width:400px){.recallStats{grid-template-columns:repeat(2,1fr)}}

@@ -1,13 +1,15 @@
-import {similarPool} from './similar.mjs?v=33';
-import {openTraining,reviewMiss} from './training.mjs?v=33';
+import {reviewDate,taiwanDay,dueNow,scheduled,reviewQuestion,reviewEntry} from './retention.mjs?v=34';
+import {similarPool} from './similar.mjs?v=34';
+import {openTraining,openCheck,reviewMiss} from './training.mjs?v=34';
 import {publishersFor} from './books.mjs?v=26';
 import {names,shuffle} from './course.mjs?v=20';
-import {summarize,trainingEntry,readEntries,correction,saveEntry,recoverSessions,readable} from './exam-history.mjs?v=33';
+import {newID,summarize,trainingEntry,readEntries,correction,saveEntry,recoverSessions,readable} from './exam-history.mjs?v=34';
 
 const $=id=>document.getElementById(id),panel=$('panel'),params=new URLSearchParams(location.search);
 const demo=params.get('demo')==='1';
+const recallDemo=demo&&params.get('recall')==='1';
 const child=demo?null:params.get('child');
-const familyLink='../family/?v=33'+(child?'&child='+encodeURIComponent(child):'');
+const familyLink='../family/?v=34'+(child?'&child='+encodeURIComponent(child):'');
 if(child){
   $('familyAccount').href=familyLink;
   $('weekly').href+='&child='+encodeURIComponent(child);
@@ -55,7 +57,7 @@ function filter(){
   filtered=rows.filter(r=>r.subject===subject&&(!grade||r.grade===+grade)&&(!term||r.term===+term)&&(!publisher||r.publisher===publisher));
   stats=summarize(filtered);
   const last=stats.exams.at(-1);
-  $('newExam').href=demo?'progress.html?v=33&subject='+subject:url({subject,grade:grade||last?.grade||1,term:term||last?.term||1,publisher:publisher||last?.publisher||'kang'});
+  $('newExam').href=demo?'progress.html?v=34&subject='+subject:url({subject,grade:grade||last?.grade||1,term:term||last?.term||1,publisher:publisher||last?.publisher||'kang'});
   $('newExam').textContent=demo?'回我的紀錄 ›':'去模擬考 ›';
   if(child){$('newExam').href=familyLink;$('newExam').textContent='回家庭中心'}
   show('newExam',!child);
@@ -76,6 +78,8 @@ function render(){
   const address=new URL(location.href);
   if(tab==='mistakes'&&focusUnit)address.searchParams.set('unit',focusUnit);
   else address.searchParams.delete('unit');
+  if(tab==='mistakes')address.searchParams.set('view',view);
+  else address.searchParams.delete('view');
   address.searchParams.set('tab',tab);
   address.searchParams.set('subject',subject);
   history.replaceState(null,'',address);
@@ -100,7 +104,7 @@ function empty(){
     <p>交卷後，這裡會記下成績、各單元答對的題數和錯題。完成第二份，就能連起兩次的分數。</p>
     <div>${hasFilters?'<button class="soft" data-action="reset">清除篩選</button>':''}
     <a class="go" href="${$('newExam').href}">${child?'回家庭中心':demo?'回我的紀錄':'開始'+subjectName+'模擬考'} ›</a>
-    ${demo||child?'':`<a class="soft" href="progress.html?v=33&demo=1&subject=${subject}&tab=${tab}">看看範例</a>`}</div></section>`;
+    ${demo||child?'':`<a class="soft" href="progress.html?v=34&demo=1&subject=${subject}&tab=${tab}">看看範例</a>`}</div></section>`;
 }
 function overview(){
   const {exams,average,pending,topics}=stats,last=exams.at(-1),prev=exams.at(-2);
@@ -218,43 +222,123 @@ function detail(r){
       ${prompt(m)}${explain(m)}
     </article>`).join('')||'<p class="success">全部答對！</p>'}</div>`;
 }
-function currentNotes(){
-  return stats.notebook.filter(n=>(!focusUnit||focusUnit===n.unit)&&(view==='all'||n.resolved===(view==='resolved')));
+const modes={pending:'待訂正',review:'到期複習',resolved:'已訂正',all:'全部'};
+const resetDay=()=>taiwanDay(Date.now());
+let today=resetDay();
+function currentNotes(mode=view){
+  const list=mode==='review'?scheduled(stats.notebook).filter(n=>dueNow(n,today)):stats.notebook;
+  return list.filter(n=>(!focusUnit||focusUnit===n.unit)&&(mode==='all'||mode==='review'||n.resolved===(mode==='resolved')));
+}
+function statusLabel(n){
+  if(!n.resolved)return n.reopened?'複習再練':n.item.selected===null?'未作答':'待訂正';
+  if(n.retained)return '兩次都答對';
+  if(n.plan)return dueNow(n,today)?'到期複習':'已掌握';
+  return '已訂正';
+}
+function scheduleLine(n){
+  if(n.plan){
+    const when=reviewDate(n.plan.due);
+    return '<p class="recall-date">'+(dueNow(n,today)?'已到期 · '+when:'下次 '+when)+'　'+(n.plan.stage?'第二次複習':'第一次複習')+'</p>';
+  }
+  if(n.retained)return '<p class="recall-date">✓ 兩次都能自己答對，完成這輪複習！</p>';
+  if(n.reopened&&!n.resolved)return '<p class="recall-date missed">上次複習答錯，再自己答對 3 題就能重新安排。</p>';
+  return '';
+}
+function recallBanner(){
+  const ready=currentNotes('review').length;
+  const upcoming=scheduled(stats.notebook).find(n=>(!focusUnit||n.unit===focusUnit)&&!dueNow(n,today));
+  if(!ready&&!upcoming)return '';
+  return `<div class="recall-banner"><img src="../brand/guide.webp" alt=""><div>
+    <b>${ready?'到期複習 · 還有 '+ready+' 題':'下一次複習 · '+reviewDate(upcoming.plan.due)}</b>
+    <p>${ready?'每個觀念一題，答完就能看解析。':esc(upcoming.item.title)+'，到時再來試試。'}</p></div>
+    ${ready&&view!=='review'?'<button class="go" data-mode="review">查看 ›</button>':''}</div>`;
+}
+function recap(){
+  if(!recallDemo||!stats.reviews.length)return '';
+  const right=stats.reviews.filter(r=>r.event.success).length;
+  return `<div id="demoRecap"><b>給家長看的複習成果 · 試玩</b><p>本週複習 ${stats.reviews.length} 題，獨立答對 ${right} 題，${stats.reviews.length-right} 題回到「待訂正」。</p></div>`;
+}
+function reviewCard(n){
+  const index=stats.notebook.indexOf(n);
+  return `<article class="box note due-card" data-note="${index}">
+    <small>${esc(book(n.exam))} · ${n.plan.stage?'第二次':'第一次'}複習</small>
+    <h3>${esc(n.item.title)}</h3>
+    <p class="caption">${n.plan.due===today?'今天複習':'原訂 '+reviewDate(n.plan.due)+'，今天補做也可以。'}</p>
+    ${child?'<p>請孩子在配對裝置上完成。</p>':'<button class="go" data-check="'+index+'">自己試一題 ›</button>'}
+  </article>`;
 }
 function notebook(){
   const visible=currentNotes(),list=visible.slice(page*pageSize,(page+1)*pageSize);
   const items=[...new Map(stats.notebook.map(n=>[n.unit,n])).values()];
   panel.innerHTML=`<section class="box bookHead">
     <div class="heading"><h2>錯題本</h2><select id="topic" aria-label="篩選單元">${option('','全部單元')+items.map(t=>option(t.unit,book(t.exam)+' · '+t.item.title)).join('')}</select></div>
-    <div class="bookTabs">${['pending','resolved','all'].map((v,i)=>{
-      const number=stats.notebook.filter(n=>(!focusUnit||focusUnit===n.unit)&&(v==='all'||n.resolved===(v==='resolved'))).length;
-      return `<button data-mode="${v}" aria-pressed="${view===v}">${['待訂正','已訂正','全部'][i]} ${number}</button>`;
-    }).join('')}</div>
-    <p class="caption">週報和模擬考的錯題都會收錄。選「練類似題」，一回 3 題都不看提示答對，就會移到「已訂正」。同一題再答錯會回到「待訂正」。</p>
+    ${recallBanner()}${recap()}
+    <div class="bookTabs">${Object.entries(modes).map(([v,label])=>`<button data-mode="${v}" aria-pressed="${view===v}">${label} ${currentNotes(v).length}</button>`).join('')}</div>
+    <p class="caption">類似題 3 題都獨立答對，隔 3 天複習。答對後再隔 7 天，答錯就回「待訂正」。</p>
   </section>
   ${list.length?`<div class="cards">${list.map(n=>{
+    if(view==='review')return reviewCard(n);
     const {item:m,exam:r}=n,index=stats.notebook.indexOf(n);
     const mail=r.task==='mail-miss',practice=n.practice;
     return `<article class="box note" data-note="${index}">
-      <div class="heading"><span class="stamp ${n.resolved?'solved':'open'}">${n.resolved?practice?.success?'已掌握':'已訂正':m.selected===null?'未作答':'待訂正'}</span>
+      <div class="heading"><span class="stamp ${n.resolved?'solved':'open'}">${statusLabel(n)}</span>
         <small>${mail?'週報答錯':'考錯或漏答'} ${n.times} 次</small></div>
       <small>${esc(book(r))} · ${shortDate(r.answeredAt||r.time)}</small>
       <div class="heading"><b>${esc(m.title)}</b>${sound(m)}</div>
+      ${scheduleLine(n)}
       ${prompt(m)}
       ${practice?`<p class="caption">類似題已練 ${n.rounds} 回，最近答對 ${practice.right}/3 題，${practice.hints?'有 '+practice.hints+' 題看過提示。':'沒看提示。'}</p>`:''}
       <div class="noteActions">
-        ${child?'':`<button class="go" data-similar="${index}">練類似題 · 3 題 ›</button>`}
-        ${child||mail?'':`<button class="soft" data-retry="${index}">${n.resolved?'再練一次':'我來訂正'} ›</button>`}
+        ${!child&&dueNow(n,today)?`<button class="go" data-check="${index}">到期複習 ›</button>`:''}
+        ${child||dueNow(n,today)?'':`<button class="go" data-similar="${index}">練類似題 · 3 題 ›</button>`}
+        ${child||mail||(n.reopened&&!n.resolved)||dueNow(n,today)?'':`<button class="soft" data-retry="${index}">${n.resolved?'再練一次':'我來訂正'} ›</button>`}
         <button class="soft" data-solution>看解析</button>${mail?'':`<button class="link" data-paper="${filtered.indexOf(r)}">原紀錄 ›</button>`}</div>
       <div class="solution" hidden>${explain(m)}</div>
     </article>`;
   }).join('')}</div>${pages(visible.length)}`:
-    `<div class="box success">${view==='resolved'?'還沒有已訂正的題目。':view==='pending'?'這裡沒有待訂正的題目！':'這個範圍還沒有錯題。'}</div>`}`;
+    `<div class="box success">${view==='review'?'今天的複習都完成了！':view==='resolved'?'還沒有已訂正的題目。':view==='pending'?'這裡沒有待訂正的題目！':'這個範圍還沒有錯題。'}</div>`}`;
   for(const el of panel.querySelectorAll('article[data-note]')){
-    for(const m of stats.notebook[+el.dataset.note].missed||[])reviewMiss(el,m);
+    if(view==='review')continue;
+    const n=stats.notebook[+el.dataset.note];
+    if(n.lastReview&&!n.lastReview.success){
+      reviewMiss(el,n.lastReview.review);
+      el.querySelector('.review-miss summary').textContent='看上次複習的錯題解析';
+    }
+    for(const m of n.missed||[])reviewMiss(el,m);
   }
   $('topic').value=focusUnit;
   $('topic').onchange=e=>{focusUnit=e.target.value;page=0;render()};
+}
+function check(index){
+  const note=stats.notebook[index];
+  if(child||!note||!dueNow(note,resetDay()))return;
+  silence();
+  const q=reviewQuestion(note,similarPool(note.unit,note.item));
+  let entry;
+  const findNote=()=>stats.notebook.findIndex(n=>n.exam.id===note.exam.id&&n.item.key===note.item.key);
+  openCheck({title:note.item.title,stage:note.plan.stage,q,sample:demo,
+    save:async choice=>{
+      entry??=reviewEntry(note,q,choice,newID());
+      if(!demo){
+        if(!window.GimmyStore?.same())throw Error('account_changed');
+        await saveEntry(entry);
+        rows=await records();
+      }else rows.push(entry);
+      filter();
+      const applied=stats.reviews.some(r=>r.event.id===entry.id);
+      const updated=stats.notebook[findNote()];
+      const message=!applied?'這次複習已在其他地方完成或更新，不重複計算。':
+        !entry.success?'已回到「待訂正」。看看剛才的解法，再試 3 題。':
+        updated?.plan?'下次複習安排在 '+reviewDate(updated.plan.due)+'。':'兩次都答對了！這輪複習完成。';
+      return {applied,message};
+    },
+    onClose:(applied,retrain)=>{
+      if(applied)choose('mistakes',focusUnit,!entry.success?'pending':currentNotes('review').length?'review':'resolved');
+      else render();
+      const i=findNote();
+      if(retrain&&i>=0)train(i);else refresh();
+    }
+  });
 }
 function train(index){
   if(child)return;
@@ -342,6 +426,7 @@ panel.onclick=e=>{
   if(!b||b.disabled)return;
   const d=b.dataset;
   if(d.play)return play(b);
+  if(d.check!==undefined)return check(+d.check);
   if(d.similar)return train(+d.similar);
   if(d.retry)return drill(+d.retry);
   if(d.solution!==undefined){
@@ -367,7 +452,7 @@ panel.onclick=e=>{
 };
 document.querySelectorAll('[data-subject]').forEach(b=>b.onclick=()=>{
   if(subject===b.dataset.subject)return;
-  selectSubject(b.dataset.subject);choose(tab);
+  selectSubject(b.dataset.subject);choose(tab,'',view==='review'?'review':'pending');
 });
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>choose(b.dataset.tab));
 $('filters').onchange=()=>choose(tab);
@@ -380,9 +465,12 @@ async function loadRecords(){
   let recovered=true;
   if(!demo&&!child)try{await recoverSessions()}catch{recovered=false}
   try{
-    if(demo&&params.get('from')==='weekly'){
-      rows=(await import('../family/sample-week.mjs?v=33')).sampleWeek().events.filter(readable).sort((a,b)=>a.time-b.time);
-      $('sample').querySelector('a').href='../family/weekly.html?v=33&demo=1';
+    if(recallDemo){
+      rows=(await import('./review-sample.mjs?v=34')).recallDemo();
+      $('sample').querySelector('span').textContent='試玩到期複習 · 不用等 3 天，現在就能答。重新整理可重玩。';
+    }else if(demo&&params.get('from')==='weekly'){
+      rows=(await import('../family/sample-week.mjs?v=34')).sampleWeek().events.filter(readable).sort((a,b)=>a.time-b.time);
+      $('sample').querySelector('a').href='../family/weekly.html?v=34&demo=1';
       $('sample').querySelector('a').textContent='回週報範例 ›';
     }else rows=demo?(await import('./sample-history.mjs?v=26')).sampleHistory():await records();
     if(!recovered)$('issue').textContent='這個分頁有成績單無法補存。請確認瀏覽器儲存權限與空間。';
@@ -390,26 +478,27 @@ async function loadRecords(){
   }catch{
     if(child){
       $('familyName').textContent='家長檢視';
-      if(stats.notebook.length){
-    panel.innerHTML=`<section class="box blank">${mascot}<h2>週報練習 · ${stats.pending.length} 題待訂正</h2>
-      <p>這裡還沒有模擬考成績。週報裡的錯題已經收進錯題本。</p>
-      <button class="go" data-action="pending">查看錯題本 ›</button></section>`;
-    return;
-  }
-  panel.innerHTML=`<section class="box blank"><h2>無法取得雲端紀錄</h2><p>請確認連線，並登入這位孩子的家長帳號。</p><a href="${familyLink}" class="go">回家庭中心</a></section>`;
+      panel.innerHTML=`<section class="box blank"><h2>無法取得雲端紀錄</h2><p>請確認連線，並登入這位孩子的家長帳號。</p><a href="${familyLink}" class="go">回家庭中心</a></section>`;
       show('filters',false);show('tabs',false);
       return;
     }
     $('issue').textContent='這個瀏覽器無法讀取紀錄，請檢查網站儲存權限。';
     show('issue',true);
   }
-  if(!isSubject(subject))subject=rows.at(-1)?.subject||'english';
+  const initial=Object.hasOwn(modes,params.get('view'))?params.get('view'):'pending';
+  if(!isSubject(subject)){
+    const all=summarize(rows);
+    const preferred=initial==='review'?scheduled(all.notebook)[0]:initial==='pending'?all.pending[0]:all.notebook.find(n=>n.resolved);
+    subject=preferred?.exam.subject||rows.at(-1)?.subject||'english';
+  }
   selectSubject(subject);
   const unit=tab==='mistakes'?params.get('unit'):'';
-  choose(tab,unit&&summarize(rows.filter(r=>r.subject===subject)).notebook.some(n=>n.unit===unit)?unit:'');
+  choose(tab,unit&&summarize(rows.filter(r=>r.subject===subject)).notebook.some(n=>n.unit===unit)?unit:'',initial);
 }
 async function refresh(){
-  if(demo||!stats||document.querySelector('dialog[open]'))return;
+  if(!stats||document.querySelector('dialog[open]'))return;
+  if(today!==resetDay()){today=resetDay();render()}
+  if(demo)return;
   try{
     const updated=await records();
     if(updated.length===rows.length)return;
@@ -424,6 +513,7 @@ async function refresh(){
 }
 window.addEventListener('pageshow',e=>{if(e.persisted)refresh()});
 window.addEventListener('gimmy-restored',refresh);
+setInterval(()=>{if(!document.hidden&&today!==resetDay())refresh()},30000);
 if(child)setInterval(()=>{if(!document.hidden)refresh()},30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
 loadRecords();

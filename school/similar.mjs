@@ -1,8 +1,8 @@
 import {mathPool} from './math-pool.mjs?v=26';
 import {listeningPool} from './listening-pool.mjs?v=26';
 import {explain} from './exam-notes.mjs?v=26';
-import {scene,questMathSkill} from './quest-bank.mjs?v=33';
-import {source} from '../family/coach.mjs?v=33';
+import {scene,questMathSkill} from './quest-bank.mjs?v=34';
+import {source} from '../family/coach.mjs?v=34';
 
 // Keep an immutable canonical order for grading. The screen shuffles the
 // displayed choices independently, including when a child tries again.

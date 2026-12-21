@@ -188,3 +188,20 @@ button.metric{color:#ffeaad;border:1px solid #fff4c454;background:#fff6c110;bord
 #weekly{margin-left:auto}
 @media(max-width:550px){#familyName{width:100%}#weekly{margin-left:0}}
 @media print{#familyAccount,#weekly{display:none}}
+.recall-banner{display:flex;align-items:center;gap:12px;margin:14px 0;background:#e2f5ee;color:#065843;border-radius:17px;padding:12px 15px}
+.recall-banner img{width:49px}.recall-banner b{font-size:18px}.recall-banner p,#demoRecap p{margin:3px 0;font-size:15px}
+.recall-banner button{margin-left:auto;flex:none}
+.due-card h3{font-size:21px;margin:10px 0}
+.due-card button{width:100%;margin-top:14px;min-height:50px}
+.recall-date{background:#e8f7f2;color:#145843;font-size:15px;padding:10px 13px;border-radius:12px;margin:8px 0;font-weight:800}
+.recall-date.missed,#demoRecap{background:#fff6da;color:#7b4a12}
+#demoRecap{padding:11px 14px;border-radius:12px}
+@media(max-width:550px){
+ .bookTabs{display:grid;grid-template-columns:1fr 1fr}
+ .recall-banner{gap:7px;padding:11px}
+ .recall-banner img{width:37px}
+ .recall-banner button{font-size:14px;padding:10px}
+ .recall-banner p{font-size:14px}
+ .recall-banner b{font-size:16px}
+}
+@media print{.bookTabs,.recall-banner button{display:none}}

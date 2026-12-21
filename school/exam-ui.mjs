@@ -12,7 +12,7 @@ export function openExam(context){
   const root=$('exam'),library=$('library');
   const {series,groups,suggested}=examScope({...context,custom:read(bookKey(subject)).custom});
   const title=semesterLabel+' · '+series;
-  const historyURL='progress.html?v=33&subject='+subject;
+  const historyURL='progress.html?v=34&subject='+subject;
   const historyLinks=`<div class="historyLinks"><a href="${historyURL}">${ico('tiles')} 成績趨勢</a><a href="${historyURL}&tab=mistakes">${ico('book')} 錯題本</a></div>`;
   const cacheKey=(globalThis.GimmyStore?.space||'')+`gimmygo.exam.v1.${subject}.${publisher}.${grade}.${term}`;
   let session=null,player,original=null,selected=groups,count=10;

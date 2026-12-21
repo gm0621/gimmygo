@@ -1,5 +1,5 @@
-import {period,iso,report,short,subjects,quizSummary} from './week.mjs?v=33';
-import {guides,diagram,ratings} from './coach.mjs?v=33';
+import {period,iso,report,short,subjects,quizSummary} from './week.mjs?v=34';
+import {guides,diagram,ratings} from './coach.mjs?v=34';
 
 const root='https://gm0621.github.io/gimmygo/family/';
 const escape=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -45,7 +45,7 @@ function responses(token,text){
   text.push(heading);
   const cells=Object.entries(ratings).map(([level,label])=>{
     const [bg,ink]=buttonColors[level];
-    const url=`${root}reply.html?v=33#${token}.${level}`;
+    const url=`${root}reply.html?v=34#${token}.${level}`;
     text.push(label+'　'+url);
     return `<td width="33%" bgcolor="${bg}" style="border-radius:10px"><a href="${escape(url)}" style="display:block;color:${ink};padding:13px 0;font:bold 14px/20px Arial,sans-serif;text-decoration:none">${label}</a></td>`;
   });
@@ -95,6 +95,10 @@ function section({name,events,feedback},now,pictures,tokens){
     const lines=progress(c);
     if(lines.length)block(subjects[c.subject]+'學習成果',lines,c.subject==='math'?'#3458b2':'#00695f');
   }
+  if(r.reviews.lines.length){
+    const lines=r.reviews.lines;
+    block('隔幾天，還記得嗎？',lines.length<=9?lines:[lines[0],...lines.slice(1,5),'其他單元請看完整週報。',...lines.slice(-4)],'#225b93');
+  }
   if(r.courses.some(c=>c.comparison?.prior!=null))
     block('分數怎麼比？',['上週 → 本週，只比同冊、同單元、同題數的最近一次模擬考。'],'#496070');
   const title='下週陪孩子試試看';
@@ -124,8 +128,8 @@ export function weeklyEmail({children,now,test=false,demo=false,key,cardKeys=[]}
   const tokens=cardKeys.slice();
   const sections=children.map(child=>section(child,now,children.length<=5,tokens));
   if(tokens.length)throw Error('unexpected_cards');
-  const target=root+'?v=33&report='+iso(start);
-  const stop=root+'mail.html?v=33#stop='+encodeURIComponent(key);
+  const target=root+'?v=34&report='+iso(start);
+  const stop=root+'mail.html?v=34#stop='+encodeURIComponent(key);
   const note=cardKeys.length?`點選按鈕後會自動儲存家長回饋。按「立即練習」完成兩題。答錯會自動加入錯題本，按「練類似題」再挑戰 3 題。${demo?'作答只記在試玩範例。':'作答會納入下一份週報。'}${short(start+13)}（日）晚上 8 點（台灣時間）截止。按鈕免登入，請勿轉寄這封信。`:
     `練完後，在這份週報的陪練卡點選「家長陪學回饋」。${short(start+13)}（日）晚上 8 點前的回饋和已同步作答，會用來調整下一份週報的練習。`;
   const links=demo?'這是範例信件，沒有實際寄出。':

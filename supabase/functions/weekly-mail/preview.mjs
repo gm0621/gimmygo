@@ -1,5 +1,5 @@
-import {guides,lessonTitle,ratings} from '../../../family/coach.mjs?v=33';
-import {report,subjects,midnight,iso,civil,short} from '../../../family/week.mjs?v=33';
+import {guides,lessonTitle,ratings} from '../../../family/coach.mjs?v=34';
+import {report,subjects,midnight,iso,civil,short} from '../../../family/week.mjs?v=34';
 
 // Only the requested lesson is evaluated. Reuse the weekly planner, including
 // the original week boundary even for a click just after Sunday's delivery.

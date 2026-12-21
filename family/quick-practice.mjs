@@ -1,4 +1,4 @@
-import {openTraining,reviewMiss} from '../school/training.mjs?v=33';
+import {openTraining,reviewMiss} from '../school/training.mjs?v=34';
 const $=id=>document.getElementById(id);
 const endpoint='https://eahzxmrtifkamcgeavpf.supabase.co/functions/v1/weekly-mail';
 

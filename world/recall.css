@@ -1,0 +1,9 @@
+#recall{display:flex;align-items:center;gap:14px;margin:0 auto 14px;padding:12px 18px;border:2px solid white;border-radius:21px;background:#fff4cf;color:#714118;box-shadow:0 3px #e5cc93}
+#recall img{width:50px}
+#recall div{margin-right:auto}
+#recall b{font-size:19px}
+#recall span{display:block;font-size:14px;margin-top:3px;font-weight:750}
+#recall a{display:flex;align-items:center;justify-content:center;border-radius:14px;padding:10px 17px;background:#00715e;color:white;min-height:44px;font-weight:900;text-decoration:none}
+#recall a[data-subject=math]{background:#3457aa}
+#recall[hidden],#recall [hidden]{display:none}
+@media(max-width:690px){#recall{display:grid;grid-template-columns:1fr 1fr;padding:11px 13px;gap:8px}#recall img{display:none}#recall div,#recall a:only-of-type{grid-column:1/-1}#recall:has(a[hidden]) a{grid-column:1/-1}#recall b{font-size:17px}}

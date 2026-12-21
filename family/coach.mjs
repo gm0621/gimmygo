@@ -4,8 +4,8 @@ import {practiceBank} from '../school/books.mjs?v=26';
 import {englishUnits} from '../school/english.mjs?v=20';
 import {mathUnits} from '../school/math.mjs?v=20';
 import {explain} from '../school/exam-notes.mjs?v=26';
-import {adjustment,adjustedTask} from './coaching-levels.mjs?v=33';
-export {ratings} from './coaching-levels.mjs?v=33';
+import {adjustment,adjustedTask} from './coaching-levels.mjs?v=34';
+export {ratings} from './coaching-levels.mjs?v=34';
 
 const lessons={
   m95:{
