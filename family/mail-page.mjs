@@ -118,7 +118,7 @@ $('reload').onclick=()=>location.reload();
 async function start(){
   if(token!==null){show('cancel');message('');return}
   if(demo){
-    const [{weeklyEmail},{sampleWeek}]=await Promise.all([import('./mail.mjs?v=29'),import('./sample-week.mjs?v=29')]);
+    const [{weeklyEmail},{sampleWeek}]=await Promise.all([import('./mail.mjs?v=32'),import('./sample-week.mjs?v=32')]);
     const sample=sampleWeek(),frame=$('letter');
     const resize=()=>{if(frame.contentDocument?.body)frame.style.height=Math.ceil(frame.contentDocument.body.getBoundingClientRect().height)+'px'};
     frame.onload=()=>{resize();new ResizeObserver(resize).observe(frame.contentDocument.body)};

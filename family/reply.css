@@ -39,3 +39,37 @@ summary:focus-visible{outline:3px solid var(--tone);outline-offset:1px}
 details details{padding:0 12px;background:var(--bg);border:0;border-radius:14px;margin-bottom:12px}
 #preview #timing{font-size:14px;margin:13px 0 0}
 @media(max-width:410px){.mascot{width:46px;left:4%;top:14px}.tag{font-size:13px}#lesson{font-size:20px}h1{font-size:20px}}
+
+.start{width:100%;text-align:center;min-height:52px;background:#ffcf4a;color:#533300;border-radius:16px;font-size:18px;font-weight:1000;box-shadow:0 4px #dc8a15;margin:12px 0 5px}
+.start:hover{background:#ffdb72}
+.start:active{box-shadow:0 1px #dc8a15;transform:translateY(3px)}
+.start small{font-size:14px;margin-left:6px}
+#preview #saveNote{text-align:center;font-size:14px;margin:6px 0 10px}
+body:has(dialog[open]){overflow:hidden}
+#quiz{width:min(94vw,480px);max-height:90vh;max-height:90dvh;padding:0;border:none;border-radius:26px;color:var(--ink);box-shadow:0 14px 48px #05293855;overscroll-behavior:contain}
+#quiz::backdrop{background:#10354ed9}
+.quizTop{padding:16px 18px;background:#dcf6eb;color:#075952;display:flex;align-items:center;gap:12px}
+.quizTop img{width:54px}
+.quizTop b{font-size:18px;line-height:1.35}
+#step{font-size:14px;margin-top:3px}
+#pause{margin-left:auto;flex:none;background:#ffffffc9;width:44px;min-height:44px;border-radius:50%;font-size:19px}
+#problem,#finish{padding:18px 21px 24px}
+#problem h2,#finish h2{outline:none;margin:0;white-space:pre-line;font-size:clamp(19px,4vw,23px);line-height:1.55}
+.quizActions{display:flex;gap:10px;align-items:center;margin:12px 0;flex-wrap:wrap}
+#quiz .hear,#help,#return{color:#006550;border:0;background:#dcf6eb;padding:6px 15px;min-height:44px;margin:0}
+#help{background:#fff2d7;color:#724507}
+#options{display:grid;gap:11px;margin:14px 0}
+#options button{display:flex;align-items:center;gap:12px;padding:12px 14px;min-height:57px;background:#f3f7ff;border:2px solid #d5dfed;text-align:left;font-size:17px;font-weight:900;border-radius:16px;line-height:1.45}
+#options span{flex:none;display:grid;place-items:center;width:30px;height:30px;background:white;color:#364f9b;border-radius:50%}
+#options button:not(:disabled):hover{border-color:#536cc9}
+#options button:disabled{opacity:1}
+#quiz .right,#quiz .miss,#clue{background:#e1f8e9;color:#005b49;border-color:#4bba8c}
+#quiz .miss{background:#fff1d9;color:#824408;border-color:#f0b052}
+#response,#clue,#results p{padding:11px 14px;border-radius:14px;margin:8px 0;line-height:1.6}
+#response p{color:inherit;font-size:15px}
+#finish{text-align:center}
+#finish #total{font-size:30px;color:#006859}
+#upload{padding:10px 0;color:#006550}
+#upload:not([data-status=saved]){color:#994312}
+#return{margin:12px 0 0;width:100%}
+@media(max-width:360px){#problem,#finish{padding:15px}.quizTop{padding:12px}.quizTop img{width:44px}}

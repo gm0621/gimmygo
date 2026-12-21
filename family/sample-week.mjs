@@ -1,5 +1,5 @@
 import {sampleHistory} from '../school/sample-history.mjs?v=26';
-import {midnight,monday,civil,iso} from './week.mjs?v=29';
+import {midnight,monday,civil,iso} from './week.mjs?v=32';
 import {unitKey} from '../school/exam-history.mjs?v=26';
 
 // A self-contained example from two complete weeks. No real profile is read.

@@ -1,5 +1,6 @@
 import {codeEmail,mailCards,weeklyEmail} from '../../../family/mail.mjs';
 import {previewFor} from './preview.mjs';
+import {exercises} from './exercises.mjs';
 
 const uuid=value=>typeof value==='string'&&/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(value);
 const mailbox=value=>typeof value==='string'&&/^[^@\s<>,;:"\\()]+@[\w.-]+\.[a-z]{2,}$/i.test(value);
@@ -81,6 +82,19 @@ export function createHandler({env,fetcher=fetch,sleep=ms=>new Promise(resolve=>
     const input=await request.json().catch(()=>null);
     const action=input?.action;
     try{
+      // The browser sends only its two responses, never scores, learner IDs or dates.
+      if(action==='practice'){
+        const {key,exercise,attempt,choices,hints}=input;
+        if(![key,exercise,attempt].every(uuid)||!Array.isArray(choices)||choices.length!==2||
+          !choices.every(i=>Number.isInteger(i)&&i>=0&&i<3)||!Array.isArray(hints)||
+          hints.length!==2||!hints.every(h=>typeof h==='boolean'))return invalid();
+        const result=await admin('finish_quiz',{key,exercise,attempt,choices,hints});
+        if(result.error==='slow')return reply({error:'slow'},429);
+        if(result.error==='changed')return reply({error:'changed'},409);
+        if(result.error==='invalid')return invalid();
+        if(!result.saved)return reply({error:'expired'},410);
+        return reply({saved:true,sample:result.sample===true});
+      }
       // These actions accept opaque capabilities and never return family data.
       if(action==='feedback'){
         if(!uuid(input.key)||!['mastered','support','retry'].includes(input.level))return invalid();
@@ -89,6 +103,12 @@ export function createHandler({env,fetcher=fetch,sleep=ms=>new Promise(resolve=>
         const receipt={saved:true,sample:r.sample===true};
         try{
           if(r.context)receipt.preview=previewFor(r.context,input.level,receipt.sample);
+          if(receipt.preview){
+            const questions=exercises(r.context,receipt.preview);
+            const form={mode:receipt.preview.mode,correct:questions.map(q=>q.correct),sizes:questions.map(q=>q.choices.length)};
+            const quiz=await admin('prepare_quiz',{key:input.key,form});
+            if(uuid(quiz.id))receipt.preview.quiz={id:quiz.id,questions};
+          }
         }catch{/* A preview failure must not turn a confirmed save into an error. */}
         return reply(receipt);
       }

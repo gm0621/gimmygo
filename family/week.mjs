@@ -1,4 +1,4 @@
-import {guides,ratings} from './coach.mjs?v=29';
+import {guides,ratings} from './coach.mjs?v=32';
 import {isEvent,summarize,unitKey,scopeKey} from '../school/exam-history.mjs?v=26';
 
 const day=86400000,shift=8*3600000;
@@ -50,7 +50,13 @@ function counts(rows,answers){
     days.add(civil(r.time));
     if(r.kind==='activity'){
       activities++;
-      add(activityKey(r),r,r.title,areas[r.area]).tasks++;
+      const t=add(activityKey(r),r,r.title,areas[r.area]);
+      t.tasks++;
+      const q=r.mailQuiz;
+      if(r.task==='mail-quiz'&&q&&[0,1,2].includes(q.right)&&[0,1,2].includes(q.hints)){
+        t.labels.add('週報練習');
+        t.mailQuiz={count:(t.mailQuiz?.count||0)+1,right:q.right,hints:q.hints};
+      }
     }else if(r.kind==='exam'){
       exams++;
       for(const u of r.units){
@@ -64,6 +70,12 @@ function counts(rows,answers){
     }
   }
   return {days:days.size,activities,exams,corrections,topics:[...topics.values()]};
+}
+export function quizSummary(t){
+  const q=t.mailQuiz;
+  if(!q)return '';
+  const attempts=q.count>1?`練了 ${q.count} 回，最近一次`:'';
+  return `週報練習 · ${attempts}答對 ${q.right}/2 題，${q.hints?`有 ${q.hints} 題看過提示`:'沒看提示'}。`;
 }
 const taskKey=r=>[activityKey(r),r.area,r.task].join('/');
 function improvement(rows,prior){
@@ -95,7 +107,9 @@ function priority(rows,start){
     const key=activityKey(r);
     if(!weak.has(key))weak.set(key,{key,subject:r.subject,title:r.title,book:book(r),
       pending:0,recent:0,helped:0,skips:0});
-    weak.get(key).helped++;
+    const unit=weak.get(key);
+    unit.helped++;
+    if(r.task==='mail-quiz'&&r.mailQuiz?.right<2&&!r.mailQuiz.hints)unit.quizMiss=true;
   }
   const units=[...weak.values()].sort((a,b)=>b.recent-a.recent||b.pending-a.pending||b.helped-a.helped);
   return {units,pending:pending.length,fixed};
@@ -141,7 +155,10 @@ function followUps(feedback,range,valid,here,answers,subject){
   }
   for(const r of steps.values()){
     const e=result.get(activityKey(r))?.evidence;
-    if(e)e[r.helped?'helped':'solo']++;
+    if(e){
+      e[r.helped?'helped':'solo']++;
+      if(r.task==='mail-quiz'&&r.mailQuiz?.right<2&&!r.mailQuiz.hints)e.quizMiss=true;
+    }
   }
   return [...result.values()];
 }

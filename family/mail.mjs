@@ -1,5 +1,5 @@
-import {period,iso,report,short,subjects} from './week.mjs?v=29';
-import {guides,diagram,ratings} from './coach.mjs?v=29';
+import {period,iso,report,short,subjects,quizSummary} from './week.mjs?v=32';
+import {guides,diagram,ratings} from './coach.mjs?v=32';
 
 const root='https://gm0621.github.io/gimmygo/family/';
 const escape=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -34,17 +34,18 @@ function progress(c){
     lines.unshift(`模擬考 · ${scores}`);
   }
   if(c.improved.length)lines.push(`「${list(c.improved)}」這次能自己完成了。`);
+  for(const topic of c.topics)if(topic.mailQuiz)lines.push(`「${topic.title}」${quizSummary(topic)}`);
   if(!lines.length&&c.corrections)lines.push(`做了 ${c.corrections} 次訂正練習。`);
   return lines;
 }
 const buttonColors={mastered:['#dcf6e9','#006247'],support:['#fff0bf','#754400'],retry:['#ffe5df','#953624']};
 function responses(token,text){
   if(!token)return '';
-  const heading='家長陪學回饋 · 點一下看下週怎麼練';
+  const heading='家長點選回饋後，孩子就能立即練習';
   text.push(heading);
   const cells=Object.entries(ratings).map(([level,label])=>{
     const [bg,ink]=buttonColors[level];
-    const url=`${root}reply.html?v=31#${token}.${level}`;
+    const url=`${root}reply.html?v=32#${token}.${level}`;
     text.push(label+'　'+url);
     return `<td width="33%" bgcolor="${bg}" style="border-radius:10px"><a href="${escape(url)}" style="display:block;color:${ink};padding:13px 0;font:bold 14px/20px Arial,sans-serif;text-decoration:none">${label}</a></td>`;
   });
@@ -123,9 +124,9 @@ export function weeklyEmail({children,now,test=false,demo=false,key,cardKeys=[]}
   const tokens=cardKeys.slice();
   const sections=children.map(child=>section(child,now,children.length<=5,tokens));
   if(tokens.length)throw Error('unexpected_cards');
-  const target=root+'?v=29&report='+iso(start);
-  const stop=root+'mail.html?v=29#stop='+encodeURIComponent(key);
-  const note=cardKeys.length?`點選按鈕後，網頁會自動儲存該單元的回饋。${short(start+13)}（日）晚上 8 點前可改選，台灣時間。按鈕免登入，請勿轉寄這封信。`:
+  const target=root+'?v=32&report='+iso(start);
+  const stop=root+'mail.html?v=32#stop='+encodeURIComponent(key);
+  const note=cardKeys.length?`點選按鈕後會自動儲存家長回饋。按「立即練習」完成兩題，${demo?'作答只記在試玩範例。':'作答會納入下一份週報。'}${short(start+13)}（日）晚上 8 點（台灣時間）截止。按鈕免登入，請勿轉寄這封信。`:
     `練完後，在這份週報的陪練卡點選「家長陪學回饋」。${short(start+13)}（日）晚上 8 點前的回饋和已同步作答，會用來調整下一份週報的練習。`;
   const links=demo?'這是範例信件，沒有實際寄出。':
     `<a style="display:inline-block;color:white;background:#00695f;padding:11px 18px;border-radius:12px;margin:12px" href="${escape(target)}">登入家庭中心查看或修改回饋</a><br><a style="color:#526979" href="${stop}">取消訂閱</a>`;

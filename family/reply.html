@@ -10,8 +10,8 @@
 <title>家長陪學回饋｜GimmyGo 吉米果</title>
 <link rel="icon" href="../brand/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../classroom/class.css?v=20">
-<link rel="stylesheet" href="reply.css?v=31">
-<script type="module" src="reply.mjs?v=31"></script>
+<link rel="stylesheet" href="reply.css?v=32">
+<script type="module" src="reply.mjs?v=32"></script>
 </head>
 <body>
 <main>
@@ -38,6 +38,10 @@
       <h3 id="lesson"></h3>
       <div class="level" id="level"></div>
       <p id="reason"></p>
+      <div id="playNow" hidden>
+        <button class="start" id="startQuiz"><span>立即練習</span> <small>2 題　›</small></button>
+        <p id="saveNote"></p>
+      </div>
       <div class="question">
         <b id="aim"></b>
         <p id="ask"></p>
@@ -53,7 +57,33 @@
       <p id="timing"></p>
     </article>
   </section>
-  <a id="more" href="./?v=29">前往家庭中心 ›</a>
+  <a id="more" href="./?v=32">前往家庭中心 ›</a>
 </main>
+<dialog id="quiz" aria-labelledby="quizTitle">
+  <div class="quizTop"><img src="../brand/guide.webp" alt=""><div>
+    <b id="quizTitle"></b><div id="step"></div></div>
+    <button id="pause" aria-label="回到下週練習預覽">✕</button></div>
+  <div id="problem">
+    <h2 id="prompt" tabindex="-1"></h2>
+    <div class="quizActions">
+      <button id="playVoice" class="hear" hidden>▶ 聽英文</button>
+      <button id="help" aria-expanded="false" aria-controls="clue">給我提示</button>
+    </div>
+    <p id="clue" hidden></p>
+    <div id="options"></div>
+    <div id="response" role="status" hidden>
+      <b id="verdict"></b><p id="why"></p>
+    </div>
+    <button id="advance" class="start" hidden>下一題 ›</button>
+  </div>
+  <div id="finish" hidden>
+    <h2 id="total" tabindex="-1"></h2>
+    <div id="results"></div>
+    <div id="upload" role="status"></div>
+    <button id="retryUpload" class="start" hidden>重新儲存這次練習</button>
+    <button id="playAgain" class="start" hidden>再練一次</button>
+    <button id="return">回到練習預覽</button>
+  </div>
+</dialog>
 </body>
 </html>

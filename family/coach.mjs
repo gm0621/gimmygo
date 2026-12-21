@@ -4,8 +4,8 @@ import {practiceBank} from '../school/books.mjs?v=26';
 import {englishUnits} from '../school/english.mjs?v=20';
 import {mathUnits} from '../school/math.mjs?v=20';
 import {explain} from '../school/exam-notes.mjs?v=26';
-import {adjustment,adjustedTask} from './coaching-levels.mjs?v=29';
-export {ratings} from './coaching-levels.mjs?v=29';
+import {adjustment,adjustedTask} from './coaching-levels.mjs?v=32';
+export {ratings} from './coaching-levels.mjs?v=32';
 
 const lessons={
   m95:{
@@ -47,11 +47,11 @@ export function signal(t){
     if(t.skips)lines.push('先問「當時來不及，還是不確定題目要找什麼？」');
     else lines.push('先請孩子說說上次怎麼選，再一起找線索。');
   }
-  if(t.helped)lines.push(`${t.helped} 項練習用過提示或重試。`+(t.pending?'':'練習已完成，換一題看看能不能自己做。'));
+  if(t.helped)lines.push((t.quizMiss?'週報練習還有沒答對的題目。':`${t.helped} 項練習用過提示或重試。`)+(t.pending?'':'練習已完成，換一題看看能不能自己做。'));
   return lines.join('')||'這週練過這個主題。隔幾天再試一次，看看還記得多少。';
 }
 
-function source(t){
+export function source(t){
   const parts=t.key.split('.');
   if(parts.length!==5)return null;
   const [,grade,term,edition,skill]=parts;

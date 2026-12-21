@@ -1,3 +1,4 @@
+import {quickPractice} from './quick-practice.mjs?v=32';
 // No state changes on GET, image loads, prefetch or hidden prerender.
 const $=id=>document.getElementById(id);
 const match=/^#([0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})\.(mastered|support|retry)$/.exec(location.hash);
@@ -29,6 +30,7 @@ function voice(button,text){
     speechSynthesis.speak(speech);
   };
 }
+const configureQuiz=quickPractice(match?.[1],voice,stopVoice);
 function showPreview(p,sample){
   const box=$('preview');
   box.querySelectorAll('details').forEach(d=>d.open=false);
@@ -41,6 +43,7 @@ function showPreview(p,sample){
   $('againAsk').textContent=p.again;
   voice($('listen'),p.voice);
   voice($('listenAgain'),p.againVoice);
+  configureQuiz(p,sample);
   $('timing').textContent=sample?'這是試寄範例，改選後可立即比較不同練法。回饋只記在這個範例單元。':
     '這是目前的建議。'+p.cutoff+'（日）晚上 8 點（台灣時間）會依最新作答和其他單元的進度，選出最多三張陪練卡。';
   box.hidden=false;
@@ -65,7 +68,7 @@ async function record(choice){
     saved=level;
     if(result.sample){
       $('tag').textContent='家長陪學回饋 · 試寄體驗';
-      $('more').href='weekly.html?v=29&demo=1#nextWeek';
+      $('more').href='weekly.html?v=32&demo=1#nextWeek';
       $('more').textContent='試玩完整週報 ›';
     }
     message(`已儲存「${labels[saved]}」`,result.preview?'':'這次回饋已儲存。暫時無法顯示練習，請稍後再點一次。');
