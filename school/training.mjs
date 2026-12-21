@@ -1,3 +1,5 @@
+import {needsGuide,guidePlan,streakAfter,startGuide,answerGuide} from './guidance.mjs?v=40';
+import {drawLesson} from './teaching-art.mjs?v=40';
 import {setQuestions,gradeSet} from './training-core.mjs?v=39';
 
 function add(parent,tag,name,text){
@@ -14,7 +16,7 @@ export function reviewMiss(parent,m){
   add(d,'p',null,'你選了「'+m.selected+'」，答案是「'+m.answer+'」。');
   add(d,'p',null,m.reason);
 }
-export function openTraining({title,pool,round=0,save,onClose,sample=false}){
+export function openTraining({title,pool,round=0,streak=0,previous,save,onClose,sample=false}){
   if(!pool||pool.length<3)return;
   const dialog=add(document.body,'dialog','training');
   dialog.setAttribute('aria-label',title+' · 類似題');
@@ -36,7 +38,44 @@ export function openTraining({title,pool,round=0,save,onClose,sample=false}){
   dialog.onclose=()=>{stop();dialog.remove();onClose?.()};
   function start(){
     session={attempt:crypto.randomUUID(),round,choices:[],hints:[false,false,false],questions:setQuestions(pool,round)};
-    show();
+    if(needsGuide(streak)){
+      session.guide=startGuide(guidePlan(pool,previous,session.questions.map(q=>q.prompt)));
+      teach();
+    }else show();
+  }
+  function teach(){
+    stop();body.replaceChildren();
+    const g=session.guide,i=g.index,q=g.steps[i];
+    step.textContent='吉米果陪你學 · 第 '+(i+1)+' / 3 步';
+    const bar=add(body,'div','train-steps');
+    g.steps.forEach((v,j)=>add(bar,'span',i===j?'current':i>j?'pass':'',i>j?'✓ 完成':'第 '+(j+1)+' 步'));
+    add(body,'p','train-note',q.name+' · '+q.goal);
+    drawLesson(add(body,'div'),q.art);
+    const heading=add(body,'h2',null,q.prompt);
+    if(q.voice&&window.speechSynthesis&&window.SpeechSynthesisUtterance){
+      add(add(body,'div','train-tools'),'button',null,'▶ 慢慢聽').onclick=()=>{
+        stop();
+        const line=new SpeechSynthesisUtterance(q.voice);
+        line.lang='en-US';line.rate=.7;speechSynthesis.speak(line);
+      };
+    }
+    const picks=add(body,'div','train-picks');
+    add(body,'p','train-note','引導不計分。慢慢想，這一步答對再往下走。');
+    q.choices.forEach((choice,j)=>{
+      const b=add(picks,'button',null,'ABC'[j]+'　'+choice);
+      b.onclick=()=>{
+        stop();
+        for(const btn of picks.children)btn.disabled=true;
+        const outcome=answerGuide(g,j),ok=q.correct===j;
+        b.className=ok?'pass':'retry';
+        const msg=add(body,'p','train-msg '+b.className,(ok?'答對了！':'換個方法想想。')+outcome.reason);
+        msg.setAttribute('role','status');
+        const next=add(body,'button','train-primary',outcome.finished?'開始獨立練習 ›':ok?'下一步 ›':'再試這一步 ›');
+        next.onclick=outcome.finished?show:teach;
+        next.focus();next.scrollIntoView({block:'nearest'});
+      };
+    });
+    focus(heading);
   }
   function show(){
     stop();body.replaceChildren();
@@ -91,6 +130,7 @@ export function openTraining({title,pool,round=0,save,onClose,sample=false}){
         next.focus({preventScroll:true});next.scrollIntoView({block:'nearest'});
         if(i===2){
           session.result=gradeSet(questions,choices,hints);
+          if(session.guide)session.result.guideRetries=session.guide.retries;
           persist();
         }
       };
@@ -116,14 +156,17 @@ export function openTraining({title,pool,round=0,save,onClose,sample=false}){
     step.textContent='類似題 · 第 '+(round+1)+' 回成果';
     body.replaceChildren();
     const score=add(body,'h2','train-score',`答對 ${result.right} / 3 題`);
-    const line=result.success?'三題都靠自己答對了！':result.right===3?'這回答對了！再試一次，看看能不能不看提示。':'先看看剛才的解析，再換一組練習。';
+    const nextStreak=streakAfter(streak,result);
+    const line=needsGuide(nextStreak)?'先跟吉米果一起拆成 3 步，想通了再來！':result.success?'三題都靠自己答對了！':result.right===3?'這回答對了！再試一次，看看能不能不看提示。':'先看看剛才的解析，再換一組練習。';
     add(body,'p','train-msg '+(result.success?'pass':'retry'),line);
     for(const m of result.mistakes)reviewMiss(body,m);
     const status=add(body,'p','train-note');
     status.setAttribute('role','status');
     if(state==='saved'){
       status.textContent=(sample?'試玩完成，沒有改變正式成績。':'這回已存入錯題本。')+(result.success?'✓ 已掌握，移到「已訂正」。首次掌握後隔 3 天複習。':'這題還在「待訂正」。');
-      add(body,'button','train-primary',result.success?'回錯題本':'再練 3 題 ›').onclick=result.success?dismiss:()=>{round++;start()};
+      add(body,'button','train-primary',result.success?'回錯題本':needsGuide(nextStreak)?'跟吉米果一步步學 ›':'再練 3 題 ›').onclick=result.success?dismiss:()=>{
+        streak=nextStreak;previous=result;round++;start();
+      };
       if(!result.success)add(body,'button','train-back','先休息，回錯題本').onclick=dismiss;
     }else if(state==='failed'){
       status.textContent=({expired:'連結已失效。請回最新的週報。',changed:'題目已更新，請重開週報。',slow:'先休息一分鐘，再試著儲存。'})[error]||'還沒存好，請確認網路後重試。';

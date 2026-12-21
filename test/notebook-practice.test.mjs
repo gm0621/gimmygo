@@ -1,3 +1,4 @@
+import {guidePlan} from '../school/guidance.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {similarPool} from '../school/similar.mjs';
@@ -37,6 +38,15 @@ test('each weekly mistake has at least three playable, distinct same-lesson ques
           assert.ok(pool.length>=3,key);
           for(const r of pool){
             assert.notEqual(r.prompt,q.prompt,key);
+            const plan=guidePlan(pool,{mistakes:[{prompt:r.prompt,selected:r.choices[1]}]});
+            assert.equal(plan.steps.length,3,key);
+            for(const step of plan.steps){
+              assert.ok(step.name&&step.goal&&step.prompt&&step.reason&&step.retry,key);
+              assert.ok([2,3].includes(step.choices.length),key);
+              assert.equal(new Set(step.choices).size,step.choices.length,key);
+            }
+            assert.ok(plan.parent.focus&&plan.parent.ask&&plan.parent.check,key);
+            assert.doesNotMatch(JSON.stringify(plan),/undefined|NaN|\[object Object\]/,key);
             assert.ok(r.prompt&&r.hint&&r.reason&&r.choices[r.correct],key);
             assert.ok([2,3].includes(r.choices.length),key);
             assert.equal(new Set(r.choices).size,r.choices.length,key);

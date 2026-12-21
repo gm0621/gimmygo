@@ -1,4 +1,5 @@
-import {openTraining,reviewMiss} from '../school/training.mjs?v=34';
+import {streakAfter,needsGuide} from '../school/guidance.mjs?v=40';
+import {openTraining,reviewMiss} from '../school/training.mjs?v=40';
 const $=id=>document.getElementById(id);
 const endpoint='https://eahzxmrtifkamcgeavpf.supabase.co/functions/v1/weekly-mail';
 
@@ -141,10 +142,11 @@ export function quickPractice(key,voice,stopVoice){
       }
       if(!last?.success&&pools[i]?.length>=3){
         const begin=document.createElement('button');
-        begin.textContent=last?'再練 3 題 ›':'練類似題 · 3 題 ›';
-        begin.onclick=()=>openTraining({title:preview.title,pool:pools[i],round:rounds.length,sample,
+        const streak=rounds.reduce(streakAfter,0);
+        begin.textContent=needsGuide(streak)?'跟吉米果一步步學 ›':last?'再練 3 題 ›':'練類似題 · 3 題 ›';
+        begin.onclick=()=>openTraining({title:preview.title,pool:pools[i],round:rounds.length,previous:last,streak,sample,
           save:async({attempt,round,choices,hints,result})=>{
-            await post({action:'similar',parent:run.id,index:i,attempt,round,choices,hints});
+            await post({action:'similar',parent:run.id,index:i,attempt,round,choices,hints,guideRetries:result.guideRetries});
             rounds.push(result);
           },onClose:()=>{showNotes();(box.querySelector('button')||$('return')).focus()}});
         card.append(begin);

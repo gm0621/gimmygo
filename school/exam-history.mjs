@@ -1,3 +1,4 @@
+import {streakAfter} from './guidance.mjs?v=40';
 import {applyReview,validReview,scheduleAfter} from './retention.mjs?v=34';
 import {markPaper,examScope,restorePaper} from './exam.mjs?v=26';
 import {explain} from './exam-notes.mjs?v=26';
@@ -70,13 +71,17 @@ export function summarize(rows,{onPractice}={}){
         continue;
       }
       if(r.task==='spaced'){
-        if(applyReview(note,r))reviews.push({event:r,unit:note.unit,title:note.item.title});
+        if(applyReview(note,r)){
+          note.streak=0;
+          reviews.push({event:r,unit:note.unit,title:note.item.title});
+        }
         continue;
       }
       if(r.task==='similar'){
         if(!note||note.exam.id!==r.parent)continue;
         onPractice?.(r,note);
         note.rounds=(note.rounds||0)+1;
+        note.streak=streakAfter(note.streak,r.practice);
         note.practice=r.practice;
         if(r.success&&!note.plan&&!note.retained){
           note.plan=scheduleAfter(r);
@@ -86,6 +91,7 @@ export function summarize(rows,{onPractice}={}){
         for(const m of r.practice.mistakes)missed.set(m.prompt,m);
         note.missed=[...missed.values()];
       }
+      if(note&&r.task!=='similar')note.streak=0;
       if(note&&!r.success){note.plan=null;note.retained=false}
       if(note&&note.resolved!==r.success){note.resolved=r.success;note.checked=r.time;if(r.success)note.reopened=null}
       continue;

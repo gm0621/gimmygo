@@ -1,4 +1,6 @@
-import {readable,summarize} from '../school/exam-history.mjs?v=38';
+import {guidePlan,needsGuide,streakAfter,validRetries} from '../school/guidance.mjs?v=40';
+import {similarPool} from '../school/similar.mjs?v=39';
+import {readable,summarize} from '../school/exam-history.mjs?v=40';
 import {taiwanDay,scheduled} from '../school/retention.mjs?v=34';
 import {resultTopic,resultDate} from './result-mail.mjs?v=38';
 
@@ -25,6 +27,17 @@ export function collectPractice({name,now,ids,events,practiceSince=0}){
       series={anchor,note,rounds:[]};
       cycles.set(note,series);
     }
+    if(selected.has(r.id)&&needsGuide(series.streak)&&validRetries(r.practice.guideRetries)){
+      const guide=guidePlan(similarPool(note.unit,note.item),note.practice);
+      if(guide){
+        const retries=r.practice.guideRetries;
+        const i=retries.indexOf(Math.max(...retries));
+        series.guided={...guide.parent,focus:guide.parent.focus.replace('這次選到','先前選到'),observed:retries[i]?
+          '完成 3 步引導，其中「'+guide.steps[i].name+'」重試了 '+retries[i]+' 次才答對。':
+          '3 步引導都一次答對了。'};
+      }
+    }
+    series.streak=streakAfter(series.streak,r.practice);
     if(!selected.has(r.id)){
       if(!series.rounds.length)series.previous=r.success?null:score(r);
       return;
@@ -44,13 +57,19 @@ export function collectPractice({name,now,ids,events,practiceSince=0}){
     const title=resultTopic(unit,series.values().next().value.note.exam.subject).title;
     const sets=[];
     const trained=new Set();
-    for(const {note,rounds,previous} of series){
+    for(const {note,rounds,previous,streak,guided} of series){
       trained.add(note);
       const last=rounds.at(-1);
       latest=Math.max(latest,last.answeredAt);
       const first=rounds.length>1?score(rounds[0]):previous||null;
       const comparable=first?(rounds.length>1?'第 1 回':'上次'):'';
-      sets.push({count:rounds.length,right:rounds.reduce((n,r)=>n+r.practice.right,0),
+      let support=guided;
+      if(needsGuide(streak)&&!note.resolved&&notes.includes(note)&&note.practice===last.practice){
+        const guide=guidePlan(similarPool(unit,note.item),last.practice);
+        if(guide)support={...guide.parent,upcoming:true,
+          observed:'同一組練習連續 '+streak+' 回都有答錯。'+(guided?.observed||'')};
+      }
+      sets.push({...(support?{support}:{}),count:rounds.length,right:rounds.reduce((n,r)=>n+r.practice.right,0),
         first,last:score(last),comparable,
         path:rounds.length>2&&rounds.length<=6?rounds.map(r=>r.practice.right):null});
     }
@@ -60,15 +79,16 @@ export function collectPractice({name,now,ids,events,practiceSince=0}){
     if(dates.length&&(earliest==null||dates[0]<earliest))earliest=dates[0];
     // Practice the child's latest unfinished sets before other open notes
     // in this unit. Only these references can ever be used by this link.
-    const open=notes.filter(n=>!n.resolved).sort((a,b)=>Number(trained.has(b))-Number(trained.has(a)));
+    const rank=n=>Number(trained.has(n))*2+Number(needsGuide(n.streak));
+    const open=notes.filter(n=>!n.resolved).sort((a,b)=>rank(b)-rank(a));
     const refs=open.map(n=>({parent:n.exam.id,number:n.item.number,review:n.lastReview?.id||null}));
     const first=open[0]?.practice;
     const focus=first?.right<3?'miss':first?.hints?'hint':'unit';
     topics.push({title,status,pending,sets,...(pending?{scope:{unit,refs},focus}:{}),count:total(sets,'count'),right:total(sets,'right'),
       dates:dates.map(day=>({date:resultDate(day),due:day<=today}))});
   }
-  // The worker uses the references to mint opaque links. No question text,
-  // hint content or selected answers are needed to render the report.
+  // Links use opaque keys. Only curriculum examples and bounded retry
+  // counts go in the coaching copy. Never echo user-supplied responses.
   return {summary:{kind:'practice',name,day:resultDate(taiwanDay(latest)),topics,
     rounds:total(topics,'count'),right:total(topics,'right'),
     next:earliest==null?null:{date:resultDate(earliest),due:earliest<=today,
@@ -83,7 +103,7 @@ function progress(set){
   const change=diff===0?'答對題數相同':(diff>0?'多':'少')+'答對 '+Math.abs(diff)+' 題';
   const hints=help===0?(last.hints?'兩回都有 '+last.hints+' 題看過提示':'兩回都沒有用提示'):
     '使用提示的題數從 '+first.hints+' 題'+(help<0?'減到 ':'增加到 ')+last.hints+' 題';
-  return {scores,change:(set.path?'最後一回比第一回':'')+change+'，'+hints+'。'};
+  return {scores,change:(set.path?(diff===0?'第一回和最後一回':'最後一回比第一回'):'')+change+'，'+hints+'。'};
 }
 const styles={
   mastered:['已掌握','#006254','#e9f9f2'],
@@ -93,6 +113,7 @@ const styles={
 function guidance(t){
   if(t.status==='mastered')return '已經能不看提示，自己答對一整回 3 題。';
   if(t.status==='updated')return '訂正紀錄已更新，請到錯題本查看目前的進度。';
+  if(t.sets.some(s=>s.support?.upcoming))return '點下方按鈕，吉米果會先帶孩子一步一步想。3 步都答對後，再獨立練 3 題。';
   if(t.focus==='hint')return '上回用了提示。先讓孩子做二選一暖身，再挑戰原本卡住的觀念。答完請孩子說說為什麼這樣選。';
   if(t.focus==='miss')return '先從二選一開始，重練答錯的觀念。請孩子說說兩個選項哪裡不同，再試著獨立完成最後一題。';
   if(t.focus==='unit')return '同單元還有待訂正的題目。請孩子先讀題，說說要找什麼，再自己選答案。';
@@ -101,7 +122,7 @@ function guidance(t){
     '先請孩子說說上一回哪裡卡住，再一起看解析。':'這組已過關，同單元還有其他題目。';
   return why+'還有 '+t.pending+' 題待訂正。';
 }
-export function practiceEmail(data,{pause,sample=false,keys=[]}={}){
+export function practiceEmail(data,{pause,sample=false,keys=[],guided=false}={}){
   const {name,day,topics,rounds,right,next}=data;
   const mastered=topics.filter(t=>t.status==='mastered').length;
   const subject='GimmyGo｜'+(sample?'試寄 · ':'')+'孩子的加強練習成果與下次複習';
@@ -121,15 +142,24 @@ export function practiceEmail(data,{pause,sample=false,keys=[]}={}){
       const prefix=t.sets.length>1?'第 '+(i+1)+' 組（'+s.count+' 回）　':'';
       const {scores,change}=progress(s);
       text.push(prefix+scores,change);
-      return `<p style="margin:10px 0 6px"><b style="font-size:17px">${prefix}${scores}</b><br>${change}</p>`;
+      const tips=s.support?[
+        ['作答觀察',s.support.observed],
+        [s.support.upcoming?'可能卡在哪裡':'引導後再確認',s.support.focus],
+        ['陪孩子試試看',s.support.ask],
+        ['怎麼知道孩子懂了',s.support.check]
+      ]:[];
+      for(const [title,body] of tips)text.push(title+'　'+body);
+      const coaching=tips.length?'<div style="background:#fff;border-radius:14px;padding:3px 14px 12px;margin:12px 0">'+
+        tips.map(([title,body])=>'<div style="margin-top:10px;font-size:15px"><b style="color:#00695f">'+title+'</b><br>'+escape(body)+'</div>').join('')+'</div>':'';
+      return `<p style="margin:10px 0 6px"><b style="font-size:17px">${prefix}${scores}</b><br>${change}</p>${coaching}`;
     }).join('');
     const advice=guidance(t);
     const dates=t.dates.map(d=>(d.due?'已到期 · ':'下次複習 · ')+d.date);
     text.push(advice,...dates);
-    const path=url+'review.html?v=39&mode=boost';
+    const path=url+'review.html?v=40&mode=boost';
     const link=t.status==='practice'&&t.scope&&(keys[slot]?path+'#'+keys[slot]:
-      sample?path+'&demo=1&resume=1&slot='+slot:null);
-    const cta='繼續加強練習';
+      sample?path+'&demo=1&resume=1&slot='+slot+(guided?'&guide=1':''):null);
+    const cta=t.sets.some(s=>s.support?.upcoming)?'繼續加強練習 · 先學 3 步':'繼續加強練習';
     if(link)text.push(cta+' '+link);
     return `<div style="padding:16px 5%;background:${bg};border-radius:18px;margin:14px 0">
       <b style="color:${color};font-size:14px">${label}</b>
@@ -141,14 +171,16 @@ export function practiceEmail(data,{pause,sample=false,keys=[]}={}){
     </div>`;
   }).join('');
   const hasLink=topics.some(t=>t.status==='practice'&&t.scope);
-  const help=hasLink?'每回先自己試，需要時可以點「給我提示」。答錯或用了提示，下回會依最新作答調整。'+
+  const help=hasLink?(topics.some(t=>t.sets.some(s=>s.support?.upcoming))?
+    '引導不計分，答錯時會停在同一步，換個說法再試。接下來的 3 題才列入練習成果。':
+    '每回先自己試，需要時可以點「給我提示」。答錯或用了提示，下回會依最新作答調整。')+
     (sample?'這組示範題不會寄出後續通知。':'連結 7 天內免登入，會儲存作答，請勿轉寄。逾期可從錯題本繼續。'):
     topics.some(t=>t.pending)?
     '在孩子的裝置打開「錯題本 → 待訂正 → 練類似題」。先讓孩子自己試，需要時再看提示，下一回再挑戰獨立完成。':
     '請孩子挑一題當小老師，說說自己怎麼找到答案。隔幾天再試一次，看看還記不記得。';
   const rule='每回 3 題，只比較同一組錯題的練習。獨立全對後隔 3 天複習，第一次複習答對再隔 7 天確認。';
-  const manage=url+'mail.html?v=39',stop=manage+'#practice='+pause;
-  const target=url+'?v=39';
+  const manage=url+'mail.html?v=40',stop=manage+'#practice='+pause;
+  const target=url+'?v=40';
   const action='登入家庭中心看錯題本';
   text.push('','陪孩子的下一步',help,rule);
   if(!sample)text.push(action+' '+target,'關閉加強練習成果通知 '+stop,'管理訂閱 '+manage);

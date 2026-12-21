@@ -1,4 +1,4 @@
-import {quickPractice} from './quick-practice.mjs?v=34';
+import {quickPractice} from './quick-practice.mjs?v=40';
 // No state changes on GET, image loads, prefetch or hidden prerender.
 const $=id=>document.getElementById(id);
 const match=/^#([0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})\.(mastered|support|retry)$/.exec(location.hash);

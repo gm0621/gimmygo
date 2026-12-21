@@ -1,4 +1,4 @@
-import {collectPractice,practiceEmail} from '../../../family/practice-report.mjs?v=39';
+import {collectPractice,practiceEmail} from '../../../family/practice-report.mjs?v=40';
 import {collectResults,resultEmail} from '../../../family/result-mail.mjs?v=37';
 
 export async function sendResults(ticket,{admin,deliver,sleep,uuid}){

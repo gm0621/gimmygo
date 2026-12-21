@@ -1,9 +1,10 @@
+import {needsGuide} from './guidance.mjs?v=40';
 import {reviewDate,taiwanDay,dueNow,scheduled,reviewQuestion,reviewEntry} from './retention.mjs?v=34';
 import {similarPool} from './similar.mjs?v=34';
-import {openTraining,openCheck,reviewMiss} from './training.mjs?v=39';
+import {openTraining,openCheck,reviewMiss} from './training.mjs?v=40';
 import {publishersFor} from './books.mjs?v=26';
 import {names,shuffle} from './course.mjs?v=20';
-import {newID,summarize,trainingEntry,readEntries,correction,saveEntry,recoverSessions,readable} from './exam-history.mjs?v=34';
+import {newID,summarize,trainingEntry,readEntries,correction,saveEntry,recoverSessions,readable} from './exam-history.mjs?v=40';
 
 const $=id=>document.getElementById(id),panel=$('panel'),params=new URLSearchParams(location.search);
 const demo=params.get('demo')==='1';
@@ -290,7 +291,7 @@ function notebook(){
       ${practice?`<p class="caption">類似題已練 ${n.rounds} 回，最近答對 ${practice.right}/3 題，${practice.hints?'有 '+practice.hints+' 題看過提示。':'沒看提示。'}</p>`:''}
       <div class="noteActions">
         ${!child&&dueNow(n,today)?`<button class="go" data-check="${index}">到期複習 ›</button>`:''}
-        ${child||dueNow(n,today)?'':`<button class="go" data-similar="${index}">練類似題 · 3 題 ›</button>`}
+        ${child||dueNow(n,today)?'':`<button class="go" data-similar="${index}">${!n.resolved&&needsGuide(n.streak)?'跟吉米果一步步學':'練類似題 · 3 題'} ›</button>`}
         ${child||mail||(n.reopened&&!n.resolved)||dueNow(n,today)?'':`<button class="soft" data-retry="${index}">${n.resolved?'再練一次':'我來訂正'} ›</button>`}
         <button class="soft" data-solution>看解析</button>${mail?'':`<button class="link" data-paper="${filtered.indexOf(r)}">原紀錄 ›</button>`}</div>
       <div class="solution" hidden>${explain(m)}</div>
@@ -346,7 +347,7 @@ function train(index){
   if(pool.length<3){drill(index);return}
   silence();
   const saved=new Map();
-  openTraining({title:note.item.title,pool,round:note.rounds||0,sample:demo,
+  openTraining({title:note.item.title,pool,round:note.rounds||0,previous:note.practice,streak:note.streak,sample:demo,
     save:async({attempt,result})=>{
       if(!saved.has(attempt))saved.set(attempt,trainingEntry(note,result));
       const entry=saved.get(attempt);

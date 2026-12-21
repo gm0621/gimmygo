@@ -1,0 +1,17 @@
+.lesson-art{margin:14px 0 6px;text-align:center;font-size:14px;color:#36596c}
+.lesson-art .sheet{display:grid;grid-template-columns:repeat(3,1fr);margin:0 auto 7px;border:2px solid #23656b;border-radius:7px;overflow:hidden;width:min(90%,270px)}
+.lesson-art .sheet span{display:block;aspect-ratio:2/1;background:#fafcff}
+.lesson-art .sheet .paint{background:#ffd05d;background-image:repeating-linear-gradient(130deg,transparent 0 6px,#b7760730 6px 8px)}
+.lesson-art:is(.split,.filled) .sheet span:nth-child(n+4){border-top:2px dashed #23656b}
+.lesson-art:is(.split,.filled) .sheet span:not(:nth-child(3n+1)){border-left:2px solid #23656b}
+.lesson-art.half .sheet span:nth-child(n+4){border-top:2px solid #23656b}
+.lesson-art.half .sheet span:not(:nth-child(3n+1)){border-left:2px dashed #23656b}
+.lesson-art:is(.edge,.area) .sheet{width:min(60%,172px);grid-template-columns:repeat(4,1fr);border:3px solid #08735f;gap:1px;background:#55968d}
+.lesson-art:is(.edge,.area) .sheet span{aspect-ratio:1}
+.lesson-art.edge .sheet{box-shadow:0 0 0 3px #ffce54}
+.lesson-art:is(.objects,.pair){display:flex;gap:10px;justify-content:center}
+.lesson-art .object{width:min(46%,142px);background:#f2f7fc;border-radius:14px;padding:18px 3px 8px;color:#1d4567}
+.lesson-art .object span{display:block;margin:0 auto 7px;position:relative;width:48px;height:44px;background:#2564c7;box-shadow:inset -6px -5px 0 #15335324;border-radius:5px 5px 11px 11px}
+.lesson-art .object .ball{width:44px;border-radius:50%;background:radial-gradient(circle at 30% 28%,#ffaea5 0 8%,#e44248 14%)}
+.lesson-art .bag:before{content:"";position:absolute;width:22px;left:9px;top:-10px;height:17px;border:4px solid #164990;border-radius:14px 14px 6px 6px;border-bottom:0}
+.lesson-art .bag:after{content:"";position:absolute;width:24px;height:12px;left:12px;bottom:8px;background:#91cdff;border-radius:3px 3px 8px 8px}

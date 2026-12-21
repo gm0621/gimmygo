@@ -1,3 +1,4 @@
+import {drawLesson} from '../school/teaching-art.mjs?v=40';
 const $=id=>document.getElementById(id);
 const show=(id,yes=true)=>$(id).hidden=!yes;
 const say=(id,text)=>$(id).textContent=text;
@@ -8,19 +9,20 @@ const key=location.hash.slice(1);
 if(location.hash)history.replaceState(null,'',location.pathname+location.search);
 const params=new URLSearchParams(location.search),boost=params.get('mode')==='boost';
 const slot=params.get('slot')==='1'?1:0;
+const guided=params.get('guide')==='1';
 const resume=params.get('resume')==='1';
 const demo=!key&&params.get('demo')==='1';
 if(boost){
   document.title='加強練習｜GimmyGo 吉米果';
   say('modeLabel','加強練習');
-  $('again').href='review.html?v=39&mode=boost&demo=1&slot='+slot;
+  $('again').href='review.html?v=40&mode=boost&demo=1&slot='+slot;
 }
 const endpoint='https://eahzxmrtifkamcgeavpf.supabase.co/functions/v1/weekly-mail';
-let local,answered=0,right=0,continued=resume;
+let local,answered=0,right=0,continued=resume,showGuide=guided;
 
 async function preview(){
-  if(boost&&resume)return (await import('./practice-sample.mjs?v=39')).demoContinue(slot);
-  if(boost)return (await import('./result-sample.mjs?v=39')).demoBoost(slot);
+  if(boost&&resume)return (await import('./practice-sample.mjs?v=40')).demoContinue(slot,guided);
+  if(boost)return (await import('./result-sample.mjs?v=40')).demoBoost(slot);
   const [{buildSheets},{recallDemo},{reviewDate,taiwanDay}]=await Promise.all([
     import('../school/review-sheets.mjs?v=35'),import('../school/review-sample.mjs?v=34'),import('../school/retention.mjs?v=34')
   ]);
@@ -76,7 +78,7 @@ function steps(q,mark){
   $('steps').replaceChildren(...[0,1,2].map(i=>{
     const span=document.createElement('span');
     span.className=marks[i]||(i===q.index?'current':'');
-    span.textContent=labels[marks[i]]||'第 '+(i+1)+' 題';
+    span.textContent=labels[marks[i]]||'第 '+(i+1)+(q.teaching?' 步':' 題');
     return span;
   }));
   show('steps');
@@ -103,7 +105,10 @@ function boostFeedback(q,ok,round){
     return;
   }
   const score='這回答對 '+round.right+' / 3 題';
-  if(round.passed){
+  if(round.guideNext){
+    say('later',score+'。先跟吉米果一起拆成 3 步，想通了再來！');
+    button('跟吉米果一步步學 ›',openSheet);
+  }else if(round.passed){
     say('later',score+'，三題都靠自己完成！\n'+(q.sample?'試玩排程':'已訂正，下次複習')+' · '+round.next);
     button(round.more?'下一個觀念 ›':'看練習成果 ›',openSheet);
   }else{
@@ -117,18 +122,24 @@ async function submit(q,input){
     const result=await request(input);
     if(!result.saved)throw Error('retry');
     const ok=result.correct===input.choice;
-    answered++;if(ok)right++;
     const buttons=$('answers').children;
-    buttons[result.correct].className='right';
-    buttons[result.correct].firstChild.textContent='✓';
+    if(!q.teaching||ok){
+      if(!q.teaching){answered++;if(ok)right++}
+      buttons[result.correct].className='right';
+      buttons[result.correct].firstChild.textContent='✓';
+    }
     if(!ok){
       buttons[input.choice].className='wrong';
       buttons[input.choice].firstChild.textContent='✕';
     }
     $('result').dataset.right=String(ok);
-    say('outcome',ok?'答對了！':'再想一想，答案是 '+q.choices[result.correct]);
+    say('outcome',ok?'答對了！':q.teaching?'我們換個方法想':'再想一想，答案是 '+q.choices[result.correct]);
     say('reason',result.reason);
-    if(boost)boostFeedback(q,ok,result.round);
+    if(q.teaching){
+      steps(q,ok?'pass':'miss');
+      say('later',result.finished?'3 步都會了！換你自己練 3 題。':ok?'接下來換下一步。':'不扣分。照上面的做法再試一次。');
+      button(result.finished?'開始獨立練習 ›':ok?'下一步 ›':'再試這一步 ›',openSheet);
+    }else if(boost)boostFeedback(q,ok,result.round);
     else say('later',ok?(result.next?result.next+' 再試一次，看看還記不記得！':'連續兩次複習都答對，這個觀念過關！'):
       (q.sample?'正式練習時，這題會回到錯題本。':'已回到「待訂正」。請在配對裝置開啟錯題本，練 3 題類似題。'));
     say('status','');show('result');
@@ -142,9 +153,10 @@ async function openSheet(){
   message('正在找今天的題目…','');
   try{
     const q=await request({action:boost?'boost_open':'review_open'});
-    if(q.sample&&q.step&&q.subject==='english')continued=true;
-    if(boost&&q.sample&&continued)$('again').href='review.html?v=39&mode=boost&demo=1&resume=1&slot=1';
-    else if(boost&&q.sample&&q.subject)$('again').href='review.html?v=39&mode=boost&demo=1&slot='+(q.subject==='english'?1:0);
+    if(q.sample&&q.teaching)showGuide=true;
+    if(showGuide||(q.sample&&q.step&&q.subject==='english'))continued=true;
+    if(boost&&q.sample&&continued)$('again').href='review.html?v=40&mode=boost&demo=1&resume=1&slot='+(q.subject==='math'?0:1)+(showGuide?'&guide=1':'');
+    else if(boost&&q.sample&&q.subject)$('again').href='review.html?v=40&mode=boost&demo=1&slot='+(q.subject==='english'?1:0);
     say('note',q.sample?'小橘子的試玩題組 · 不會寫入家庭紀錄':boost?'每題自動儲存。答完一回就會更新錯題本和週報，請勿轉寄。':'僅限這封信的到期題目，作答會自動儲存並納入週報。請勿轉寄。');
     if(boost&&q.unavailable){
       message('這一組暫時無法開啟','請在已配對裝置的「錯題本 → 待訂正」練習。');
@@ -166,11 +178,13 @@ async function openSheet(){
     }
     if(!boost)say('step',(q.subject==='math'?'數學':'英文')+' · 第 '+(q.stage+1)+' 次複習 · 還有 '+q.remaining+' 題');
     if(boost){
-      say('step',(q.subject==='math'?'數學':'英文')+' · 加強練習 · 第 '+q.round+' 回');
+      say('step',(q.subject==='math'?'數學':'英文')+(q.teaching?' · 吉米果陪你學 · 第 '+(q.index+1)+' 步':' · 加強練習 · 第 '+q.round+' 回'));
+      say('modeLabel',q.teaching?'一步步學':'加強練習');
+      drawLesson($('picture'),q.art);
       say('level',q.step||'');say('goal',q.goal||'');show('plan',!!q.step);
       steps(q);
       $('boostHint').onclick=()=>hint(q);
-      show('boostHint',!q.help);
+      show('boostHint',!q.teaching&&!q.help);
       say('tip',q.help||'');show('tip',!!q.help);
     }
     say('topic',q.title);
@@ -179,7 +193,7 @@ async function openSheet(){
     $('speak').onclick=()=>{
       speechSynthesis.cancel();
       const line=new SpeechSynthesisUtterance(q.voice);
-      line.lang='en-US';line.rate=q.step?.includes('暖身') ? .7 : .82;
+      line.lang='en-US';line.rate=q.teaching||q.step?.includes('暖身') ? .7 : .82;
       speechSynthesis.speak(line);
     };
     $('answers').replaceChildren(...q.choices.map((answer,choice)=>{
@@ -195,7 +209,7 @@ async function openSheet(){
       return b;
     }));
     lockAnswers(false);
-    say('status',boost?'同一回 3 題都自己答對，3 天後再複習！':'自己選一個答案，點一下就送出。');
+    say('status',q.teaching?'這 3 步不計分，放心試試看！':boost?'同一回 3 題都自己答對，3 天後再複習！':'自己選一個答案，點一下就送出。');
     show('quiz');
     $('topic').focus();
     window.scrollTo(0,0);

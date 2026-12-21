@@ -1,3 +1,4 @@
+import {validRetries} from '../../../school/guidance.mjs?v=40';
 import {boostRequest} from './boost.mjs';
 import {sendResults} from './results.mjs';
 import {sendReminders,reviewRequest} from './reminders.mjs';
@@ -109,6 +110,10 @@ export function createHandler({env,fetcher=fetch,sleep=ms=>new Promise(resolve=>
         const payload={key,exercise,attempt,choices,hints};
         if(action==='similar'){
           if(!uuid(parent)||![0,1].includes(index)||!Number.isInteger(round)||round<0||round>9999)return invalid();
+          if(input.guideRetries!==undefined){
+            if(!validRetries(input.guideRetries)||round<2)return invalid();
+            payload.guideRetries=input.guideRetries;
+          }
           Object.assign(payload,{parent,index,round});
         }
         const result=await admin(({practice:'finish_quiz',miss:'record_miss',similar:'finish_set'})[action],payload);

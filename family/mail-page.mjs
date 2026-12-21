@@ -195,8 +195,8 @@ async function start(){
       $('sampleInfo').textContent='使用虛構的學習紀錄，不會寄信。';
       show('tryFeedback',false);
       frame.title=$('sampleTitle').textContent;
-      frame.srcdoc=practice?(await import('./practice-sample.mjs?v=39')).samplePracticeEmail().html:
-        (await import('./result-sample.mjs?v=39')).sampleResultEmail().html;
+      frame.srcdoc=practice?(await import('./practice-sample.mjs?v=40')).sampleGuidedEmail().html:
+        (await import('./result-sample.mjs?v=40')).sampleResultEmail().html;
     }else{
       const [{weeklyEmail},{sampleWeek}]=await Promise.all([import('./mail.mjs?v=36'),import('./sample-week.mjs?v=34')]);
       const sample=sampleWeek();
