@@ -1,4 +1,5 @@
-import {report,plan,subjects,iso,short,civil,midnight} from './week.mjs?v=26';
+import {report,subjects,iso,short,civil} from './week.mjs?v=28';
+import {guides,signal,diagram} from './coach.mjs?v=28';
 import {readEntries,recoverSessions} from '../school/exam-history.mjs?v=26';
 
 const $=id=>document.getElementById(id);
@@ -6,7 +7,7 @@ const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replac
 const url=new URL(location.href),query=url.searchParams,demo=query.get('demo')==='1';
 const child=demo?null:query.get('child');
 const device=window.GimmyStore?.device;
-const back='./?v=27'+(child?'&child='+encodeURIComponent(child):'');
+const back='./?v=28'+(child?'&child='+encodeURIComponent(child):'');
 $('back').href=back;
 const filters=['all','english','math'];
 let subject=filters.includes(query.get('subject'))?query.get('subject'):'all';
@@ -15,10 +16,12 @@ const delta=n=>n>0?'多 '+n:n<0?'少 '+Math.abs(n):'持平';
 const sign=n=>n>0?'+'+n:String(n);
 const dateRange=(s,e)=>short(s)+' – '+short(e);
 function badge(subject){return `<span class="tag ${subject}">${subjects[subject]}</span>`}
-function notebookLink(s){
-  if(demo)return '';
-  const path='../school/progress.html?v=26&tab=mistakes&subject='+s+(child?'&child='+encodeURIComponent(child):'');
-  return `<a class="jump" href="${path}">查看目前的${subjects[s]}錯題本</a>`;
+function notebookLink(t){
+  if(!t.pending)return '';
+  const params=new URLSearchParams({v:28,tab:'mistakes',subject:t.subject,unit:t.key});
+  if(demo){params.set('demo','1');params.set('from','weekly')}
+  else if(child)params.set('child',child);
+  return `<a class="jump" href="../school/progress.html?${esc(params)}">${demo?'試做範例錯題':child?'查看這個單元的錯題與解析':'到錯題本訂正這個單元'} ›</a>`;
 }
 function calendar(r){
   const peak=Math.max(1,...r.days.map(d=>d.english+d.math));
@@ -55,26 +58,51 @@ function course(c){
     ${c.corrections?`<p class="sub">另外完成 ${c.corrections} 回訂正或重做。</p>`:''}
   </section>`;
 }
-function focus(r){
-  const list=r.units.map(t=>{
-    const lines=[];
-    if(t.pending)lines.push('待訂正 '+t.pending+' 題'+(t.recent?'，其中本週新增或再錯 '+t.recent+' 題':'，來自先前的考卷'));
-    if(t.skips)lines.push('含漏答 '+t.skips+' 題');
-    if(t.helped)lines.push('有 '+t.helped+' 個活動用過提示或重試');
-    return `<div class="topic"><div class="label">${badge(t.subject)}<small>${esc(t.book)}</small></div><b>${esc(t.title)}</b><p>${lines.join(' · ')}</p></div>`;
-  });
-  return `<section class="card focus"><div class="row"><h3>需要加強的單元</h3><b>${r.pending} 題待訂正</b></div>
-    ${list.length?list.slice(0,3).join('')+(list.length>3?`<details><summary>再看 ${list.length-3} 個單元</summary>${list.slice(3).join('')}</details>`:''):
-    `<p>${r.empty?'還沒有足夠的練習紀錄可供判斷。':'這週沒有待訂正的題目或需要提示的活動。可以試著把做法講給家人聽！'}</p>`}
-    <div class="jumps">${[...new Set(r.units.filter(t=>t.pending).map(t=>t.subject))].map(notebookLink).join('')}</div>
-  </section>`;
+function voiceButton(text){
+  return text&&'speechSynthesis' in window&&'SpeechSynthesisUtterance' in window?
+    `<button class="hear" data-voice="${esc(text)}">▶ 聽英文</button>`:'';
 }
 function advice(r){
-  return `<section class="card advice"><div class="row"><h3>下週一起試試</h3><b>${dateRange(range.start+7,range.start+13)}</b></div>
-    ${plan(r,subject).map((p,i)=>`<div class="step"><b>週${'一三五'[i]}</b><p>${esc(p)}</p></div>`).join('')}
-    <p class="sub">建議每次 10 分鐘，依孩子的狀況調整。</p></section>`;
+  const cards=guides(r,subject),remaining=r.units.filter(t=>!cards.some(g=>g.key===t.key));
+  return `<section class="advice" id="nextWeek">
+    <div class="row"><h3>下週陪孩子試試看</h3><b>${dateRange(range.start+7,range.start+13)}</b></div>
+    <p class="sub">${r.units.length?(r.pending?`共 ${r.pending} 題待訂正。`:'已完成練習，這次試著不看提示。'):r.empty?'':'這週沒有待訂正或需要提示的單元。'}先做第一張，讓孩子先回答，再打開提示或答案。</p>
+    <div class="guideGrid" data-count="${cards.length}">
+      ${cards.map((g,i)=>`<article class="card practice ${g.subject||'english'}">
+        <div class="row"><b>${short(range.start+7+i*2)} ${g.day} · ${g.minutes} 分鐘</b>${g.subject?badge(g.subject):''}</div>
+        <h4>${esc(g.title)}</h4><small>${esc(g.book)}</small>
+        <p class="whyNow">${esc(g.reason)}</p>
+        <strong>${esc(g.aim)}</strong>
+        <p class="ask">${esc(g.ask)}</p>${voiceButton(g.voice)}
+        <details><summary>卡住時怎麼提示？</summary><p>${esc(g.hint)}</p></details>
+        <details><summary>看參考答案</summary><p>${esc(g.answer)}</p>${diagram(g.picture)}</details>
+        <details><summary>換一題，看看學會了嗎？</summary><p>${esc(g.again)}</p>${voiceButton(g.againVoice)}
+          <details><summary>看答案和判斷方式</summary><p>${esc(g.check)}</p></details></details>
+        ${notebookLink(g)}
+      </article>`).join('')}
+    </div>
+    ${remaining.length?`<details class="rest"><summary>還有 ${remaining.length} 個單元，可以之後再練</summary>
+      ${remaining.map(t=>`<div class="topic">${badge(t.subject)} <b>${esc(t.title)}</b> · ${esc(t.book)}<p>${esc(signal(t))}</p>${notebookLink(t)}</div>`).join('')}</details>`:''}
+    <p class="how">答得出來，也說得出理由，就可以先休息。還需要提示的話，先一起做一次，隔天再試。</p>
+    ${r.pending?`<p class="how"><b>完成訂正</b>　${demo?'範例可以試做，不會寫入成績。':''}家長可以看解析。請孩子在配對裝置從冒險島首頁打開「家長看板 · 錯題本」，選科目和「錯題本」，找到單元後按「我來訂正」。答對後會移到「已訂正」。週報保留當週狀態，錯題本顯示最新進度。</p>`:''}
+  </section>`;
 }
+let utterance;
+function stopVoice(){
+  if(utterance){speechSynthesis.cancel();utterance=null}
+}
+$('report').addEventListener('click',event=>{
+  const button=event.target.closest('[data-voice]');
+  if(!button)return;
+  stopVoice();
+  utterance=new SpeechSynthesisUtterance(button.dataset.voice);
+  utterance.lang='en-US';utterance.rate=0.82;
+  utterance.onerror=e=>{if(e.utterance===utterance)button.textContent='播放失敗，請照著上方句子念'};
+  speechSynthesis.speak(utterance);
+});
+window.addEventListener('pagehide',stopVoice);
 function draw(){
+  stopVoice();
   const r=report(data.events,data.now||Date.now(),requested,subject);
   range=r.range;
   const {current,start,end}=range,{activities,days,exams}=r.current;
@@ -100,9 +128,9 @@ function draw(){
     <h2>${headline}</h2><p>${desc}</p></div>
     <div class="metrics">${[[days,'學習天數'],[activities,'完成活動'],[exams,'模擬考卷'],[r.fixed,'訂正題數']].map(([v,k])=>`<div><b>${v}</b>${k}</div>`).join('')}</div>
     </section>
-    ${r.empty&&!demo?`<div class="empty">${child?'請確認孩子的裝置已完成同步。':'完成課程或交卷後就能看到這週的成果。'}<a href="weekly.html?v=26&demo=1">試看範例報告</a></div>`:''}
+    ${advice(r)}
+    ${r.empty&&!demo?`<div class="empty">${child?'請確認孩子的裝置已完成同步。':'完成課程或交卷後就能看到這週的成果。'}<a href="weekly.html?v=28&demo=1">試看範例報告</a></div>`:''}
     <div class="grid">${calendar(r)}${comparisons(r)}</div>
-    <div class="grid">${focus(r)}${advice(r)}</div>
     <div class="grid ${r.courses.length===1?'single':''}">${r.courses.map(course).join('')}</div>
     <footer>${period} · 台灣時間週一至週日${start===current?'，統計至 '+short(end):''}。${data.updated?'上次雲端同步 '+esc(new Date(data.updated).toLocaleString('zh-TW',{timeZone:'Asia/Taipei'}))+'。':''}
     <p>每個完成的關卡、短課或練習回合算一次活動，重練也計入。訂正題數只計這週由待訂正轉為已訂正、截至當時仍答對的題目。相同題目只算一次。</p>
@@ -132,7 +160,9 @@ async function load(){
       await recoverSessions();
       data={name:device?.name||'本機訪客',events:await readEntries(true)};
     }
+    const first=!range;
     draw();
+    if(first&&location.hash==='#nextWeek')$('nextWeek').scrollIntoView({block:'start'});
   }catch{
     $('report').replaceChildren();$('tools').hidden=true;$('status').hidden=false;
     $('status').innerHTML=`<h2>無法讀取這份週報</h2><p>${child?'請回家庭中心確認已登入這位孩子的家長帳號。':'請檢查網路與瀏覽器儲存設定。'}</p><a href="${back}">回家庭中心</a>`;

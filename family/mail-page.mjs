@@ -1,4 +1,4 @@
-import {auth,project} from './api.mjs?v=26';
+import {auth,project,parent} from './api.mjs?v=26';
 
 const $=id=>document.getElementById(id);
 const show=(id,yes=true)=>$(id).hidden=!yes;
@@ -16,7 +16,7 @@ const reasons={
   active:'已經訂閱，請重新整理。',
   bad_request:'這個連結無效，請改由家庭中心管理訂閱。'
 };
-let busy=false,account,ready;
+let busy=false,account,ready,profiles=[];
 function message(text,ok=false){
   $('message').textContent=text;
   $('message').dataset.ok=String(ok);
@@ -26,7 +26,7 @@ function failed(e){
   const reason=e?.message;
   if(reason==='login'){
     show('guest');show('settings');
-    for(const id of ['request','verify','accountInfo','active','privacy','offline'])show(id,false);
+    for(const id of ['request','verify','accountInfo','active','privacy','offline','familyInfo'])show(id,false);
   }
   if(reason==='expired')update({active:false,pending:false,ready});
   if(!reasons[reason]||['unavailable','active','verify_first'].includes(reason))show('reload');
@@ -59,19 +59,32 @@ function bind(id,fn){
     finally{busy=false;document.querySelectorAll('button').forEach(b=>b.disabled=false)}
   };
 }
+function nextSunday(now){
+  const day=new Date(now+8*3600000);
+  day.setUTCDate(day.getUTCDate()+(7-day.getUTCDay())%7);
+  day.setUTCHours(20,0,0,0);
+  if(day.getTime()<=now+8*3600000)day.setUTCDate(day.getUTCDate()+7);
+  return (day.getUTCMonth()+1)+'/'+day.getUTCDate();
+}
 function update(status){
   const {active,pending,latest,acceptedAt}=status;
   ready=status.ready;
   show('accountInfo');show('privacy');show('offline',!ready);
-  show('active',active);show('test',ready&&active);show('verify',!active&&pending);
-  show('request',ready&&!active);show('reload',!ready);
+  const hasKids=profiles.length>0;
+  show('familyInfo');show('steps',!active&&!pending);
+  $('names').textContent=hasKids?'週報包含 '+profiles.map(p=>p.name).join('、'):'還沒有孩子檔案';
+  $('syncHint').textContent=!hasKids?'請先新增孩子，再回來訂閱。沒有孩子檔案時會暫停寄送。':
+    profiles.some(p=>!p.updated)?'有孩子尚無同步紀錄。請在家庭中心產生配對碼，再由孩子完成一堂課並同步。':'只統計週日晚上 8 點前已同步的進度。換裝置時，請先確認孩子的配對暱稱。';
+  show('active',active);show('test',ready&&active&&hasKids);show('verify',hasKids&&!active&&pending);
+  $('nextSend').textContent=active&&ready&&hasKids?'下次預計於 '+nextSunday(Date.now())+'（日）晚上 8 點開始寄送，台灣時間。':'';
+  show('request',hasKids&&ready&&!active);show('reload',!ready);
   $('state').textContent=active?'已訂閱':pending?'待驗證':'尚未訂閱';
   $('state').dataset.active=String(active);
   $('request').className=pending?'text':'primary';
   $('request').textContent=pending?'重新寄送驗證碼':'寄送驗證碼';
   $('latest').textContent=latest==='accepted'?'上次交給郵件服務的時間為 '+new Date(acceptedAt).toLocaleString('zh-TW',{timeZone:'Asia/Taipei'})+'（台灣時間）。':
     latest==='failed'?'上次寄送未成功，請嘗試試寄或聯絡網站管理員。':
-    latest==='queued'||latest==='sending'?'本週的報告正在寄送中。':'將從下一個週日晚上 8 點開始寄送。';
+    latest==='queued'||latest==='sending'?'本週的報告正在寄送中。':'';
 }
 bind('request',async()=>{
   await call('request');
@@ -105,7 +118,7 @@ $('reload').onclick=()=>location.reload();
 async function start(){
   if(token!==null){show('cancel');message('');return}
   if(demo){
-    const [{weeklyEmail},{sampleWeek}]=await Promise.all([import('./mail.mjs?v=27'),import('./sample-week.mjs?v=26')]);
+    const [{weeklyEmail},{sampleWeek}]=await Promise.all([import('./mail.mjs?v=28'),import('./sample-week.mjs?v=26')]);
     const sample=sampleWeek(),frame=$('letter');
     const resize=()=>{if(frame.contentDocument?.body)frame.style.height=Math.ceil(frame.contentDocument.body.getBoundingClientRect().height)+'px'};
     frame.onload=()=>{resize();new ResizeObserver(resize).observe(frame.contentDocument.body)};
@@ -117,7 +130,9 @@ async function start(){
   if(!session){show('guest');message('');return}
   account=session.user.id;
   $('address').textContent=session.user.email;
-  update(await call('status'));
+  const [status,list]=await Promise.all([call('status'),parent('list')]);
+  profiles=list;
+  update(status);
   message('');
 }
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});

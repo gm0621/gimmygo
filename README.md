@@ -2,13 +2,15 @@
 
 [![GimmyGo 吉米果](brand/logo.svg)](https://gm0621.github.io/gimmygo/)
 
-[吉米果冒險島](https://gm0621.github.io/gimmygo/?v=27) · [英文偵探社](https://gm0621.github.io/gimmygo/english/?v=26) · [數學探險隊](https://gm0621.github.io/gimmygo/math/?v=26)
+[吉米果冒險島](https://gm0621.github.io/gimmygo/?v=28) · [英文偵探社](https://gm0621.github.io/gimmygo/english/?v=26) · [數學探險隊](https://gm0621.github.io/gimmygo/math/?v=26)
 
 ## GimmyGo World 吉米果冒險島
 
-### [週報範例信](https://gm0621.github.io/gimmygo/family/mail.html?v=27&demo=1) · [訂閱設定](https://gm0621.github.io/gimmygo/family/mail.html?v=27)
+### [週報範例信](https://gm0621.github.io/gimmygo/family/mail.html?v=28&demo=1) · [訂閱設定](https://gm0621.github.io/gimmygo/family/mail.html?v=28)
 
 - 預覽使用虛構紀錄，不會寄出郵件。每個家庭預設未訂閱。家長建立孩子檔案後，到「家庭中心 → 週報信箱 → 訂閱設定」寄送驗證碼。輸入 6 位數驗證碼並確認訂閱後，可以立即試寄本週週報。註冊帳號本身不會開啟寄信。
+- [互動陪練卡](https://gm0621.github.io/gimmygo/family/weekly.html?v=28&demo=1#nextWeek) 分開說明漏答、答錯及需要提示或重試的練習。每次挑一個單元，先問孩子，再展開提示、參考答案和另一題。英文可用支援語音的瀏覽器朗讀。家長可開啟單元錯題看解析，請孩子在配對裝置按「我來訂正」更新紀錄。
+- 信中的家庭中心連結只指定週次。家長登入後，有多位孩子時可選擇要看的週報。信末取消訂閱需再次確認。訂閱設定會顯示本家庭的暱稱、同步提醒和下次寄送日期。
 - 台灣時間週日 20:00 起，每個已訂閱且仍有孩子檔案的家庭寄一封信。依孩子分段，列出本週一至週日 20:00 的學習成果、同範圍與同題數的模擬考比較、待加強單元和下週一、三、五的建議。只計入產生報告時已同步的資料。週日較晚完成的活動仍可在網頁週報查看。
 - 驗證碼 10 分鐘有效，最多試 5 次。每天每戶最多索取 4 封驗證信、試寄 3 封週報，同一種寄送至少間隔 60 秒。變更信箱須重新驗證。可在家庭中心取消，或按信末連結後確認退訂。退訂不影響學習紀錄。
 
@@ -19,13 +21,13 @@
 3. 服務入口為 [weekly-mail](supabase/functions/weekly-mail/index.ts)，部署時將它和共用的 [週報計算](family/week.mjs) 及 [郵件範本](family/mail.mjs) 用 esbuild 的 `--bundle --format=esm --platform=neutral --target=es2022` 打包。在獨立的 CLI 工作目錄放入產出的 `supabase/functions/weekly-mail/index.ts`，執行 `supabase functions deploy weekly-mail --use-api --no-verify-jwt --project-ref <專案代號>`。只有此函式自行驗證家長的 Supabase Auth 工作階段，背景寄送和信末退訂各自使用用途受限的隨機憑證。瀏覽器無權直接讀寫寄送佇列。
 4. 以 `node --test test/*.test.mjs` 執行測試。測試用模擬郵件服務，不會向真實信箱發信。
 
-### [每週學習報告範例](https://gm0621.github.io/gimmygo/family/weekly.html?v=27&demo=1)
+### [每週學習報告範例](https://gm0621.github.io/gimmygo/family/weekly.html?v=28&demo=1)
 
 - 家長登入家庭中心後選擇孩子，點「每週學習報告」。也能從家長看板進入。支援選日期、切換英數、回看歷史週次及列印。開啟網頁報告不會觸發寄信。範例使用兩週虛構資料，不會寫入學習進度。
-- [這台裝置的週報](https://gm0621.github.io/gimmygo/family/weekly.html?v=27) 顯示訪客或配對孩子的本機紀錄。家長檢視依已登入的家庭讀取指定孩子的雲端紀錄。若沒有權限，不會混用本機資料。
+- [這台裝置的週報](https://gm0621.github.io/gimmygo/family/weekly.html?v=28) 顯示訪客或配對孩子的本機紀錄。家長檢視依已登入的家庭讀取指定孩子的雲端紀錄。若沒有權限，不會混用本機資料。
 - 以台灣時間週一到週日為一週。當週與上週同星期範圍比較。週報分開顯示完成活動、模擬考、訂正和待加強單元。新版才開始記錄完成活動的日期，既有成績單若有原始交卷時間仍會列入。
 
-### [家庭中心](https://gm0621.github.io/gimmygo/family/?v=27) · [孩子配對](https://gm0621.github.io/gimmygo/family/?v=27&pair=1)
+### [家庭中心](https://gm0621.github.io/gimmygo/family/?v=28) · [孩子配對](https://gm0621.github.io/gimmygo/family/?v=28&pair=1)
 
 1. 家長用電子郵件和至少 10 個字元的密碼註冊，為每位孩子建立暱稱。試玩版依設計不驗證信箱，未提供忘記密碼功能。請用專用密碼，不要填孩子真名、學校或班級。家長登入保留在當前分頁。
 2. 在孩子裝置輸入家長提供的 12 碼配對碼，確認暱稱。每組限用一次、10 分鐘到期。只有一台裝置時，可在配對碼下方點「只有一台裝置？」由家長模式登出後直接試玩。

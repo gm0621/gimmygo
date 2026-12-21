@@ -5,7 +5,7 @@ import {summarize,readEntries,correction,saveEntry,recoverSessions,readable} fro
 const $=id=>document.getElementById(id),panel=$('panel'),params=new URLSearchParams(location.search);
 const demo=params.get('demo')==='1';
 const child=demo?null:params.get('child');
-const familyLink='../family/?v=26'+(child?'&child='+encodeURIComponent(child):'');
+const familyLink='../family/?v=28'+(child?'&child='+encodeURIComponent(child):'');
 if(child){
   $('familyAccount').href=familyLink;
   $('weekly').href+='&child='+encodeURIComponent(child);
@@ -71,6 +71,8 @@ function render(){
   show('filters',!chosen);show('tabs',!chosen);
   document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===tab?'page':'false'));
   const address=new URL(location.href);
+  if(tab==='mistakes'&&focusUnit)address.searchParams.set('unit',focusUnit);
+  else address.searchParams.delete('unit');
   address.searchParams.set('tab',tab);
   address.searchParams.set('subject',subject);
   history.replaceState(null,'',address);
@@ -335,7 +337,11 @@ async function loadRecords(){
   let recovered=true;
   if(!demo&&!child)try{await recoverSessions()}catch{recovered=false}
   try{
-    rows=demo?(await import('./sample-history.mjs?v=26')).sampleHistory():await records();
+    if(demo&&params.get('from')==='weekly'){
+      rows=(await import('../family/sample-week.mjs?v=26')).sampleWeek().events.filter(readable).sort((a,b)=>a.time-b.time);
+      $('sample').querySelector('a').href='../family/weekly.html?v=28&demo=1';
+      $('sample').querySelector('a').textContent='回週報範例 ›';
+    }else rows=demo?(await import('./sample-history.mjs?v=26')).sampleHistory():await records();
     if(!recovered)$('issue').textContent='這個分頁有成績單無法補存。請確認瀏覽器儲存權限與空間。';
     show('issue',!recovered);
   }catch{
@@ -350,7 +356,8 @@ async function loadRecords(){
   }
   if(!isSubject(subject))subject=rows.at(-1)?.subject||'english';
   selectSubject(subject);
-  choose(tab);
+  const unit=tab==='mistakes'?params.get('unit'):'';
+  choose(tab,unit&&rows.some(r=>r.subject===subject&&r.mistakes?.some(m=>[r.subject,r.grade,r.term,r.publisher,m.skill].join('.')===unit))?unit:'');
 }
 async function refresh(){
   if(demo||!stats||panel.querySelector('dialog'))return;

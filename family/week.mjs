@@ -1,3 +1,4 @@
+import {guides} from './coach.mjs?v=28';
 import {isEvent,summarize,unitKey,scopeKey} from '../school/exam-history.mjs?v=26';
 
 const day=86400000,shift=8*3600000;
@@ -96,7 +97,7 @@ function priority(rows,start){
       pending:0,recent:0,helped:0,skips:0});
     weak.get(key).helped++;
   }
-  const units=[...weak.values()].sort((a,b)=>(b.recent+b.helped)-(a.recent+a.helped)||b.pending-a.pending);
+  const units=[...weak.values()].sort((a,b)=>b.recent-a.recent||b.pending-a.pending||b.helped-a.helped);
   return {units,pending:pending.length,fixed};
 }
 export function report(events,now=Date.now(),requested='',subject='all'){
@@ -127,29 +128,10 @@ export function report(events,now=Date.now(),requested='',subject='all'){
     earlier:valid.some(r=>r.time<from),unknown:events.some(r=>r.legacy&&(subject==='all'||r.subject===subject))};
 }
 
-function practiceTip(t){
-  if(t.subject==='english'&&/年齡/.test(t.title))return '請家長假裝是新同學，問一次「How old are you?」，再和孩子交換角色。';
-  if(t.subject==='english'&&/身高|外表/.test(t.title))return '選兩個玩偶，請孩子用 tall、short 各說一句英文，讓家長猜是哪一個。';
-  if(t.subject==='english'&&/顏色/.test(t.title))return '一起找三樣不同顏色的物品，輪流用英文說出顏色。';
-  if(t.subject==='english'&&/字母|發音/.test(t.title))return '聽一個音，從三張字母卡找出對應字母，再一起說一個例字。';
-  if(t.subject==='english')return '先聽一遍，再遮住答案跟讀，最後換一個詞造句。';
-  if(/周長|面積/.test(t.title))return '畫一個長方形，分別描出邊線、塗滿內部，再說明兩種量法的差別。';
-  if(/分數/.test(t.title))return '把兩張同樣大的紙分成不同等份，塗色比較，再寫出分數。';
-  if(/時間|時鐘|時刻/.test(t.title))return '用鐘面撥出開始與結束時間，分段算出經過幾分鐘。';
-  return '先圈出題目給的數字和要找的量，再畫圖列式，最後換一組數字重算。';
-}
-export function plan(r,subject){
-  const first=r.units[0],second=r.units.find(u=>u.subject!==first?.subject)||r.units[1];
-  const familiar=r.current.topics.find(t=>t.key!==first?.key)||r.current.topics[0];
-  if(!first&&!familiar&&!r.current.corrections){
-    const s=subject==='math'?'數學':subject==='english'?'英文':'英文或數學';
-    return ['選一個學校正在教的'+s+'單元，完成一堂短課。','隔兩天請孩子自己做兩題，卡住時先說出哪一步不懂。','用相同單元做一次短模擬考，留下第一次可比較的成績。'];
-  }
-  const t=first||familiar;
-  const lead=t?'一起複習「'+t.title+'」。'+practiceTip(t):'從已訂正的題目裡挑一題，讓孩子說明當時卡在哪裡。';
-  const mid=second?'換到「'+second.title+'」。'+practiceTip(second):
-    t?'請孩子當小老師，用自己的話講一次「'+t.title+'」，家長追問「為什麼？」。':'挑兩題相似的新題目，先不用提示試一次。';
-  const last=first?.pending?'先從「'+first.title+'」獨立訂正 '+Math.min(first.pending,3)+' 題，再用相同範圍與題數的模擬考驗收。':
-    '選本週練過的主題，隔天不看提示再做兩題，看看能不能自己說出做法。';
-  return [lead,mid,last];
+export function plan(r,subject='all'){
+  const cards=guides(r,subject);
+  const parts=cards.map(t=>t.title+' · '+t.ask);
+  if(parts.length<3)parts.push(cards[0].again);
+  if(parts.length<3)parts.push(cards[0].check);
+  return parts;
 }

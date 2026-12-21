@@ -8,14 +8,14 @@
 <title>週報信箱｜GimmyGo 吉米果</title>
 <link rel="icon" href="../brand/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../classroom/class.css?v=20">
-<link rel="stylesheet" href="family.css?v=27">
-<link rel="stylesheet" href="mail.css?v=27">
-<script type="module" src="mail-page.mjs?v=27"></script>
+<link rel="stylesheet" href="family.css?v=28">
+<link rel="stylesheet" href="mail.css?v=28">
+<script type="module" src="mail-page.mjs?v=28"></script>
 </head>
 <body>
 <header>
-  <a href="../?v=27"><img src="../brand/wordmark.svg" alt="GimmyGo"></a>
-  <h1>週報信箱</h1><a class="back" href="./?v=27">家庭中心</a>
+  <a href="../?v=28"><img src="../brand/wordmark.svg" alt="GimmyGo"></a>
+  <h1>週報信箱</h1><a class="back" href="./?v=28">家庭中心</a>
 </header>
 <main>
   <section id="settings" class="card" hidden>
@@ -25,12 +25,22 @@
       <img src="../brand/guide.webp" alt="">
     </div>
     <div class="inside">
-      <p>每個家庭每週一封信，分別回顧每個孩子的英文、數學成果和需要加強的單元，再一起安排下週的練習。</p>
+      <p>每個家庭每週一封，分開列出每位孩子的成果。每次用 3 到 5 分鐘，照著例題、提示和答案陪孩子練習。</p>
+      <ol class="setup" id="steps">
+        <li>家長用收信的信箱登入，為孩子建立暱稱。</li>
+        <li>在家庭中心產生配對碼，讓孩子在自己的裝置選「我是孩子」完成配對，確認進度已同步。</li>
+        <li>在這裡按「寄送驗證碼」，到信箱收取 6 位數字，輸入後按「確認並訂閱週報」。</li>
+      </ol>
       <div id="accountInfo" hidden><span id="state"></span><b id="address"></b></div>
+      <div id="familyInfo" hidden>
+        <b id="names"></b>
+        <p id="syncHint"></p>
+        <a href="./?v=28" id="pairLink">到家庭中心管理孩子與配對 ›</a>
+      </div>
       <p class="notice" id="offline" hidden>寄信服務尚未設定完成。現在可以先預覽範例，完成設定後再回來訂閱或試寄。</p>
       <div id="guest" hidden>
-        <a href="./?v=27&return=mail" class="launch">家長登入後設定</a>
-        <p>請在家長自己的裝置登入，並先建立孩子檔案。</p>
+        <a href="./?v=28&return=mail" class="launch">家長登入後設定</a>
+        <p>請用家長自己的裝置。每個家庭只要設定一次。</p>
       </div>
       <form id="verify" hidden>
         <label>6 位數驗證碼<input type="text" id="otp" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="one-time-code" placeholder="請查看收件匣"></label>
@@ -39,7 +49,7 @@
       </form>
       <button id="request" class="primary" hidden>寄送驗證碼</button>
       <div id="active" hidden>
-        <p id="latest"></p>
+        <p id="nextSend"></p><p id="latest"></p>
         <button id="test" class="primary">寄一封測試週報</button>
         <button id="stop" class="text danger">取消訂閱</button>
       </div>
@@ -55,14 +65,15 @@
   <button class="secondary" id="reload" hidden>重新整理</button>
   <section id="sample" hidden>
     <div class="top">
-      <div><h2>週報範例信</h2><p>虛構的學習紀錄，沒有實際寄出。</p></div>
-      <a class="launch" id="manage" href="mail.html?v=27">訂閱設定</a>
+      <div><h2>週報範例信</h2><p>範例使用虛構紀錄。網頁版還能聽英文和試做訂正。</p></div>
+      <a class="launch" id="manage" href="mail.html?v=28">訂閱設定</a>
     </div>
+    <a class="secondary try" href="weekly.html?v=28&demo=1#nextWeek">試用互動陪練卡 ›</a>
     <iframe id="letter" title="每週學習報告範例信" sandbox="allow-same-origin" referrerpolicy="no-referrer"></iframe>
-    <div class="more"><a class="secondary" href="weekly.html?v=27&demo=1">查看完整報告範例</a>
-      <a class="launch" href="mail.html?v=27">訂閱設定</a></div>
+    <div class="more"><a class="secondary" href="weekly.html?v=28&demo=1">查看完整報告範例</a>
+      <a class="launch" href="mail.html?v=28">訂閱設定</a></div>
   </section>
-  <a class="secondary" id="preview" href="mail.html?v=27&demo=1" hidden>預覽週報範例信</a>
+  <a class="secondary" id="preview" href="mail.html?v=28&demo=1" hidden>預覽週報範例信</a>
 </main>
 <noscript>請開啟 JavaScript 以使用週報信箱。</noscript>
 </body>

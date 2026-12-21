@@ -32,3 +32,14 @@ main{padding-bottom:50px}
   #test,#stop{width:100%}
   #stop{margin-top:10px}
 }
+.setup{list-style:none;counter-reset:steps;display:grid;gap:10px;font-size:15px;line-height:1.6}
+.setup li{position:relative;padding-left:36px;counter-increment:steps}
+.setup li::before{content:counter(steps);position:absolute;left:0;top:0;background:#ddf5ed;color:var(--accent);text-align:center;line-height:25px;width:25px;border-radius:50%;font-weight:950}
+#familyInfo{padding:13px 16px;border-radius:16px;background:#f2f8fa;font-size:15px;overflow-wrap:anywhere}
+#familyInfo p{margin:3px 0}
+#familyInfo a{color:var(--accent);text-decoration:underline}
+#nextSend{font-weight:900;color:var(--accent)}
+.try{display:flex;background:white;border-radius:15px;margin-bottom:16px}
+#sample .top{gap:8px}
+#sample .top>div{flex:1;min-width:160px}
+#sample .top .launch{flex:none}
