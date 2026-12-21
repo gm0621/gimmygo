@@ -1,6 +1,6 @@
 import {rpc,problem} from './api.mjs?v=26';
 import {merge,collect,allowed,equal,safeState,resumePath} from './merge.mjs?v=26';
-import {historyDB,readEntries,saveEntry,isEvent} from '../school/exam-history.mjs?v=26';
+import {historyDB,readEntries,saveEntry,isEvent} from '../school/exam-history.mjs?v=33';
 
 const home=new URL('../',import.meta.url);
 const label='gimmygo.resume.v1';

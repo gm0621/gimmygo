@@ -1,11 +1,13 @@
+import {similarPool} from './similar.mjs?v=33';
+import {openTraining,reviewMiss} from './training.mjs?v=33';
 import {publishersFor} from './books.mjs?v=26';
 import {names,shuffle} from './course.mjs?v=20';
-import {summarize,readEntries,correction,saveEntry,recoverSessions,readable} from './exam-history.mjs?v=26';
+import {summarize,trainingEntry,readEntries,correction,saveEntry,recoverSessions,readable} from './exam-history.mjs?v=33';
 
 const $=id=>document.getElementById(id),panel=$('panel'),params=new URLSearchParams(location.search);
 const demo=params.get('demo')==='1';
 const child=demo?null:params.get('child');
-const familyLink='../family/?v=29'+(child?'&child='+encodeURIComponent(child):'');
+const familyLink='../family/?v=33'+(child?'&child='+encodeURIComponent(child):'');
 if(child){
   $('familyAccount').href=familyLink;
   $('weekly').href+='&child='+encodeURIComponent(child);
@@ -31,7 +33,8 @@ const tabs=['trend','mistakes','papers'];
 const isSubject=value=>value==='math'||value==='english';
 const shortDate=time=>new Date(time).toLocaleDateString('zh-TW',{month:'numeric',day:'numeric'});
 const date=r=>(r.legacy?'補存於 ':'')+new Date(r.time).toLocaleString('zh-TW',{year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
-const book=r=>names[r.grade]+(r.term===1?'上':'下')+' · '+r.series;
+const book=r=>(names[r.grade]||'國一銜接')+(['','上','下'][r.term]||'')+' · '+
+  (r.series||publishersFor(r.subject)[r.publisher]||(r.mailUnit?.includes('.daily.')?'每日任務':'故事任務'));
 const kind=r=>r.kind==='redo'?'錯題重做':'模擬考';
 const topicText=t=>t.label+' · '+t.title;
 const option=(v,label)=>`<option value="${esc(v)}">${esc(label)}</option>`;
@@ -52,7 +55,7 @@ function filter(){
   filtered=rows.filter(r=>r.subject===subject&&(!grade||r.grade===+grade)&&(!term||r.term===+term)&&(!publisher||r.publisher===publisher));
   stats=summarize(filtered);
   const last=stats.exams.at(-1);
-  $('newExam').href=demo?'progress.html?v=26&subject='+subject:url({subject,grade:grade||last?.grade||1,term:term||last?.term||1,publisher:publisher||last?.publisher||'kang'});
+  $('newExam').href=demo?'progress.html?v=33&subject='+subject:url({subject,grade:grade||last?.grade||1,term:term||last?.term||1,publisher:publisher||last?.publisher||'kang'});
   $('newExam').textContent=demo?'回我的紀錄 ›':'去模擬考 ›';
   if(child){$('newExam').href=familyLink;$('newExam').textContent='回家庭中心'}
   show('newExam',!child);
@@ -77,6 +80,7 @@ function render(){
   address.searchParams.set('subject',subject);
   history.replaceState(null,'',address);
   if(chosen)detail(chosen);
+  else if(tab==='mistakes'&&stats.notebook.length)notebook();
   else if(!stats.exams.length)empty();
   else if(tab==='trend')overview();
   else if(tab==='papers')papers();
@@ -85,12 +89,18 @@ function render(){
 function empty(){
   const hasFilters=['year','term','edition'].some(id=>$(id).value);
   const subjectName=subject==='english'?'英文':'數學';
+  if(stats.notebook.length){
+    panel.innerHTML=`<section class="box blank">${mascot}<h2>週報練習 · ${stats.pending.length} 題待訂正</h2>
+      <p>這裡還沒有模擬考成績。週報裡的錯題已經收進錯題本。</p>
+      <button class="go" data-action="pending">查看錯題本 ›</button></section>`;
+    return;
+  }
   panel.innerHTML=`<section class="box blank">${mascot}
     <h2>${hasFilters?'這個範圍還沒有考卷':'從第一份'+subjectName+'模擬考開始'}</h2>
     <p>交卷後，這裡會記下成績、各單元答對的題數和錯題。完成第二份，就能連起兩次的分數。</p>
     <div>${hasFilters?'<button class="soft" data-action="reset">清除篩選</button>':''}
     <a class="go" href="${$('newExam').href}">${child?'回家庭中心':demo?'回我的紀錄':'開始'+subjectName+'模擬考'} ›</a>
-    ${demo||child?'':`<a class="soft" href="progress.html?v=26&demo=1&subject=${subject}&tab=${tab}">看看範例</a>`}</div></section>`;
+    ${demo||child?'':`<a class="soft" href="progress.html?v=33&demo=1&subject=${subject}&tab=${tab}">看看範例</a>`}</div></section>`;
 }
 function overview(){
   const {exams,average,pending,topics}=stats,last=exams.at(-1),prev=exams.at(-2);
@@ -111,8 +121,8 @@ function overview(){
       </section>
       <section class="box priority"><div class="heading"><h2>建議先複習</h2><button data-action="pending">錯題本 ›</button></div>
         <p class="caption">依答錯與漏答的總題數排序，另列出尚未訂正的題目。</p>
-        ${topics.filter(t=>t.errors&&t.pending).slice(0,3).map(t=>unitCard(t)).join('')||
-          `<div class="success">✓ ${topics.some(t=>t.errors)?'已經把錯題全訂正了！':'這個範圍每題都答對了！'}</div>`}
+        ${topics.filter(t=>t.pending).slice(0,3).map(t=>unitCard(t)).join('')||
+          `<div class="success">✓ ${pending.length?'週報練習還有 '+pending.length+' 題待訂正，請打開錯題本。':topics.some(t=>t.errors)?'已經把錯題全訂正了！':'這個範圍每題都答對了！'}</div>`}
       </section>
     </div>
     <section class="box breakdown">
@@ -125,7 +135,7 @@ function overview(){
 function unitCard(t,full=false){
   const p=pct(t),index=stats.topics.indexOf(t);
   const past=t.previous?`上次 ${t.previous.right}/${t.previous.total} → 最近 ${t.latest.right}/${t.latest.total}`:'只考過 1 次';
-  return `<button class="unitRow" data-unit="${index}" ${t.errors?'':'disabled'}>
+  return `<button class="unitRow" data-unit="${index}" ${t.errors||t.pending?'':'disabled'}>
     <small>${esc(book(t.exam))} · ${esc(t.latest.label)}</small>
     <span><b>${esc(t.latest.title)}</b><strong>${p}%</strong></span>
     <i><i style="width:${p}%"></i></i>
@@ -181,10 +191,10 @@ function papers(){
     ${pages(all.length)}</section>`;
 }
 function sound(item){
-  return item.src?`<div class="sound"><button data-play="1">聽英文</button><button data-play="0.76">慢速</button></div>`:'';
+  return item.src||item.voice&&'speechSynthesis' in window?`<div class="sound"><button data-play="1">聽英文</button><button data-play="0.76">慢速</button></div>`:'';
 }
 function prompt(item){
-  return `${item.voice?`<p class="spoken" lang="en">${esc(item.voice)}</p>`:''}
+  return `${item.voice&&!item.prompt.includes(item.voice)?`<p class="spoken" lang="en">${esc(item.voice)}</p>`:''}
     <h3 class="prompt ${item.skill==='m11'?'rope':''}">${esc(item.prompt)}</h3>
     ${item.schedule?`<p>第一班 ${esc(item.schedule[0])}　第二班 ${esc(item.schedule[1])}</p>`:''}`;
 }
@@ -213,31 +223,57 @@ function currentNotes(){
 }
 function notebook(){
   const visible=currentNotes(),list=visible.slice(page*pageSize,(page+1)*pageSize);
-  const items=stats.topics.filter(t=>t.errors);
+  const items=[...new Map(stats.notebook.map(n=>[n.unit,n])).values()];
   panel.innerHTML=`<section class="box bookHead">
-    <div class="heading"><h2>錯題本</h2><select id="topic" aria-label="篩選單元">${option('','全部單元')+items.map(t=>option(t.key,book(t.exam)+' · '+t.latest.title)).join('')}</select></div>
+    <div class="heading"><h2>錯題本</h2><select id="topic" aria-label="篩選單元">${option('','全部單元')+items.map(t=>option(t.unit,book(t.exam)+' · '+t.item.title)).join('')}</select></div>
     <div class="bookTabs">${['pending','resolved','all'].map((v,i)=>{
       const number=stats.notebook.filter(n=>(!focusUnit||focusUnit===n.unit)&&(v==='all'||n.resolved===(v==='resolved'))).length;
       return `<button data-mode="${v}" aria-pressed="${view===v}">${['待訂正','已訂正','全部'][i]} ${number}</button>`;
     }).join('')}</div>
-    <p class="caption">答錯和漏答都會收錄。同一冊的同一題合併顯示，答對後移到「已訂正」，再答錯會回到「待訂正」。</p>
+    <p class="caption">週報和模擬考的錯題都會收錄。選「練類似題」，一回 3 題都不看提示答對，就會移到「已訂正」。同一題再答錯會回到「待訂正」。</p>
   </section>
   ${list.length?`<div class="cards">${list.map(n=>{
     const {item:m,exam:r}=n,index=stats.notebook.indexOf(n);
+    const mail=r.task==='mail-miss',practice=n.practice;
     return `<article class="box note" data-note="${index}">
-      <div class="heading"><span class="stamp ${n.resolved?'solved':'open'}">${n.resolved?'已訂正':m.selected===null?'未作答':'待訂正'}</span>
-        <small>考錯或漏答 ${n.times} 次</small></div>
-      <small>${esc(book(r))} · ${shortDate(r.time)}</small>
+      <div class="heading"><span class="stamp ${n.resolved?'solved':'open'}">${n.resolved?practice?.success?'已掌握':'已訂正':m.selected===null?'未作答':'待訂正'}</span>
+        <small>${mail?'週報答錯':'考錯或漏答'} ${n.times} 次</small></div>
+      <small>${esc(book(r))} · ${shortDate(r.answeredAt||r.time)}</small>
       <div class="heading"><b>${esc(m.title)}</b>${sound(m)}</div>
       ${prompt(m)}
-      <div class="noteActions">${child?'':`<button class="go" data-retry="${index}">${n.resolved?'再練一次':'我來訂正'} ›</button>`}
-        <button class="soft" data-solution>看解析</button><button class="link" data-paper="${filtered.indexOf(r)}">原紀錄 ›</button></div>
+      ${practice?`<p class="caption">類似題已練 ${n.rounds} 回，最近答對 ${practice.right}/3 題，${practice.hints?'有 '+practice.hints+' 題看過提示。':'沒看提示。'}</p>`:''}
+      <div class="noteActions">
+        ${child?'':`<button class="go" data-similar="${index}">練類似題 · 3 題 ›</button>`}
+        ${child||mail?'':`<button class="soft" data-retry="${index}">${n.resolved?'再練一次':'我來訂正'} ›</button>`}
+        <button class="soft" data-solution>看解析</button>${mail?'':`<button class="link" data-paper="${filtered.indexOf(r)}">原紀錄 ›</button>`}</div>
       <div class="solution" hidden>${explain(m)}</div>
     </article>`;
   }).join('')}</div>${pages(visible.length)}`:
     `<div class="box success">${view==='resolved'?'還沒有已訂正的題目。':view==='pending'?'這裡沒有待訂正的題目！':'這個範圍還沒有錯題。'}</div>`}`;
+  for(const el of panel.querySelectorAll('article[data-note]')){
+    for(const m of stats.notebook[+el.dataset.note].missed||[])reviewMiss(el,m);
+  }
   $('topic').value=focusUnit;
   $('topic').onchange=e=>{focusUnit=e.target.value;page=0;render()};
+}
+function train(index){
+  if(child)return;
+  const note=stats.notebook[index],pool=similarPool(note.unit,note.item);
+  if(pool.length<3){drill(index);return}
+  silence();
+  const saved=new Map();
+  openTraining({title:note.item.title,pool,round:note.rounds||0,sample:demo,
+    save:async({attempt,result})=>{
+      if(!saved.has(attempt))saved.set(attempt,trainingEntry(note,result));
+      const entry=saved.get(attempt);
+      if(!demo)await saveEntry(entry);
+      rows.push(entry);
+    },
+    onClose:()=>{
+      filter();page=Math.min(page,Math.max(0,Math.ceil(currentNotes().length/pageSize)-1));
+      render();refresh();
+    }
+  });
 }
 function drill(index){
   if(child)return;
@@ -280,12 +316,18 @@ function drill(index){
   dialog.showModal();
 }
 function silence(){
+  window.speechSynthesis?.cancel();
   if(player){player.pause();player=null}
 }
 function play(button){
   silence();
   const card=button.closest('[data-note],[data-miss]');
   const item=chosen?chosen.mistakes[+card.dataset.miss]:stats.notebook[+card.dataset.note].item;
+  if(!item.src&&item.voice&&'speechSynthesis' in window){
+    const speech=new SpeechSynthesisUtterance(item.voice);
+    speech.lang='en-US';speech.rate=+button.dataset.play;
+    speechSynthesis.speak(speech);return;
+  }
   if(!/^(audio|listen)\/[a-z0-9-]+\.mp3$/i.test(item.src))return;
   const a=player=new Audio(item.src);
   a.playbackRate=+button.dataset.play;
@@ -300,6 +342,7 @@ panel.onclick=e=>{
   if(!b||b.disabled)return;
   const d=b.dataset;
   if(d.play)return play(b);
+  if(d.similar)return train(+d.similar);
   if(d.retry)return drill(+d.retry);
   if(d.solution!==undefined){
     const box=b.closest('article').querySelector('.solution');
@@ -338,8 +381,8 @@ async function loadRecords(){
   if(!demo&&!child)try{await recoverSessions()}catch{recovered=false}
   try{
     if(demo&&params.get('from')==='weekly'){
-      rows=(await import('../family/sample-week.mjs?v=29')).sampleWeek().events.filter(readable).sort((a,b)=>a.time-b.time);
-      $('sample').querySelector('a').href='../family/weekly.html?v=29&demo=1';
+      rows=(await import('../family/sample-week.mjs?v=33')).sampleWeek().events.filter(readable).sort((a,b)=>a.time-b.time);
+      $('sample').querySelector('a').href='../family/weekly.html?v=33&demo=1';
       $('sample').querySelector('a').textContent='回週報範例 ›';
     }else rows=demo?(await import('./sample-history.mjs?v=26')).sampleHistory():await records();
     if(!recovered)$('issue').textContent='這個分頁有成績單無法補存。請確認瀏覽器儲存權限與空間。';
@@ -347,7 +390,13 @@ async function loadRecords(){
   }catch{
     if(child){
       $('familyName').textContent='家長檢視';
-      panel.innerHTML=`<section class="box blank"><h2>無法取得雲端紀錄</h2><p>請確認連線，並登入這位孩子的家長帳號。</p><a href="${familyLink}" class="go">回家庭中心</a></section>`;
+      if(stats.notebook.length){
+    panel.innerHTML=`<section class="box blank">${mascot}<h2>週報練習 · ${stats.pending.length} 題待訂正</h2>
+      <p>這裡還沒有模擬考成績。週報裡的錯題已經收進錯題本。</p>
+      <button class="go" data-action="pending">查看錯題本 ›</button></section>`;
+    return;
+  }
+  panel.innerHTML=`<section class="box blank"><h2>無法取得雲端紀錄</h2><p>請確認連線，並登入這位孩子的家長帳號。</p><a href="${familyLink}" class="go">回家庭中心</a></section>`;
       show('filters',false);show('tabs',false);
       return;
     }
@@ -357,10 +406,10 @@ async function loadRecords(){
   if(!isSubject(subject))subject=rows.at(-1)?.subject||'english';
   selectSubject(subject);
   const unit=tab==='mistakes'?params.get('unit'):'';
-  choose(tab,unit&&rows.some(r=>r.subject===subject&&r.mistakes?.some(m=>[r.subject,r.grade,r.term,r.publisher,m.skill].join('.')===unit))?unit:'');
+  choose(tab,unit&&summarize(rows.filter(r=>r.subject===subject)).notebook.some(n=>n.unit===unit)?unit:'');
 }
 async function refresh(){
-  if(demo||!stats||panel.querySelector('dialog'))return;
+  if(demo||!stats||document.querySelector('dialog[open]'))return;
   try{
     const updated=await records();
     if(updated.length===rows.length)return;

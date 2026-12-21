@@ -5,7 +5,7 @@ export function adjustment(t){
   const {level,solo,helped,right,total,fixed,attempts}=t.evidence;
   const observations=[];
   if(solo)observations.push(`${solo} 項練習能獨立完成`);
-  if(helped)observations.push(t.evidence.quizMiss?'週報練習還有沒答對的題目':`${helped} 項練習用過提示或重試`);
+  if(helped)observations.push(t.evidence.quizMiss?'初次做週報練習時曾答錯':`${helped} 項練習用過提示或重試`);
   if(total)observations.push(`模擬考答對 ${right}/${total} 題`);
   if(attempts)observations.push(`訂正或重做答對 ${fixed}/${attempts} 次`);
   const record=observations.length?observations.join('，'):'尚無這個單元的新作答紀錄';

@@ -1,3 +1,4 @@
+import {openTraining,reviewMiss} from '../school/training.mjs?v=33';
 const $=id=>document.getElementById(id);
 const endpoint='https://eahzxmrtifkamcgeavpf.supabase.co/functions/v1/weekly-mail';
 
@@ -9,7 +10,7 @@ export function quickPractice(key,voice,stopVoice){
   function reset(){
     stopVoice();
     $('help').textContent='給我提示';
-    run={id:crypto.randomUUID(),index:0,choices:[],hints:[false,false],status:'idle'};
+    run={id:crypto.randomUUID(),index:0,choices:[],hints:[false,false],status:'idle',practice:[[],[]]};
     $('problem').hidden=false;
     $('finish').hidden=true;
     showQuestion();
@@ -59,7 +60,11 @@ export function quickPractice(key,voice,stopVoice){
     $('response').hidden=$('advance').hidden=false;
     $('advance').focus({preventScroll:true});
     $('advance').scrollIntoView({block:'nearest'});
-    // Save at the second answer, even if the user skips the summary.
+    // A child may stop at the first explanation. The completed quiz also
+    // saves the miss if this checkpoint was lost in transit.
+    if(!correct&&i===0&&quiz().pools){
+      post({action:'miss',attempt:run.id,choices:[n],hints:[run.hints[0]]}).catch(()=>{});
+    }
     if(i===1)save(run);
   }
   function renderStatus(){
@@ -77,29 +82,75 @@ export function quickPractice(key,voice,stopVoice){
     $('upload').dataset.status=status;
     $('retryUpload').hidden=!['offline','slow'].includes(status);
     $('playAgain').hidden=status!=='saved';
+    if(!$('finish').hidden)showNotes();
     $('startQuiz').querySelector('span').textContent=status==='saved'?'查看練習成果':status==='offline'?'回去儲存':'繼續練習';
     if(run.choices.length===2)$('saveNote').textContent=text[status];
+  }
+  async function post(fields){
+    const response=await fetch(endpoint,{
+      method:'POST',cache:'no-store',referrerPolicy:'no-referrer',credentials:'omit',keepalive:true,
+      headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(15000),
+      body:JSON.stringify({key,exercise:quiz().id,...fields})
+    });
+    if(response.status===410)throw Error('expired');
+    if(response.status===429)throw Error('slow');
+    if([409,400].includes(response.status))throw Error('changed');
+    const result=await response.json();
+    if(!response.ok||!result.saved||result.sample!==sample)throw Error('offline');
   }
   async function save(current){
     if(!['idle','offline','slow'].includes(current.status))return;
     current.status='saving';renderStatus();
     try{
-      const response=await fetch(endpoint,{
-        method:'POST',cache:'no-store',referrerPolicy:'no-referrer',credentials:'omit',keepalive:true,
-        headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(15000),
-        body:JSON.stringify({action:'practice',key,exercise:quiz().id,attempt:current.id,
-          choices:current.choices,hints:current.hints})
-      });
-      if(response.status===410)current.status='expired';
-      else if(response.status===429)current.status='slow';
-      else if(response.status===409||response.status===400)current.status='changed';
-      else{
-        const result=await response.json();
-        if(!response.ok||!result.saved||result.sample!==sample)throw Error('not_confirmed');
-        current.status='saved';
-      }
-    }catch{current.status='offline'}
+      await post({action:'practice',attempt:current.id,choices:current.choices,hints:current.hints});
+      current.status='saved';
+    }catch(e){current.status=['expired','slow','changed'].includes(e.message)?e.message:'offline'}
     if(run===current)renderStatus();
+  }
+  function showNotes(){
+    const box=$('miniNotes'),{questions,pools}=quiz();
+    box.replaceChildren();
+    const misses=questions.flatMap((q,i)=>run.choices[i]!==q.correct?[i]:[]);
+    box.hidden=!pools||!misses.length||run.status!=='saved';
+    if(box.hidden)return;
+    const heading=document.createElement('h3');
+    heading.textContent=(sample?'試玩錯題本':'已加入錯題本')+' · '+misses.length+' 題';
+    box.append(heading);
+    const goal=document.createElement('p');
+    goal.textContent='每題都有一組類似題。3 題都不看提示答對，就移到「已訂正」。';
+    box.append(goal);
+    for(const i of misses){
+      const q=questions[i],rounds=run.practice[i],last=rounds.at(-1);
+      const card=document.createElement('div');
+      card.className='mini-note';
+      const label=document.createElement('b');
+      label.textContent='第 '+(i+1)+' 題 · '+(last?.success?'✓ 已掌握':'待訂正');
+      const details=document.createElement('details');
+      const title=document.createElement('summary');
+      title.textContent='回看原題和解析';
+      const prompt=document.createElement('b');
+      prompt.textContent=q.prompt;
+      const feedback=document.createElement('p');
+      feedback.textContent='你選了「'+q.choices[run.choices[i]]+'」，答案是「'+q.choices[q.correct]+'」。\n'+q.reason;
+      details.append(title,prompt,feedback);card.append(label,details);
+      if(last){
+        const report=document.createElement('p');
+        report.textContent='已練 '+rounds.length+' 回，最近答對 '+last.right+'/3 題，'+(last.hints?'有 '+last.hints+' 題看過提示。':'沒看提示。');
+        card.append(report);
+        for(const m of rounds.flatMap(r=>r.mistakes))reviewMiss(card,m);
+      }
+      if(!last?.success&&pools[i]?.length>=3){
+        const begin=document.createElement('button');
+        begin.textContent=last?'再練 3 題 ›':'練類似題 · 3 題 ›';
+        begin.onclick=()=>openTraining({title:preview.title,pool:pools[i],round:rounds.length,sample,
+          save:async({attempt,round,choices,hints,result})=>{
+            await post({action:'similar',parent:run.id,index:i,attempt,round,choices,hints});
+            rounds.push(result);
+          },onClose:()=>{showNotes();(box.querySelector('button')||$('return')).focus()}});
+        card.append(begin);
+      }
+      box.append(card);
+    }
   }
   function finish(){
     stopVoice();
@@ -149,6 +200,6 @@ export function quickPractice(key,voice,stopVoice){
     run=null;
     $('quizTitle').textContent=p.title;
     $('startQuiz').querySelector('span').textContent='立即練習';
-    $('saveNote').textContent=sample?'試玩兩題，作答只記在範例中。':'完成兩題就會自動記入下週週報。';
+    $('saveNote').textContent=sample?'答錯就能練類似題。試玩只記在範例中。':'答錯自動加入錯題本。完成兩題後，可練類似題，成果會記入下週週報。';
   };
 }

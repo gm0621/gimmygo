@@ -1,5 +1,5 @@
-import {period,iso,report,short,subjects,quizSummary} from './week.mjs?v=32';
-import {guides,diagram,ratings} from './coach.mjs?v=32';
+import {period,iso,report,short,subjects,quizSummary} from './week.mjs?v=33';
+import {guides,diagram,ratings} from './coach.mjs?v=33';
 
 const root='https://gm0621.github.io/gimmygo/family/';
 const escape=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -34,7 +34,7 @@ function progress(c){
     lines.unshift(`模擬考 · ${scores}`);
   }
   if(c.improved.length)lines.push(`「${list(c.improved)}」這次能自己完成了。`);
-  for(const topic of c.topics)if(topic.mailQuiz)lines.push(`「${topic.title}」${quizSummary(topic)}`);
+  for(const topic of c.topics)if(topic.mailQuiz||topic.training)lines.push(`「${topic.title}」${quizSummary(topic)}`);
   if(!lines.length&&c.corrections)lines.push(`做了 ${c.corrections} 次訂正練習。`);
   return lines;
 }
@@ -45,7 +45,7 @@ function responses(token,text){
   text.push(heading);
   const cells=Object.entries(ratings).map(([level,label])=>{
     const [bg,ink]=buttonColors[level];
-    const url=`${root}reply.html?v=32#${token}.${level}`;
+    const url=`${root}reply.html?v=33#${token}.${level}`;
     text.push(label+'　'+url);
     return `<td width="33%" bgcolor="${bg}" style="border-radius:10px"><a href="${escape(url)}" style="display:block;color:${ink};padding:13px 0;font:bold 14px/20px Arial,sans-serif;text-decoration:none">${label}</a></td>`;
   });
@@ -107,7 +107,7 @@ function section({name,events,feedback},now,pictures,tokens){
   text.push('',title,intro);
   html+=`<h3 style="font-size:21px;margin:24px 0 4px">${title}</h3>${intro}`;
   html+=cards.map((g,i)=>practiceCard(g,i,r.range.start,text,pictures,g.key?tokens.shift():null)).join('');
-  if(r.pending)block('怎麼完成訂正？',['在孩子的配對裝置，從冒險島首頁打開「家長看板 · 錯題本」，選科目 → 錯題本 → 選單元 → 我來訂正。答對後會移到「已訂正」。家長帳號可以看解析，口頭練習不會改變紀錄。']);
+  if(r.pending)block('怎麼完成訂正？',['在孩子的配對裝置，從冒險島首頁打開「家長看板 · 錯題本」，選科目 → 錯題本 → 選單元 → 練類似題。每回 3 題，都不看提示答對就移到「已訂正」。模擬考錯題也能按「我來訂正」重做原題。家長帳號可以看解析，口頭練習不會改變紀錄。']);
   const next='答不出來時，先一起做一遍，隔天再試同一題。能自己答對並說出理由，就可以先停在這裡。';
   text.push(next);
   html+=`<p style="margin:16px 0 0;padding:12px 14px;background:#e7f8ef;border-radius:12px;color:#005549">${next}</p>`;
@@ -124,9 +124,9 @@ export function weeklyEmail({children,now,test=false,demo=false,key,cardKeys=[]}
   const tokens=cardKeys.slice();
   const sections=children.map(child=>section(child,now,children.length<=5,tokens));
   if(tokens.length)throw Error('unexpected_cards');
-  const target=root+'?v=32&report='+iso(start);
-  const stop=root+'mail.html?v=32#stop='+encodeURIComponent(key);
-  const note=cardKeys.length?`點選按鈕後會自動儲存家長回饋。按「立即練習」完成兩題，${demo?'作答只記在試玩範例。':'作答會納入下一份週報。'}${short(start+13)}（日）晚上 8 點（台灣時間）截止。按鈕免登入，請勿轉寄這封信。`:
+  const target=root+'?v=33&report='+iso(start);
+  const stop=root+'mail.html?v=33#stop='+encodeURIComponent(key);
+  const note=cardKeys.length?`點選按鈕後會自動儲存家長回饋。按「立即練習」完成兩題。答錯會自動加入錯題本，按「練類似題」再挑戰 3 題。${demo?'作答只記在試玩範例。':'作答會納入下一份週報。'}${short(start+13)}（日）晚上 8 點（台灣時間）截止。按鈕免登入，請勿轉寄這封信。`:
     `練完後，在這份週報的陪練卡點選「家長陪學回饋」。${short(start+13)}（日）晚上 8 點前的回饋和已同步作答，會用來調整下一份週報的練習。`;
   const links=demo?'這是範例信件，沒有實際寄出。':
     `<a style="display:inline-block;color:white;background:#00695f;padding:11px 18px;border-radius:12px;margin:12px" href="${escape(target)}">登入家庭中心查看或修改回饋</a><br><a style="color:#526979" href="${stop}">取消訂閱</a>`;

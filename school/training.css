@@ -1,0 +1,30 @@
+body:has(.training[open]){overflow:hidden}
+.training{width:min(94vw,475px);max-height:91vh;max-height:91dvh;overscroll-behavior:contain;padding:0;border:0;border-radius:25px;box-shadow:0 16px 60px #092b454d;color:#183b52;overflow-wrap:anywhere}
+.training::backdrop{background:#11314bc7}
+.train-top,.train-tools,.train-steps{display:flex;align-items:center;gap:9px}
+.train-top{padding:15px 18px;color:#245281;background:#e7f0ff;font-size:15px}
+.train-top b{font-size:17px}
+.train-top img{width:48px}
+.training button,.mini-note button{padding:10px 14px;border:0;border-radius:14px;font-weight:900;font-size:16px;min-height:45px}
+.train-top button{margin-left:auto;background:white;flex:none}
+.train-body{padding:16px clamp(14px,4vw,24px) 22px}
+.train-body h2{outline:none;font-size:21px;line-height:1.5;white-space:pre-line;margin:14px 0}
+.train-steps span{flex:1;text-align:center;border-radius:10px;background:#f1f4f9;color:#56637a;padding:7px 0;font-size:14px;font-weight:900}
+.train-steps .current{background:#2457ad;color:white}
+.train-tools button,.train-back{color:#21568f;background:#e8f2ff}
+.train-tools .hint,.training .retry{background:#fff0ce;color:#844600}
+.train-picks{display:grid;gap:10px;margin:15px 0}
+.train-picks button{text-align:left;background:#f2f6fc;color:#294761;border:2px solid #d7e5f6;min-height:55px;font-size:17px;white-space:pre-line}
+.train-picks button:not(:disabled):hover{border-color:#2966bf}
+.train-picks button:disabled{opacity:1}
+.training .pass{background:#dcf9ed;color:#076049}
+.train-msg{padding:12px 15px;border-radius:14px;line-height:1.55}
+.train-msg p,.review-miss p{margin:5px 0;color:inherit;font-size:16px;line-height:1.55}
+.training .train-score{text-align:center;font-size:29px;color:#00684f}
+.training .train-primary,.train-back{width:100%;margin-top:10px}
+.training .train-primary{min-height:51px;background:#ffcf4a;color:#533300;box-shadow:0 3px #dc8a15;font-size:18px}
+.train-note{font-size:15px;color:#416073;line-height:1.6;margin:12px 0 0}
+.review-miss{margin-top:10px;border-top:1px solid #cfdee9;padding:5px 0;text-align:left}
+.review-miss summary{color:#245281;font-weight:900;cursor:pointer;padding:10px 0;min-height:44px}
+.review-miss b{white-space:pre-line}
+@media print{.training{display:none}}

@@ -1,6 +1,6 @@
 import {questQuestions} from './quest-questions.mjs';
-import {source} from '../../../family/coach.mjs?v=32';
-import {civil} from '../../../family/week.mjs?v=32';
+import {source} from '../../../family/coach.mjs?v=33';
+import {civil} from '../../../family/week.mjs?v=33';
 import {explain} from '../../../school/exam-notes.mjs?v=26';
 
 // For worked examples the choices check the actual two prompts shown to
@@ -56,7 +56,13 @@ export function exercises({unit,start},p){
     return pair.map((answers,i)=>{
       const voice=i?p.againVoice:p.voice;
       const prompt=english?voice+(p.mode==='model'?'\n這句話是什麼意思？':'\n請選出正確的人。'):(i?p.again:p.ask);
-      return item(prompt,answers,i?extraHints[skill][p.mode]:p.hint,i?p.check:p.answer,voice);
+      const standalone=i&&skill==='m96'?{
+        model:'一張紙平分成兩份，塗滿一份。兩邊再各對半分，塗色的地方有變大嗎？',
+        clue:'一條紙帶平分成 3 格，塗 2 格。每格再平分成兩格，現在塗了幾分之幾？',
+        check:'披薩平分成 4 片，吃了 1 片。每片再對半切，同樣的量等於幾小片、佔整個披薩的幾分之幾？',
+        stretch:'紙帶原本塗了 3/4，現在整條平分成 12 等份。要塗幾份才一樣多？'
+      }[p.mode]:null;
+      return item(standalone||prompt,answers,i?extraHints[skill][p.mode]:p.hint,i?p.check:p.answer,voice);
     });
   }
   return [0,1].map(n=>{

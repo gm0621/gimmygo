@@ -1,5 +1,5 @@
-import {guides,ratings} from './coach.mjs?v=32';
-import {isEvent,summarize,unitKey,scopeKey} from '../school/exam-history.mjs?v=26';
+import {guides,ratings} from './coach.mjs?v=33';
+import {isEvent,summarize,byTime,unitKey,scopeKey} from '../school/exam-history.mjs?v=33';
 
 const day=86400000,shift=8*3600000;
 export const civil=ms=>Math.floor((ms+shift)/day);
@@ -64,18 +64,24 @@ function counts(rows,answers){
         t.right+=u.right;t.total+=u.total;
       }
     }else{
-      corrections++;
+      if(r.task!=='mail-miss')corrections++;
       const units=r.kind==='redo'?r.units:[answers.get(scopeKey(r)+'/'+r.key)].filter(Boolean);
-      for(const u of units)add(unitKey(r,u.skill),r,u.title,'錯題訂正');
+      for(const u of units){
+        const t=add(r.mailUnit||unitKey(r,u.skill),r,u.title,r.task==='mail-miss'?'週報錯題':r.task==='similar'?'類似題':'錯題訂正');
+        if(r.task==='similar')t.training={count:(t.training?.count||0)+1,...r.practice};
+      }
     }
   }
   return {days:days.size,activities,exams,corrections,topics:[...topics.values()]};
 }
 export function quizSummary(t){
   const q=t.mailQuiz;
-  if(!q)return '';
+  const s=t.training;
+  const practice=s?'類似題練了 '+s.count+' 回，最近一次答對 '+s.right+'/3 題，'+(s.hints?'有 '+s.hints+' 題看過提示。':'沒看提示。')+
+    (s.right===3&&!s.hints?'這回能獨立完成。':'可以再練一回。'):'';
+  if(!q)return practice;
   const attempts=q.count>1?`練了 ${q.count} 回，最近一次`:'';
-  return `週報練習 · ${attempts}答對 ${q.right}/2 題，${q.hints?`有 ${q.hints} 題看過提示`:'沒看提示'}。`;
+  return `週報練習 · ${attempts}答對 ${q.right}/2 題，${q.hints?`有 ${q.hints} 題看過提示`:'沒看提示'}。`+practice;
 }
 const taskKey=r=>[activityKey(r),r.area,r.task].join('/');
 function improvement(rows,prior){
@@ -141,8 +147,9 @@ function followUps(feedback,range,valid,here,answers,subject){
       continue;
     }
     if(r.kind==='drill'){
+      if(r.task==='mail-miss')continue;
       const item=answers.get(scopeKey(r)+'/'+r.key);
-      const e=item&&result.get(unitKey(r,item.skill))?.evidence;
+      const e=item&&result.get(r.mailUnit||unitKey(r,item.skill))?.evidence;
       if(e){e.attempts++;if(r.success)e.fixed++}
       continue;
     }
@@ -167,11 +174,11 @@ export function report(events,now=Date.now(),requested='',subject='all',feedback
   const seen=new Set(),valid=events.filter(r=>{
     if(!isEvent(r)||r.legacy||r.time>=to||seen.has(r.id)||(subject!=='all'&&subject!==r.subject))return false;
     seen.add(r.id);return true;
-  }).sort((a,b)=>a.time-b.time);
+  }).sort(byTime);
   const here=valid.filter(r=>r.time>=from);
   const previous=valid.filter(r=>r.time>=midnight(start-7)&&r.time<midnight(end-6));
   const answers=new Map();
-  for(const r of valid)for(const m of (r.kind==='exam'||r.kind==='redo'?r.mistakes:[]))
+  for(const r of valid)for(const m of (r.task==='mail-miss'?[r.item]:r.kind==='exam'||r.kind==='redo'?r.mistakes:[]))
     answers.set(scopeKey(r)+'/'+m.key,m);
   const current=counts(here,answers),prior=counts(previous,answers);
   const days=Array.from({length:7},(_,i)=>{
@@ -184,7 +191,7 @@ export function report(events,now=Date.now(),requested='',subject='all',feedback
     const rows=here.filter(select),before=previous.filter(select),topics=current.topics.filter(select);
     const diff=rows.filter(r=>r.kind==='activity').length-before.filter(r=>r.kind==='activity').length;
     return {subject:s,topics,comparison:examComparison(rows,before),improved:improvement(rows,before),diff,baseline:before.some(r=>r.kind==='activity'),
-      activities:rows.filter(r=>r.kind==='activity').length,corrections:rows.filter(r=>r.kind==='drill'||r.kind==='redo').length};
+      activities:rows.filter(r=>r.kind==='activity').length,corrections:rows.filter(r=>r.kind==='drill'&&r.task!=='mail-miss'||r.kind==='redo').length};
   });
   return {range,days,current,prior,courses,...priority(valid,from),followUps:followUps(feedback,range,valid,here,answers,subject),
     hasPrior:!!previous.length,empty:!here.length,

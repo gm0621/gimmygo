@@ -46,11 +46,35 @@ export function correction(owner,item,choice){
     parent:owner.id,key:item.key,choice,success:choice===item.answer};
 }
 
+// A Sunday evening miss and later practice can share the same Monday timestamp.
+export const byTime=(a,b)=>a.time-b.time||
+  (a.answeredAt??a.mailQuiz?.answeredAt??a.time)-(b.answeredAt??b.mailQuiz?.answeredAt??b.time)||
+  Number(b.task==='mail-miss')-Number(a.task==='mail-miss');
+export function trainingEntry(note,practice){
+  const {exam:r,item}=note,now=Date.now();
+  return {id:newID(),kind:'drill',task:'similar',time:Math.max(now,r.time),answeredAt:now,
+    subject:r.subject,grade:r.grade,term:r.term,publisher:r.publisher,mailUnit:r.mailUnit,
+    key:item.key,parent:r.id,success:practice.success,practice};
+}
+
 export function summarize(rows){
   const exams=[],units=new Map(),notes=new Map();
-  for(const r of rows){
+  for(const r of [...rows].sort(byTime)){
     if(r.kind==='drill'){
-      const note=notes.get(identity(r,r.key));
+      const key=identity(r,r.key),note=notes.get(key);
+      if(r.task==='mail-miss'){
+        notes.set(key,{exam:r,item:r.item,unit:r.mailUnit,resolved:false,times:(note?.times||0)+1,
+          rounds:note?.rounds||0,missed:note?.missed||[]});
+        continue;
+      }
+      if(r.task==='similar'){
+        if(!note||note.exam.id!==r.parent)continue;
+        note.rounds=(note.rounds||0)+1;
+        note.practice=r.practice;
+        const missed=new Map((note.missed||[]).map(m=>[m.prompt,m]));
+        for(const m of r.practice.mistakes)missed.set(m.prompt,m);
+        note.missed=[...missed.values()];
+      }
       if(note&&note.resolved!==r.success){note.resolved=r.success;note.checked=r.time}
       continue;
     }
@@ -115,6 +139,18 @@ export async function saveEntry(record,dbName=historyDB,notify=true){
 
 // Ignore a damaged entry without hiding the rest of the child's history.
 export function readable(r){
+  if(r?.kind==='drill'&&(r.task==='mail-miss'||r.task==='similar')){
+    const m=r.item,p=r.practice;
+    if(typeof r.id!=='string'||!Number.isFinite(r.time)||typeof r.key!=='string'||typeof r.success!=='boolean'||
+      !['english','math'].includes(r.subject)||!Number.isInteger(r.grade)||r.grade<1||r.grade>7||
+      ![0,1,2].includes(r.term)||typeof r.publisher!=='string'||!/^[a-z]{0,12}$/.test(r.publisher))return false;
+    if(r.task==='mail-miss')return typeof r.mailUnit==='string'&&r.mailUnit.startsWith(r.subject+'.'+r.grade+'.')&&
+      m?.key===r.key&&[1,2].includes(m.number)&&[m.prompt,m.answer,m.selected,m.title,m.skill,m.reason].every(s=>typeof s==='string')&&
+      Array.isArray(m.choices)&&m.choices.includes(m.answer)&&m.choices.includes(m.selected)&&!r.success;
+    return typeof r.parent==='string'&&[0,1,2,3].includes(p?.right)&&[0,1,2,3].includes(p.hints)&&
+      r.success===(p.right===3&&!p.hints)&&Array.isArray(p.mistakes)&&p.mistakes.length===3-p.right&&
+      p.mistakes.every(m=>m&&[m.prompt,m.answer,m.selected,m.reason].every(s=>typeof s==='string'));
+  }
   if(!r||typeof r.id!=='string'||!Number.isFinite(r.time)||
     !['english','math'].includes(r.subject)||!Number.isInteger(r.grade)||r.grade<1||r.grade>6||
     ![1,2].includes(r.term)||!/^[a-z]+$/.test(r.publisher))return false;
@@ -159,7 +195,7 @@ export async function readEntries(includeActivities=false){
     available=true;
   }catch{/* Local storage can be disabled independently. */}
   if(!available)throw new Error('Storage unavailable');
-  return [...byId.values()].sort((a,b)=>a.time-b.time);
+  return [...byId.values()].sort(byTime);
 }
 
 // v23 kept only the current paper per book, in the current tab. Use the

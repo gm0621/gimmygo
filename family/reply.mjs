@@ -1,4 +1,4 @@
-import {quickPractice} from './quick-practice.mjs?v=32';
+import {quickPractice} from './quick-practice.mjs?v=33';
 // No state changes on GET, image loads, prefetch or hidden prerender.
 const $=id=>document.getElementById(id);
 const match=/^#([0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})\.(mastered|support|retry)$/.exec(location.hash);
@@ -68,7 +68,7 @@ async function record(choice){
     saved=level;
     if(result.sample){
       $('tag').textContent='家長陪學回饋 · 試寄體驗';
-      $('more').href='weekly.html?v=32&demo=1#nextWeek';
+      $('more').href='weekly.html?v=33&demo=1#nextWeek';
       $('more').textContent='試玩完整週報 ›';
     }
     message(`已儲存「${labels[saved]}」`,result.preview?'':'這次回饋已儲存。暫時無法顯示練習，請稍後再點一次。');

@@ -1,3 +1,4 @@
+import {similarPool} from '../../../school/similar.mjs?v=33';
 import {codeEmail,mailCards,weeklyEmail} from '../../../family/mail.mjs';
 import {previewFor} from './preview.mjs';
 import {exercises} from './exercises.mjs';
@@ -82,13 +83,18 @@ export function createHandler({env,fetcher=fetch,sleep=ms=>new Promise(resolve=>
     const input=await request.json().catch(()=>null);
     const action=input?.action;
     try{
-      // The browser sends only its two responses, never scores, learner IDs or dates.
-      if(action==='practice'){
-        const {key,exercise,attempt,choices,hints}=input;
-        if(![key,exercise,attempt].every(uuid)||!Array.isArray(choices)||choices.length!==2||
+      if(['practice','miss','similar'].includes(action)){
+        const {key,exercise,attempt,choices,hints,parent,index,round}=input;
+        const size=action==='practice'?2:action==='miss'?1:3;
+        if(![key,exercise,attempt].every(uuid)||!Array.isArray(choices)||choices.length!==size||
           !choices.every(i=>Number.isInteger(i)&&i>=0&&i<3)||!Array.isArray(hints)||
-          hints.length!==2||!hints.every(h=>typeof h==='boolean'))return invalid();
-        const result=await admin('finish_quiz',{key,exercise,attempt,choices,hints});
+          hints.length!==size||!hints.every(h=>typeof h==='boolean'))return invalid();
+        const payload={key,exercise,attempt,choices,hints};
+        if(action==='similar'){
+          if(!uuid(parent)||![0,1].includes(index)||!Number.isInteger(round)||round<0||round>9999)return invalid();
+          Object.assign(payload,{parent,index,round});
+        }
+        const result=await admin(({practice:'finish_quiz',miss:'record_miss',similar:'finish_set'})[action],payload);
         if(result.error==='slow')return reply({error:'slow'},429);
         if(result.error==='changed')return reply({error:'changed'},409);
         if(result.error==='invalid')return invalid();
@@ -105,9 +111,10 @@ export function createHandler({env,fetcher=fetch,sleep=ms=>new Promise(resolve=>
           if(r.context)receipt.preview=previewFor(r.context,input.level,receipt.sample);
           if(receipt.preview){
             const questions=exercises(r.context,receipt.preview);
-            const form={mode:receipt.preview.mode,correct:questions.map(q=>q.correct),sizes:questions.map(q=>q.choices.length)};
+            const pools=questions.map(q=>similarPool(r.context.unit,q));
+            const form={questions,pools,mode:receipt.preview.mode,correct:questions.map(q=>q.correct),sizes:questions.map(q=>q.choices.length)};
             const quiz=await admin('prepare_quiz',{key:input.key,form});
-            if(uuid(quiz.id))receipt.preview.quiz={id:quiz.id,questions};
+            if(uuid(quiz.id))receipt.preview.quiz={id:quiz.id,questions,pools};
           }
         }catch{/* A preview failure must not turn a confirmed save into an error. */}
         return reply(receipt);
