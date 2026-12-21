@@ -11,21 +11,23 @@
 <link rel="icon" href="brand/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="world/island.css?v=17">
 <link rel="stylesheet" href="world/post.css?v=17">
-<link rel="stylesheet" href="classroom/entry.css?v=24">
+<link rel="stylesheet" href="classroom/entry.css?v=25">
+<script src="family/store.js?v=25"></script>
 <script defer src="world/state.js?v=20"></script>
 <script defer src="world/art.js?v=17"></script>
 <script defer src="world/letters.js?v=17"></script>
 <script defer src="world/post.js?v=17"></script>
-<script defer src="world/office.js?v=17.1"></script>
+<script defer src="world/office.js?v=25"></script>
 <script defer src="brand/hello.js?v=10"></script>
-<script defer src="world/world.js?v=24"></script>
+<script defer src="world/world.js?v=25"></script>
 </head>
 <body>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs><radialGradient id="orange" cx=".39" cy=".27" r=".73"><stop stop-color="#ffdc5f"/><stop offset=".63" stop-color="#ffaf22"/><stop offset="1" stop-color="#f67b0e"/></radialGradient></defs></svg>
 <header class="mast">
   <h1><img src="brand/wordmark.svg" alt="GimmyGo"><b lang="en">World</b><span>吉米果冒險島</span></h1>
   <nav aria-label="島上工具">
-    <a class="schoolJump" href="school/?v=24">學校同步 ›</a>
+    <a class="familyLink" id="familyLink" href="family/?v=25">家庭登入</a>
+    <a class="schoolJump" href="school/?v=25">學校同步 ›</a>
     <button id="sound" class="circle" aria-label="音效" aria-pressed="true" data-icon="sound"></button>
     <button class="book" data-open="guide" data-icon="book">冒險手冊</button>
   </nav>
@@ -43,11 +45,11 @@
       <button class="stars float" data-open="guide" data-icon="star" aria-label="找星星任務"><span id="stars">0 / 3</span></button>
       <button class="float money" data-counter data-open="shop" aria-label="果幣商店"></button>
     </div>
-    <a class="door enDoor" href="english/?v=24">
+    <a class="door enDoor" href="english/?v=25">
       <span class="sign"><span data-icon="glass"></span>英文偵探社<i data-icon="next"></i></span>
       <span class="score" id="enScore">0 / 24 堂</span>
     </a>
-    <a class="door mathDoor" href="math/?v=24">
+    <a class="door mathDoor" href="math/?v=25">
       <span class="sign"><span data-icon="math"></span>數學探險隊<i data-icon="next"></i></span>
       <span class="score" id="mathScore">0 / 24 堂</span>
     </a>
@@ -65,11 +67,11 @@
     </div>
   </section>
   <section id="school" class="schoolLinks" aria-labelledby="schoolTitle">
-    <div><img src="brand/guide.webp" alt=""><span><b id="schoolTitle">吉米果小教室</b><a id="recordsDoor" href="school/progress.html?v=24">家長看板 · 錯題本 ›</a></span></div>
-    <div class="syncDoors"><strong>學校同步</strong><a aria-label="英文學校同步" href="school/?v=24&subject=english">英文 ›</a><a aria-label="數學學校同步" href="school/?v=24&subject=math">數學 ›</a></div>
-    <div class="examDoors"><strong>模擬考</strong><a aria-label="英文模擬考" href="school/?v=24&subject=english&exam=1">英文 ›</a><a aria-label="數學模擬考" href="school/?v=24&subject=math&exam=1">數學 ›</a></div>
-    <div><strong>智慧複習</strong><a href="classroom/?v=24&subject=english&mode=review">英文 ›</a><a href="classroom/?v=24&subject=math&mode=review">數學 ›</a></div>
-    <div><strong>換你當老師</strong><a href="classroom/?v=24&subject=english&mode=teach">英文 ›</a><a href="classroom/?v=24&subject=math&mode=teach">數學 ›</a></div>
+    <div><img src="brand/guide.webp" alt=""><span><b id="schoolTitle">吉米果小教室</b><a id="recordsDoor" href="school/progress.html?v=25">家長看板 · 錯題本 ›</a></span></div>
+    <div class="syncDoors"><strong>學校同步</strong><a aria-label="英文學校同步" href="school/?v=25&subject=english">英文 ›</a><a aria-label="數學學校同步" href="school/?v=25&subject=math">數學 ›</a></div>
+    <div class="examDoors"><strong>模擬考</strong><a aria-label="英文模擬考" href="school/?v=25&subject=english&exam=1">英文 ›</a><a aria-label="數學模擬考" href="school/?v=25&subject=math&exam=1">數學 ›</a></div>
+    <div><strong>智慧複習</strong><a href="classroom/?v=25&subject=english&mode=review">英文 ›</a><a href="classroom/?v=25&subject=math&mode=review">數學 ›</a></div>
+    <div><strong>換你當老師</strong><a href="classroom/?v=25&subject=english&mode=teach">英文 ›</a><a href="classroom/?v=25&subject=math&mode=teach">數學 ›</a></div>
   </section>
   <button class="questCard" id="story" data-open="guide"><span id="gift"></span><span><b id="headline"></b><span id="message"></span></span><i data-icon="next"></i></button>
   <div class="below">
@@ -130,9 +132,9 @@
     <button class="mailInfo" data-open="daily"><span class="sprite market mailIcon"></span><span>海風郵局 · 每日任務<small>每天三關，一關 10 枚果幣，可以換家具和頭飾。依裝置日期在午夜換信，休息一天也不會扣幣。</small></span></button>
     <h3>上課，陪吉米果長大</h3>
     <p>每堂新故事課得 10 點。學校同步每堂短課得 2 點，每組四堂集滿再加 2 點。課本練習每個新主題得 2 點。重玩或換路線不重複計點。</p>
-    <div class="links"><a href="english/?v=24">英文偵探社 <b id="enTotal"></b> ›</a><a href="math/?v=24">數學探險隊 <b id="mathTotal"></b> ›</a></div>
+    <div class="links"><a href="english/?v=25">英文偵探社 <b id="enTotal"></b> ›</a><a href="math/?v=25">數學探險隊 <b id="mathTotal"></b> ›</a></div>
     <small>小一到小六各學科 24 堂，自由選關。國一銜接和其他冒險也能得到成長點數。</small>
-    <p class="privacy">暱稱、布置和進度只存在這台裝置的這個瀏覽器。請使用同一個瀏覽器回來玩。</p>
+    <p class="privacy">訪客進度保存在這台裝置，配對後可同步至家庭帳號。</p>
   </div>
 </dialog>
 

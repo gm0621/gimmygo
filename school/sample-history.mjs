@@ -1,5 +1,5 @@
-import {examScope} from './exam.mjs?v=24';
-import {recordOf} from './exam-history.mjs?v=24';
+import {examScope} from './exam.mjs?v=25';
+import {recordOf} from './exam-history.mjs?v=25';
 
 // Construct a clearly labelled, memory-only example using actual lesson items.
 export function sampleHistory(){

@@ -2,18 +2,32 @@
 
 [![GimmyGo 吉米果](brand/logo.svg)](https://gm0621.github.io/gimmygo/)
 
-[吉米果冒險島](https://gm0621.github.io/gimmygo/?v=24) · [英文偵探社](https://gm0621.github.io/gimmygo/english/?v=24) · [數學探險隊](https://gm0621.github.io/gimmygo/math/?v=24)
+[吉米果冒險島](https://gm0621.github.io/gimmygo/?v=25) · [英文偵探社](https://gm0621.github.io/gimmygo/english/?v=25) · [數學探險隊](https://gm0621.github.io/gimmygo/math/?v=25)
 
 ## GimmyGo World 吉米果冒險島
 
-### [學校同步](https://gm0621.github.io/gimmygo/school/?v=24)
+### [家庭中心](https://gm0621.github.io/gimmygo/family/?v=25) · [孩子配對](https://gm0621.github.io/gimmygo/family/?v=25&pair=1)
 
-#### [家長看板](https://gm0621.github.io/gimmygo/school/progress.html?v=24) · [錯題本](https://gm0621.github.io/gimmygo/school/progress.html?v=24&tab=mistakes) · [試看數學範例](https://gm0621.github.io/gimmygo/school/progress.html?v=24&demo=1&subject=math)
+1. 家長用電子郵件和至少 10 個字元的密碼註冊，為每位孩子建立暱稱。試玩版依設計不驗證信箱，未提供忘記密碼功能。請用專用密碼，不要填孩子真名、學校或班級。家長登入保留在當前分頁。
+2. 在孩子裝置輸入家長提供的 12 碼配對碼，確認暱稱。每組限用一次、10 分鐘到期。只有一台裝置時，可在配對碼下方點「只有一台裝置？」由家長模式登出後直接試玩。
+3. 首次配對可勾選匯入這台裝置的訪客進度與已交卷成績。共用裝置請先確認資料歸屬。未勾選不會匯入，原本的訪客紀錄仍保留。配對有效期 90 天。
+4. 交卷或完成課程後會嘗試自動同步。換裝置前先在家庭中心確認「已同步」。新裝置需要新的配對碼，配對後選「接著上次學」。未交卷的草稿留在原分頁，錄音不參與同步。
+5. 家長可在手機選孩子，查看英數故事、各年級學校同步、課本練習、成績趨勢和錯題。家長檢視不提供訂正作答。可在「管理裝置與檔案」解除指定裝置或刪除該孩子的雲端紀錄。離線裝置下次連線才會套用解除。
+
+#### 雲端實作與維護
+
+- GitHub Pages 提供靜態檔案。Supabase Auth 管理家長登入，資料庫結構與授權函式見 [家庭資料庫](supabase/migrations/20261221000100_family.sql)。新環境需套用該 SQL，並在 `family/api.mjs` 設定專案網址與 publishable key。禁止放入伺服器金鑰。
+- 瀏覽器採用 `@supabase/auth-js@2.120.1` 的 AuthClient，透過 esbuild 打包至 `family/auth-vendor.mjs`，附第三方授權。家長函式依 Supabase 登入身分限定家庭，孩子裝置憑證只能操作所配對的檔案。配對碼及裝置憑證在資料庫只存雜湊。
+- 下列課程章節提到的儲存鍵均為訪客本機位置。配對後每個孩子使用獨立的本機快取。只同步允許的課程鍵，遇到版本差異時合併不同單元與已完成進度。已交卷紀錄和訂正用各自的識別碼去重。裝置失去網路時保留本機變動，重新連線後再同步。
+
+### [學校同步](https://gm0621.github.io/gimmygo/school/?v=25)
+
+#### [家長看板](https://gm0621.github.io/gimmygo/school/progress.html?v=25) · [錯題本](https://gm0621.github.io/gimmygo/school/progress.html?v=25&tab=mistakes) · [試看數學範例](https://gm0621.github.io/gimmygo/school/progress.html?v=25&demo=1&subject=math)
 
 - 從首頁「家長看板 · 錯題本」或模擬考成績單進入。可按科目、年級、學期和版本篩選。點選折線圖的分數可回看該次成績單，從「建議先複習」可直接訂正該單元的題目。範例操作不會寫入真實紀錄。
-- 交卷紀錄只保存在本機瀏覽器，優先使用 IndexedDB，失敗時改用 localStorage。共用同一瀏覽器設定檔會共用紀錄，清除網站資料會遺失紀錄。可用「列印報告」保存目前畫面。舊版若在同一分頁仍有完成的考卷，可補存並標示補存時間。
+- 訪客的交卷紀錄只保存在本機瀏覽器，優先使用 IndexedDB，失敗時改用 localStorage。共用同一瀏覽器設定檔會共用紀錄，清除網站資料會遺失紀錄。可用「列印報告」保存目前畫面。舊版若在同一分頁仍有完成的考卷，可補存並標示補存時間。
 
-#### [英文模擬考](https://gm0621.github.io/gimmygo/school/?v=24&subject=english&grade=3&term=1&publisher=hess&exam=1) · [數學模擬考](https://gm0621.github.io/gimmygo/school/?v=24&subject=math&grade=4&term=2&publisher=kang&exam=1)
+#### [英文模擬考](https://gm0621.github.io/gimmygo/school/?v=25&subject=english&grade=3&term=1&publisher=hess&exam=1) · [數學模擬考](https://gm0621.github.io/gimmygo/school/?v=25&subject=math&grade=4&term=2&publisher=kang&exam=1)
 
 - 從冒險島的「模擬考」或學校同步的「模擬考」進入。小一到小六均可選科目、年級、學期和版本。自主學習使用該學期四個主題的選擇題。南一英文優先使用家庭配對的單元，尚未配對時可自選同年級主題，沒有預設官方課序。
 - 勾選本冊任意單元或選前半冊、後半冊、全冊。可自選題數，每個主題至少出一題，最多 50 題且不超出題庫。相同主題的重複配對合併計算。隨機抽題與排列選項，答題卡可跳題和修改答案。不限時，交卷前會提醒漏答。
@@ -25,20 +39,20 @@
 
 | 科目 | 康軒 | 翰林 | 何嘉仁 | 南一 |
 | --- | --- | --- | --- | --- |
-| 數學 | [小四下第六單元](https://gm0621.github.io/gimmygo/school/?v=24&subject=math&grade=4&term=2&publisher=kang&chapter=6) | [小四下第七單元](https://gm0621.github.io/gimmygo/school/?v=24&subject=math&grade=4&term=2&publisher=hanlin&chapter=7) | — | [小四下第七單元](https://gm0621.github.io/gimmygo/school/?v=24&subject=math&grade=4&term=2&publisher=nani&chapter=7) |
-| 英文 | [Cool ABC、Wonder World](https://gm0621.github.io/gimmygo/school/?v=24&subject=english&grade=3&term=1&publisher=kang) | [Hooray、Here We Go](https://gm0621.github.io/gimmygo/school/?v=24&subject=english&grade=3&term=1&publisher=hanlin) | [Fun World、Super Fun](https://gm0621.github.io/gimmygo/school/?v=24&subject=english&grade=3&term=1&publisher=hess) | [自訂配對](https://gm0621.github.io/gimmygo/school/?v=24&subject=english&grade=3&term=1&publisher=nani) |
+| 數學 | [小四下第六單元](https://gm0621.github.io/gimmygo/school/?v=25&subject=math&grade=4&term=2&publisher=kang&chapter=6) | [小四下第七單元](https://gm0621.github.io/gimmygo/school/?v=25&subject=math&grade=4&term=2&publisher=hanlin&chapter=7) | — | [小四下第七單元](https://gm0621.github.io/gimmygo/school/?v=25&subject=math&grade=4&term=2&publisher=nani&chapter=7) |
+| 英文 | [Cool ABC、Wonder World](https://gm0621.github.io/gimmygo/school/?v=25&subject=english&grade=3&term=1&publisher=kang) | [Hooray、Here We Go](https://gm0621.github.io/gimmygo/school/?v=25&subject=english&grade=3&term=1&publisher=hanlin) | [Fun World、Super Fun](https://gm0621.github.io/gimmygo/school/?v=25&subject=english&grade=3&term=1&publisher=hess) | [自訂配對](https://gm0621.github.io/gimmygo/school/?v=25&subject=english&grade=3&term=1&publisher=nani) |
 
 - 36 冊數學與 36 冊英文共 476 個單元入口，涵蓋 199 個主題。每個入口都有 10 題吉米果自編練習，每回合抽 2 題，完成後可選「再玩兩題」。低年級英文按字母分組練習。教科書課序為公開資料的參考對照，可能與班級採用的版次不同。每冊有參考連結，詳見[對照範圍](curriculum/taiwan-elementary.md)。
 - 何嘉仁版有 12 冊，每冊 4 課，96 段專屬聽力搭配各版共用的主題題庫。小一、小二先聽單字、認字母，小三到小六可用 Topic 或 Lesson 搜尋，還能用「老師教到」記住課次。
 - 「調整目錄」可為本冊第 1 至 16 單元選擇練習，也能逐課還原。英文選南一時從空白目錄開始，請依手上的教材配對。沒有串接校務系統，也沒有收錄出版社課文或試題。
-- 每次打開練習或選「再玩兩題」就抽出新的一對，連續 5 回合抽完後重新洗牌，避開上回合的兩題。換版本時同一主題共用抽題順序。首次完成一回合得 2 點，不同版本的同一主題計一次。答錯或使用提示會標記再練，獨立完成兩題即可清除標記。僅在這個瀏覽器的 `gimmygo.books.english.v1` 和 `gimmygo.books.math.v1` 記錄選擇和進度。英文示範以 Kokoro-82M 在本機合成，位於 `school/listen/`。
+- 每次打開練習或選「再玩兩題」就抽出新的一對，連續 5 回合抽完後重新洗牌，避開上回合的兩題。換版本時同一主題共用抽題順序。首次完成一回合得 2 點，不同版本的同一主題計一次。答錯或使用提示會標記再練，獨立完成兩題即可清除標記。本機快取使用瀏覽器的 `gimmygo.books.english.v1` 和 `gimmygo.books.math.v1` 記錄選擇和進度。英文示範以 Kokoro-82M 在本機合成，位於 `school/listen/`。
 
 #### 自主學習
 
 試試搜尋「周長」「速度」「星期」，會跨年級找出相關課程。依[台灣國小課程設計](curriculum/taiwan-elementary.md)自編，學期編排供參考。小一、小二英文為選玩啟蒙，聽聲音選圖，不考拼字。
 
 - 小一至小六每學期每科各 4 組，共 96 組。每組分成觀念、動手排卡、生活應用和換你當老師，共 384 堂短課，可自由選擇起點。
-- [小三下英文點餐](https://gm0621.github.io/gimmygo/school/?v=24&subject=english&grade=3&term=2&unit=3&lesson=2)可以聽正常或慢速示範，點字卡組成訂單。[小四下數學甲板](https://gm0621.github.io/gimmygo/school/?v=24&subject=math&grade=4&term=2&unit=3&lesson=1)可以數格子、算圍繩，再幫吉米果訂正。
+- [小三下英文點餐](https://gm0621.github.io/gimmygo/school/?v=25&subject=english&grade=3&term=2&unit=3&lesson=2)可以聽正常或慢速示範，點字卡組成訂單。[小四下數學甲板](https://gm0621.github.io/gimmygo/school/?v=25&subject=math&grade=4&term=2&unit=3&lesson=1)可以數格子、算圍繩，再幫吉米果訂正。
 - 首次完成一堂短課得 2 點，集滿同組四堂再加 2 點，和冒險島的角色共用成長點數。故事印章、收藏和原本兩科各 24 堂的進度分開計算。每組都有回到對應故事的連結。
 - 筆記會標記需要再練的活動，完成後依 1、3、7、14 天排程。進度、最近選擇的學期和單元留在同一瀏覽器，存放在 `gimmygo.school.english.v1`、`gimmygo.school.math.v1` 和各自的 `.selection`、`.last`。數學讀題使用裝置語音。英語示範以 Kokoro-82M 在本機合成，`school/audio/` 每組 1 至 4 為例題，第 5 段為排卡。
 
@@ -46,8 +60,8 @@
 
 | 玩法 | 英文偵探社 | 數學探險隊 |
 | --- | --- | --- |
-| 智慧複習 | [複習英文](https://gm0621.github.io/gimmygo/classroom/?v=24&subject=english&mode=review) | [複習數學](https://gm0621.github.io/gimmygo/classroom/?v=24&subject=math&mode=review) |
-| 換你當老師 | [教吉米果讀懂新課表](https://gm0621.github.io/gimmygo/classroom/?v=24&subject=english&mode=teach&lesson=72) | [教吉米果量彩帶](https://gm0621.github.io/gimmygo/classroom/?v=24&subject=math&mode=teach&lesson=24) |
+| 智慧複習 | [複習英文](https://gm0621.github.io/gimmygo/classroom/?v=25&subject=english&mode=review) | [複習數學](https://gm0621.github.io/gimmygo/classroom/?v=25&subject=math&mode=review) |
+| 換你當老師 | [教吉米果讀懂新課表](https://gm0621.github.io/gimmygo/classroom/?v=25&subject=english&mode=teach&lesson=72) | [教吉米果量彩帶](https://gm0621.github.io/gimmygo/classroom/?v=25&subject=math&mode=teach&lesson=24) |
 
 - 小一到小六每堂故事課各有一組練習，另有國一銜接、英文校園基礎課與水果市集。英文 37 組、數學 30 組，每組輪替三個例子。從年級選單或筆記本可指定單元。
 - 自動複習每輪三題。依課堂答錯與提示紀錄、複習日期、已學單元選同觀念的新題。沒有紀錄先從小一暖身。課堂原題仍可回原處重練。
@@ -70,7 +84,7 @@
 2. 在「角色養成」取暱稱、換頭飾和領巾、看七階成長路線。第一次換裝或布置小屋各得 5 點。完成新的小學故事課、國一先修單元、基礎複習單元或水果市集可得 10 點。已完成的課程自動計入，重玩同一堂或完成另一條路線不重複給點。
 3. 點橘子小屋選家具，再拖曳或點地板放置。鍵盤也能選取屋內家具，用方向鍵移動。可以收起家具或復原本次布置。20 件家具中有 4 件可直接使用，8 件透過任務、課程與等級解鎖，另有 8 件可從果幣商店帶回家。
 
-點「認識吉米果」聽口頭禪。英文和數學仍有各自的入口和學習紀錄。冒險島只讀取課程存檔，暱稱、造型、家具和找星紀錄另存於同一瀏覽器的 `gimmygo.world.v1`，不傳到伺服器。使用同一裝置、網站與瀏覽器個人檔案回來玩，清除網站資料後無法復原。
+點「認識吉米果」聽口頭禪。英文和數學仍有各自的入口和學習紀錄。冒險島只讀取課程存檔，暱稱、造型、家具和找星紀錄另存於同一瀏覽器的 `gimmygo.world.v1`，配對後可同步到家庭帳號。未配對的紀錄在清除網站資料後無法復原。
 
 ## 六年連續故事 · 英文與數學每年各四堂
 
@@ -161,7 +175,7 @@
 | 星圖塔 | 座標與對稱 | 在平面上位移 | 對橫軸和縱軸作鏡射 |
 | 星門塔 | 一元一次方程式 | 天平和未知重量 | 票價與折扣 |
 
-數值題接受等值整數、小數與分數。答錯或看過提示的已完成題目會進入複習清單，獨立答對後移除。每題首次完成 +10 XP，每一座燈塔送一件裝備。星鯨造型、航線進度與複習狀態存在目前瀏覽器的 `buddy1.math`，與英文課分開。換瀏覽器或清除網站資料後不會同步復原。
+數值題接受等值整數、小數與分數。答錯或看過提示的已完成題目會進入複習清單，獨立答對後移除。每題首次完成 +10 XP，每一座燈塔送一件裝備。星鯨造型、航線進度與複習狀態存在目前瀏覽器的 `buddy1.math`，與英文課分開。已配對的孩子可在新裝置重新配對，取回已同步的進度。
 
 ## 國一先修 · 時間膠囊之謎
 
@@ -234,7 +248,7 @@ python3 -m http.server 8439 --bind 127.0.0.1
 - GitHub Pages 從 main 分支根目錄發布。首頁使用 `brand/wordmark.svg`，各館有淺色與深色背景專用字標。冒險島在 `world/`，角色、動作和換裝用 SVG 與 CSS 繪製，場景和家具使用內建 ImageGen 生成的 WebP 插圖。
 - 分支內容在 `campus/routes.js`，每條路線的英文證詞對應 `campus/clips/{案件編號}-path{路線編號}.mp3`，編號從 0 開始。偵探造型和路線存在 `buddy1.detective`，沿用原有 `buddy1.cases` 計算課程進度。
 - 先修課程在 `campus/cases.js`，對話、追問、指定句與例句音檔在 `campus/clips/`。基礎複習使用 `campus/course.js` 及 `campus/audio/`。修改文字時須同步更新音檔。
-- 麥克風需在 HTTPS 或 localhost 由使用者主動允許。可以不錄音完成課程。錄音與輸入句子不會由課程上傳或寫入瀏覽器儲存空間。進度存在目前裝置的 localStorage，不跨裝置同步。
+- 麥克風需在 HTTPS 或 localhost 由使用者主動允許。可以不錄音完成課程。錄音與輸入句子不會由課程上傳或寫入瀏覽器儲存空間。訪客進度存在目前裝置，配對後可跨裝置同步。
 - 小二到小六每年三堂續集在 `fair/later.js` 和 `math/later.js`。各館的 `chapters.webp` 使用 ImageGen 插圖，從上到下是年級、從左到右是第二至第四堂。數學互動教具在 `math/instruments.js`，數學存檔原有的第 1 至 18 條路線保持原位，續集使用第 19 至 48 條。
 - 小一續集內容在 `fair/first.js`、`math/first.js`。兩科共用的選課功能和六張 ImageGen 插畫在 `brand/first-grade.*`。英文續集按堂獨立保存，數學沿用 `buddy1.summers`，將新路線接在原來的 12 條之後。
 - 國小數學的故事與題目在 `math/summers.js`，教具在 `math/summer-lab.js`，六幅故事插圖以 ImageGen 製作。

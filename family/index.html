@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ebfaf4">
+<meta name="referrer" content="no-referrer">
+<title>家庭中心｜GimmyGo 吉米果</title>
+<link rel="icon" href="../brand/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../classroom/class.css?v=20">
+<link rel="stylesheet" href="family.css?v=25">
+<script src="store.js?v=25"></script>
+<script type="module" src="family.mjs?v=25"></script>
+</head>
+<body>
+<header>
+  <a href="../?v=25"><img src="../brand/wordmark.svg" alt="GimmyGo"></a>
+  <h1>家庭中心</h1><a class="back" href="../?v=25">回冒險島</a>
+</header>
+<main>
+  <p id="message" role="status" hidden></p>
+  <section id="welcome" class="welcome">
+    <div class="picture">
+      <div><small>GimmyGo　吉米果冒險島</small>
+        <h2>換台裝置，<br>接著冒險！</h2>
+        <p>孩子接續上次的課程，家長在手機上<br>就能看見進步和需要練習的地方。</p>
+      </div>
+      <img src="../brand/guide.webp" alt="">
+    </div>
+    <div class="entry">
+      <div class="switch"><button id="adult" aria-pressed="true">我是家長</button><button id="learner" aria-pressed="false">我是孩子</button></div>
+      <form id="account">
+        <h2 id="accountTitle">家長登入</h2>
+        <label>電子郵件<input type="email" id="email" autocomplete="username" placeholder="you@example.com" required maxlength="254"></label>
+        <label>密碼<input type="password" id="password" autocomplete="current-password" minlength="10" maxlength="128" placeholder="至少 10 個字元" required></label>
+        <p class="notice" id="signupInfo" hidden>試玩期間不驗證信箱，也沒有忘記密碼功能。請使用自己的信箱和專用密碼，妥善保存。孩子只需暱稱。</p>
+        <button id="login" class="primary">登入家庭中心</button>
+        <button type="button" id="mode" class="text">第一次來？建立家長帳號</button>
+      </form>
+      <form id="pair" hidden>
+        <h2>連接我的裝置</h2>
+        <p>請家長在手機登入，選好你的暱稱，按「產生配對碼」。每台新裝置都要一組新碼。</p>
+        <label>12 碼配對碼<input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD 1234 E56F" minlength="12" maxlength="18" required></label>
+        <button class="primary">確認配對碼</button>
+        <p>不用輸入家長的密碼。只接受家長親自提供的配對碼。</p>
+      </form>
+      <div id="approval" hidden></div>
+      <a class="guest" href="../?v=25">暫不登入，先在這台裝置學習</a>
+    </div>
+  </section>
+  <section id="child" hidden></section>
+  <section id="parent" hidden>
+    <div class="account top"><span><small>家長帳號</small><b id="who"></b></span><button class="secondary" id="logout">登出</button></div>
+    <div class="pick">
+      <label id="picker">孩子<select id="profiles"></select></label>
+      <button class="secondary" id="newProfile">＋ 新增孩子</button>
+    </div>
+    <form id="create" class="card add" hidden>
+      <img src="../brand/guide.webp" alt="">
+      <div><h2>建立孩子的冒險檔案</h2><p>每個孩子有自己的成績和錯題本。只填暱稱就好，請不要填真實姓名、學校或班級。</p>
+      <label>孩子的暱稱<input id="name" required maxlength="12" placeholder="例如 小橘子" pattern="[^&lt;&gt;]+"></label>
+      <button class="primary">建立檔案</button> <button id="cancel" class="text" type="button">取消</button></div>
+    </form>
+    <div id="board"></div>
+  </section>
+  <details class="privacyBox"><summary>進度怎麼保存？</summary>
+    <p>訪客的進度只存在本機。家長登入後為孩子建立暱稱，孩子配對後，課程進度、吉米果造型與小屋、每日任務、已交卷成績和錯題訂正會同步至 Supabase。未交卷的作答仍留在原本分頁。雲端同步不包含錄音。</p>
+    <p>家長登入保留在目前分頁。孩子的配對最長 90 天。共用裝置請在使用後登出或解除配對。家長可在裝置管理移除連線，或刪除孩子的雲端檔案。離線裝置下一次連線時才會收到解除通知。</p>
+  </details>
+</main>
+<noscript>請開啟 JavaScript 以使用家庭中心。</noscript>
+</body>
+</html>

@@ -1,7 +1,8 @@
-import {markPaper,examScope,restorePaper} from './exam.mjs?v=24';
-import {explain} from './exam-notes.mjs?v=24';
+import {markPaper,examScope,restorePaper} from './exam.mjs?v=25';
+import {explain} from './exam-notes.mjs?v=25';
 
-export const historyDB='gimmygo.exam.history.v1';
+const space=globalThis.GimmyStore?.space||'';
+export const historyDB=space+'gimmygo.exam.history.v1';
 const table='entries';
 const prefix=historyDB+'.entry.';
 export const newID=()=>globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2);
@@ -84,9 +85,9 @@ export function summarize(rows){
   return {exams,topics,notebook,pending,average:exams.length?Math.round(exams.reduce((n,r)=>n+r.score,0)/exams.length):null};
 }
 
-function transact(row){
+function transact(row,dbName=historyDB){
   return new Promise((resolve,reject)=>{
-    const request=indexedDB.open(historyDB,1);
+    const request=indexedDB.open(dbName,1);
     request.onupgradeneeded=()=>request.result.createObjectStore(table,{keyPath:'id'});
     request.onblocked=()=>reject(new Error('History is blocked'));
     request.onerror=()=>reject(request.error);
@@ -103,13 +104,14 @@ function transact(row){
   });
 }
 
-export async function saveEntry(record){
-  try{await transact(record)}
-  catch{localStorage.setItem(prefix+record.id,JSON.stringify(record))}
+export async function saveEntry(record,dbName=historyDB,notify=true){
+  try{await transact(record,dbName)}
+  catch{localStorage.setItem(dbName+'.entry.'+record.id,JSON.stringify(record))}
+  if(notify&&space)window.dispatchEvent(new Event('gimmy-dirty'));
 }
 
 // Ignore a damaged entry without hiding the rest of the child's history.
-function readable(r){
+export function readable(r){
   if(!r||typeof r.id!=='string'||!Number.isFinite(r.time)||
     !['english','math'].includes(r.subject)||!Number.isInteger(r.grade)||r.grade<1||r.grade>6||
     ![1,2].includes(r.term)||!/^[a-z]+$/.test(r.publisher))return false;
@@ -118,7 +120,7 @@ function readable(r){
     [r.right,r.skipped,r.total].every(Number.isInteger)&&r.total>0&&
     Array.isArray(r.correct)&&Array.isArray(r.units)&&r.units.every(u=>u&&
       [u.total,u.right,u.skipped].every(Number.isInteger)&&u.total>0)&&
-    Array.isArray(r.mistakes)&&r.mistakes.every(m=>m&&typeof m.key==='string'&&
+    Array.isArray(r.mistakes)&&r.mistakes.every(m=>m&&Number.isInteger(m.number)&&typeof m.key==='string'&&
       Array.isArray(m.choices)&&m.choices.includes(m.answer));
 }
 
@@ -152,16 +154,17 @@ export async function recoverSessions(){
   try{keys=Object.keys(sessionStorage)}catch{return}
   const pattern=/^gimmygo\.exam\.v1\.(english|math)\.([a-z]+)\.([1-6])\.([12])$/;
   for(const key of keys){
-    const parts=pattern.exec(key);
+    if(!key.startsWith(space))continue;
+    const parts=pattern.exec(key.slice(space.length));
     if(!parts)continue;
     let state;
     try{state=JSON.parse(sessionStorage.getItem(key))}catch{continue}
     if(![state?.original,state].some(s=>s?.finished===true&&!s.submission?.saved))continue;
     const [,subject,publisher,y,t]=parts,grade=Number(y),term=Number(t);
-    const {bookKey,publishersFor}=await import('./books.mjs?v=24');
+    const {bookKey,publishersFor}=await import('./books.mjs?v=25');
     if(!Object.hasOwn(publishersFor(subject),publisher))continue;
     let custom,here;
-    try{custom=JSON.parse(localStorage.getItem(bookKey(subject)))?.custom}catch{/* Optional mapping. */}
+    try{custom=JSON.parse(localStorage.getItem(space+bookKey(subject)))?.custom}catch{/* Optional mapping. */}
     if(publisher==='free'){
       const units=subject==='math'?(await import('./math.mjs?v=20')).mathUnits:(await import('./english.mjs?v=20')).englishUnits;
       const {catalogue}=await import('./course.mjs?v=20');

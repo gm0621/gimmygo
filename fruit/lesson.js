@@ -26,11 +26,11 @@ const action = name => document.querySelector('[data-do="'+name+'"]');
 let completedBefore=false;
 function keepProgress(){
   if (stars===total)completedBefore=true;
-  try{localStorage.setItem('buddy1.fruit',JSON.stringify({step:stars===total?0:stars,fave,misses,done:completedBefore}))}catch{}
+  try{(globalThis.GimmyStore||localStorage).setItem('buddy1.fruit',JSON.stringify({step:stars===total?0:stars,fave,misses,done:completedBefore}))}catch{}
 }
 function restore(){
   let s={};
-  try{s=JSON.parse(localStorage.getItem('buddy1.fruit'))||{}}catch{}
+  try{s=JSON.parse((globalThis.GimmyStore||localStorage).getItem('buddy1.fruit'))||{}}catch{}
   completedBefore=!!s.done;
   if(!Number.isInteger(s.step)||s.step<=0||s.step>=total)return reset();
   stage=stars=s.step;

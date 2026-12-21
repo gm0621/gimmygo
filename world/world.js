@@ -13,7 +13,7 @@
   let state,lessons,progress,timer,audio,frame,travel=0;
   let selected=null,drag=null,history=[];
   const read=key=>{
-    try {return JSON.parse(localStorage.getItem(key))||{}}
+    try {return JSON.parse((globalThis.GimmyStore||localStorage).getItem(key))||{}}
     catch(e){if(e.name!=='SyntaxError')$('storageNote').hidden=false;return {}}
   };
   function sync(){
@@ -24,7 +24,7 @@
   }
   function store(){
     const {owned,...world}=state;
-    try{localStorage.setItem(Island.key,JSON.stringify(world));$('storageNote').hidden=office.canSave()}
+    try{(globalThis.GimmyStore||localStorage).setItem(Island.key,JSON.stringify(world));$('storageNote').hidden=office.canSave()}
     catch{$('storageNote').hidden=false}
     $('saveHint').textContent=$('storageNote').hidden?'布置會自動儲存':'無法儲存，僅限本次遊玩';
   }
@@ -158,7 +158,7 @@
 
   function openPanel(id){
     stop();
-    if(id==='math'||id==='english'){location.assign(id+'/?v=24');return}
+    if(id==='math'||id==='english'){location.assign(id+'/?v=25');return}
     for(const d of dialogs)if(d.open)d.close();
     if(['daily','shop','album'].includes(id)){office.open(id);id='office'}
     if(id==='closet'){
@@ -234,7 +234,7 @@
       row('把家具帶回家','第一次布置 +5 點 · 送水母夜燈',state.nest,'house');
     $('enTotal').textContent=english+'/24';
     $('mathTotal').textContent=math+'/24';
-    $('guide').querySelector('.privacy').textContent='學校同步已累積 '+lessons.school+' 點。'+(extra?'其他冒險已累積 '+(extra*10)+' 點。':'')+'暱稱、布置和進度只保存在這台裝置的這個瀏覽器。';
+    $('guide').querySelector('.privacy').textContent='學校同步已累積 '+lessons.school+' 點。'+(extra?'其他冒險已累積 '+(extra*10)+' 點。':'')+'訪客進度保存在本機，配對後可同步至家庭帳號。';
   }
 
   const floor=$('floor'),placed=$('placed');
@@ -356,7 +356,9 @@
   }
   window.addEventListener('pageshow',e=>{if(e.persisted)reload()});
   window.addEventListener('pagehide',stop);
+  window.addEventListener('gimmy-restored',reload);
   window.addEventListener('storage',e=>{
+    if(GimmyStore.space&&e.key?.startsWith(GimmyStore.space)&&e.key!==GimmyStore.space+'cloud'){reload();return}
     if(e.key===Post.key){
       state.owned=office.sync();
       if($('office').open)office.redraw();

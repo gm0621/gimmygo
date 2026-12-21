@@ -1,9 +1,27 @@
-import {publishersFor} from './books.mjs?v=24';
+import {publishersFor} from './books.mjs?v=25';
 import {names,shuffle} from './course.mjs?v=20';
-import {summarize,readEntries,correction,saveEntry,recoverSessions} from './exam-history.mjs?v=24';
+import {summarize,readEntries,correction,saveEntry,recoverSessions,readable} from './exam-history.mjs?v=25';
 
 const $=id=>document.getElementById(id),panel=$('panel'),params=new URLSearchParams(location.search);
 const demo=params.get('demo')==='1';
+const child=demo?null:params.get('child');
+const familyLink='../family/?v=25'+(child?'&child='+encodeURIComponent(child):'');
+if(child){
+  $('familyAccount').href=familyLink;
+  $('familyAccount').textContent='回家庭中心';
+  $('familyName').textContent='正在讀取家庭紀錄…';
+  $('privacy').textContent='家長檢視模式，訂正請使用孩子的配對裝置。';
+}else if(window.GimmyStore?.device){
+  $('familyName').textContent=GimmyStore.device.name+' · 已配對';
+  $('privacy').textContent='已交卷的成績與訂正會同步至家庭帳號。';
+}
+async function records(){
+  if(!child)return readEntries();
+  const {parent}=await import('../family/api.mjs?v=25');
+  const r=await parent('view',{child});
+  $('familyName').textContent=r.name+' · 家長檢視';
+  return r.events.filter(readable).sort((a,b)=>a.time-b.time);
+}
 const esc=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const show=(id,yes)=>$(id).hidden=!yes;
 const pct=x=>Math.round(x.right*100/x.total);
@@ -16,7 +34,7 @@ const book=r=>names[r.grade]+(r.term===1?'上':'下')+' · '+r.series;
 const kind=r=>r.kind==='redo'?'錯題重做':'模擬考';
 const topicText=t=>t.label+' · '+t.title;
 const option=(v,label)=>`<option value="${esc(v)}">${esc(label)}</option>`;
-const url=r=>'./?v=24&exam=1&subject='+r.subject+'&grade='+r.grade+'&term='+r.term+'&publisher='+r.publisher;
+const url=r=>'./?v=25&exam=1&subject='+r.subject+'&grade='+r.grade+'&term='+r.term+'&publisher='+r.publisher;
 const mascot='<img class="guide" src="../brand/guide.webp" alt="">';
 let rows=[],subject=params.get('subject'),tab=tabs.includes(params.get('tab'))?params.get('tab'):'trend';
 let filtered=[],stats,view='pending',focusUnit='',page=0,chartIndex,chosen=null,player;
@@ -33,8 +51,10 @@ function filter(){
   filtered=rows.filter(r=>r.subject===subject&&(!grade||r.grade===+grade)&&(!term||r.term===+term)&&(!publisher||r.publisher===publisher));
   stats=summarize(filtered);
   const last=stats.exams.at(-1);
-  $('newExam').href=demo?'progress.html?v=24&subject='+subject:url({subject,grade:grade||last?.grade||1,term:term||last?.term||1,publisher:publisher||last?.publisher||'kang'});
+  $('newExam').href=demo?'progress.html?v=25&subject='+subject:url({subject,grade:grade||last?.grade||1,term:term||last?.term||1,publisher:publisher||last?.publisher||'kang'});
   $('newExam').textContent=demo?'回我的紀錄 ›':'去模擬考 ›';
+  if(child){$('newExam').href=familyLink;$('newExam').textContent='回家庭中心'}
+  show('newExam',!child);
   $('badge').textContent=stats.pending.length||'';
   chartIndex=Math.max(0,stats.exams.length-1);
 }
@@ -66,8 +86,8 @@ function empty(){
     <h2>${hasFilters?'這個範圍還沒有考卷':'從第一份'+subjectName+'模擬考開始'}</h2>
     <p>交卷後，這裡會記下成績、各單元答對的題數和錯題。完成第二份，就能連起兩次的分數。</p>
     <div>${hasFilters?'<button class="soft" data-action="reset">清除篩選</button>':''}
-    <a class="go" href="${$('newExam').href}">${demo?'回我的紀錄':'開始'+subjectName+'模擬考'} ›</a>
-    ${demo?'':`<a class="soft" href="progress.html?v=24&demo=1&subject=${subject}&tab=${tab}">看看範例</a>`}</div></section>`;
+    <a class="go" href="${$('newExam').href}">${child?'回家庭中心':demo?'回我的紀錄':'開始'+subjectName+'模擬考'} ›</a>
+    ${demo||child?'':`<a class="soft" href="progress.html?v=25&demo=1&subject=${subject}&tab=${tab}">看看範例</a>`}</div></section>`;
 }
 function overview(){
   const {exams,average,pending,topics}=stats,last=exams.at(-1),prev=exams.at(-2);
@@ -207,7 +227,7 @@ function notebook(){
       <small>${esc(book(r))} · ${shortDate(r.time)}</small>
       <div class="heading"><b>${esc(m.title)}</b>${sound(m)}</div>
       ${prompt(m)}
-      <div class="noteActions"><button class="go" data-retry="${index}">${n.resolved?'再練一次':'我來訂正'} ›</button>
+      <div class="noteActions">${child?'':`<button class="go" data-retry="${index}">${n.resolved?'再練一次':'我來訂正'} ›</button>`}
         <button class="soft" data-solution>看解析</button><button class="link" data-paper="${filtered.indexOf(r)}">原紀錄 ›</button></div>
       <div class="solution" hidden>${explain(m)}</div>
     </article>`;
@@ -217,6 +237,7 @@ function notebook(){
   $('topic').onchange=e=>{focusUnit=e.target.value;page=0;render()};
 }
 function drill(index){
+  if(child)return;
   const {item,exam}=stats.notebook[index];
   const choices=shuffle(item.choices);
   const dialog=document.createElement('dialog');
@@ -309,13 +330,20 @@ window.addEventListener('pagehide',silence);
 matchMedia('(max-width:520px)').addEventListener('change',()=>{if($('chart'))drawChart()});
 async function loadRecords(){
   show('sample',demo);
+  show('familyBar',!demo);
   let recovered=true;
-  if(!demo)try{await recoverSessions()}catch{recovered=false}
+  if(!demo&&!child)try{await recoverSessions()}catch{recovered=false}
   try{
-    rows=demo?(await import('./sample-history.mjs?v=24')).sampleHistory():await readEntries();
+    rows=demo?(await import('./sample-history.mjs?v=25')).sampleHistory():await records();
     if(!recovered)$('issue').textContent='這個分頁有成績單無法補存。請確認瀏覽器儲存權限與空間。';
     show('issue',!recovered);
   }catch{
+    if(child){
+      $('familyName').textContent='家長檢視';
+      panel.innerHTML=`<section class="box blank"><h2>無法取得雲端紀錄</h2><p>請確認連線，並登入這位孩子的家長帳號。</p><a href="${familyLink}" class="go">回家庭中心</a></section>`;
+      show('filters',false);show('tabs',false);
+      return;
+    }
     $('issue').textContent='這個瀏覽器無法讀取紀錄，請檢查網站儲存權限。';
     show('issue',true);
   }
@@ -326,16 +354,19 @@ async function loadRecords(){
 async function refresh(){
   if(demo||!stats||panel.querySelector('dialog'))return;
   try{
-    const updated=await readEntries();
+    const updated=await records();
     if(updated.length===rows.length)return;
     rows=updated;
     filter();
     render();
   }catch{
+    if(child){panel.textContent='請回家庭中心重新登入。';show('filters',false);show('tabs',false);return}
     $('issue').textContent='讀取最新紀錄失敗。請重新整理再試。';
     show('issue',true);
   }
 }
 window.addEventListener('pageshow',e=>{if(e.persisted)refresh()});
+window.addEventListener('gimmy-restored',refresh);
+if(child)setInterval(()=>{if(!document.hidden)refresh()},30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
 loadRecords();

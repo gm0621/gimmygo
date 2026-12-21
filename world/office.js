@@ -16,7 +16,7 @@ function createOffice({current,ring,use}){
   const mark=text=>{$('postAlert').textContent=text};
   function read(){
     if(!canSave&&log)return log;
-    try{return Post.read(JSON.parse(localStorage.getItem(Post.key)))}
+    try{return Post.read(JSON.parse((globalThis.GimmyStore||localStorage).getItem(Post.key)))}
     catch(e){
       if(e.name!=='SyntaxError'){canSave=false;$('storageNote').hidden=false}
       return Post.read({});
@@ -38,7 +38,7 @@ function createOffice({current,ring,use}){
     return log.owned;
   }
   function save(){
-    try{localStorage.setItem(Post.key,JSON.stringify(log));canSave=true}
+    try{(globalThis.GimmyStore||localStorage).setItem(Post.key,JSON.stringify(log));canSave=true}
     catch{canSave=false;$('storageNote').hidden=false}
     current().state.owned=log.owned;
     counter();

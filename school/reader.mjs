@@ -1,4 +1,4 @@
-import {getBook,bookKey,publishersFor,practiceBank,selectChapter,matchChapter,practiceStatus,updatePractice,drawRound} from './books.mjs?v=24';
+import {getBook,bookKey,publishersFor,practiceBank,selectChapter,matchChapter,practiceStatus,updatePractice,drawRound} from './books.mjs?v=25';
 import {shuffle} from './course.mjs?v=20';
 
 const $=id=>document.getElementById(id);
@@ -68,7 +68,7 @@ export function openReader(context){
   <div id="chapters"></div>
   <div class="bookFoot"><a href="${url(grade,term,subject,'free')}">${ico('tiles')} 自主學習 · 四堂短課 ›</a>
     <a href="${storyHall}">${ico('book')} 回${math?'數學':'英文'}館玩故事 ›</a></div>
-  <p class="edition">吉米果自編練習。每個主題首次完成得 2 點，換版本不重複計點。${math?'':'不同聽力題分開記錄。'}進度只保存在這個瀏覽器。</p>`;
+  <p class="edition">吉米果自編練習。每個主題首次完成得 2 點，換版本不重複計點。${math?'':'不同聽力題分開記錄。'}訪客進度留在本機，配對後可跨裝置學習。</p>`;
   const render=()=>{
     const q=query.value.trim(),rows=chapters.filter(c=>matchChapter(c,q));
     $('readerHero').hidden=!!q;

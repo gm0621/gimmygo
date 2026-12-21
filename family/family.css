@@ -1,0 +1,92 @@
+[hidden]{display:none!important}
+header,main{width:min(1000px,94vw)}
+button,input,select{font:inherit;font-weight:900}
+button,a{touch-action:manipulation}
+button:disabled{opacity:.6}
+button,input,select,.launch{min-height:46px;border-radius:15px}
+.primary,.secondary,.launch{display:inline-flex;align-items:center;justify-content:center;padding:10px 19px;text-align:center;font-weight:950}
+.primary,.launch{background:#ffce55;box-shadow:0 4px #e5992d;color:#603a05}
+.secondary{color:#006f63;background:#dff6f0}
+.text{color:var(--accent);padding:5px 12px}
+.welcome,.card,.subject,.account{background:white;border-radius:28px;box-shadow:var(--shadow)}
+.welcome{display:grid;grid-template-columns:46% 54%;overflow:hidden}
+.picture{position:relative;min-height:530px;background:linear-gradient(#c1f3ff 0%,#ddfff2ce 29%,transparent 60%),url('../world/island-tall.webp') center 62%/cover}
+.picture>div{position:relative;z-index:1;padding:42px 9% 0}
+.picture h2{font-size:clamp(30px,4vw,46px);letter-spacing:1px;line-height:1.17;margin:12px 0 18px;color:#084951}
+.picture p{color:#124650;line-height:1.75;font-weight:900;text-shadow:0 0 8px #fff}
+.picture small{background:#ffffffd1;color:var(--accent);border-radius:30px;padding:6px 15px;font-size:14px}
+.picture img{width:48%;position:absolute;bottom:5%;right:11%;filter:drop-shadow(0 6px 1px #1233)}
+.entry{padding:32px 10% 26px;display:flex;flex-direction:column}
+.switch{display:flex;border-radius:18px;padding:5px;background:#e9f4f5;gap:6px}
+.switch button{flex:1;font-size:17px;color:var(--soft)}
+.switch [aria-pressed=true]{background:#00796b;color:white;box-shadow:0 3px #03574f}
+.entry h2{margin:22px 0 13px}
+h2{font-size:24px}
+p,small,.guest{color:var(--soft);line-height:1.68}
+small,.guest,.privacyBox p{font-size:14px}
+label{padding:0;box-shadow:none;display:block;background:transparent;font-weight:900;margin:13px 0 15px;color:var(--ink);font-size:16px}
+input,select{background:#f6fbfb;width:100%;border:2px solid #d5e9e7;border-radius:13px;margin-top:6px;min-width:0;padding:10px 14px;color:var(--ink)}
+input:focus{outline:3px solid #50c49b52;border-color:var(--accent)}
+input::placeholder{color:#718692;font-weight:650}
+.entry .primary,.entry .text{width:100%;margin-top:8px}
+.entry .primary{font-size:18px;background:var(--accent);color:white;box-shadow:0 4px #00564d}
+.guest{align-self:center;margin-top:auto;padding-top:12px;text-decoration:underline}
+.privacyBox{padding:24px 6px;color:var(--soft)}
+.privacyBox p{margin:10px 0}
+summary{cursor:pointer}
+#code,.code{letter-spacing:2px;font:1000 23px/1.4 Nunito,monospace;text-transform:uppercase}
+#message,.notice{background:#fff2c9;padding:12px 16px;color:#805010;border-radius:14px;font-size:15px}
+#message{margin-bottom:14px;overflow-wrap:anywhere}
+.top,.pick,.pairing,.add,.devices li,.links,.actionRow{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.account{padding:14px 24px}
+.top span{min-width:0;overflow-wrap:anywhere}
+.top b{display:block}
+.top button{flex:none}
+.pick{margin:18px 0;justify-content:flex-start}
+.pick label{display:flex;white-space:nowrap;margin:0;flex:1;max-width:390px}
+select{margin:0;background:white}
+.card{padding:24px;margin:18px 0}
+.add{justify-content:center;gap:40px;padding:45px}
+.add img{width:24%}
+.add div{max-width:470px}
+.pairing{background:linear-gradient(115deg,#005451,#00796b);color:white}
+.pairing p,.pairing small{color:#e1fff6}
+.pairing .primary{flex:none}
+.pairing img{width:96px}
+.pairing div{flex:1;overflow-wrap:anywhere}
+.code{display:block;font-size:clamp(21px,5.5vw,33px);color:#8c4b04}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.subject{padding:23px;--c:var(--accent);--bg:#e6fbf2}
+.subject.math{--c:#3458b2;--bg:#ebf0ff}
+.subject h3{margin:0;font-size:21px;color:var(--c)}
+.subject strong{font-size:26px}
+.subject b{color:var(--c)}
+.grades{margin:12px 0;color:var(--c);font-size:15px}
+.grades .top{margin:4px 0;padding-inline:15px}
+.picture p{display:inline-block;padding:7px 12px;background:#ffffffe6;border-radius:14px}
+.subject .top{margin:9px 0 4px}
+.bar{height:9px;border-radius:9px;background:var(--bg);overflow:hidden;margin-bottom:14px}
+.bar i{display:block;border-radius:9px;background:var(--c);height:100%}
+.links{gap:8px}
+.links a{flex:1;background:var(--bg);color:var(--c);border-radius:13px;text-align:center;padding:10px 5px}
+.devices ul{margin:0;padding:0}
+.devices li{padding:10px 0;border-bottom:1px solid #dae9ed}
+.devices li button{white-space:nowrap}
+.danger{color:#ad3a29}
+.actionRow{flex-wrap:wrap;justify-content:flex-start;margin:15px 0}
+#syncStatus[data-state=error]{color:#a83419}
+#child{max-width:680px;margin:auto}
+#child .profileName{font-size:26px;overflow-wrap:anywhere}
+.check{display:flex;align-items:flex-start;gap:10px}
+.check input{min-height:auto;width:21px;height:21px;flex:none;margin-top:3px}
+@media(max-width:720px){
+  header{gap:9px;height:66px}header img{width:122px}h1{font-size:17px;padding-left:10px}.back{font-size:14px;padding:8px 10px}
+  .welcome,.cards{display:block}.welcome{max-width:510px;margin:auto}
+  .picture{min-height:150px;background-position:center 49%;background-image:linear-gradient(95deg,#c9f8fa 0%,#e6fff4db 44%,transparent 80%),url('../world/island-tall.webp')}
+  .picture>div{padding:24px 7% 0}.picture h2{font-size:27px;margin:10px 0}.picture p{display:none}.picture small{padding:3px 8px;font-size:13px}.picture img{width:116px;right:4%;bottom:7%}
+  .entry,.card,.subject{padding:19px}.entry h2{margin:14px 0 10px;font-size:22px}.subject{margin-bottom:17px}
+  .add,.pairing{flex-wrap:wrap;gap:12px}.add img{display:none}.pairing img{width:76px}.pairing button{width:100%}
+  .account{padding:12px 16px}.top,.pick,.devices li{gap:9px}.pick button,.secondary{padding-inline:12px}
+  .devices li{font-size:14px}.top h2{font-size:21px}.pick label{min-width:0}
+}
+@media(max-width:360px){header img{width:98px}h1{font-size:16px}.picture img{width:92px}.code{font-size:18px}}

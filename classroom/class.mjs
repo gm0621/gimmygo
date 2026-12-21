@@ -19,7 +19,7 @@ const link=(s=subject,teach=teaching,g=grade,id='')=>
 let blocked=false;
 function read(key){
   try{
-    const value=JSON.parse(localStorage.getItem(key));
+    const value=JSON.parse((globalThis.GimmyStore||localStorage).getItem(key));
     return value&&typeof value==='object'&&!Array.isArray(value)?value:{};
   }catch(error){
     if(error.name!=='SyntaxError')blocked=true;
@@ -34,7 +34,7 @@ let saved=read(key);
 function write(topic,record){
   if(!blocked)saved=read(key);
   saved[topic.id]=record;
-  try{localStorage.setItem(key,JSON.stringify(saved))}
+  try{(globalThis.GimmyStore||localStorage).setItem(key,JSON.stringify(saved))}
   catch{blocked=true;$('warning').hidden=false}
 }
 function plan(){
@@ -53,9 +53,9 @@ $(teaching?'teach':'review').setAttribute('aria-current','page');
 $('grade').innerHTML=grades.map((g,i)=>`<option value="${i}">${g}</option>`).join('');
 $('grade').value=grade;
 $('grade').onchange=()=>location.href=link(subject,teaching,+$('grade').value);
-$('hall').href='../'+subject+'/?v=24'+(grade&&grade<7?'&grade='+grade:'')+(grade===7&&isMath?'#port':'');
+$('hall').href='../'+subject+'/?v=25'+(grade&&grade<7?'&grade='+grade:'')+(grade===7&&isMath?'#port':'');
 $('hall').innerHTML=icon('book')+' 回'+subjectName+'館選課 <span>›</span>';
-$('syncMode').href='../school/?v=24&subject='+subject+(grade&&grade<7?'&grade='+grade:'');
+$('syncMode').href='../school/?v=25&subject='+subject+(grade&&grade<7?'&grade='+grade:'');
 $('syncMode').innerHTML=icon('book')+' 學校同步 · '+subjectName+' ›';
 const desk=$('desk');
 const split=(a,b)=>Math.random()<.5?[a,b]:[b,a];

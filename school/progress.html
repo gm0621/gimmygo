@@ -7,16 +7,18 @@
   <title>家長看板與錯題本｜GimmyGo 吉米果</title>
   <link rel="icon" href="../brand/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../classroom/class.css?v=20">
-  <link rel="stylesheet" href="progress.css?v=24">
-  <script type="module" src="progress.mjs?v=24"></script>
+  <link rel="stylesheet" href="progress.css?v=25">
+  <script src="../family/store.js?v=25"></script>
+<script type="module" src="progress.mjs?v=25"></script>
 </head>
 <body>
   <header>
-    <a href="../?v=24" aria-label="GimmyGo 首頁"><img src="../brand/wordmark.svg" alt="GimmyGo"></a>
-    <h1>家長看板</h1><a class="back" href="../?v=24">‹ 回冒險島</a>
+    <a href="../?v=25" aria-label="GimmyGo 首頁"><img src="../brand/wordmark.svg" alt="GimmyGo"></a>
+    <h1>家長看板</h1><a class="back" href="../?v=25">‹ 回冒險島</a>
   </header>
   <main>
-    <div id="sample" hidden><span>範例模式 · 這是試玩資料，操作不會寫入孩子的紀錄。</span><a href="progress.html?v=24">離開範例 ›</a></div>
+    <div id="familyBar"><span id="familyName">在不同裝置查看進度</span><a id="familyAccount" href="../family/?v=25">家庭中心</a></div>
+    <div id="sample" hidden><span>範例模式 · 這是試玩資料，操作不會寫入孩子的紀錄。</span><a href="progress.html?v=25">離開範例 ›</a></div>
     <div id="issue" role="alert" hidden></div>
     <div id="filters">
       <div class="switch" aria-label="選擇科目"><button data-subject="english">英文</button><button data-subject="math">數學</button></div>
@@ -32,7 +34,7 @@
     </div>
     <p id="printScope"></p>
     <section id="panel" tabindex="-1" aria-label="學習紀錄">讀取紀錄中…</section>
-    <div class="foot"><span>紀錄只存在這台裝置的這個瀏覽器。共用瀏覽器會共用紀錄，清除網站資料後就會消失。</span>
+    <div class="foot"><span id="privacy">訪客紀錄只存在這個瀏覽器。配對後可同步到家庭帳號。</span>
       <button id="print">列印報告</button>
     </div>
   </main>

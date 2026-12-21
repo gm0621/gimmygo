@@ -29,7 +29,7 @@ const stationNames=['認識新同學','看懂新課表','問路找教室','聊�
 const caseNames=['這是誰的背包？','被改過的課表','地圖上的空白格','今天誰能上場？','消失的十分鐘','最後一張入場券'];
 function getLocal(key){
   try{
-    const raw=JSON.parse(localStorage.getItem('buddy1.'+key));
+    const raw=JSON.parse((globalThis.GimmyStore||localStorage).getItem('buddy1.'+key));
     if(!raw||typeof raw!=='object')return {};
     const isStep=n=>Number.isInteger(n)&&n>=0&&n<=6;
     if(key==='fruit')return {step:isStep(raw.step)?raw.step:0,done:raw.done===true};
@@ -49,7 +49,7 @@ function getLocal(key){
   }catch{return {}}
 }
 function putLocal(key,data){
-  try{localStorage.setItem('buddy1.'+key,JSON.stringify(data));return true}catch{return false}
+  try{(globalThis.GimmyStore||localStorage).setItem('buddy1.'+key,JSON.stringify(data));return true}catch{return false}
 }
 const savedCampus=isMath?{}:getLocal('campus');
 const doneCount=()=>stationNames.filter((name,i)=>savedCampus[i]?.done).length;
@@ -99,7 +99,7 @@ $('report').onclick=()=>{
   document.dispatchEvent(new Event('report-open'));
   stats.innerHTML='<div class="reportHead"><h2 id="reportTitle">'+(isMath?'數學':'英文')+'學習紀錄</h2><button aria-label="關閉" class="close">'+ico('close')+'</button></div>'+
     (isMath?mathReport():(typeof fairReport==='function'?fairReport():'')+englishReport())+
-    '<p>答錯或看過提示的題目可以再練。進度只記在這個瀏覽器。</p>';
+    '<p>答錯或看過提示的題目可以再練。訪客進度留在本機，配對後可跨裝置學習。</p>';
   stats.querySelector('.close').onclick=()=>stats.close();
   stats.showModal();
 };

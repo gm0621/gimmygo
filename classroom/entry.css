@@ -66,3 +66,7 @@
  #school strong,#school a{font-size:14px}
  #school>div:not(:first-child){gap:5px}
 }
+.mast .familyLink{display:inline-flex;align-items:center;justify-content:center;padding:8px 15px;white-space:nowrap;background:#00786a;box-shadow:0 3px #004d46;border:2px solid white;border-radius:22px;min-height:43px;font-weight:900;color:white;text-decoration:none}
+@media(max-width:1050px){.mast h1 span{display:none}}
+@media(max-width:700px){.mast .familyLink{font-size:14px;min-height:39px;padding:7px 10px}.mast h1 b,.mast .book .ico{display:none}.mast h1{max-width:122px}.mast h1 img{width:min(31vw,125px)}.mast nav{gap:6px}.mast .book{padding:5px 9px}.mast{gap:5px}}
+@media(max-width:374px){.mast .book .ico{display:block}.mast .book{font-size:0;gap:0;width:38px}.mast .book .ico{width:21px;height:21px}.mast .book svg{width:21px;height:21px}}

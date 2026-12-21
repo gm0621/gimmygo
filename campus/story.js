@@ -111,7 +111,7 @@ function journal(){
 }
 function wardrobe(){
   page('agent',shell('我的偵探','S1')+'<section class="desk wardrobe"><div class="levelCard"><div id="avatar">'+portrait()+'</div><div>'+
-    progressCard()+'<p>每條新線索 +20 XP，每步新任務 +10 XP。進度保存在這個瀏覽器。</p></div></div>'+
+    progressCard()+'<p>每條新線索 +20 XP，每步新任務 +10 XP。訪客進度留在本機，配對後可跨裝置學習。</p></div></div>'+
     '<div id="styles"></div><div class="buttons">'+button('story','調查第 '+(id+1)+' 案','cta','play')+'</div></section>'+
     '<section class="desk journal"><div class="eyebrow">CASE FILES　/　'+leads()+' of 12</div><h2>我的線索簿</h2><p>點線索就能調查。集滿 12 條線索，破完六案後可開啟隱藏結局。</p>'+
     journal()+'<div class="buttons">'+button('map','回地圖','minor','map')+(count()===6?button('lock','開啟膠囊','cta'):'')+'</div></section>');
