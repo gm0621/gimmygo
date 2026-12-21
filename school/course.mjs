@@ -1,4 +1,4 @@
-import {finish,history} from '../classroom/plan.mjs?v=19';
+import {finish,history} from '../classroom/plan.mjs?v=20';
 export const names=['','小一','小二','小三','小四','小五','小六'];
 export const stages=['看懂觀念','動手排排看','生活應用','換你當老師'];
 export const journey={
@@ -17,7 +17,7 @@ export function catalogue(subject,bank){
     const grade=Math.floor(index/8)+1,term=Math.floor(index/4)%2+1,part=index%4+1;
     const id=''+grade+term+part;
     const searchable=normalize([u.title,u.rule,u.order.prompt,u.order.voice,...u.examples.flatMap(e=>[e.voice,e.prompt])].join(' '));
-    const story=subject==='english'?'../english/grade.html?v=19#':'../math/?v=19#summer-';
+    const story=subject==='english'?'../english/grade.html?v=20#':'../math/?v=20#summer-';
     return {...u,index,grade,term,part,id,searchable,
       story:story+grade+(part===1?'':'-'+part)};
   });

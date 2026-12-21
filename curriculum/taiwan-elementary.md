@@ -2,7 +2,16 @@
 
 **課程設計與後續規劃・小一到小六・數學與英語文**
 
-目前的[學校同步試玩版](https://gm0621.github.io/gimmygo/school/?v=19)包含 96 組主題、384 堂互動短課，提供跨年級搜尋、活動複習、角色成長及故事入口。以下保留完整的教學設計方向。各單元選取代表性題目，尚未涵蓋各版課本的全部能力指標、細項診斷及家長週報。
+目前的[學校同步試玩版](https://gm0621.github.io/gimmygo/school/?v=20)包含自主學習的 96 組主題、384 堂互動短課，以及按課本主要單元編排的雙題練習。以下保留完整的教學設計方向。各單元選取代表性題目，尚未涵蓋各版課本的全部能力指標、細項診斷及家長週報。
+
+## 課本版本的對照範圍
+
+小一到小六的上、下學期都能切換。各課以吉米果的練習重點命名，只涵蓋代表觀念。實際進度以孩子課本或老師通知為準。預備、節慶、複習和延伸活動未獨立編號。課序參考資料來自不同年度，沒有假定為同一年度的各版定稿。
+
+- 數學一到四年級參考均一教育平台的版本章節，例如[小一康軒](https://www.junyiacademy.org/topics/k-m1a)、[小四翰林](https://www.junyiacademy.org/topics/h-m4a)、[小四南一](https://www.junyiacademy.org/topics/n-m4a)。五、六年級比對[臺南課中差異化教學](https://www.junyiacademy.org/topics/tainan-di-m6)的各版本單元。部分課程說明仍標舊學年度，請以各頁所列教材順序核對。
+- 康軒低年級參考 [Cool ABC 字母安排](https://945cloud.knsh.com.tw/E/promo/Show/upload/material/11/114%281%29%E8%8B%B1%E8%AA%9E%E4%BD%8E%E5%B9%B4%E7%B4%9A%E6%95%99%E5%AD%B8%E5%AF%B6%E5%85%B8.pdf#page=7)，中高年級參考 [Wonder World 課程架構](https://945cloud.knsh.com.tw/E/promo/Show/upload/material/12/114%281%29%E8%8B%B1%E8%AA%9EWW%E6%95%99%E5%AD%B8%E5%AF%B6%E5%85%B8.pdf#page=2)。
+- 翰林低年級參考 [Hooray 小一上](https://web.stps.tp.edu.tw/teachPlans/uploadDocs/1111-20220818115713-%E5%8A%89%E5%AE%B6%E5%9D%87-%E8%8B%B1%E8%AA%9E.pdf#page=1)、[小一下](https://course.cyc.edu.tw/upfile/course113/file_school/15674048262694938.pdf#page=148)和[小二教學計畫](https://www.curriculum.chc.edu.tw/years/114/public-attachments/78990#page=4)。中高年級參照彰化縣陝西國小 Here We Go [小三](https://www.curriculum.chc.edu.tw/years/115/public-attachments/92691#page=1)、[小四](https://www.curriculum.chc.edu.tw/years/115/public-attachments/92675#page=1)、[小五](https://www.curriculum.chc.edu.tw/years/115/public-attachments/92680#page=1)、[小六](https://www.curriculum.chc.edu.tw/years/115/public-attachments/92685#page=1)課程計畫。
+- [國教院 115 學年度教科用書審定清單](https://textbooks.naer.edu.tw/DownLoadFile.aspx?ASParam=TUZIRSs3NSUyNjglMjQlN2QlMWYlMDByJTA4JTA2ZSUxZSUwNSU3ZWIlN2UlMTAlMDBtJTFjJTA3cCUwYSUxYiUxY2l0YiU3ZSUwY2J0eGxyJTAyJTAwJTAwZiUxYiUwNQ%3D%3D#page=11)的國小英語項目未列南一，因此此入口由家庭選擇課次和練習主題，未預填出版社課序。另有教材系列或班級課序差異時，也能用「調整目錄」更改當冊配對。
 
 孩子選「我今天學到哪裡」，找到跟課本同一個觀念，進故事解任務，最後教吉米果。小澄繼續航行，紅氣球的故事也會走到畢業。
 
@@ -109,7 +118,7 @@
 - 英文館沿用《紅氣球的約定》。原來小一色彩、小二點餐作為啟蒙任務。小三接回字母與拼讀，小四用道具位置練簡句，小五讀節目更動，小六以迎新公告和留言收尾。國一的時態辨析、代名詞等專門訓練留在銜接區。
 - 數學館沿用《我和小澄的六個夏天》。保留自由選關，把小一星星加減、小二量尺、小三餘數、小四甲板、小五分數及小六航速當作每年的代表任務，按上表擴充練習。原小三跨時退位題移到小四練習，小三限同單位或時分不需進退位的題目。
 - 每個單元群建議先做四堂短課，分別是理解、操作、應用、說明。若一組含多個觀念，拆開教，單次任務只追蹤一個主要觀念。考前複習由家長勾選老師已教的主題，混合重練當中的弱項。
-- 還沒有指定學校、學年度教材和上下冊目錄。要做到逐課對照，應分開核對數學與英語文的版本、冊別和目錄。舊課的通關紀錄保留，沒有驗證過的新能力不自動判定已經學會。
+- 還沒有指定學校與學年度教材，精確對照仍需核對該班的目錄。舊課的通關紀錄保留，沒有驗證過的新能力不自動判定已經學會。
 
 ## 編排依據
 

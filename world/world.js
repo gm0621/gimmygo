@@ -18,7 +18,7 @@
   };
   function sync(){
     lessons=Island.courses(k=>read('buddy1.'+k));
-    lessons.school=Island.schoolXP(read('gimmygo.school.english.v1'))+Island.schoolXP(read('gimmygo.school.math.v1'));
+    lessons.school=Island.schoolXP(read('gimmygo.school.english.v1'))+Island.schoolXP(read('gimmygo.school.math.v1'))+Island.bookXP(read);
     state=Island.restore(read(Island.key),lessons,office.sync());
     refresh();
   }
@@ -158,7 +158,7 @@
 
   function openPanel(id){
     stop();
-    if(id==='math'||id==='english'){location.assign(id+'/?v=19');return}
+    if(id==='math'||id==='english'){location.assign(id+'/?v=20');return}
     for(const d of dialogs)if(d.open)d.close();
     if(['daily','shop','album'].includes(id)){office.open(id);id='office'}
     if(id==='closet'){
@@ -362,7 +362,7 @@
       if($('office').open)office.redraw();
       if($('closet').open)closet();
       if($('house').open)room();
-    }else if(e.key===null||e.key===Island.key||e.key.startsWith('buddy1.')||e.key.startsWith('gimmygo.school.'))reload();
+    }else if(e.key===null||e.key===Island.key||e.key.startsWith('buddy1.')||e.key.startsWith('gimmygo.school.')||e.key.startsWith('gimmygo.books.'))reload();
   });
   const office=createOffice({
     ring,

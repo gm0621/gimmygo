@@ -58,6 +58,13 @@ const Island = (() => {
     }
     return total;
   }
+  function bookXP(read){
+    return ['english','math'].reduce((total,subject)=>{
+      const data=read('gimmygo.books.'+subject+'.v1');
+      return total+2*Object.entries(data?.progress||{}).filter(([key,val])=>
+        /^[a-z][a-z0-9]{1,12}$/.test(key)&&val?.done===true).length;
+    },0);
+  }
   function stats(s,lessons){
     const count=s.stars.filter(Boolean).length;
     const xp=(lessons.english+lessons.math+lessons.extra)*10+(count+Number(s.dressed)+Number(s.nest))*5+(lessons.school||0);
@@ -93,5 +100,5 @@ const Island = (() => {
     });
     return s;
   }
-  return {key,ranks,hats,scarves,items,name,courses,schoolXP,stats,lock,hatLock,position,restore,between};
+  return {key,ranks,hats,scarves,items,name,courses,schoolXP,bookXP,stats,lock,hatLock,position,restore,between};
 })();

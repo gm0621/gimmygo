@@ -7,11 +7,12 @@
 <title>學校同步｜GimmyGo 吉米果</title>
 <meta name="description" content="國小一年級到六年級，按年級、學期或單元關鍵字選英文與數學課。和吉米果一起動手練習、當小老師。">
 <link rel="icon" href="../brand/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../classroom/class.css?v=19">
-<link rel="stylesheet" href="school.css?v=19">
-<script defer src="../world/state.js?v=19"></script>
+<link rel="stylesheet" href="../classroom/class.css?v=20">
+<link rel="stylesheet" href="school.css?v=20">
+<link rel="stylesheet" href="books.css?v=20">
+<script defer src="../world/state.js?v=20"></script>
 <script defer src="../world/art.js?v=17"></script>
-<script type="module" src="school.mjs?v=19"></script>
+<script type="module" src="school.mjs?v=20"></script>
 </head>
 <body>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs>
@@ -26,9 +27,9 @@
   <symbol id="review" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1 7m-1-7V4m0 6h6M12 8v5l3 2"/></symbol>
 </defs></svg>
 <header>
-  <a href="../?v=19" aria-label="GimmyGo 首頁"><img src="../brand/wordmark.svg" alt="GimmyGo"></a>
-  <h1><a id="heading" href="./?v=19">學校同步</a></h1>
-  <a class="back" href="../?v=19">‹ 回冒險島</a>
+  <a href="../?v=20" aria-label="GimmyGo 首頁"><img src="../brand/wordmark.svg" alt="GimmyGo"></a>
+  <h1><a id="heading" href="./?v=20">學校同步</a></h1>
+  <a class="back" href="../?v=20">‹ 回冒險島</a>
 </header>
 <main>
   <div id="library" hidden>
@@ -38,11 +39,15 @@
       <div id="semester"><a id="first">上學期</a><a id="second">下學期</a></div>
       <label class="finder"><svg class="icon" aria-hidden="true"><use href="#find"/></svg><input type="search" id="query" aria-label="搜尋本科所有年級的單元" maxlength="50" autocomplete="off" placeholder="搜尋單元"></label>
     </div>
+    <nav id="publishers" aria-label="選擇課本版本"></nav>
+    <section id="reader" hidden></section>
+    <div id="selfStudy">
     <section id="feature"></section>
     <div id="unitHead"><h2 id="unitTitle"></h2><button id="clear" hidden>回本學期 ×</button><span id="termCount" role="status"></span></div>
     <section id="units" aria-label="單元與短課"></section>
     <section id="notes"></section>
     <p class="edition">依臺灣課綱自編，學期順序供參考。學校版本不同，可直接搜尋課本單元。小一、小二英文為啟蒙活動。</p>
+    </div>
   </div>
   <div id="layout" hidden>
     <section id="desk" aria-label="學習任務" tabindex="-1"></section>

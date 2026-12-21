@@ -1,0 +1,83 @@
+#publishers,.bookTitle,.chapterRow,.bookFoot,.bookFoot a,.returnTip,#publishers strong,#customize,#pairForm{display:flex;align-items:center;gap:10px}
+#publishers{padding:7px 9px;background:#ffffffda;border-radius:21px;box-shadow:0 3px #0d426018;gap:6px;margin-bottom:20px}
+#publishers strong{font-size:16px;padding:0 16px 0 9px;color:var(--deep)}
+#publishers a{flex:1;color:var(--deep);background:var(--mint);font-size:17px;font-weight:950;min-width:0;gap:5px;white-space:nowrap}
+#publishers a[aria-current]{background:var(--accent);color:white;box-shadow:inset 0 -3px #16324e36}
+#publishers small{font-size:12px;opacity:.92}
+#readerHero .postcard{margin-inline-end:5%}
+#readerHero .go{max-width:100%}
+.brief{margin:17px 6px 0;font-size:14px;color:#436072}
+.brief strong{color:#a64414}
+.source{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.bookTitle{margin:22px 3px 14px}
+.bookTitle h2{font-size:23px}
+#bookScore{border-radius:99px;padding:4px 12px;background:#fff;color:var(--accent);font-size:15px;white-space:nowrap}
+#customize{gap:5px;margin-left:auto;min-height:42px;color:var(--accent);font-size:15px}
+#editBook{border-radius:20px;background:#fff9df;box-shadow:0 3px #dec68a;padding:8px 16px;margin-bottom:16px}
+#editBook:not([open]){display:none}
+#editBook summary{color:#795020;cursor:pointer;font-weight:900}
+#pairForm{margin:9px 0;flex-wrap:wrap}
+#pairForm label{display:flex;flex:0 1 auto;min-width:0;max-width:100%;border:1px solid #f1dea6;justify-content:start}
+#pairForm label:nth-child(2){flex:1 0 260px}
+#pairForm select{min-width:0;flex:1;width:100%}
+#part{min-width:98px!important}
+#pairForm .go{padding:10px 22px}
+#restore{padding:8px;color:#844628;min-height:44px}
+#restore:disabled{opacity:.55}
+#editBook p,#readerStatus{font-size:14px;color:var(--soft)}
+#readerStatus:not(:empty){color:var(--deep);margin:0 5px 12px}
+.returnTip,#clearBook{background:#ffdf83;color:#613f03;padding:10px 15px;border-radius:16px;margin-bottom:14px}
+#chapters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 19px}
+.chapterRow,.bookFoot a{border-radius:21px;background:white;padding:15px 18px;box-shadow:var(--shadow);gap:14px;border:2px solid transparent}
+.chapterRow i{width:49px;height:54px;border-radius:7px 13px 13px 7px;box-shadow:inset 4px 0 #142a5336,inset 0 -3px #142a531c;background:var(--mint);color:var(--accent);font-size:21px;display:grid;place-items:center;flex:none;font-style:normal;font-weight:1000}
+.chapterRow.finished i{background:#d2f8e7;color:#007955}
+.chapterRow h3{font-size:19px;line-height:1.4}
+.chapterRow small{font-size:13px;color:var(--soft)}
+.chapterRow b{margin-left:auto;font-size:14px;white-space:nowrap;color:var(--accent)}
+.bookFoot{margin:26px 0 0;gap:18px}
+.bookFoot a{flex:1;justify-content:center;color:var(--accent)}
+.empty{grid-column:1/-1}
+#clearBook{margin:0 0 0 8px}
+@media(hover:hover){
+ #publishers a:hover,.chapterRow:hover,.bookFoot a:hover{filter:brightness(.97);transform:translateY(-2px)}
+ .chapterRow:hover{border-color:var(--accent)}
+}
+@media(max-width:760px){
+ #publishers{padding:6px;display:grid;grid-template-columns:1.2fr 1fr 1fr 1.25fr;gap:5px;margin-bottom:15px}
+ #publishers strong{grid-column:1/-1;padding:3px 8px 0;font-size:14px;gap:5px}
+ #publishers a{font-size:15px;padding:6px 2px;gap:3px;min-height:42px}
+ #chapters{grid-template-columns:1fr;gap:13px}
+ .chapterRow{gap:11px;padding:11px}
+ .chapterRow i{width:39px;height:46px;font-size:17px}
+ .chapterRow h3{font-size:17px}
+ .chapterRow b{font-size:13px}
+ .chapterRow small{font-size:12px}
+ .bookFoot{flex-direction:column;gap:12px}
+ .bookFoot a{width:100%;padding:12px}
+ #editBook{padding:8px 10px}
+ #pairForm label{width:100%}
+ #pairForm label:nth-child(2){flex:1 0 100%}
+ #pairForm button{flex:1;font-size:15px;padding:10px 0}
+ .brief{font-size:13px;line-height:1.55}
+ .bookTitle h2{font-size:18px}
+ .bookTitle{gap:5px;margin:11px 2px}
+ #bookScore{font-size:13px;padding:4px 8px}
+ #customize{font-size:14px}
+}
+@media(max-width:374px){
+ #publishers a{font-size:13px}
+ #publishers small{font-size:11px}
+ .bookTitle h2{font-size:16px}
+ #customize{font-size:13px;gap:2px}
+ .chapterRow h3{font-size:16px}
+ .chapterRow{gap:8px;padding:9px}
+}
+.teacherAt{justify-content:start;margin:16px 0 0;padding:4px 10px 4px 16px;font-size:15px;white-space:nowrap;color:var(--accent)}
+.teacherAt select{flex:1;width:0;min-width:0;font-weight:850}
+.chapterRow.pinned{border-color:var(--accent);background:#fff8de}
+.chapterRow.pinned i{background:#ffcf54;color:#543910}
+@media(max-width:500px){
+ .teacherAt{gap:5px;padding:3px 9px;font-size:14px}
+ .teacherAt select{padding:5px 0;font-size:14px}
+}
+#question.compareLength{white-space:pre-line;text-align:left;width:fit-content;line-height:1.7}
