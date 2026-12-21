@@ -1,3 +1,4 @@
+import {boostRequest} from './boost.mjs';
 import {sendResults} from './results.mjs';
 import {sendReminders,reviewRequest} from './reminders.mjs';
 import {similarPool} from '../../../school/similar.mjs?v=34';
@@ -85,6 +86,7 @@ export function createHandler({env,fetcher=fetch,sleep=ms=>new Promise(resolve=>
     const input=await request.json().catch(()=>null);
     const action=input?.action;
     try{
+      if(['boost_open','boost_hint','boost_answer'].includes(action))return await boostRequest(input,{admin,uuid,reply});
       if(action==='review_open'||action==='review_answer')return await reviewRequest(input,{admin,uuid,reply});
       if(action==='pause_reminders'||action==='pause_results'){
         if(!uuid(input.key))return invalid();

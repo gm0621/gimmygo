@@ -6,11 +6,19 @@ const say=(id,text)=>$(id).textContent=text;
 window.addEventListener('hashchange',()=>{if(location.hash)location.reload()});
 const key=location.hash.slice(1);
 if(location.hash)history.replaceState(null,'',location.pathname+location.search);
-const demo=!key&&new URLSearchParams(location.search).get('demo')==='1';
+const params=new URLSearchParams(location.search),boost=params.get('mode')==='boost';
+const slot=params.get('slot')==='1'?1:0;
+const demo=!key&&params.get('demo')==='1';
+if(boost){
+  document.title='加強練習｜GimmyGo 吉米果';
+  say('modeLabel','加強練習');
+  $('again').href='review.html?v=37&mode=boost&demo=1&slot='+slot;
+}
 const endpoint='https://eahzxmrtifkamcgeavpf.supabase.co/functions/v1/weekly-mail';
 let local,answered=0,right=0;
 
 async function preview(){
+  if(boost)return (await import('./result-sample.mjs?v=37')).demoBoost(slot);
   const [{buildSheets},{recallDemo},{reviewDate,taiwanDay}]=await Promise.all([
     import('../school/review-sheets.mjs?v=35'),import('../school/review-sample.mjs?v=34'),import('../school/retention.mjs?v=34')
   ]);
@@ -43,7 +51,7 @@ function button(label,fn){
 }
 function message(title,note){
   for(const id of ['quiz','go','result','again'])show(id,false);
-  say('step','吉米果 · 記憶挑戰');
+  say('step',boost?'吉米果 · 加強練習':'吉米果 · 記憶挑戰');
   say('topic',title);
   say('status',note);
   $('topic').focus();
@@ -51,13 +59,54 @@ function message(title,note){
 function problem(err,retry){
   if(err.message==='409'){
     message('這題已經更新囉','這次沒有重複計分，繼續看看還有哪些題目。');
-    button('繼續複習 ›',openSheet);
+    button(boost?'繼續練習 ›':'繼續複習 ›',openSheet);
   }else if(['410','400'].includes(err.message)){
-    message('這個連結已失效','請用最新的提醒信，或在孩子已配對的裝置打開「錯題本 → 到期複習」。');
-    say('note','連結依寄出日期保留 7 天，關閉提醒後也會失效。');
+    message('這個連結已失效',boost?'請從最新的複習成果信開啟，或在配對裝置的「錯題本 → 待訂正」練類似題。':'請用最新的提醒信，或在孩子已配對的裝置打開「錯題本 → 到期複習」。');
+    say('note',boost?'連結 7 天內有效，關閉複習成果通知後也會失效。':'連結依寄出日期保留 7 天，關閉提醒後也會失效。');
   }else{
-    say('status','還沒收到確認。請檢查網路，按下重試就能接著做。');
+    say('status',err.message==='429'?'先休息一分鐘，再按重試就好。':'還沒收到確認。請檢查網路，按下重試就能接著做。');
     button('再試一次',retry);
+  }
+}
+function steps(q,mark){
+  const marks=mark?[...q.marks,mark]:q.marks;
+  const labels={pass:'✓ 答對',miss:'再練習',hint:'有提示'};
+  $('steps').replaceChildren(...[0,1,2].map(i=>{
+    const span=document.createElement('span');
+    span.className=marks[i]||(i===q.index?'current':'');
+    span.textContent=labels[marks[i]]||'第 '+(i+1)+' 題';
+    return span;
+  }));
+  show('steps');
+}
+function lockAnswers(busy){
+  for(const el of $('answers').children)el.disabled=busy;
+  $('boostHint').disabled=busy;
+}
+async function hint(q){
+  lockAnswers(true);
+  try{
+    const result=await request({action:'boost_hint',qid:q.qid});
+    q.help=result.help;
+    say('tip',q.help);show('tip');show('boostHint',false);
+    say('status','有提示也能給自己加油！這回練完，換一組試試看。');
+    lockAnswers(false);
+  }catch(err){problem(err,()=>hint(q))}
+}
+function boostFeedback(q,ok,round){
+  steps(q,!ok?'miss':q.help?'hint':'pass');
+  if(!round){
+    say('later',ok?'繼續試試下一題！':'看完解法，再試下一題。');
+    button('下一題 ›',openSheet);
+    return;
+  }
+  const score='這回答對 '+round.right+' / 3 題';
+  if(round.passed){
+    say('later',score+'，三題都靠自己完成！\n'+(q.sample?'試玩排程':'已訂正，下次複習')+' · '+round.next);
+    button(round.more?'下一個觀念 ›':'看練習成果 ›',openSheet);
+  }else{
+    say('later',score+(round.hints?'，有 '+round.hints+' 題用了提示。':'。')+'\n換一組挑戰，這次試著自己答對 3 題。');
+    button('再練 3 題 ›',openSheet);
   }
 }
 async function submit(q,input){
@@ -77,10 +126,11 @@ async function submit(q,input){
     $('result').dataset.right=String(ok);
     say('outcome',ok?'答對了！':'再想一想，答案是 '+q.choices[result.correct]);
     say('reason',result.reason);
-    say('later',ok?(result.next?result.next+' 再試一次，看看還記不記得！':'連續兩次複習都答對，這個觀念過關！'):
+    if(boost)boostFeedback(q,ok,result.round);
+    else say('later',ok?(result.next?result.next+' 再試一次，看看還記不記得！':'連續兩次複習都答對，這個觀念過關！'):
       (q.sample?'正式練習時，這題會回到錯題本。':'已回到「待訂正」。請在配對裝置開啟錯題本，練 3 題類似題。'));
     say('status','');show('result');
-    button(q.remaining>1?'下一題 ›':'看成果 ›',openSheet);
+    if(!boost)button(q.remaining>1?'下一題 ›':'看成果 ›',openSheet);
     $('result').focus({preventScroll:true});
     $('go').scrollIntoView({block:'nearest'});
   }catch(err){problem(err,()=>submit(q,input))}
@@ -89,8 +139,20 @@ async function openSheet(){
   window.speechSynthesis?.cancel();
   message('正在找今天的題目…','');
   try{
-    const q=await request({action:'review_open'});
-    say('note',q.sample?'小橘子的試玩題組 · 不會寫入家庭紀錄':'僅限這封信的到期題目，作答會自動儲存並納入週報。請勿轉寄。');
+    const q=await request({action:boost?'boost_open':'review_open'});
+    if(boost&&q.sample&&q.subject)$('again').href='review.html?v=37&mode=boost&demo=1&slot='+(q.subject==='english'?1:0);
+    say('note',q.sample?'小橘子的試玩題組 · 不會寫入家庭紀錄':boost?'每題自動儲存。答完一回就會更新錯題本和週報，請勿轉寄。':'僅限這封信的到期題目，作答會自動儲存並納入週報。請勿轉寄。');
+    if(boost&&q.unavailable){
+      message('這一組暫時無法開啟','請在已配對裝置的「錯題本 → 待訂正」練習。');
+      return;
+    }
+    if(boost&&q.done){
+      message(q.mastered?'加強練習過關了！':'這封信的題目已更新',
+        (q.mastered?'你已經獨立完成 '+q.mastered+' 組練習。':'這個連結已沒有待練的題目。')+
+        (q.next?(q.sample?'試玩排程':'下次複習')+'是 '+q.next+'。':''));
+      show('again',q.sample);
+      return;
+    }
     if(q.done){
       message('這封信的複習完成了！',answered?
         '這次完成 '+answered+' 題，答對 '+right+' 題。'+(answered>right?'選一題再說說看，你會怎麼算或怎麼判斷？':'試著把解題方法教給家人吧！'):
@@ -98,7 +160,14 @@ async function openSheet(){
       show('again',q.sample);
       return;
     }
-    say('step',(q.subject==='math'?'數學':'英文')+' · 第 '+(q.stage+1)+' 次複習 · 還有 '+q.remaining+' 題');
+    if(!boost)say('step',(q.subject==='math'?'數學':'英文')+' · 第 '+(q.stage+1)+' 次複習 · 還有 '+q.remaining+' 題');
+    if(boost){
+      say('step',(q.subject==='math'?'數學':'英文')+' · 加強練習 · 第 '+q.round+' 回');
+      steps(q);
+      $('boostHint').onclick=()=>hint(q);
+      show('boostHint',!q.help);
+      say('tip',q.help||'');show('tip',!!q.help);
+    }
     say('topic',q.title);
     say('ask',q.prompt);
     show('speak',!!q.voice&&!!window.speechSynthesis&&!!window.SpeechSynthesisUtterance);
@@ -113,16 +182,20 @@ async function openSheet(){
       letter.textContent='ABC'[choice];
       b.append(letter,answer);
       b.onclick=()=>{
-        for(const el of $('answers').children)el.disabled=true;
-        submit(q,{action:'review_answer',qid:q.qid,choice,attempt:crypto.randomUUID()});
+        lockAnswers(true);
+        show('boostHint',false);show('tip',false);
+        window.speechSynthesis?.cancel();
+        submit(q,{action:boost?'boost_answer':'review_answer',qid:q.qid,choice,attempt:crypto.randomUUID()});
       };
       return b;
     }));
-    say('status','自己選一個答案，點一下就送出。');
+    lockAnswers(false);
+    say('status',boost?'同一回 3 題都自己答對，3 天後再複習！':'自己選一個答案，點一下就送出。');
     show('quiz');
     $('topic').focus();
     window.scrollTo(0,0);
   }catch(err){problem(err,openSheet)}
 }
 if(demo||/^[a-f0-9-]{36}$/.test(key))openSheet();
+else if(boost)message('請從複習成果信打開','請在需要加強的單元下方點「立即加強練習」。');
 else message('請從提醒信打開','請回到家長的提醒信，點孩子名字下方的「立即複習」。');

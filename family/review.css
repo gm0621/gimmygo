@@ -26,3 +26,11 @@ section{background:white;border-radius:28px;box-shadow:var(--shadow);padding:cla
 #note{margin:18px 10px}
 #go,#again{display:block;width:100%;text-align:center;border-radius:17px;margin-top:18px;padding:13px 12px;color:#583005;font-size:19px;background:#ffcf4c;box-shadow:0 4px #eda72e}
 @media(max-width:450px){.banner{margin:16px 3px}.top img{width:55px;height:55px}#answers button{font-size:18px}}
+#steps{margin-top:18px;display:flex;gap:7px}
+#steps span{flex:1;text-align:center;font-size:14px;border-radius:12px;background:#edf3f7;color:#526779;padding:6px 1px}
+#steps .current{color:white;background:#00695f}
+#steps .pass{background:#d9f6e7;color:#006450}
+#steps .hint,#steps .miss,#tip{color:#844200;background:#fff2d8}
+#boostHint{border:1px solid #f0ca73;background:#fff8e6;color:#814706;padding:10px 15px;border-radius:30px}
+#tip{padding:12px 15px;border-radius:14px;margin-top:10px}
+#later{white-space:pre-line}

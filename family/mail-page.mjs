@@ -148,7 +148,7 @@ async function start(){
   if(token!==null){
     if(stopResults){
       $('cancel').querySelector('h2').textContent='關閉複習成果通知';
-      $('cancelInfo').textContent='確認後停止寄送孩子的複習成果。週報、到期提醒與學習紀錄都會保留。';
+      $('cancelInfo').textContent='確認後停止寄送孩子的複習成果，舊的加強練習連結也將失效。週報、到期提醒與學習紀錄都會保留。';
       $('unsubscribe').textContent='確認關閉複習成果通知';
     }else if(pause){
       $('cancel').querySelector('h2').textContent='關閉到期複習提醒';
@@ -168,8 +168,10 @@ async function start(){
       resize();new ResizeObserver(resize).observe(body);
       // Keep the mail preview sandboxed. Open only the local fictional
       // exercise in the parent so the child can interact with it.
-      if(demo==='results')body.querySelector('a')?.addEventListener('click',e=>{
-        e.preventDefault();location.assign('review.html?v=35&demo=1');
+      if(demo==='results')body.querySelectorAll('a').forEach((link,slot)=>{
+        link.addEventListener('click',e=>{
+          e.preventDefault();location.assign('review.html?v=37&mode=boost&demo=1&slot='+slot);
+        });
       });
     };
     if(demo==='results'){
@@ -177,7 +179,7 @@ async function start(){
       $('sampleInfo').textContent='使用虛構的學習紀錄，不會寄信。';
       show('tryFeedback',false);
       frame.title='複習成果通知範例';
-      const {sampleResultEmail}=await import('./result-sample.mjs?v=36');
+      const {sampleResultEmail}=await import('./result-sample.mjs?v=37');
       frame.srcdoc=sampleResultEmail().html;
     }else{
       const [{weeklyEmail},{sampleWeek}]=await Promise.all([import('./mail.mjs?v=36'),import('./sample-week.mjs?v=34')]);

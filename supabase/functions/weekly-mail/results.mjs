@@ -1,4 +1,4 @@
-import {collectResults,resultEmail} from '../../../family/result-mail.mjs?v=36';
+import {collectResults,resultEmail} from '../../../family/result-mail.mjs?v=37';
 
 export async function sendResults(ticket,{admin,deliver,sleep,uuid}){
   for(let i=0;i<8;i++){
@@ -16,7 +16,10 @@ export async function sendResults(ticket,{admin,deliver,sleep,uuid}){
         const ready=await admin('prepare_results',{id,lease,summary:batch.summary});
         if(ready.skip)continue;
         if(!uuid(ready.pause)||!ready.summary)throw Error('missing_summary');
-        const mail=resultEmail(ready.summary,{pause:ready.pause});
+        const {summary,keys=[]}=ready;
+        const issued=summary.groups.strengthen.flatMap((t,i)=>t.scope?[keys[i]]:[]);
+        if(!issued.every(uuid)||new Set(issued).size!==issued.length)throw Error('missing_links');
+        const mail=resultEmail(summary,{pause:ready.pause,keys});
         result=await deliver(ready.address,mail,'result/'+id);
       }
     }catch{/* Retry without logging names, event data or credentials. */}

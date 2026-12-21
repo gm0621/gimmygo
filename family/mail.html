@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="../classroom/class.css?v=20">
 <link rel="stylesheet" href="family.css?v=36">
 <link rel="stylesheet" href="mail.css?v=36">
-<script type="module" src="mail-page.mjs?v=36"></script>
+<script type="module" src="mail-page.mjs?v=37"></script>
 </head>
 <body>
 <header>
@@ -62,7 +62,8 @@
           <h3>複習成果通知 <span id="resultState"></span></h3>
           <p>孩子完成到期複習後，收一封成果信。看看哪些觀念已掌握、還能怎麼陪練，以及下次複習日期。</p>
           <p>提醒信的題組會等整組做完。配對裝置上接連做的題目會合併，通常在最後一次同步後 2～3 分鐘寄出。每位孩子分開寄。</p>
-          <a class="peek" href="mail.html?v=36&demo=results">看看成果通知範例 ›</a>
+          <p>孩子能從信中練習類似題，連結 7 天內免登入，請勿轉寄。關閉成果通知後，先前的加強練習連結會失效。</p>
+          <a class="peek" href="mail.html?v=37&demo=results">看看成果通知範例 ›</a>
           <button id="resultSwitch" class="primary">開啟複習成果通知</button>
         </div>
         <button id="stop" class="text danger">取消週報與所有複習通知</button>
@@ -80,16 +81,16 @@
   <section id="sample" hidden>
     <div class="top">
       <div><h2 id="sampleTitle">週報範例信</h2><p id="sampleInfo">範例使用虛構紀錄。網頁版還能聽英文和試做訂正。</p></div>
-      <a class="launch" id="manage" href="mail.html?v=36">訂閱設定</a>
+      <a class="launch" id="manage" href="mail.html?v=37">訂閱設定</a>
     </div>
     <a class="secondary try" id="tryFeedback" href="weekly.html?v=36&demo=1#nextWeek">試玩家長陪學回饋 ›</a>
     <iframe id="letter" title="每週學習報告範例信" sandbox="allow-same-origin" referrerpolicy="no-referrer"></iframe>
     <div class="more"><a class="secondary" href="weekly.html?v=36&demo=1">查看完整報告範例</a>
-      <a class="launch" href="mail.html?v=36">訂閱設定</a></div>
+      <a class="launch" href="mail.html?v=37">訂閱設定</a></div>
   </section>
-  <a class="secondary try" id="demoResults" href="mail.html?v=36&demo=results" hidden>預覽孩子的複習成果通知 ›</a>
+  <a class="secondary try" id="demoResults" href="mail.html?v=37&demo=results" hidden>預覽孩子的複習成果通知 ›</a>
   <a class="secondary try" id="demoReview" href="review.html?v=35&demo=1" hidden>試玩提醒信裡的「立即複習」 ›</a>
-  <a class="secondary" id="preview" href="mail.html?v=36&demo=1" hidden>預覽週報範例信</a>
+  <a class="secondary" id="preview" href="mail.html?v=37&demo=1" hidden>預覽週報範例信</a>
 </main>
 <noscript>請開啟 JavaScript 以使用週報信箱。</noscript>
 </body>

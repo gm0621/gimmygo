@@ -56,7 +56,7 @@ test('only canonical course data, counts and nickname reach mail, with an indepe
   const {summary}=collectResults(job);
   const mail=resultEmail(summary,{pause});
   for(const part of [mail.html,mail.text]){
-    assert.ok(part.includes('mail.html?v=36#results='+pause));
+    assert.ok(part.includes('mail.html?v=37#results='+pause));
     assert.doesNotMatch(part,/PRIVATE|#stop=|#pause=|demo-miss|#child=/);
   }
   assert.match(mail.html,/&lt;test&gt;/);assert.doesNotMatch(mail.html,/<test>/);
@@ -67,15 +67,15 @@ test('worker holds a partial sheet, stops on revoked consent and preserves the f
   const incomplete=sampleResults(now);
   incomplete.anchors=[incomplete.events.pop().review.anchor];
   const retryId=id(),queue=[incomplete,active,active,{retry:true,id:retryId}];
-  const settled=[],sent=[],pause=id();
+  const settled=[],sent=[],pause=id(),link=id();
   let saved,revoked=true;
-  await sendResults(id(),{sleep:async()=>{},uuid:s=>s===pause,admin:async(a,p)=>{
+  await sendResults(id(),{sleep:async()=>{},uuid:s=>s===pause||s===link,admin:async(a,p)=>{
     if(a==='take_results')return queue.length?{id:id(),lease:id(),...queue.shift()}:{empty:true};
     if(a==='settle_results'){settled.push(p.result);return {}}
     assert.equal(a,'prepare_results');
     if(revoked){revoked=false;return {skip:true}}
     if(p.summary)saved=p.summary;
-    return {summary:saved,pause,address:'example@example.org'};
+    return {summary:saved,keys:[link],pause,address:'example@example.org'};
   },deliver:async(to,mail,key)=>{
     assert.equal(to,'example@example.org');
     sent.push(mail);

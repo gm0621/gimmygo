@@ -10,12 +10,12 @@
 <title>立即複習｜GimmyGo 吉米果</title>
 <link rel="icon" href="../brand/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../classroom/class.css?v=20">
-<link rel="stylesheet" href="review.css?v=35">
-<script type="module" src="review.mjs?v=35.1"></script>
+<link rel="stylesheet" href="review.css?v=37">
+<script type="module" src="review.mjs?v=37"></script>
 </head>
 <body>
 <main>
-  <div class="banner"><img src="../brand/wordmark.svg" alt="GimmyGo 吉米果"><span>到期複習</span></div>
+  <div class="banner"><img src="../brand/wordmark.svg" alt="GimmyGo 吉米果"><span id="modeLabel">到期複習</span></div>
   <section aria-labelledby="topic">
     <div class="top">
       <img src="../brand/guide.webp" alt="">
@@ -23,8 +23,11 @@
       <h1 id="topic" tabindex="-1">正在找今天的題目…</h1></div>
     </div>
     <div id="quiz" hidden>
+      <div id="steps" hidden></div>
       <p id="ask"></p>
       <button id="speak" hidden>▶　聽英文</button>
+      <button id="boostHint" aria-controls="tip" hidden>給我提示</button>
+      <p id="tip" role="status" hidden></p>
       <div id="answers" role="group" aria-labelledby="ask"></div>
     </div>
     <div id="result" role="status" aria-live="polite" tabindex="-1" hidden>

@@ -56,7 +56,12 @@ export function collectResults({name,events,ids,now,anchors=[]}){
     if(pending){
       const detail=score+(misses?'這次有 '+misses+' 題答錯。':'這次答對了。')+
         '這個單元還有 '+pending+' 題待訂正。'+when;
-      groups.strengthen.push({title,detail});
+      // Keep only immutable references in the private job. A later mistake
+      // on the same topic must never be reachable with an old link.
+      const refs=notes.filter(n=>!n.resolved).map(n=>({
+        parent:n.exam.id,number:n.item.number,review:n.lastReview?.id||null
+      }));
+      groups.strengthen.push({title,detail,scope:{unit,refs}});
       if(!practice)practice={title,...(example||resultExample(course,today))};
     }else if(!next&&rows.every(r=>r.success&&r.review.stage===1)&&
       rows.every(r=>notes.some(n=>n.retained&&n.lastReview?.id===r.id))){
@@ -82,9 +87,10 @@ const labels=[
   ['confirm','待確認','#295b9b','#eff6ff'],
   ['strengthen','還需加強','#964509','#fff5e7']
 ];
-export function resultEmail(data,{pause,sample=false}={}){
+export function resultEmail(data,{pause,sample=false,keys=[]}={}){
   const {day,name,total,right,groups,practice,next,due}=data;
-  const subject='GimmyGo｜'+(sample?'試寄 · ':'')+'孩子的複習成果與下次安排';
+  const subject='GimmyGo｜'+(sample?'試寄 · ':'')+
+    (practice&&(keys.length||sample)?'孩子的複習成果與加強練習':'孩子的複習成果與下次安排');
   const headline=name+'完成複習了！';
   const score='完成 '+total+' 題，獨立答對 '+right+' 題';
   const intro=sample?'這是小橘子的試玩範例，不會寫入家庭紀錄。':'';
@@ -94,15 +100,22 @@ export function resultEmail(data,{pause,sample=false}={}){
     due?'請從孩子裝置首頁打開「到期複習」。':
     practice?'完成待訂正的類似題後，系統會重新安排。':'這輪已完成，今天可以休息了！';
   const pending=due?'還有 '+due+' 題到期未做，不算答錯。':'';
-  text.push('','下次複習 · 台灣時間',when,what,pending);
+  const dateLabel=next&&practice?'目前已排定的複習 · 台灣時間':'下次複習 · 台灣時間';
+  text.push('',dateLabel,when,what,pending);
   const blocks=labels.map(([type,label,color,bg])=>{
     const items=groups[type];
     if(!items.length)return '';
     const heading=label+' · '+items.length+' 個單元';
     text.push('',heading);
-    const details=items.map(({title,detail})=>{
+    const details=items.map(({title,detail},i)=>{
       text.push(title,detail);
-      return `<div style="margin-top:9px"><b style="font-size:18px">${esc(title)}</b><br>${esc(detail)}</div>`;
+      let cta='';
+      if(type==='strengthen'&&(keys[i]||sample)){
+        const href=url+'review.html?v=37&mode=boost'+(keys[i]?'#'+keys[i]:'&demo=1&slot='+i);
+        text.push('立即加強練習 '+href);
+        cta=`<a href="${esc(href)}" style="display:block;margin:12px 0 18px;padding:13px 6px;text-align:center;background:#ffcd47;border-radius:14px;text-decoration:none;color:#543005;font-size:18px;font-weight:bold">立即加強練習 ›</a>`;
+      }
+      return `<div style="margin-top:9px"><b style="font-size:18px">${esc(title)}</b><br>${esc(detail)}${cta}</div>`;
     }).join('');
     return `<div style="padding:15px 5%;border-radius:16px;background:${bg};margin:14px 0">
       <b style="font-size:15px;color:${color}">${heading}</b>${details}</div>`;
@@ -110,7 +123,8 @@ export function resultEmail(data,{pause,sample=false}={}){
   let guide='';
   if(practice){
     const heading='陪孩子試一題 · '+practice.title;
-    const follow='接著在孩子的裝置打開「錯題本 → 待訂正 → 練類似題」。同一回 3 題都不看提示答對，3 天後再複習。';
+    const follow=(keys.length||sample?'點上方「立即加強練習」。':'在孩子的裝置打開「錯題本 → 待訂正 → 練類似題」。')+
+      '同一回 3 題都不看提示答對，3 天後再複習。答錯或看過提示，可以換一組再試。';
     text.push('',heading,practice.ask,'參考解法',practice.answer,follow);
     guide=`<div style="border:1px solid #bfdcd7;padding:17px 5%;border-radius:16px;margin-top:18px">
       <b style="font-size:18px;color:#00665d">${esc(heading)}</b>
@@ -118,11 +132,14 @@ export function resultEmail(data,{pause,sample=false}={}){
       <b>參考解法</b><br>${esc(practice.answer)}
       <p style="margin:12px 0 0;color:#36586c">${follow}</p></div>`;
   }
-  const manage=url+'mail.html?v=36';
+  const privacy=keys.length?'加強練習連結 7 天內免登入，僅限該單元。請勿轉寄。':'';
+  if(privacy)text.push(privacy);
+  const manage=url+'mail.html?v=37';
   const stop=manage+'#results='+pause;
   const action=sample?'試玩到期複習':'登入家庭中心看錯題本';
-  const target=sample?url+'review.html?v=35&demo=1':url+'?v=36';
-  text.push('',action+' '+target);
+  const target=sample?url+'review.html?v=35&demo=1':url+'?v=37';
+  const showMore=!sample||!practice;
+  if(showMore)text.push('',action+' '+target);
   if(!sample)text.push('關閉複習成果通知 '+stop,'管理訂閱 '+manage);
   const html=`<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
     <body style="margin:0;background:#e8f6f2;color:#193851;font:16px/1.65 Arial,'PingFang TC',sans-serif;overflow-wrap:anywhere">
@@ -136,11 +153,13 @@ export function resultEmail(data,{pause,sample=false}={}){
       <div style="padding:18px 6% 25px">
         ${intro?'<div style="font-size:14px;color:#80500a;margin-bottom:12px">'+intro+'</div>':''}
         <div style="padding:13px 5%;border:2px solid #9ed9ca;border-radius:16px">
-          <b style="color:#00695f">下次複習 · 台灣時間</b><br>
+          <b style="color:#00695f">${dateLabel}</b><br>
           <b style="font-size:21px">${esc(when)}</b><br>${esc(what)}${pending?'<br>'+pending:''}
         </div>
-        ${blocks}${guide}
-        <a href="${target}" style="display:block;text-align:center;text-decoration:none;background:#ffd055;color:#593708;border-radius:14px;margin:20px 0 0;font-weight:bold;padding:13px">${action} ›</a>
+        ${blocks}
+        ${privacy?'<p style="font-size:14px;color:#4f6a7d">'+privacy+'</p>':''}
+        ${guide}
+        ${showMore?`<a href="${target}" style="display:block;text-align:center;text-decoration:none;background:#e0f5ef;color:#055748;border-radius:14px;margin:20px 0 0;font-weight:bold;padding:13px">${action} ›</a>`:''}
         ${sample?'':'<p style="color:#4f6a7d;font-size:14px">登入後選擇孩子和科目，按「待訂正」看解析。<br><a href="'+stop+'">關閉複習成果通知</a>　·　<a href="'+manage+'">管理訂閱</a></p>'}
       </div>
     </div></body></html>`;

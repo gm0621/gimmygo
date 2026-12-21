@@ -1,0 +1,90 @@
+import {readable,summarize,trainingEntry} from './exam-history.mjs?v=34';
+import {similarPool} from './similar.mjs?v=34';
+import {gradeSet} from './training-core.mjs?v=34';
+import {scheduleAfter,taiwanDay} from './retention.mjs?v=34';
+import {lessonTitle} from '../family/coach.mjs?v=36';
+
+const stamp=day=>{
+  const d=new Date(day*86400000);
+  return d.getUTCFullYear()+'/'+(d.getUTCMonth()+1)+'/'+d.getUTCDate()+'（週'+'日一二三四五六'[d.getUTCDay()]+'）';
+};
+function question(q){
+  const choices=q.choices.slice();
+  for(let i=choices.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [choices[i],choices[j]]=[choices[j],choices[i]];
+  }
+  return {...q,id:crypto.randomUUID(),choices,correct:choices.indexOf(q.choices[q.correct])};
+}
+function makeSession(note,slot){
+  const pool=similarPool(note.unit,note.item);
+  if(pool.length<3)return null;
+  // Rotate through the same curriculum bank, starting past the delayed
+  // question that just reopened this note.
+  const offset=3*(note.rounds||0)+(note.lastReview?1+note.lastReview.review.stage:0);
+  return {slot,rounds:note.rounds||0,choices:[],hints:[false,false,false],
+    questions:[0,1,2].map(i=>question(pool[(offset+i)%pool.length]))};
+}
+function scopeNotes(ctx){
+  const {unit,refs}=ctx.scope;
+  const history=summarize(ctx.events.filter(readable));
+  return refs.map(ref=>history.notebook.find(n=>n.unit===unit&&n.exam.id===ref.parent&&
+    n.item.number===ref.number&&(n.lastReview?.id||null)===ref.review));
+}
+
+// Run on the server for mail links. The public sample reuses this function
+// with fictional events in memory. Only "response" can cross the API.
+export function advanceBoost(ctx,input){
+  const {sample,now}=ctx,notes=scopeNotes(ctx);
+  const state=structuredClone(ctx.state),won=state.won||[];
+  const remaining=notes.flatMap((n,i)=>n&&!n.resolved&&!won.includes(i)?[i]:[]);
+  const slot=remaining[0],note=notes[slot],opening=input.action==='boost_open';
+  if(!note){
+    if(!opening)return {error:'changed'};
+    const next=notes.flatMap(n=>n?.plan?[n.plan.due]:[]).sort((a,b)=>a-b)[0];
+    return {response:{done:true,sample,subject:ctx.scope.unit.split('.')[0],mastered:won.length,next:next!=null?stamp(next):null}};
+  }
+  let run=state.session;
+  const fresh=!run||run.slot!==slot||run.rounds!==(note.rounds||0);
+  if(fresh){
+    if(!opening)return {error:'changed'};
+    run=makeSession(note,slot);
+    if(!run)return {response:{unavailable:true,sample}};
+    state.session=run;
+  }
+  const index=run.choices.length,q=run.questions[index];
+  if(opening){
+    const subject=note.exam.subject;
+    const response={sample,qid:q.id,title:lessonTitle({subject,key:note.unit}),subject,
+      prompt:q.prompt,voice:q.voice,choices:q.choices,index,round:(state.redos||0)+1,
+      remaining:remaining.length,help:run.hints[index]?q.hint:null,
+      marks:run.choices.map((choice,i)=>choice!==run.questions[i].correct?'miss':run.hints[i]?'hint':'pass')};
+    return {response,change:fresh?{state}:null};
+  }
+  if(q.id!==input.qid)return {error:'changed'};
+  if(input.action==='boost_hint'){
+    const used=run.hints[index];
+    run.hints[index]=true;
+    return {response:{help:q.hint,sample},change:used?null:{state}};
+  }
+  if(input.action!=='boost_answer'||!Number.isInteger(input.choice)||input.choice<0||input.choice>=q.choices.length)
+    return {error:'invalid'};
+  run.choices.push(input.choice);
+  const response={saved:true,sample,correct:q.correct,reason:q.reason};
+  if(index<2)return {response,change:{state}};
+  const practice=gradeSet(run.questions,run.choices,run.hints);
+  const entry=trainingEntry(note,practice);
+  entry.answeredAt=now;
+  entry.time=Math.max(now,note.exam.time,note.lastReview?.time||0);
+  const local=new Date(now+8*3600000);
+  if(local.getUTCDay()===0&&local.getUTCHours()>=20)
+    entry.time=Math.max(entry.time,(taiwanDay(now)+1)*86400000-8*3600000);
+  delete state.session;
+  if(practice.success){
+    state.won=[...won,slot];
+    state.redos=0;
+  }else state.redos=(state.redos||0)+1;
+  response.round={right:practice.right,hints:practice.hints,passed:practice.success,
+    more:remaining.length>1,next:practice.success?stamp(scheduleAfter(entry).due):null};
+  return {response,change:{state,entry}};
+}
