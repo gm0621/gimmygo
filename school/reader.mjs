@@ -1,4 +1,4 @@
-import {getBook,bookKey,publishersFor,practiceBank,selectChapter,matchChapter,practiceStatus,updatePractice,drawRound} from './books.mjs?v=23';
+import {getBook,bookKey,publishersFor,practiceBank,selectChapter,matchChapter,practiceStatus,updatePractice,drawRound} from './books.mjs?v=24';
 import {shuffle} from './course.mjs?v=20';
 
 const $=id=>document.getElementById(id);

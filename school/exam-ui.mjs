@@ -1,7 +1,8 @@
-import {bookKey} from './books.mjs?v=23';
-import {examScope,limits,makePaper,markPaper,packPaper,restorePaper} from './exam.mjs?v=23';
-import {explain} from './exam-notes.mjs?v=23';
+import {bookKey} from './books.mjs?v=24';
+import {examScope,limits,makePaper,markPaper,packPaper,restorePaper} from './exam.mjs?v=24';
+import {explain} from './exam-notes.mjs?v=24';
 import {shuffle} from './course.mjs?v=20';
+import {newID,recordOf,saveEntry} from './exam-history.mjs?v=24';
 
 const $=id=>document.getElementById(id);
 const seq=n=>Array.from({length:n},(_,i)=>i);
@@ -11,6 +12,8 @@ export function openExam(context){
   const root=$('exam'),library=$('library');
   const {series,groups,suggested}=examScope({...context,custom:read(bookKey(subject)).custom});
   const title=semesterLabel+' · '+series;
+  const historyURL='progress.html?v=24&subject='+subject;
+  const historyLinks=`<div class="historyLinks"><a href="${historyURL}">${ico('tiles')} 成績趨勢</a><a href="${historyURL}&tab=mistakes">${ico('book')} 錯題本</a></div>`;
   const cacheKey=`gimmygo.exam.v1.${subject}.${publisher}.${grade}.${term}`;
   let session=null,player,original=null,selected=groups,count=10;
   try{
@@ -18,6 +21,8 @@ export function openExam(context){
     session=restorePaper(groups,snapshot);
     if(session){
       original=restorePaper(groups,snapshot.original);
+      session.submission=snapshot.submission;
+      if(original)original.submission=snapshot.original.submission;
       const scope=original||session;
       selected=groups.filter(g=>scope.paper.some(q=>q.skill===g.skill));
       count=scope.paper.length;
@@ -25,9 +30,31 @@ export function openExam(context){
   }catch{/* This exam can also run without browser storage. */}
   function persist(){
     try{
-      if(session)sessionStorage.setItem(cacheKey,JSON.stringify({...packPaper(session),original:original&&packPaper(original)}));
+      const pack=s=>({...packPaper(s),submission:s.submission});
+      if(session)sessionStorage.setItem(cacheKey,JSON.stringify({...pack(session),original:original&&pack(original)}));
       else sessionStorage.removeItem(cacheKey);
     }catch{/* Private mode still supports the current page. */}
+  }
+  async function archive(){
+    const status=$('saveStatus');
+    const current=session,source=original,rows=[source,current].filter(Boolean);
+    for(const s of rows){
+      if(!s.submission)s.submission={id:newID(),time:Date.now()-(s===source?1:0),legacy:true};
+    }
+    persist();
+    try{
+      for(const s of rows){
+        if(s.submission.saved)continue;
+        const parent=s===current&&source?source.submission.id:null;
+        await saveEntry(recordOf({subject,grade,term,publisher,groups,series},s,parent));
+        s.submission.saved=true;
+      }
+      persist();
+      status.textContent=current.submission.legacy?'已在此瀏覽器補存舊成績單。':'✓ 已儲存在此瀏覽器';
+    }catch{
+      status.innerHTML='無法保存這次紀錄，請確認瀏覽器允許儲存且空間足夠。 <button type="button">再試一次</button>';
+      status.querySelector('button').onclick=archive;
+    }
   }
   function silence(){
     if(player){player.pause();player=null}
@@ -66,6 +93,7 @@ export function openExam(context){
         <p id="sizeNote"></p>
         <button class="go" id="startExam"></button>
         <p class="examFoot">不計時，可返回改答案。交卷後看成績和錯題解析。</p>
+        ${historyLinks}
       </section></div>`;
     const boxes=[...root.querySelectorAll('#examUnits input')];
     const sets=[groups,groups.slice(0,half),groups.slice(half),[]];
@@ -161,6 +189,7 @@ export function openExam(context){
       dialog.close();
       if(exit)return leave();
       session.finished=true;
+      session.submission={id:newID(),time:Date.now()};
       persist();
       report();
     };
@@ -264,8 +293,10 @@ export function openExam(context){
           </div>
         </div>
       </section>
+      <div class="saveBar"><span id="saveStatus" role="status">正在儲存成績…</span>${historyLinks}</div>
       ${misses.length?`<h2 class="analysisTitle">錯題解析 <span>${misses.length} 題</span></h2>
         <div class="mistakes">${misses.map(card).join('')}</div>`:'<p class="allRight">這次沒有錯題，可以再挑戰新的範圍！</p>'}`;
+    archive();
     $('editScope').onclick=original?backToReport:leave;
     $('retake').onclick=original?backToReport:()=>start(makePaper(selected,count,paper),null);
     if(misses.length)$('redo').onclick=()=>start(shuffle(misses).map(i=>({...paper[i],choices:shuffle(paper[i].answers)})),original||session);

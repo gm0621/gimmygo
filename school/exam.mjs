@@ -1,4 +1,4 @@
-import {getBook,publishersFor} from './books.mjs?v=23';
+import {getBook,publishersFor} from './books.mjs?v=24';
 import {shuffle} from './course.mjs?v=20';
 
 // One source per distinct topic. Repeated custom pairings share a pool.
