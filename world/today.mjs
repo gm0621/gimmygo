@@ -1,5 +1,5 @@
-import {createVoyage} from './voyage-ui.mjs?v=50';
-import {itinerary} from './itinerary.mjs?v=50';
+import {createVoyage} from './voyage-ui.mjs?v=51';
+import {itinerary} from './itinerary.mjs?v=51';
 import {readEntries} from '../school/exam-history.mjs?v=41';
 import {taiwanDay} from '../school/retention.mjs?v=34';
 

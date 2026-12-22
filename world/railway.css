@@ -1,11 +1,11 @@
 /* A punched ticket on the island and a strip of four station signs. */
-:is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar){display:flex;align-items:center;justify-content:center;gap:9px;margin:13px auto 0;
+:is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery){display:flex;align-items:center;justify-content:center;gap:9px;margin:13px auto 0;
   border-radius:16px;background:linear-gradient(105deg,#165773,#176b76);color:#fffcdf;
   padding:3px 14px 4px 8px;box-shadow:0 3px #163a5b,0 0 0 2px #ffffff94;min-height:44px}
-:is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar) svg{width:46px}
-:is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar) b{color:#ffe897;font-size:14px}
-:is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar) span{font-size:16px;font-weight:900}
-:is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar) strong{border-left:2px dashed #a0dadb;padding-left:13px;color:#fff7b2;font-size:14px}
+:is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery) svg{width:46px}
+:is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery) b{color:#ffe897;font-size:14px}
+:is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery) span{font-size:16px;font-weight:900}
+:is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery) strong{border-left:2px dashed #a0dadb;padding-left:13px;color:#fff7b2;font-size:14px}
 .railPage .voyBody{padding-top:13px}
 .railPage .voyPicture>span{background:#12254be3;font-weight:900}
 .railTicket{overflow:hidden;display:flex;align-items:center;gap:9px;padding:0 13px;margin-bottom:15px;
@@ -32,11 +32,11 @@
 #voyDialog .railPage h2{font-size:22px}
 #voyDialog .railPage .voyText{line-height:1.62}
 @media(max-width:440px){
-  :is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar){width:100%;gap:6px;padding:2px 6px}
-  :is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar) span{font-size:14px}
-  :is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar) strong,:is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar) b{font-size:12px}
-  :is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar) strong{padding-left:8px}
-  :is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar) svg{width:40px}
+  :is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery){width:100%;gap:6px;padding:2px 6px}
+  :is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery) span{font-size:14px}
+  :is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery) strong,:is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery) b{font-size:12px}
+  :is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery) strong{padding-left:8px}
+  :is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery) svg{width:40px}
   #voyDialog .railPage h2{font-size:20px}
   #voyDialog .railPage .voyText{font-size:16px}
   .trainStops b{font-size:13px}
@@ -52,9 +52,9 @@
   .railTicket b{font-size:0}
   .railTicket b:after{content:'結局';font-size:12px}
   #railSource{font-size:13px}
-  :is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar){gap:4px}
-  :is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar) span{font-size:13px}
-  :is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar) svg{width:31px}
+  :is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery){gap:4px}
+  :is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery) span{font-size:13px}
+  :is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery) svg{width:31px}
   .trainStops b{font-size:12px}
   .trainStops{gap:4px}
   .railPage .voyRow button{font-size:13px}
@@ -112,7 +112,7 @@
 }
 
 .tripSeasons{display:flex;justify-content:center;flex-wrap:wrap;gap:10px 14px;margin:14px auto 2px}
-.tripSeasons :is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar){margin:0}
+.tripSeasons :is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery){margin:0}
 #voySky{background:linear-gradient(110deg,#524393,#79378c);box-shadow:0 3px #412474,0 0 0 2px #ffffff94}
 #voySky strong{border-color:#dab1f5}
 .skyPage .railCover{background:radial-gradient(ellipse at 6% 0,#36bfd488,transparent 55%),linear-gradient(125deg,#523378,#543b9a 58%,#a44885)}
@@ -279,4 +279,49 @@
 @media(max-width:370px){
   #voyStar strong{padding-left:4px}
   .chart strong{font-size:15px}
+}
+
+/* Sunrise Bakery */
+#voyBakery{background:linear-gradient(115deg,#8e3527,#b52d4e);box-shadow:0 3px #672b32,0 0 0 2px #fffa}
+#voyBakery strong{border-color:#ffc2aa}
+.bakeryPage .railCover{background:radial-gradient(ellipse at 80% 0,#df602f,transparent 66%),linear-gradient(120deg,#722e45,#a23931)}
+.bakeryPage .railBookLink{background:#b03f32;box-shadow:0 3px #812836}
+.bakeryPage .trainStory small{color:#993323}
+.bakeryPage .moonHistory,.bakeryPage .skyNotes{background:#ffedd8;color:#62392c}
+.bakeryPage .moonHistory summary,.bakeryPage .skyNotes b{color:#882f23}
+.bakeryPage .skyNotes div{border-color:#dea58a}
+.bakeryPage .moonHistory summary span{padding-left:0;color:#7c4838;line-height:1.6}
+.bakeryPage .moonHistory:not([open]) summary span{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin-top:3px}
+.bakeryPage .moonHistory summary span b{background:#fff9e9;border-radius:7px;text-align:center;white-space:nowrap}
+.bakeryPage .railTicket:nth-child(3){background:#d0f3ff;box-shadow:0 3px #99bfdb;color:#234d7a}
+.bakeryPage .railTicket:nth-child(4){background:#ffdcea;box-shadow:0 3px #f3a5c3;color:#792455}
+.bakeryPage .railTicket:nth-child(5){background:#d4f4d2;box-shadow:0 3px #78cea5;color:#176140}
+.bakeryPage .railTicket:nth-child(6){background:#dddfff;box-shadow:0 3px #acaae8;color:#352b7a}
+.bakeryPage .endCard.known{background:#ffefcf;color:#692b27;border-color:#e5956b;box-shadow:0 2px #ed9a6f}
+.bakeryPage .trainStops button[aria-current]{background:#ffefc8;color:#8e3025;border-color:#f39b72;box-shadow:0 2px #c96542}
+.recipeBadge{display:block;width:95%;max-width:87px;filter:drop-shadow(0 2px 1px #90341233)}
+.endReveal .recipeBadge{flex:none;width:29%;max-width:110px}
+.recipeBadge svg,.breadPan svg{display:block;width:100%}
+.kitchen{display:grid;grid-template-columns:32% 1fr;gap:9px;align-items:center;padding:12px;margin:14px 0;
+  border:2px solid #f1ad76;border-radius:19px;background:linear-gradient(140deg,#fff3c2,#ffe6d9);color:#682633}
+.breadPan{background:#fffaf0;border-radius:50%;box-shadow:0 3px #efc794;padding:3px}
+.kitchen b{font-size:18px;color:#953221}
+.kitchen [role=status]{line-height:1.5;font-size:16px;font-weight:780;margin:4px 0}
+.bakeTools{grid-column:1/-1;display:flex;gap:8px}
+.bakeTools button{min-height:46px;font-size:16px;font-weight:900;color:#fff;background:#af3742;box-shadow:0 3px #802738;flex:1;border-radius:12px;padding:6px}
+.bakeTools button:nth-child(2){background:#176962;box-shadow:0 3px #13433b}
+.bakeTools button:nth-child(3){background:#5e429e;box-shadow:0 3px #332970}
+@media(prefers-reduced-motion:no-preference){
+  .breadPan svg{animation:gardenRise .35s ease-out}
+}
+@media(max-width:520px){
+  .bakeryPage .voyPicture.forkScene{max-height:105px}
+  .bakeryPage .moonHistory summary span{font-size:12px}
+  .voyRow:has([data-voy="bakeryBoss"]){flex-wrap:wrap}
+}
+@media(max-width:370px){
+  #voyBakery strong{padding-left:4px}
+  .kitchen{padding:9px}
+  .kitchen b{font-size:16px}
+  .kitchen [role=status],.bakeTools button{font-size:14px}
 }

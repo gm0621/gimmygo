@@ -1,4 +1,6 @@
 import {codes,digits,hint,number,suggest} from './endings.mjs?v=44';
+import * as bakeryStory from './bakery.mjs?v=51';
+import {recipeBadge,kitchen} from './recipe.mjs?v=51';
 import * as starStory from './star.mjs?v=50';
 import {chartBadge,chart} from './starmap.mjs?v=50';
 import * as gardenStory from './garden.mjs?v=49';
@@ -9,7 +11,7 @@ import * as skyStory from './sky.mjs?v=47';
 import {keepers as railKeepers,series as express} from './railway.mjs?v=45';
 import * as train from './rail-forks.mjs?v=46';
 import {station} from './rail-forks.mjs?v=46';
-import {cameo} from './seascape.mjs?v=50';
+import {cameo} from './seascape.mjs?v=51';
 import {routeEpisode} from './branches.mjs?v=43';
 
 export const ticketTitle=code=>routeEpisode(27,digits(code)).title;
@@ -69,9 +71,10 @@ export const seasons={
   sky:{...skyStory,base:8,prefix:'第三季',prize:'彩晶',buttonId:'voySky',previous:'第二季',shelf:'雲上城 · 第八色彩晶',emblem:crystal},
   moon:{...moonStory,base:12,prefix:'第四季',prize:'唱片',buttonId:'voyMoon',previous:'第三季',shelf:'月光劇場 · 唱片收藏冊',emblem:disc},
   garden:{...gardenStory,base:16,prefix:'第五季',prize:'花朵',buttonId:'voyGarden',previous:'第四季',shelf:'四季花園 · 結局收藏冊',emblem:bloomBadge},
-  star:{...starStory,base:20,prefix:'第六季',prize:'星圖',buttonId:'voyStar',previous:'第五季',shelf:'跳跳的星圖收藏冊',emblem:chartBadge}
+  star:{...starStory,base:20,prefix:'第六季',prize:'星圖',buttonId:'voyStar',previous:'第五季',shelf:'跳跳的星圖收藏冊',emblem:chartBadge},
+  bakery:{...bakeryStory,base:24,prefix:'第七季',prize:'食譜',buttonId:'voyBakery',previous:'第六季',shelf:'發發的食譜收藏冊',emblem:recipeBadge}
 };
-const titles=[ticketTitle,train.endingName,skyStory.endingName,moonStory.endingName,gardenStory.endingName];
+const titles=[ticketTitle,train.endingName,skyStory.endingName,moonStory.endingName,gardenStory.endingName,starStory.endingName];
 const memoryNames=code=>code.match(/.{4}/g).map((c,i)=>titles[i](c));
 export const memories=code=>memoryNames(code).join(' × ');
 function gardenDiary(e,origin){
@@ -80,7 +83,7 @@ function gardenDiary(e,origin){
 }
 export function createShelf(id){
   const {switches,keeperId,endingName,lineEpisode,keepers,prefix:season,prize,emblem,previous,base}=seasons[id];
-  const sky=id==='sky',moon=id==='moon',garden=id==='garden',star=id==='star';
+  const sky=id==='sky',moon=id==='moon',garden=id==='garden',star=id==='star',bakery=id==='bakery';
   const option=(k,b)=>switches[k].options[b];
   function startList(source){
     return digits(source).map((b,i)=>button('start-'+source+'-'+i,
@@ -103,7 +106,7 @@ export function createShelf(id){
     }).join('');
     const tip=idea&&!saved?button('stamp-'+idea.target,
       WorldArt.icon('star')+'<span>'+tag(idea.target)+' 的線索　從第 '+(station(idea.stage)+1)+' 話出發</span>›','endHint'):'';
-    const guide=star?(n===16?'星空全亮了！挑一張星圖，再陪跳跳連一次星星。':n?'點星圖連星星，點小鎖找線索。每張星圖都記得第一次遇見跳跳時的五段回憶。':'和跳跳讀到第 28 話，收下第一張星圖。選過的路線都能重玩。'):garden?(n===16?'16 朵花全開了！點一朵花，和點點再種一次。':n?'點一朵花，種花、聽歌、回顧故事。點小鎖找線索，換一條路開出新花。':'和點點走過四季，在第 28 話收下第一朵花。走過的路都能重玩。'):moon?(n===16?'16 張唱片都到齊了！選一張，和小休再合奏一次。':n?
+    const guide=bakery?(n===16?'16 份早餐都出爐了！挑一份食譜，回廚房陪發發做早餐吧。':n?'點食譜做早餐，點小鎖找線索。每份食譜都記得第一次收到它時的六段回憶。':'陪發發走過四站，到第 28 話收下第一份食譜。選過的路線都能重玩。'):star?(n===16?'星空全亮了！挑一張星圖，再陪跳跳連一次星星。':n?'點星圖連星星，點小鎖找線索。每張星圖都記得第一次遇見跳跳時的五段回憶。':'和跳跳讀到第 28 話，收下第一張星圖。選過的路線都能重玩。'):garden?(n===16?'16 朵花全開了！點一朵花，和點點再種一次。':n?'點一朵花，種花、聽歌、回顧故事。點小鎖找線索，換一條路開出新花。':'和點點走過四季，在第 28 話收下第一朵花。走過的路都能重玩。'):moon?(n===16?'16 張唱片都到齊了！選一張，和小休再合奏一次。':n?
       '點唱片聽歌、跟著演奏。點小鎖找線索。每張唱片會記得第一次集到它時的三段回憶。':
       '和小休走過四站，在第 28 話收下第一張月光唱片。走過的路都能重玩。'):sky?(n===16?'16 顆彩晶都亮了！點彩晶重讀你的故事。':n?
       '點彩晶重讀，點小鎖找線索。每顆彩晶會記得第一次找到它時的兩段前情。':
@@ -111,26 +114,26 @@ export function createShelf(id){
       '點車票重讀，點小鎖找線索。換第一季郵票能看不同的到站故事，同一張車票只算一次。':
       '走完四次選擇，在第 28 話打開車門，就能收到第一張紀念車票。'+(main?'已選過的車站可以先重玩。':'');
     return `<div class="endCover railCover"><div>${cameo(base+3)}<div><h2 id="voyTitle">${season}結局收藏冊</h2>
-      <span>${star?(n===16?'★ 銀河製圖師 ★':'星圖　'+n+' / 16 張'):garden?(n===16?'★ 四季花園守護者 ★':'四季花朵　'+n+' / 16 朵'):moon?(n===16?'★ 月光樂團指揮家 ★':'月光唱片　'+n+' / 16 張'):sky?(n===16?'★ 第八色調色師 ★':'第八色彩晶　'+n+' / 16 顆'):n===16?'★ 明天號特等車長 ★':'紀念車票　'+n+' / 16 張'}</span></div></div>
+      <span>${bakery?(n===16?'★ 日出烘焙大師 ★':'食譜　'+n+' / 16 份'):star?(n===16?'★ 銀河製圖師 ★':'星圖　'+n+' / 16 張'):garden?(n===16?'★ 四季花園守護者 ★':'四季花朵　'+n+' / 16 朵'):moon?(n===16?'★ 月光樂團指揮家 ★':'月光唱片　'+n+' / 16 張'):sky?(n===16?'★ 第八色調色師 ★':'第八色彩晶　'+n+' / 16 顆'):n===16?'★ 明天號特等車長 ★':'紀念車票　'+n+' / 16 張'}</span></div></div>
       <progress aria-label="${season}${prize}收藏" value="${n}" max="16"></progress></div>
       <div class="voyBody">
       ${row(saved?go('continue','接著重玩 · 第 '+(saved.run.page+1)+' 話'):'',
-        main?button('starts-'+main,'重玩分支 ›',saved?'':'voyGo'):go('main',star?'去找跳跳 ›':garden?'去四季花園 ›':moon?'去月光劇場 ›':sky?'去雲上城 ›':'搭上明天號 ›'))}
+        main?button('starts-'+main,'重玩分支 ›',saved?'':'voyGo'):go('main',bakery?'去找發發 ›':star?'去找跳跳 ›':garden?'去四季花園 ›':moon?'去月光劇場 ›':sky?'去雲上城 ›':'搭上明天號 ›'))}
       ${tip}<p class="endGuide">${guide}</p><div class="endGrid">${cards}</div>
       ${row(button('main','回'+season+'主線'),sample?button('reset','重置試玩'):button('album',previous+'收藏冊'))}
-      ${star?'':garden?row(button('starBook','第六季 · 星圖收藏冊 ›','voyBlue')):moon?row(button('gardenBook','第五季 · 花朵收藏冊 ›','voyBlue')):sky?row(button('moonBook','第四季 · 唱片收藏冊 ›','voyBlue')):row(button('skyBook','第三季 · 彩晶收藏冊 ›','voyBlue'))}</div>`;
+      ${bakery?'':star?row(button('bakeryBook','第七季 · 食譜收藏冊 ›','voyBlue')):garden?row(button('starBook','第六季 · 星圖收藏冊 ›','voyBlue')):moon?row(button('gardenBook','第五季 · 花朵收藏冊 ›','voyBlue')):sky?row(button('moonBook','第四季 · 唱片收藏冊 ›','voyBlue')):row(button('skyBook','第三季 · 彩晶收藏冊 ›','voyBlue'))}</div>`;
   }
   function drawClue(found,key){
     const clue=hint(found,key);
     if(!clue)return `<div class="voyBody"><h2 id="voyTitle">${tag(key)} · 神祕${prize}</h2>
-      <p class="voyText">${star?'第 28 話收下第一張星圖，就能在這裡找線索。':garden?'先在第 28 話收下第一朵花，再來找線索。':moon?'先在第 28 話收下第一張唱片，再跟小休來找線索。':sky?'先在第 28 話收下第一顆彩晶，再回來找線索。':'先跟米粒找到最後一節車廂。收下第一張車票後，這裡會告訴你從哪裡換車。'}</p>
+      <p class="voyText">${bakery?'和發發在第 28 話收下第一份食譜，就能回來找線索。':star?'第 28 話收下第一張星圖，就能在這裡找線索。':garden?'先在第 28 話收下第一朵花，再來找線索。':moon?'先在第 28 話收下第一張唱片，再跟小休來找線索。':sky?'先在第 28 話收下第一顆彩晶，再回來找線索。':'先跟米粒找到最後一節車廂。收下第一張車票後，這裡會告訴你從哪裡換車。'}</p>
       ${row(button('shelf','回收藏冊'),go('main','回'+season+'主線'))}</div>`;
     const {source,stage}=clue,b=key[stage];
     return `<div class="voyBody"><div class="voyHello">${cameo(keeperId(stage,b))}
       <div><h2 id="voyTitle">從第 ${station(stage)+1} 話出發</h2><p>${tag(key)} · 神祕${prize}</p></div></div>
       <p class="voyText">沿用「${endingName(source)}」的路線，在${keepers[stage].port}改選「${option(stage,b).name}」。</p>
       <div class="voyNote">接下來跟著 ★ 選擇，就能找到新結局！</div>
-      ${row(button('shelf','回收藏冊'),go('start-'+source+'-'+stage+'-'+key,star?'去找這張星圖':garden?'去找這朵花':moon?'去找這張唱片':sky?'去找這顆彩晶':'去找這張車票'))}</div>`;
+      ${row(button('shelf','回收藏冊'),go('start-'+source+'-'+stage+'-'+key,bakery?'去找這份食譜':star?'去找這張星圖':garden?'去找這朵花':moon?'去找這張唱片':sky?'去找這顆彩晶':'去找這張車票'))}</div>`;
   }
   function drawEnding(bits,origin,total,status){
     const e=lineEpisode(27,origin,bits);
@@ -139,13 +142,13 @@ export function createShelf(id){
       <div><small>${ribbon} · ${tag(bits)}</small><h2 id="voyTitle">${e.arrival.name}</h2></div></div>
       <div class="voyBody">
       <p class="voyText">${e.arrival.story}</p>
-      ${star?chart(bits,origin)+'<details class="skyNotes"><summary>五段回憶怎麼幫了跳跳？</summary>'+e.memories.map((m,i)=>'<div><b>第'+'一二三四五'[i]+'季 · '+m.title+'</b>'+m.story+'</div>').join('')+'</details>':''}
+      ${bakery||star?(bakery?kitchen(bits,origin):chart(bits,origin))+'<details class="skyNotes"><summary>'+(bakery?'打開六季回憶包裹':'五段回憶怎麼幫了跳跳？')+'</summary>'+e.memories.map((m,i)=>'<div><b>第'+'一二三四五六'[i]+'季 · '+m.title+'</b>'+m.story+'</div>').join('')+'</details>':''}
       ${moon?player(bits,origin):''}
       ${garden?nursery(bits)+'<details class="gardenTune"><summary>重聽第四季 · '+moonStory.endingName(origin.slice(12))+'</summary>'+player(origin.slice(12),origin.slice(0,12))+'</details>':''}
-      ${star?'<p class="voyText">'+e.story+'</p>':garden?gardenDiary(e,origin)+'<p class="voyText">'+e.story+'</p>':`<div class="railHome"><b>${id==='rail'?'回到第一季 · '+ticketTitle(origin):memories(origin)}</b><p>${e.story}</p></div>`}
+      ${star||bakery?'<p class="voyText">'+e.story+'</p>':garden?gardenDiary(e,origin)+'<p class="voyText">'+e.story+'</p>':`<div class="railHome"><b>${id==='rail'?'回到第一季 · '+ticketTitle(origin):memories(origin)}</b><p>${e.story}</p></div>`}
       <div class="voyTrail railTrail">${digits(bits).map((b,k)=>`<div class="sailed">${cameo(keeperId(k,b))}<span>${option(k,b).name}</span>${garden?'<small>'+[['藤籃','葉舟'],['金黃色','露水藍'],['尖花瓣','圓花瓣'],['愛心','星星']][k][b]+'</small>':''}</div>`).join('')}</div>
       ${row(go('shelf','結局收藏冊 '+total+'/16'),button('starts-'+bits,'從這條路重玩'))}
-      ${star?'':garden?row(go('star','帶著五段回憶去第六季 ›')):moon?row(go('garden','帶著四段回憶去第五季 ›')):sky?row(go('moon','帶著三段回憶去第四季 ›')):row(go('sky','帶著這兩段回憶去第三季 ›'))}
+      ${bakery?'':star?row(go('bakery','帶著六段回憶去第七季 ›')):garden?row(go('star','帶著五段回憶去第六季 ›')):moon?row(go('garden','帶著四段回憶去第五季 ›')):sky?row(go('moon','帶著三段回憶去第四季 ›')):row(go('sky','帶著這兩段回憶去第三季 ›'))}
       ${row(button('main','回'+season+'主線'),button('close','回今日冒險'))}
       </div>`;
   }

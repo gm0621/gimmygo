@@ -18,7 +18,8 @@ const Island = (() => {
     ['桃花魔法師','boss'],['薄荷園丁','boss'],['晨光獅王','boss'],['極光使者','boss'],
     ['鈴尾樂手','boss'],['翠竹笛手','boss'],['冰星鼓手','boss'],['月夜指揮家','boss'],
     ['春芽花藝師','boss'],['夏露船長','boss'],['楓糖郵差','boss'],['雪花守夢人','boss'],
-    ['星羽領航員','boss'],['月灣潛水員','boss'],['彗星修理師','boss'],['極夜飛行家','boss']];
+    ['星羽領航員','boss'],['月灣潛水員','boss'],['彗星修理師','boss'],['極夜飛行家','boss'],
+    ['麥穗烘焙師','boss'],['蜂蜜採集員','boss'],['可可點心師','boss'],['晨光店長','boss']];
   const scarves = [['薄荷綠','#16b18a'],['莓果紅','#f45763'],['海洋藍','#378de4'],['葡萄紫','#9c69de']];
   // name, unlock rule, width in % of the room
   const items = [
@@ -32,11 +33,12 @@ const Island = (() => {
     ['花瓣摩天輪','boss',24],['薄荷樹屋','boss',22],['太陽鼓','boss',19],['極光水晶球','boss',18],
     ['貓掌風鈴架','boss',20],['竹林小舞臺','boss',23],['冰晶爵士鼓','boss',23],['月牙唱片機','boss',19],
     ['刺蝟花車','boss',23],['睡蓮小池塘','boss',25],['橡果信箱','boss',18],['雪花玻璃屋','boss',23],
-    ['天馬望遠鏡','boss',22],['月灣水族燈','boss',19],['彗星工具桌','boss',24],['飛鼠觀星帳','boss',25]
+    ['天馬望遠鏡','boss',22],['月灣水族燈','boss',19],['彗星工具桌','boss',24],['飛鼠觀星帳','boss',25],
+    ['小羊風車','boss',21],['蜂巢果醬櫃','boss',21],['水豚巧克力鍋','boss',22],['公雞早餐車','boss',25]
   ];
   function hatLock(i,s,progress){
     const need=hats[i][1];
-    if(need==='boss')return s.owned?.includes('h'+i)?'':i>=29?'第六季 Boss':i>=25?'第五季 Boss':i>=21?'第四季 Boss':i>=17?'第三季 Boss':i>=13?'第二季 Boss':'週末 Boss';
+    if(need==='boss')return s.owned?.includes('h'+i)?'':i>=33?'第七季 Boss':i>=29?'第六季 Boss':i>=25?'第五季 Boss':i>=21?'第四季 Boss':i>=17?'第三季 Boss':i>=13?'第二季 Boss':'週末 Boss';
     if(need==='shop')return s.owned?.includes('h'+i)?'':'商店';
     return need>progress.level?'Lv.'+(need+1):'';
   }
@@ -87,7 +89,7 @@ const Island = (() => {
   }
   function lock(i,s,progress){
     const requirement=items[i][1];
-    if(requirement==='boss')return s.owned?.includes('f'+i)?'':i>=40?'通過第六季 Boss':i>=36?'通過第五季 Boss':i>=32?'通過第四季 Boss':i>=28?'通過第三季 Boss':i>=24?'通過第二季 Boss':'通過週末 Boss';
+    if(requirement==='boss')return s.owned?.includes('f'+i)?'':i>=44?'通過第七季 Boss':i>=40?'通過第六季 Boss':i>=36?'通過第五季 Boss':i>=32?'通過第四季 Boss':i>=28?'通過第三季 Boss':i>=24?'通過第二季 Boss':'通過週末 Boss';
     if(requirement==='shop')return s.owned?.includes('f'+i)?'':'果幣商店';
     if(typeof requirement==='number') return progress.level<requirement?'升到 Lv.'+(requirement+1):'';
     if(requirement==='stars'&&progress.count<3)return '找到 3 顆星';
