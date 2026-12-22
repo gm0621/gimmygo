@@ -1,11 +1,11 @@
 /* A punched ticket on the island and a strip of four station signs. */
-:is(#voyRail,#voySky,#voyMoon,#voyGarden){display:flex;align-items:center;justify-content:center;gap:9px;margin:13px auto 0;
+:is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar){display:flex;align-items:center;justify-content:center;gap:9px;margin:13px auto 0;
   border-radius:16px;background:linear-gradient(105deg,#165773,#176b76);color:#fffcdf;
   padding:3px 14px 4px 8px;box-shadow:0 3px #163a5b,0 0 0 2px #ffffff94;min-height:44px}
-:is(#voyRail,#voySky,#voyMoon,#voyGarden) svg{width:46px}
-:is(#voyRail,#voySky,#voyMoon,#voyGarden) b{color:#ffe897;font-size:14px}
-:is(#voyRail,#voySky,#voyMoon,#voyGarden) span{font-size:16px;font-weight:900}
-:is(#voyRail,#voySky,#voyMoon,#voyGarden) strong{border-left:2px dashed #a0dadb;padding-left:13px;color:#fff7b2;font-size:14px}
+:is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar) svg{width:46px}
+:is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar) b{color:#ffe897;font-size:14px}
+:is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar) span{font-size:16px;font-weight:900}
+:is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar) strong{border-left:2px dashed #a0dadb;padding-left:13px;color:#fff7b2;font-size:14px}
 .railPage .voyBody{padding-top:13px}
 .railPage .voyPicture>span{background:#12254be3;font-weight:900}
 .railTicket{overflow:hidden;display:flex;align-items:center;gap:9px;padding:0 13px;margin-bottom:15px;
@@ -32,11 +32,11 @@
 #voyDialog .railPage h2{font-size:22px}
 #voyDialog .railPage .voyText{line-height:1.62}
 @media(max-width:440px){
-  :is(#voyRail,#voySky,#voyMoon,#voyGarden){width:100%;gap:6px;padding:2px 6px}
-  :is(#voyRail,#voySky,#voyMoon,#voyGarden) span{font-size:14px}
-  :is(#voyRail,#voySky,#voyMoon,#voyGarden) strong,:is(#voyRail,#voySky,#voyMoon,#voyGarden) b{font-size:12px}
-  :is(#voyRail,#voySky,#voyMoon,#voyGarden) strong{padding-left:8px}
-  :is(#voyRail,#voySky,#voyMoon,#voyGarden) svg{width:40px}
+  :is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar){width:100%;gap:6px;padding:2px 6px}
+  :is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar) span{font-size:14px}
+  :is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar) strong,:is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar) b{font-size:12px}
+  :is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar) strong{padding-left:8px}
+  :is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar) svg{width:40px}
   #voyDialog .railPage h2{font-size:20px}
   #voyDialog .railPage .voyText{font-size:16px}
   .trainStops b{font-size:13px}
@@ -52,9 +52,9 @@
   .railTicket b{font-size:0}
   .railTicket b:after{content:'結局';font-size:12px}
   #railSource{font-size:13px}
-  :is(#voyRail,#voySky,#voyMoon,#voyGarden){gap:4px}
-  :is(#voyRail,#voySky,#voyMoon,#voyGarden) span{font-size:13px}
-  :is(#voyRail,#voySky,#voyMoon,#voyGarden) svg{width:31px}
+  :is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar){gap:4px}
+  :is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar) span{font-size:13px}
+  :is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar) svg{width:31px}
   .trainStops b{font-size:12px}
   .trainStops{gap:4px}
   .railPage .voyRow button{font-size:13px}
@@ -112,7 +112,7 @@
 }
 
 .tripSeasons{display:flex;justify-content:center;flex-wrap:wrap;gap:10px 14px;margin:14px auto 2px}
-.tripSeasons :is(#voyRail,#voySky,#voyMoon,#voyGarden){margin:0}
+.tripSeasons :is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar){margin:0}
 #voySky{background:linear-gradient(110deg,#524393,#79378c);box-shadow:0 3px #412474,0 0 0 2px #ffffff94}
 #voySky strong{border-color:#dab1f5}
 .skyPage .railCover{background:radial-gradient(ellipse at 6% 0,#36bfd488,transparent 55%),linear-gradient(125deg,#523378,#543b9a 58%,#a44885)}
@@ -234,4 +234,49 @@
   .budText{font-size:14px}
   .budText b{font-size:16px}
   #voyGarden strong{padding-left:4px}
+}
+
+/* Starlight chart and its five inherited memories */
+#voyStar{background:linear-gradient(115deg,#222963,#594ab7);box-shadow:0 3px #1e245c,0 0 0 2px #fffa}
+#voyStar strong{border-color:#adaeff}
+.starPage .railCover{background:radial-gradient(ellipse at 90% 0,#7757bf,transparent 64%),linear-gradient(125deg,#151d50,#343887)}
+.starPage .railBookLink{background:#4e48a3;box-shadow:0 3px #28286c}
+.starPage .trainStory small{color:#363c90}
+.starPage .moonHistory{background:#e9ecff}
+.starPage .moonHistory summary{color:#333886}
+.starPage .moonHistory summary span{display:flex;flex-wrap:wrap;color:#434977;padding-left:2px;font-size:13px}
+.starPage .moonHistory[open] summary span{display:none}
+.starPage .railTicket:nth-child(3){background:#ffe1bb;box-shadow:0 3px #eeae8b;color:#774016}
+.starPage .railTicket:nth-child(4){background:#ffdcea;box-shadow:0 3px #f3a5c3;color:#792455}
+.starPage .railTicket:nth-child(5){background:#d4f4d2;box-shadow:0 3px #78cea5;color:#176140}
+.starPage .endCard.known{background:#302866;color:#fff8be;border-color:#9a86ef;box-shadow:0 2px #423686}
+.starPage .trainStops button[aria-current]{background:#e6e4ff;color:#383874;border-color:#9486fa;box-shadow:0 2px #6459c2}
+.chartBadge{display:block;width:100%;max-width:103px}
+.endReveal .chartBadge{flex:none;width:33%;max-width:142px}
+.chartBadge svg,.nightSky svg{display:block;width:100%;border-radius:9px}
+.chart{background:linear-gradient(#232557,#28214c);border-radius:18px;padding:14px;margin:12px 0;box-shadow:0 3px #130f38;color:#fff}
+.chart>b{display:block;color:#ffeba5;font-size:18px}
+.starBoard{position:relative;max-width:440px;margin:10px auto}
+.starBoard button{position:absolute;transform:translate(-50%,-50%);border-radius:50%;background:#ffda64;color:#3e2354;
+  width:clamp(40px,17%,52px);aspect-ratio:1;display:grid;place-items:center;font-size:22px;line-height:1;font-weight:900;
+  box-shadow:0 3px #cb6c43,inset 0 0 0 3px #fff2af,0 0 14px #ffca6266}
+.starBoard button:hover{background:#fff1b0}
+.starBoard button:focus-visible{outline:3px solid #79fdff;outline-offset:3px}
+.starBoard button:disabled{display:none}
+.chart strong{display:block;color:#ffe094;line-height:1.5;font-size:17px}
+.chart .starEcho{color:white;font-weight:700;font-size:15px;line-height:1.5;margin:6px 0}
+.chart button[data-light="again"]{min-height:44px;background:#ffe295;color:#393171;font-size:16px;font-weight:900;padding:8px 20px;border-radius:14px;margin-top:8px}
+.chart [hidden]{display:none}
+.skyNotes{background:#eeeaff;color:#333467;margin-bottom:12px;border-radius:14px;font-weight:750}
+.skyNotes summary{cursor:pointer;font-weight:900;padding:14px}
+.skyNotes div{border-top:1px dashed #b9b4e9;line-height:1.6;padding:10px 14px}
+.skyNotes b{display:block;color:#4b3595}
+@media(max-width:520px){
+  .starPage .voyPicture.forkScene{max-height:105px}
+  .starPage .moonHistory summary span{font-size:11px;line-height:1.6}
+  .chart{padding:10px}
+}
+@media(max-width:370px){
+  #voyStar strong{padding-left:4px}
+  .chart strong{font-size:15px}
 }

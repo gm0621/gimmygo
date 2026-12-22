@@ -7,7 +7,7 @@ const signals=[
 const names={red:'紅色',blue:'藍色',green:'綠色',yellow:'黃色',pink:'粉紅色',white:'白色',purple:'紫色',orange:'橘色',
   small:'小的',big:'大的',long:'長的',short:'短的',left:'左邊',right:'右邊',top:'上方',bottom:'下方'};
 const goods=['雲朵','貝殼','月石','星星','鈴鐺','水桶','書包','時鐘','桃子','花盆','小鼓','稜鏡','鈴鐺','笛子','鼓墊','音符','種子','蓮子','橡果','雪花貼紙'];
-const phrases=['發射飛船','敲響音樂盒','升起月亮','點亮燈塔','敲響發車鈴','放下彩虹橋','打開晚霞書櫃','停住秒針','轉動花輪','澆灌森林','喚醒太陽','點亮稜鏡塔','調準貓掌鈴','吹響竹笛','解凍鼓棒','打開月光大幕','裝滿花車','打開水閘','送出落葉信','擦亮溫室'];
+const phrases=['發射飛船','敲響音樂盒','升起月亮','點亮燈塔','敲響發車鈴','放下彩虹橋','打開晚霞書櫃','停住秒針','轉動花輪','澆灌森林','喚醒太陽','點亮稜鏡塔','調準貓掌鈴','吹響竹笛','解凍鼓棒','打開月光大幕','裝滿花車','打開水閘','送出落葉信','擦亮溫室','調準望遠鏡','打開月牙海的出口','啟動工具箱','點亮山頂星圖'];
 function signal(grade,index){
   const row=signals[grade<3?grade-1:grade===3?2:grade===4?3:0];
   const word=row[index],other=row[(index+1)%4];
@@ -84,6 +84,32 @@ function skyMath(grade,i,u){
     case 6:return ['紅色和藍色的'+u+'共 '+(7*n)+' 個，數量比為 3：4。藍色多幾個？',n,'總共 7 份，藍色比紅色多 1 份。',(7*n)+' ÷ (3 ＋ 4) × (4 − 3) ＝ '+n];
   }
 }
+function starClue(grade,i){
+  const things=['kite','boat','bell','lamp'],moves=['stop','turn','jump','fly'];
+  const words=grade%2?things:moves;
+  const names=grade%2?['風箏','船','鈴鐺','燈']:['停下來','轉彎','跳起來','飛起來'];
+  const x=words[i],y=words[(i+1)%4];
+  const [voice,ask,help]=[
+    ['Show me the '+x+'.','跳跳想看什麼？','聽聽 the 後面的字。'],
+    ['Please '+x+'!','跳跳請你做什麼？','Please 是請，接著就是要做的動作。'],
+    ['Is that your '+y+'? No, it’s my '+x+'.','跳跳手上的是什麼？','注意 No 後面的回答。'],
+    ['Don’t '+y+' yet. First, '+x+'.','第一個動作是什麼？','Don’t 表示先別做，first 表示首先。'],
+    ['I can see the '+y+' from here, but the '+x+' is hidden behind a cloud.','什麼被雲遮住了？','behind a cloud 是在雲的後面。'],
+    ['We planned to '+y+' at the gate, but now we need to '+x+' instead.','現在決定做哪個動作？','planned 是原來的計畫，注意 now 後面的改變。']
+  ][grade-1];
+  return {voice,ask,help,answer:names[i],others:[names[(i+1)%4],names[(i+2)%4]],why:x+' 是「'+names[i]+'」。'+(grade>=3?help:'')};
+}
+function starMath(grade,i){
+  const a=i+2,b=i+5,n=a*b;
+  switch(grade){
+    case 1:return ['左邊有 '+a+' 顆星，右邊有 4 顆。一共有幾顆？',a+4,'兩邊合起來，往後數 4 下。',a+' ＋ 4 ＝ '+(a+4)];
+    case 2:return ['一條船坐 '+b+' 人，坐滿 3 條船有幾人？',3*b,'把每條船的人數加三次。',b+' × 3 ＝ '+3*b];
+    case 3:return ['每袋有 '+b+' 顆星砂，帶來 '+a+' 袋，用掉 4 顆。還有幾顆？',n-4,'先算全部，再減去用掉的。',b+' × '+a+' − 4 ＝ '+(n-4)];
+    case 4:return ['晚上 7 點 '+(50+i)+' 分開始觀星，過了 25 分鐘，是晚上 8 點幾分？',15+i,'到 8 點還差幾分鐘？從 25 分鐘扣掉它。',(50+i)+' ＋ 25 − 60 ＝ '+(15+i)];
+    case 5:return ['三角形的星圖底邊長 '+(b*2)+' 公分，對應的高是 '+a+' 公分。面積是幾平方公分？',n,'底乘以高，再除以 2。',2*b+' × '+a+' ÷ 2 ＝ '+n];
+    case 6:return ['星圖的比例尺是 1：5000。圖上 '+b+' 公分的小路，實際長幾公尺？',b*50,'圖上 1 公分代表 5000 公分，也就是 50 公尺。',b+' × 5000 ÷ 100 ＝ '+b*50];
+  }
+}
 function gardenClue(grade,i){
   const nouns=['seed','leaf','flower','tree'],actions=['dig','plant','water','wait'];
   const terms=grade%2?nouns:actions;
@@ -153,8 +179,8 @@ function rotate(q,offset){
 }
 export function trial(grade,kind,seed=0){
   const i=(seed+kind)%4;
-  const garden=kind>=16,moon=kind>=12,sky=kind>=8,rail=kind>=4,one=garden?gardenClue(grade,i):moon?musicClue(grade,i):sky?skyClue(grade,i):rail?ticket(grade,i):signal(grade,i);
-  const [ask,value,help,why]=garden?gardenMath(grade,i,goods[kind]):moon?musicMath(grade,i,goods[kind]):sky?skyMath(grade,i,goods[kind]):rail?railMath(grade,i,goods[kind]):math(grade,i,kind);
+  const star=kind>=20,garden=kind>=16,moon=kind>=12,sky=kind>=8,rail=kind>=4,one=star?starClue(grade,i):garden?gardenClue(grade,i):moon?musicClue(grade,i):sky?skyClue(grade,i):rail?ticket(grade,i):signal(grade,i);
+  const [ask,value,help,why]=star?starMath(grade,i):garden?gardenMath(grade,i,goods[kind]):moon?musicMath(grade,i,goods[kind]):sky?skyMath(grade,i,goods[kind]):rail?railMath(grade,i,goods[kind]):math(grade,i,kind);
   const two={ask,answer:value,others:[value+1,value-1],help,why};
   const subtract=grade>=3&&(i%2===1),change=grade===1?1:grade===2?2:Math.min(value-1,grade+1);
   const result=value+(subtract?-change:change);

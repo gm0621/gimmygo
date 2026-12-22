@@ -19,7 +19,11 @@ const palette=[
  ['#48acc6','#a6e7cd','#ffed9a','#ffecbd','#f39e64'],
  ['#1486b0','#77e4f0','#dbffe9','#d8a06d','#995849'],
  ['#b4526c','#fa8e61','#ffe9ad','#ffb851','#ed674c'],
- ['#4b438a','#94aaf1','#f9cbff','#fff','#aad6fe']
+ ['#4b438a','#94aaf1','#f9cbff','#fff','#aad6fe'],
+ ['#241958','#5049ae','#fb8eaa','#fff1e8','#a3affe'],
+ ['#101b56','#195991','#36e2e0','#5ed7f8','#5776d4'],
+ ['#361957','#9e437f','#ffac67','#f7ac6d','#b15662'],
+ ['#1d1b51','#505491','#77f5c5','#b39aed','#69529a']
 ];
 const sparkle=(x,y,s)=>'<path transform="translate('+x+' '+y+') scale('+s+')" fill="#fff8ab" d="M0 -10Q1 -1 7 0Q1 1 0 10Q-1 1 -7 0Q-1 -1 0 -10"/>';
 const eyes='<g fill="#252251" stroke="none"><ellipse cx="73" cy="99" rx="7" ry="10"/><ellipse cx="132" cy="99" rx="7" ry="10"/><g fill="white"><circle cx="75" cy="95" r="3"/><circle cx="134" cy="95" r="3"/></g><g fill="#ff839b"><ellipse cx="56" cy="114" rx="10" ry="5"/><ellipse cx="148" cy="114" rx="10" ry="5"/></g></g><path d="M91 106Q101 113 113 106Q110 120 102 120T91 106Z" fill="#f87385" stroke-width="3"/>';
@@ -52,6 +56,12 @@ bodies.push(
   '<circle cx="38" cy="64" r="23"/><circle cx="166" cy="64" r="23"/><path d="M28 100C28 9 174 8 177 100Q179 157 102 160Q24 156 28 100"/><path d="M39 117Q46 88 78 112Q102 85 127 112Q159 88 165 117Q159 148 102 151Q45 148 39 117" fill="#fff3d7" stroke="none"/><path d="M88 94Q101 87 116 94Q103 110 88 94" fill="#342659" stroke-width="3"/><path d="M62 48L43 22Q89 -9 139 17L128 44Z" fill="#fff"/><path d="M61 37L132 29L130 49L65 56Z" fill="#2776ac"/><path d="M92 11L105 23L94 35L81 22Z" fill="#ffd156"/><path d="M29 112L3 109M30 123L9 129M176 112L199 109M175 123L197 129" fill="none" stroke-width="3"/>',
   '<path d="M147 148Q228 157 215 63C207 9 154 22 163 55Q165 68 181 65Q201 98 149 97" fill="#f08c36"/><path d="M172 132Q211 107 205 74" fill="none" stroke="#ffe68f" stroke-width="8"/><path d="M36 84L28 13Q58 12 79 53Q102 43 125 53Q149 11 174 13L168 84Q207 153 102 162Q0 154 36 84"/><path d="M46 45L66 67L50 70M158 45L138 67L154 70" fill="#ffb0aa" stroke-width="3"/><path d="M45 136Q102 170 160 136Q156 112 124 126Q102 104 81 126Q54 111 45 136" fill="#fff0bb" stroke="none"/><path d="M59 54Q68 7 112 29Q155 24 145 58Z" fill="#a74145"/><path d="M54 56Q95 40 151 58L146 68Q108 57 58 68Z" fill="#e95a32"/><path d="M81 25H124V49H81ZM81 25L103 40L124 25" fill="#fff6ce" stroke-width="3"/>',
   '<path d="M57 123Q-4 126 4 165Q16 179 69 147M143 122Q212 126 202 165Q188 179 133 147"/><path d="M30 112Q34 34 101 37Q168 34 174 112Q174 162 101 164Q32 162 30 112"/><path d="M42 62C48 -16 151 24 177 28L151 47L155 66Z" fill="#877ed9"/><circle cx="178" cy="29" r="17" fill="#fff"/><path d="M36 60Q95 28 164 58L159 73Q106 51 40 77Z" fill="#bafaff"/><path d="M93 93H112L102 101Z" fill="#29345b"/><path d="M94 17L101 31L118 34L106 45L108 59L94 51L78 59L81 43L70 32L88 31Z" fill="#ffe469" stroke-width="3"/><path d="M53 104L20 97M52 113L20 115M153 104L183 97M154 113L187 115" stroke-width="3"/>'
+);
+bodies.push(
+  '<path d="M39 137Q-2 134 0 74L28 94L12 52Q44 56 61 94M167 137Q207 134 204 74L175 94L192 52Q161 56 143 94" fill="#b0f1ff"/><path d="M42 94Q33 44 38 15Q73 18 79 52H126Q141 16 166 16Q175 70 163 94Q190 164 103 162Q15 164 42 94"/><ellipse cx="102" cy="121" rx="38" ry="27" fill="#ffc4c7" stroke="none"/><path d="M83 129V132M122 129V132"/><path d="M37 76Q42 17 120 31Q173 33 161 73Q130 78 124 61Q106 90 74 76L83 62Z" fill="#9473ed"/><path d="M102 4L109 23L128 27L114 41L117 60L101 51L84 59L87 39L73 24L94 21Z" fill="#ffdb61" stroke-width="3"/>',
+  '<path d="M115 142Q209 185 211 115" fill="none" stroke-width="8"/><path d="M5 23Q64 69 86 49Q100 33 118 49Q141 69 203 23Q199 102 149 136Q104 178 53 136Q9 101 5 23"/><path d="M24 80Q104 119 185 80Q172 117 140 136Q95 166 53 127Z" fill="#c9ffff" stroke="none"/><path d="M78 74Q60 43 83 33M124 74Q146 43 123 33" stroke-width="12" fill="none"/><path d="M97 9A27 27 0 1 0 128 40Q88 48 97 9Z" fill="#ffe483" stroke-width="3"/><g stroke="none" fill="white"><circle cx="47" cy="71" r="7"/><circle cx="22" cy="55" r="5"/><circle cx="157" cy="71" r="7"/><circle cx="181" cy="55" r="5"/></g>',
+  '<path d="M117 139Q184 116 179 67Q184 31 205 47Q240 147 145 166Z" fill="#e58d69"/><path d="M165 129L191 145M179 97L207 106M181 65L207 70" stroke-width="15"/><circle cx="50" cy="54" r="30"/><circle cx="151" cy="54" r="30"/><path d="M21 114Q33 33 100 33Q177 33 182 114Q156 162 101 162Q45 162 21 114"/><path d="M37 109L59 79L98 98L118 82L151 83L168 110L134 128L100 103L67 125Z" fill="#81465f" stroke="none"/><path d="M38 78Q50 44 99 65Q158 41 167 78L158 112Q125 135 111 99L101 91L94 100Q81 134 48 111Z" fill="#abecff"/><path d="M54 74L73 68M119 75L137 68" stroke="#fff"/><path d="M87 32L121 9L135 20L114 39L78 50Z" fill="#ffb142"/>',
+  '<path d="M38 105Q15 120 3 59Q-8 161 69 167L108 144L139 167Q214 148 202 59Q188 120 165 102" fill="#aa8bde"/><path d="M52 60L35 13Q72 6 82 40H127Q147 5 172 15L155 64Q198 128 140 147Q99 169 56 143Q12 117 52 60"/><path d="M37 105Q41 67 83 83L101 99L124 83Q166 72 165 106Q154 143 102 145Q50 144 37 105" fill="#fff3de" stroke="none"/><path d="M43 63Q70 12 140 40L157 73Q112 47 43 74Z" fill="#67ccc9"/><path d="M42 58L52 72M155 58L147 69" stroke="#fff" stroke-width="7"/><path d="M88 62L101 36L116 62L102 78Z" fill="#ffe577" stroke-width="3"/>'
 );
 function guardian(id,paint){
   return '<g fill="'+paint+'" stroke="#25235b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">'+bodies[id]+eyes+'</g>';
@@ -170,6 +180,26 @@ function gardenScene(hero,defs,stars,fill,number){
       <path d="M-13 2V6M10 2V6M-7 13Q-2 18 4 13" fill="none"/></g></g>
     <g class="voyLights">${dots}${sparkle(335,38,1.8)}${sparkle(64,117,2)}${sparkle(567,76,1.8)}</g></svg>`;
 }
+function starScene(hero,defs,stars,fill,number){
+  const stage=Math.floor((number-1)/7);
+  const horizon=[
+    '<path d="M395 157L460 72L487 72L527 157M460 91L499 151" fill="none" stroke="#a38dfd" stroke-width="12"/><path d="M402 67L511 20L540 72L425 103Z" fill="#9471dd"/><path d="M495 22L532 6L562 66L525 81Z" fill="#ffd363"/><path d="M429 80L480 58" stroke="#dfbaff" stroke-width="7"/>',
+    '<path d="M368 114Q407 92 445 114T516 114T618 112V186H368" fill="#6dc8ed"/><path d="M483 8A62 62 0 1 0 547 88Q459 106 483 8" fill="#fff396"/><path d="M353 131Q434 118 486 136T606 126V155L371 166Z" fill="#3d6abe"/><path d="M395 123H438M487 139H549" stroke="#a1fbff" stroke-width="6"/>',
+    '<path d="M404 146V70H529V146Z" fill="#96448a"/><path d="M394 74L447 21L484 47V10H511V61L545 75Z" fill="#fc894d"/><circle cx="458" cy="104" r="36" fill="#ffc651"/><circle cx="458" cy="104" r="18" fill="#742e63"/><path d="M457 57V73M457 135V150M411 104H426M490 104H505" stroke="#ffce58" stroke-width="13"/>',
+    '<path d="M330 169L431 38L471 96L519 12L617 156Z" fill="#7361b6"/><path d="M385 96L431 38L459 76L434 66L422 88ZM480 80L519 12L568 84L531 67L517 76L503 57Z" fill="#b1ffeb"/><path d="M418 153V114L460 76L496 114V153Z" fill="#ff9473"/><path d="M407 114L459 68L508 114" stroke="#fff0b9" stroke-width="9"/><path d="M450 148V117H469V148Z" fill="#ffe358"/>'
+  ];
+  return `<svg class="voyScene" viewBox="0 0 600 228" aria-hidden="true"><defs>${defs}</defs>
+    <rect width="600" height="228" fill="${fill('air')}"/><g fill="#fff">${stars}</g>
+    <path d="M-50 126Q228 -66 682 36Q141 24 -20 195Z" fill="#d6c1ff" opacity=".2"/>
+    <path d="M12 13L79 51L13 94L35 178M356 22L410 41L450 11" opacity=".64" fill="none" stroke="#bef5ff" stroke-width="2"/>
+    <g stroke="#282150" stroke-width="4" stroke-linejoin="round">${horizon[stage]}</g>
+    <path d="M0 182Q111 149 280 162T600 138V228H0" fill="#262558"/>
+    <g class="voyDrift"><g transform="translate(66 7)">${hero}</g>
+    <g transform="translate(306 93) rotate(13)" stroke="#381f56" stroke-width="4" stroke-linecap="round">
+    <path d="M-8 -34Q0 -62 8 -34L16 -18L42 -15Q55 -9 41 4L26 16L29 42Q28 53 13 43L0 34L-24 47Q-34 45 -29 30L-25 16L-45 -5Q-51 -16 -30 -17L-15 -19Z" fill="#ffdf64"/>
+    <path d="M-14 -3V3M11 -3V3M-6 9Q-2 15 4 9" fill="none"/><path d="M-20 8H-17M15 8H18" stroke="#ff8f75" stroke-width="6"/></g></g>
+    <g class="voyLights">${[[12,13],[79,51],[13,94],[35,178],[356,22],[410,41],[450,11],[582,94],[277,165],[391,94],[319,30]].map(([x,y],i)=>sparkle(x,y,1+i%3*.45)).join('')}</g></svg>`;
+}
 export function seascape(id,key='scene',number=1){
   const [night,sky,dusk,top,bottom]=palette[id];
   const fill=k=>'url(#'+key+k+')';
@@ -177,6 +207,7 @@ export function seascape(id,key='scene',number=1){
   const hero=id<4&&(number<4||number===28)?littleWhale():guardian(id,fill('pet'));
   const friend=id<4&&(number<4||number===28)||key==='ribbon'?'':'<g transform="translate(65 131) scale(.38)">'+littleWhale()+'</g>';
   const stars=Array.from({length:60},(_,i)=>'<circle cx="'+(i*113%600)+'" cy="'+(i*i*13%145)+'" r="'+(i%3+1)*.65+'" opacity=".'+(4+i%6)+'"/>').join('');
+  if(id>=20)return starScene(hero,gradient('air',night,sky,dusk)+gradient('pet',top,top,bottom),stars,fill,number);
   if(id>=16)return gardenScene(hero,gradient('air',night,sky,dusk)+gradient('pet',top,top,bottom),stars,fill,number);
   if(id>=12)return concert(hero,gradient('air',night,sky,dusk)+gradient('pet',top,top,bottom),stars,fill,number);
   if(id>=8)return carnival(hero,gradient('air',night,sky,dusk)+gradient('pet',top,top,bottom),stars,fill,number);
