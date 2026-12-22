@@ -12,7 +12,8 @@ const Island = (() => {
     [245,'守護果','彩虹光環']
   ];
   const hats = [['樹葉',0],['小花',0],['探險帽',1],['飛行眼鏡',2],['船長帽',3],['黃金皇冠',5],
-    ['兔耳朵','shop',20],['魔法帽','shop',45],['草莓帽','shop',30]];
+    ['兔耳朵','shop',20],['魔法帽','shop',45],['草莓帽','shop',30],
+    ['霧島飛行員','boss'],['水母公爵','boss'],['月牙騎士','boss'],['星鯨使者','boss']];
   const scarves = [['薄荷綠','#16b18a'],['莓果紅','#f45763'],['海洋藍','#378de4'],['葡萄紫','#9c69de']];
   // name, unlock rule, width in % of the room
   const items = [
@@ -20,10 +21,12 @@ const Island = (() => {
     ['小澄玩偶','stars',18],['望遠鏡','math',18],['氣球禮物','english',17],['水母夜燈','nest',15],
     ['地球儀',1,16],['搖搖馬',2,21],['海邊畫架',3,19],['星星寶箱',4,18],
     ['阿橘玩偶','shop',19,10],['金魚缸','shop',17,20],['留聲機','shop',20,35],['彩虹沙發','shop',24,50],
-    ['追風小船','shop',18,20],['蛋糕櫃','shop',21,30],['蘑菇燈','shop',16,15],['火箭模型','shop',17,55]
+    ['追風小船','shop',18,20],['蛋糕櫃','shop',21,30],['蘑菇燈','shop',16,15],['火箭模型','shop',17,55],
+    ['雲朵飛船','boss',22],['珊瑚音樂盒','boss',18],['月牙鞦韆','boss',21],['星鯨燈塔','boss',19]
   ];
   function hatLock(i,s,progress){
     const need=hats[i][1];
+    if(need==='boss')return s.owned?.includes('h'+i)?'':'週末 Boss';
     if(need==='shop')return s.owned?.includes('h'+i)?'':'商店';
     return need>progress.level?'Lv.'+(need+1):'';
   }
@@ -74,6 +77,7 @@ const Island = (() => {
   }
   function lock(i,s,progress){
     const requirement=items[i][1];
+    if(requirement==='boss')return s.owned?.includes('f'+i)?'':'通過週末 Boss';
     if(requirement==='shop')return s.owned?.includes('f'+i)?'':'果幣商店';
     if(typeof requirement==='number') return progress.level<requirement?'升到 Lv.'+(requirement+1):'';
     if(requirement==='stars'&&progress.count<3)return '找到 3 顆星';

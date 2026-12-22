@@ -1,0 +1,113 @@
+/* A small illuminated storybook between today's title and its three missions. */
+#voyBanner,#voyRead,#voyBoss,#voyDialog header,.voyRow,.voyGifts,.voyHello,.voyKeys,.voyBattle,.voyVoice,.voyLog button,.voyAnswers button{display:flex;align-items:center}
+#voyBanner{gap:12px;margin:0 0 13px}
+#voyBanner button{border:2px solid white;border-radius:21px;box-shadow:0 3px #34698b57;overflow:hidden}
+#voyRead{position:relative;isolation:isolate;text-align:left;min-width:0;flex:1;color:#fff;min-height:92px;
+  background:radial-gradient(circle at 98% 30%,#514bb0,transparent 52%),linear-gradient(110deg,#384d9f,#222765)}
+#voyRead:after{content:"✦";font:32px/1 sans-serif;color:#ffe780;position:absolute;right:4%;top:18%;transform:rotate(10deg)}
+#voyArt{position:absolute;inset:0 auto 0 0;width:clamp(175px,29%,260px);z-index:-1;mask-image:linear-gradient(90deg,#000 75%,transparent)}
+.voyScene{display:block;width:100%}
+#voyArt .voyScene{height:100%;object-fit:cover;min-width:246px;position:absolute;left:46%;transform:translateX(-50%)}
+#voyTeaser{display:grid;gap:2px;margin-left:clamp(175px,29%,260px);padding:7px 45px 7px 0}
+#voyTeaser small{color:#ffeb9a;font-size:13px;line-height:1.3;font-weight:800}
+#voyTeaser b{font-size:21px;line-height:1.3}
+#voyTeaser>span{font-size:14px;font-weight:600;color:#e5eeff}
+#voyBoss{align-self:stretch;justify-content:center;gap:5px;padding:5px 18px 5px 8px;background:linear-gradient(130deg,#fff8eb,#ffdf8d);color:#763c11}
+#voyBoss svg{width:76px}
+#voyBoss b{font-size:18px}
+#voyBoss small{display:block;font-size:13px;color:#783b12}
+#voyBoss.voyActive{background:linear-gradient(135deg,#ffe47b,#ffa65a)}
+#voyDialog{width:min(500px,calc(100% - 24px));background:#fffdf6;border-radius:25px;box-shadow:0 10px 44px #12245470}
+#voyDialog header{position:sticky;top:0;z-index:3;justify-content:space-between;background:#24265e;color:#ffefad;padding:8px 18px;min-height:52px}
+#voyDialog .close{color:white;background:#ffffff25}
+.voyPicture{position:relative;overflow:hidden}
+.voyPicture>span{position:absolute;right:12px;bottom:8px;border-radius:16px;background:#111953c9;color:white;padding:3px 10px;font-size:12px}
+.voyBody{padding:17px 22px 21px}
+#voyDialog h2{color:#232a63;font-size:24px;line-height:1.35;font-weight:950;outline:none}
+#voyDialog h3{font-size:16px;margin:19px 0 7px}
+#voyDialog .voyText{font-size:18px;line-height:1.75;font-weight:650;color:#283c59;margin:8px 0}
+#voyDialog .voyNote{background:#eef1ff;color:#44488c;border-radius:15px;padding:11px 14px;font-size:15px;margin:12px 0}
+.voyRow,.voyKeys,.voyGifts{gap:10px;justify-content:center;margin-top:14px}
+.voyRow button,.voyVoice button,#voyGrade{flex:1;background:#e5f4f4;color:#165065;font-weight:850;font-size:16px;line-height:1.25;min-height:44px;padding:10px 6px;border-radius:16px;box-shadow:0 3px #b7d7dc}
+#voyGrade{font:inherit;border:1px solid #abe3dc;padding:6px 12px;min-height:36px}
+.voyRow .voyGo{color:#623009;background:linear-gradient(#ffdf77,#ffbb30);box-shadow:0 4px #e38b21}
+.voyRow .voyBlue{color:white;background:#4b50ae;box-shadow:0 4px #2f3277}
+.voyKeys{justify-content:space-between}
+.voyKeys>span{flex:1;background:#e5eaf0;text-align:center;border-radius:13px;padding:9px 2px;color:#52677f}
+.voyKeys .lit{color:#006954;background:#bbf6dd}
+.voyHello,.voyBattle{gap:12px}
+.voyHello svg,.voyBattle svg{width:31%;flex:none;max-width:132px}
+#voyDialog .voyHello p{font-size:16px;color:#485872}
+.voyGifts>div{display:grid;justify-items:center;flex:1;padding:9px 4px;border-radius:18px;background:linear-gradient(#f4edff,#ffeabc);color:#452b68}
+.voyGifts .fruit,.voyGifts .sprite{width:min(110px,13dvh);aspect-ratio:1;filter:drop-shadow(0 4px 1px #5534431a)}
+.voyGallery{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.voyGallery button{background:#f0ecff;display:grid;min-width:0;justify-items:center;padding:6px 0;border-radius:14px;border:2px solid transparent;font-size:14px}
+.voyGallery button.picked{background:#fff3ca;border-color:#ffbc49}
+.voyGallery small{font-size:12px}
+.voyGallery svg{width:82%;max-height:8dvh}
+.voyLog{margin-top:15px}
+.voyLog button{width:100%;gap:10px;text-align:left;padding:10px 0;border-bottom:1px solid #c4dede}
+.voyLog small{display:block}
+.voyLog span{flex:1}
+.voyLog svg{width:54px}
+.voyBattle{border-radius:20px;background:radial-gradient(ellipse at bottom left,#6969e3,#1f285f);justify-content:center;margin-bottom:14px;color:white;padding:8px}
+.voyBattle svg{max-height:15dvh}
+#voyDialog .voyBattle h2{color:#fff7bc}
+.voyBeacons{font-size:30px;letter-spacing:6px;color:#868cc9;line-height:1.2}
+.voyBeacons .lit{color:#ffd142;text-shadow:0 0 16px #ffd355}
+.voyVoice{gap:7px;margin:12px 0;font-size:19px;color:#394083;line-height:1.4}
+.voyVoice button{flex:none;padding:5px 8px;font-size:14px;min-height:36px}
+.voyAnswers{display:grid;gap:9px;margin:10px 0 13px}
+.voyAnswers button{gap:12px;border:2px solid #d2dfee;border-radius:16px;padding:8px 12px;background:white;font-size:19px;color:#22396a;font-weight:850}
+.voyAnswers i{font-style:normal;font-size:14px;width:28px;line-height:28px;background:#edf0ff;border-radius:50%}
+.voyAnswers button.correct{background:#caffde;border-color:#1a976e}
+.voyAnswers button.notYet{background:#ffeadf;border-color:#e49d74;color:#98492e}
+#voyFeedback{font-size:16px}
+@media(max-width:940px){
+  #voyArt{width:140px}
+  #voyTeaser{margin-left:138px;padding-right:18px}
+  #voyRead:after{display:none}
+  #voyBoss{padding:4px 9px}
+  #voyBoss svg{width:56px}
+}
+@media(max-width:800px),(max-width:960px) and (orientation:portrait){
+  #voyBanner{gap:8px;margin:3px 0 12px}
+  #voyBanner button{border-radius:16px}
+  #voyRead{min-height:108px}
+  #voyTeaser{margin:0;padding:8px 8px 8px 84px;gap:4px}
+  #voyTeaser small{font-size:11px}
+  #voyTeaser b{font-size:16px}
+  #voyTeaser>span{font-size:12px;line-height:1.4}
+  #voyArt{width:90px;mask-image:linear-gradient(90deg,#000 65%,transparent)}
+  #voyArt .voyScene{left:62%}
+  #voyBoss{display:flex;flex-direction:column;gap:0;width:91px;padding:4px 0}
+  #voyBoss b{font-size:14px}
+  #voyBoss small{font-size:11px;line-height:1.25}
+  .voyBody{padding:14px}
+  #voyDialog h2{font-size:21px}
+  #voyDialog .voyText{font-size:17px;line-height:1.6}
+}
+@media(max-width:425px){
+  #voyTeaser{padding-left:10px}
+  #voyArt{width:100%;opacity:.36;mask-image:linear-gradient(110deg,transparent 40%,#000)}
+  #voyArt .voyScene{min-width:276px;left:39%;transform:none}
+  #voyTeaser{text-shadow:0 1px 3px #16194e}
+  #voyRead{background:radial-gradient(ellipse at top right,#5f58bd,#222d76)}
+  #voyTeaser small{font-size:12px}
+  #voyTeaser b{font-size:17px}
+  #voyTeaser>span{font-size:13px}
+  .voyGallery button{font-size:12px}
+}
+@media(max-width:365px){
+  #voyBoss{width:74px}
+  #voyTeaser b{font-size:15px}
+  #voyTeaser small{font-size:11px}
+  .voyRow button{font-size:14px}
+  .voyGallery button{font-size:11px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .voyDrift{animation:voyBob 3s ease-in-out infinite}
+  .voyLights{animation:voyGlow 2.1s ease-in-out infinite}
+  @keyframes voyBob{50%{transform:translateY(-5px)}}
+  @keyframes voyGlow{50%{opacity:.38}}
+}

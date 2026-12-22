@@ -2,8 +2,8 @@
 function createOffice({current,ring,use}){
   const $=id=>document.getElementById(id);
   const sheet=$('office'),pages=$('pages');
-  const {furniture,fruit,icon}=WorldArt;
-  const coin=amount=>`<span class="cash">${furniture(23)}${amount}</span>`;
+  const {decor,furniture,fruit,icon}=WorldArt;
+  const coin=amount=>`<span class="cash">${decor(23)}${amount}</span>`;
   const picture=(id,extra='')=>`<span class="postcard ${extra}" role="img" aria-label="${Letters[id].label}" style="background-position:${id%4*100/3}% ${Math.floor(id/4)*50}%"></span>`;
   const tabs=['daily','shop','album'];
   const kinds=['英文線索','數學包裹','拼回明信片'];
@@ -35,12 +35,12 @@ function createOffice({current,ring,use}){
   }
   function sync(){
     log=read();counter();
-    return log.owned;
+    return Post.inventory(log);
   }
   function save(){
     try{(globalThis.GimmyStore||localStorage).setItem(Post.key,JSON.stringify(log));canSave=true}
     catch{canSave=false;$('storageNote').hidden=false}
-    current().state.owned=log.owned;
+    current().state.owned=Post.inventory(log);
     counter();
   }
   function stopVoice(){voice?.pause();voice=null}
@@ -79,7 +79,7 @@ function createOffice({current,ring,use}){
   const action=(type,value,text,cls='primary')=>`<button class="${cls}" data-${type}="${value}">${text}</button>`;
   function daily(){
     const l=title(),done=today()===3;
-    const top=done?picture(Post.card(n)) : furniture(20);
+    const top=done?picture(Post.card(n)) : decor(20);
     const grade=grades.map((g,i)=>`<option value="${i+1}" ${log.grade===i+1?'selected':''}>${g}</option>`).join('');
     const rows=kinds.map((label,i)=>`<button class="stepRow ${complete(i)?'clear':''}" data-task="${i}">
         <span class="seal">${complete(i)?icon('check'):i+1}</span>
@@ -111,7 +111,7 @@ function createOffice({current,ring,use}){
     const q=i===0?Post.english(n,log.grade):Post.math(n,log.grade);
     problem.q=q;
     const audio=i===0?`<div class="lineCard"><button data-listen aria-label="聽英文線索">${icon('sound')}聽英文</button><p lang="en">${q.text}</p></div>`:
-      `<div class="parcel">${furniture(20)}<b>${title().from} 的包裹</b></div>`;
+      `<div class="parcel">${decor(20)}<b>${title().from} 的包裹</b></div>`;
     const opts=q.options.map((v,j)=>`<button data-answer="${j}" aria-label="${q.pictures?Letters[v].label:v}">
       ${q.pictures?picture(v):''}<span>${q.pictures?Letters[v].label:v}</span></button>`).join('');
     display(head+audio+`<p class="prompt">${q.ask}</p><div class="answers ${q.pictures?'pics':i===1?'digits':''}">${opts}</div>
@@ -172,7 +172,7 @@ function createOffice({current,ring,use}){
     const note=q?q.why:'每一塊都回到原來的位置了。';
     ring(done?[523,659,784,1047]:[659,880]);
     display(`<div class="receipt">
-      ${done||i===2?picture(Post.card(n)):furniture(23)}
+      ${done||i===2?picture(Post.card(n)):decor(23)}
       <h3>${headline}</h3>
       <strong class="reward">${fresh?'果幣 +10':'今天已領過這一關的果幣'} ・ 共有 ${amount()} 枚</strong>
       <p>${note}</p>${done?'<p class="ending"><b>'+title().title+'</b><br>'+title().end+'</p>':'<p>今日完成 '+today()+' / 3 關</p>'}
@@ -191,7 +191,7 @@ function createOffice({current,ring,use}){
       return `<button data-offer="${p.id}" class="good ${bought?'got':''}">
         ${productArt(p.id)}<b>${p.label}</b>${bought?'<small>已收藏 ›</small>':coin(p.price)}</button>`;
     }).join('');
-    display(`<div class="stall">${furniture(21)}<div><h3>橘子市集開張囉！</h3><p>挑一件試試看。完成今日冒險或每日來信都能賺果幣，果幣只能在島上用。</p></div></div>
+    display(`<div class="stall">${decor(21)}<div><h3>橘子市集開張囉！</h3><p>挑一件試試看。完成今日冒險或每日來信都能賺果幣，果幣只能在島上用。</p></div></div>
       <div class="filters">${links}<small>已買 ${owned.length} / ${Post.stock.length}</small></div><div class="goods">${goods}</div>
       <div class="rowBtns">${action('tab','daily','解任務賺果幣','plain')}${action('gallery','goods','查看收藏')}</div>`,'果幣商店');
   }
@@ -239,7 +239,7 @@ function createOffice({current,ring,use}){
       const desc=locked||(id[0]==='f'?active?'已擺放':'放進小屋':active?'佩戴中':'戴上');
       return `<button data-${target}="${id}" class="good ${locked?'missing':'got'}">${productArt(id)}<b>${label}</b><small>${desc}</small></button>`;
     }).join('');
-    display(`<div class="stampInfo">${furniture(22)}<div><h3>海風收藏冊</h3><p>已完成 ${stamps.flat().length} 天的來信。點明信片掛進小屋！每 12 天再訪一次，同款可再蓋郵戳。</p></div></div>
+    display(`<div class="stampInfo">${decor(22)}<div><h3>海風收藏冊</h3><p>已完成 ${stamps.flat().length} 天的來信。點明信片掛進小屋！每 12 天再訪一次，同款可再蓋郵戳。</p></div></div>
       ${subnav}${category==='cards'?'<div class="stamps">'+cards+'</div>':'<div class="goods">'+entries+'</div>'}`,'我的收藏');
   }
   function viewCard(id){

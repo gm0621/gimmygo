@@ -31,7 +31,7 @@ function level(read,rows,profile){
 }
 const label=s=>s==='english'?'英文':'數學';
 function course(subject,grade,term,publisher,detail){
-  return 'school/?v=41&subject='+subject+'&grade='+grade+'&term='+term+'&publisher='+publisher+detail;
+  return 'school/?v=42&subject='+subject+'&grade='+grade+'&term='+term+'&publisher='+publisher+detail;
 }
 
 // The same book resolver powers school mode, including teacher pins,
@@ -79,7 +79,7 @@ function lesson(subject,grade,term,read,day,localDay){
     const warm=t.priority>=4;
     reviews.push({subject,title:t.name,why:warm?'同年級暖身':t.reason,minutes:2,
       priority:[3,4,4,5,6,7,7][t.priority],due:t.saved.due,
-      path:'classroom/?v=41&subject='+subject+'&mode=review&grade='+grade+'&lesson='+t.id});
+      path:'classroom/?v=42&subject='+subject+'&mode=review&grade='+grade+'&lesson='+t.id});
   }
   return {task,reviews};
 }
@@ -88,8 +88,30 @@ function notebookMission(n,due){
   const subject=n.exam.subject;
   return {subject,title:n.item.title,why:due?'到期複習 · 1 題':n.streak>=2?'一步步學 · 再練 3 題':'錯題本 · 練 3 題',
     minutes:due?2:n.streak>=2?6:4,
-    path:'school/progress.html?v=41&tab=mistakes&subject='+subject+'&view='+(due?'review':'pending')+'&unit='+encodeURIComponent(n.unit)};
+    path:'school/progress.html?v=42&tab=mistakes&subject='+subject+'&view='+(due?'review':'pending')+'&unit='+encodeURIComponent(n.unit)};
 }
+
+// Rebuild complete days from the same evidence as the three cards, including
+// a last answer followed by closing the tab. A chest is optional. Never mix
+// grades, or combine an English lesson in one semester with math in another.
+function storyDays(activities,practice,day){
+  const days=new Set(),marks=new Map();
+  function mark(r,bit){
+    const when=taiwanDay(stamp(r)),key=when+'/'+r.grade;
+    if(!validGrade(r.grade)||when>day||when<0)return;
+    const mask=(marks.get(key)||0)|bit;
+    marks.set(key,mask);
+    if((mask&19)===19||(mask&28)===28)days.add(when);
+  }
+  for(const r of activities){
+    if(isReview(r))mark(r,16);
+    else if(validTerm(r.term)&&['school','book'].includes(r.area))
+      mark(r,(r.subject==='math'?2:1)<<(r.term===1?0:2));
+  }
+  for(const r of practice)mark(r,16);
+  return [...days].sort((a,b)=>a-b);
+}
+const isReview=r=>r.adventure==='review'||r.area==='review'||r.area==='teach';
 
 // Rebuild stamps from completed work. Opening a page, tapping a hint or
 // starting a set never completes a mission. A single event fills one slot.
@@ -98,10 +120,11 @@ export function itinerary({read,events=[],now=Date.now(),profile=''}){
   const rows=events.filter(r=>isActivity(r)||readable(r));
   const {grade,term}=level(read,rows,profile);
   const today=r=>r.grade===grade&&taiwanDay(stamp(r))===day;
-  const activities=rows.filter(r=>isActivity(r)&&today(r));
+  const allActivities=rows.filter(isActivity);
+  const activities=allActivities.filter(today);
   const practiced=[];
-  const practice=(r,n)=>{if(today(r))practiced.push({...r,title:n.item.title})};
-  const history=summarize(rows.filter(r=>readable(r)&&r.grade===grade),{
+  const practice=(r,n)=>practiced.push({...r,title:n.item.title});
+  const history=summarize(rows.filter(readable),{
     onPractice:practice,onCorrection:practice
   });
   const units=subjects.map(subject=>lesson(subject,grade,term,read,day,localDay));
@@ -110,15 +133,15 @@ export function itinerary({read,events=[],now=Date.now(),profile=''}){
       ['book','school'].includes(r.area)&&r.adventure!=='review'));
     return {...task,slot:task.subject,done};
   });
-  const due=scheduled(history.notebook).find(n=>dueNow(n,day));
-  const pendingNote=history.pending.sort(mostMissed)[0];
+  const due=scheduled(history.notebook).find(n=>n.exam.grade===grade&&dueNow(n,day));
+  const pendingNote=history.pending.filter(n=>n.exam.grade===grade).sort(mostMissed)[0];
   const picks=units.flatMap(u=>u.reviews).sort((a,b)=>a.priority-b.priority||
     (a.due||0)-(b.due||0)||Number(a.subject===subjects[day%2])-Number(b.subject===subjects[day%2]));
   const warm=picks.filter(t=>t.priority===picks[0].priority);
   const review=due?notebookMission(due,true):pendingNote?notebookMission(pendingNote,false):
     picks[0].priority>=6?warm[day%warm.length]:picks[0];
-  const done=latest([...activities.filter(r=>r.adventure==='review'||r.area==='review'||r.area==='teach'),
-    ...practiced,...history.reviews.filter(r=>today(r.event)).map(r=>({...r.event,title:r.title}))]);
+  for(const r of history.reviews)practiced.push({...r.event,title:r.title});
+  const done=latest([...activities.filter(isReview),...practiced.filter(today)]);
   tasks.push({...review,why:label(review.subject)+' · '+review.why,slot:'review',done});
   for(const t of tasks){
     t.href=t.path+'&today='+t.slot;
@@ -128,6 +151,6 @@ export function itinerary({read,events=[],now=Date.now(),profile=''}){
     }
   }
   const count=tasks.filter(t=>t.done).length;
-  return {grade,term,day,tasks,count,next:tasks.find(t=>!t.done),
+  return {grade,term,day,tasks,count,days:storyDays(allActivities,practiced,day),next:tasks.find(t=>!t.done),
     minutes:tasks.reduce((sum,t)=>sum+(t.done?0:t.minutes),0)};
 }

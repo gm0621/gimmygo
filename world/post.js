@@ -17,7 +17,7 @@ const Post=(()=>{
   const bonus=30;
   const balance=log=>bonus*Object.keys(log.chests||{}).length+Object.values(log.days).reduce((sum,m)=>sum+10*count(m),0)-log.owned.reduce((sum,id)=>sum+find(id).price,0);
   function read(raw){
-    const log={days:{},owned:[],grade:1,wall:null,semester:'',chests:{}};
+    const log={days:{},owned:[],grade:1,wall:null,semester:'',chests:{},boss:{}};
     if(!raw||typeof raw!=='object')return log;
     if(Number.isInteger(raw.grade)&&raw.grade>=1&&raw.grade<=6)log.grade=raw.grade;
     for(const [n,m] of Object.entries(raw.days||{})){
@@ -27,9 +27,32 @@ const Post=(()=>{
     for(const [n,earned] of Object.entries(raw.chests||{})){
       if(earned===true&&/^\d{1,6}$/.test(n)&&String(+n)===n)log.chests[n]=true;
     }
+    for(const [sat,won] of Object.entries(raw.boss||{})){
+      if(won===true&&/^[1-9]\d{0,5}$/.test(sat)&&+sat%7===2)log.boss[sat]=true;
+    }
     if(Array.isArray(raw.owned))for(const id of raw.owned)buy(log,id);
     if(Number.isInteger(raw.wall)&&stamps(log)[raw.wall]?.length)log.wall=raw.wall;
     return log;
+  }
+  // Civil day 0 was a Thursday. Saturday and Sunday share one receipt.
+  function weekend(day){
+    const sat=day%7===3?day-1:day+(9-day%7)%7;
+    return {sat,open:sat<=day,id:((sat-2)/7)%4};
+  }
+  function win(log,day,sat){
+    const w=weekend(day);
+    if(!Number.isInteger(day)||day<0||!w.open||sat!==w.sat||log.boss[sat])return false;
+    log.boss[sat]=true;
+    return true;
+  }
+  function inventory(log){
+    const rewards=new Set(log.owned);
+    for(const sat of Object.keys(log.boss)){
+      const {id}=weekend(+sat);
+      rewards.add('h'+(9+id));
+      rewards.add('f'+(20+id));
+    }
+    return [...rewards];
   }
   function claim(log,n,completed){
     if(completed!==3||!Number.isInteger(n)||n<0||n>999999||log.chests[n])return false;
@@ -139,5 +162,5 @@ const Post=(()=>{
     if(tiles.every((v,i)=>i===v))tiles.reverse();
     return {cols,rows,tiles};
   }
-  return {key,day,date,card,grades,stock,find,count,claim,bonus,balance,read,earn,has,buy,stamps,english,math,puzzle};
+  return {key,day,date,weekend,win,inventory,card,grades,stock,find,count,claim,bonus,balance,read,earn,has,buy,stamps,english,math,puzzle};
 })();

@@ -271,7 +271,7 @@
     }
   }
   const spots=[[16,69],[81,70],[70,88],[50,90],[34,85],[20,93],[37,66],[88,92],[68,67],[58,95],[16,84],[84,85],
-    [35,87],[64,70],[13,87],[75,90],[51,93],[23,72],[86,66],[68,74]];
+    [35,87],[64,70],[13,87],[75,90],[51,93],[23,72],[86,66],[68,74],[25,69],[65,87],[78,78],[41,72]];
   $('furniture').onclick=e=>{
     const btn=e.target.closest('button');
     if(!btn)return;
@@ -369,14 +369,19 @@
   const office=createOffice({
     ring,
     current:()=>({state,progress}),
-    use(id){
-      if(id==='wall'){openPanel('house');return}
-      const furniture=id[0]==='f',index=Number(id.slice(1));
-      openPanel(furniture?'house':'closet');
-      const selector=furniture?'[data-pick="'+index+'"]':'[data-hat="'+index+'"]';
-      document.querySelector(selector)?.click();
-    }
+    use:useCollectible
   });
+  function useCollectible(id){
+    if(id==='wall'){openPanel('house');return}
+    const furniture=id[0]==='f',index=Number(id.slice(1));
+    openPanel(furniture?'house':'closet');
+    const selector=furniture?'[data-pick="'+index+'"]':'[data-hat="'+index+'"]';
+    document.querySelector(selector)?.click();
+  }
+  window.addEventListener('gimmy-collectible',e=>{
+    if(state.owned.includes(e.detail))useCollectible(e.detail);
+  });
+  window.addEventListener('gimmy-chime',()=>ring([523,659,784,1047]));
   sync();place();
   function followShortcut(){
     if(['#daily','#shop','#album'].includes(location.hash))openPanel(location.hash.slice(1));
