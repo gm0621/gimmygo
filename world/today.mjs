@@ -1,4 +1,5 @@
-import {createVoyage} from './voyage-ui.mjs?v=55';
+import {createVoyage} from './voyage-ui.mjs?v=56';
+import {createHarbour} from './harbour.mjs?v=56';
 import {itinerary} from './itinerary.mjs?v=55';
 import {readEntries} from '../school/exam-history.mjs?v=41';
 import {taiwanDay} from '../school/retention.mjs?v=34';
@@ -13,6 +14,7 @@ select.add(new Option('自動',''));
 for(let g=1;g<=6;g++)for(const term of [1,2])select.add(new Option(level(g,term),''+g+term));
 let plan,revision=0;
 const voyage=createVoyage(update);
+const harbour=createHarbour(voyage,update);
 function read(key){
   try{
     const raw=JSON.parse(GimmyStore.getItem(key));
@@ -60,6 +62,7 @@ function render(log){
   }
   $('today').hidden=false;
   voyage.render(plan,log);
+  harbour.render(plan,log);
 }
 function issue(text){
   $('tripIssue').hidden=!text;

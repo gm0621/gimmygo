@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="246" viewBox="0 0 360 246">
+  <defs>
+    <path id="wave" d="M0 0q6 5 12 0q6 5 12 0m-17 6q4 3 9 0" fill="none" stroke="white" stroke-width="2.3" stroke-linecap="round"/>
+    <path id="star" d="M0-8Q1 0 6 0Q1 0 0 8Q-1 0-6 0Q-1 0 0-8" fill="white"/>
+    <path id="fish" d="M0 0q12-10 23 0l7-6v12l-7-6Q12 10 0 0" fill="#137b9f"/>
+  </defs>
+  <g opacity=".72"><use href="#wave" x="40" y="28"/><use href="#wave" x="285" y="196"/><use href="#wave" transform="translate(156 100) scale(.7)"/><use href="#wave" transform="translate(12 142) scale(.65)"/></g>
+  <use href="#star" x="105" y="60"/><use href="#star" x="240" y="144"/><use href="#star" transform="translate(251 136) scale(.45)"/><use href="#star" transform="translate(87 224) scale(.7)"/>
+  <g opacity=".34" transform="translate(288 70) rotate(-17)"><use href="#fish"/><use href="#fish" transform="translate(24 11) scale(.7)"/><use href="#fish" transform="translate(36 -4) scale(.57)"/></g>
+  <g fill="#fff"><circle cx="52" cy="76" r="2"/><circle cx="312" cy="110" r="1.5"/><circle cx="129" cy="201" r="2"/><circle cx="198" cy="116" r="1.7"/><circle cx="157" cy="35" r="2"/></g>
+</svg>

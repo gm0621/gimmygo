@@ -1,0 +1,49 @@
+#arcade{width:min(505px,calc(100% - 20px))}
+#roundLabel{font-weight:900;color:#106557}
+#playArea{text-align:center;padding:15px 18px 21px}
+#roundName{font-weight:950;font-size:23px;margin-bottom:3px;outline:none}
+#playArea button{font-weight:850;border-radius:15px;min-height:43px}
+.playAsk,.bin,.supplies,.pad,#playTips{display:flex;align-items:center;justify-content:center;gap:7px}
+.playAsk{background:#dff5ed;border-radius:17px;margin:13px auto;min-height:61px;padding:8px 10px;font-size:19px;color:#125953;font-weight:850}
+.playAsk button{min-width:42px;background:white}
+.playAsk svg{margin:auto}
+.playAsk .now{background:#ffdb60;color:#503804;padding:2px 4px;border-radius:6px}
+.playAsk .went{color:#427570;text-decoration:line-through}
+.bin{flex-wrap:wrap;position:relative;gap:4px;background:#ffebbe;border:3px dashed #d39b50;border-radius:18px;min-height:98px;padding:8px;color:#8e5521}
+.bin button{background:white;font-size:25px;min-width:43px;box-shadow:0 2px #dbb478}
+#deck{background:#b7e7f9;border-color:#57acca;color:#145880}
+#deck button{font-size:16px;color:#6c3f18;padding:4px 7px;border:2px solid #d68c46;background:#ffe4a3;border-radius:9px}
+#scale{display:block;color:#174d64;margin-top:5px}
+.supplies{margin-top:12px;flex-wrap:wrap}
+.supplies button,.pad button{background:#fff;box-shadow:0 3px #b6d7cf;border:2px solid #d3ece2;flex:1;min-width:65px;font-size:14px;padding:3px 6px}
+.supplies button span{display:block;font-size:32px}
+#trailGrid{display:grid;grid-template-columns:repeat(var(--size),1fr);gap:4px;max-width:min(248px,34dvh);margin:auto;background:#52b5d5;border:5px solid #52b5d5;border-radius:17px}
+#trailGrid span{display:grid;place-items:center;background:#cef7ff;border-radius:9px;aspect-ratio:1;color:#48add8;font-size:20px}
+#trailGrid .passed{background:#fff0ab;color:#e8871d}
+#trailGrid svg{width:90%}
+.pad{margin:10px auto 0}
+#playArea .pad button{font:900 27px/1 system-ui;max-width:68px;min-width:0;min-height:50px}
+#playTips{margin:15px auto 5px;gap:8px}
+#playTips button,.playWin button+button{padding:0 14px;color:#1c5857;background:#e2f4ee}
+#playTips button:disabled{opacity:.45}
+#playArea button:active{transform:translateY(2px)}
+#playArea #clue{padding:7px 12px;color:#6d4a06;background:#fff0c6;border-radius:15px;font-size:16px}
+#playReport{font-size:16px;color:#92420e;font-weight:800}
+#playReport:not(:empty){padding:9px 0}
+#playArea #deliver{display:block;font-size:19px;min-height:50px;width:100%;margin-top:10px}
+.playWin{padding:15px 0}
+.playWin>span{display:block;width:120px;margin:0 auto 6px}
+.playWin p{font-size:17px;margin:12px 0}
+.playWin b{display:block;color:#067259;font-size:19px;margin:15px 0}
+.playWin button+button{margin-top:15px}
+@media(max-height:720px),(max-width:400px){
+  #playArea{padding:10px 11px 15px}
+  #arcade .panelHead{padding:7px 15px}
+  .playAsk{font-size:17px;min-height:48px;margin:8px auto}
+  #playArea .supplies{gap:5px}
+  .supplies button{font-size:12px;min-width:53px;overflow-wrap:anywhere;padding:5px 2px}
+  .supplies button span{font-size:25px}
+  #playTips button{padding:0 10px}
+  #trailGrid{max-width:min(220px,29dvh)}
+}
+@media(prefers-reduced-motion:reduce){#playArea *{animation:none!important}}

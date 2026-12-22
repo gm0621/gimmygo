@@ -15,10 +15,28 @@ const Post=(()=>{
   const find=id=>stock.find(p=>p.id===id);
   const count=mask=>Number(!!(mask&1))+Number(!!(mask&2))+Number(!!(mask&4));
   const bonus=30;
-  const balance=log=>bonus*Object.keys(log.chests||{}).length+Object.values(log.days).reduce((sum,m)=>sum+10*count(m),0)-log.owned.reduce((sum,id)=>sum+find(id).price,0);
+  const playBonus=10;
+  const playDone=(log,n)=>Object.values(log.arcade?.[n]||{}).some(run=>run.step===3);
+  // A child can play at several grades but there is only one prize per Taiwan day.
+  function passRound(log,n,grade,step){
+    if(!Number.isInteger(n)||n<0||n>999999||!Number.isInteger(grade)||grade<1||grade>6||
+      !Number.isInteger(step)||step<1||step>3||step!==(log.arcade[n]?.[grade]?.step||0)+1)return false;
+    (log.arcade[n]??={})[grade]={step};
+    return true;
+  }
+  const balance=log=>playBonus*Object.keys(log.arcade||{}).filter(n=>playDone(log,n)).length+bonus*Object.keys(log.chests||{}).length+Object.values(log.days).reduce((sum,m)=>sum+10*count(m),0)-log.owned.reduce((sum,id)=>sum+find(id).price,0);
   function read(raw){
-    const log={days:{},owned:[],grade:1,wall:null,semester:'',chests:{},boss:{},rail:{},railPaths:{},railEndings:{},railReplay:'',sky:{},skyPaths:{},skyEndings:{},skyReplay:'',skyOrigin:'',moon:{},moonPaths:{},moonEndings:{},moonReplay:'',moonOrigin:'',garden:{},gardenPaths:{},gardenEndings:{},gardenReplay:'',gardenOrigin:'',star:{},starPaths:{},starEndings:{},starReplay:'',starOrigin:'',bakery:{},bakeryPaths:{},bakeryEndings:{},bakeryReplay:'',bakeryOrigin:'',clock:{},clockPaths:{},clockEndings:{},clockReplay:'',clockOrigin:'',paper:{},paperPaths:{},paperEndings:{},paperReplay:'',paperOrigin:'',lantern:{},lanternPaths:{},lanternEndings:{},lanternReplay:'',lanternOrigin:'',rain:{},rainPaths:{},rainEndings:{},rainReplay:'',rainOrigin:'',paths:{},endings:{},replay:''};
+    const log={visits:{},arcade:{},days:{},owned:[],grade:1,wall:null,semester:'',chests:{},boss:{},rail:{},railPaths:{},railEndings:{},railReplay:'',sky:{},skyPaths:{},skyEndings:{},skyReplay:'',skyOrigin:'',moon:{},moonPaths:{},moonEndings:{},moonReplay:'',moonOrigin:'',garden:{},gardenPaths:{},gardenEndings:{},gardenReplay:'',gardenOrigin:'',star:{},starPaths:{},starEndings:{},starReplay:'',starOrigin:'',bakery:{},bakeryPaths:{},bakeryEndings:{},bakeryReplay:'',bakeryOrigin:'',clock:{},clockPaths:{},clockEndings:{},clockReplay:'',clockOrigin:'',paper:{},paperPaths:{},paperEndings:{},paperReplay:'',paperOrigin:'',lantern:{},lanternPaths:{},lanternEndings:{},lanternReplay:'',lanternOrigin:'',rain:{},rainPaths:{},rainEndings:{},rainReplay:'',rainOrigin:'',paths:{},endings:{},replay:''};
     if(!raw||typeof raw!=='object')return log;
+    for(const [n,answer] of Object.entries(raw.visits||{})){
+      if(/^([1-9]|1[01])$/.test(n)&&[1,2].includes(answer))log.visits[n]=answer;
+    }
+    for(const [n,runs] of Object.entries(raw.arcade||{})){
+      if(!/^(0|[1-9]\d{0,5})$/.test(n))continue;
+      for(const [g,run] of Object.entries(runs||{})){
+        if(/^[1-6]$/.test(g)&&[1,2,3].includes(run?.step))(log.arcade[n]??={})[g]={step:run.step};
+      }
+    }
     if(Number.isInteger(raw.grade)&&raw.grade>=1&&raw.grade<=6)log.grade=raw.grade;
     for(const [n,m] of Object.entries(raw.days||{})){
       if(/^\d{1,6}$/.test(n)&&String(+n)===n&&Number.isInteger(m)&&m>0&&m<8)log.days[n]=m;
@@ -280,5 +298,5 @@ const Post=(()=>{
     if(tiles.every((v,i)=>i===v))tiles.reverse();
     return {cols,rows,tiles};
   }
-  return {key,day,date,weekend,routes,path,choose,departure,encounter,win,canSky,canMoon,canGarden,canStar,canBakery,canClock,canPaper,canLantern,canRain,railPath,railBoss,chooseRail,train,ride,inventory,card,grades,stock,find,count,claim,bonus,balance,read,earn,has,buy,stamps,english,math,puzzle};
+  return {key,day,date,weekend,routes,path,choose,departure,encounter,win,canSky,canMoon,canGarden,canStar,canBakery,canClock,canPaper,canLantern,canRain,railPath,railBoss,chooseRail,train,ride,inventory,card,grades,stock,find,count,claim,bonus,playBonus,playDone,passRound,balance,read,earn,has,buy,stamps,english,math,puzzle};
 })();

@@ -2,9 +2,18 @@
 
 [![GimmyGo 吉米果](brand/logo.svg)](https://gm0621.github.io/gimmygo/)
 
-[吉米果冒險島](https://gm0621.github.io/gimmygo/?v=55) · [英文偵探社](https://gm0621.github.io/gimmygo/english/?v=26) · [數學探險隊](https://gm0621.github.io/gimmygo/math/?v=26)
+[吉米果冒險島](https://gm0621.github.io/gimmygo/?v=56) · [英文偵探社](https://gm0621.github.io/gimmygo/english/?v=26) · [數學探險隊](https://gm0621.github.io/gimmygo/math/?v=26)
 
 ## GimmyGo World 吉米果冒險島
+
+### 探索十一座故事島
+
+[今日冒險](https://gm0621.github.io/gimmygo/?v=56) · [世界地圖](https://gm0621.github.io/gimmygo/?v=56#world) · [每日小遊戲](https://gm0621.github.io/gimmygo/?v=56#play)
+
+- 「今日」保留英文、數學和複習三關。到「學習」自由選故事課、學校同步、模擬考或複習。「我的」可以找星星、換裝和布置小屋。「家長」提供家庭登入、錯題本和週報。
+- 在「世界」點島嶼，或用 Tab 選取島嶼、方向鍵移動、Enter 拜訪。點海面也能乘船。金色標籤指出故事進度，點橘子小屋回到家園。十一位朋友各有兩種對話回應，聊過的島會亮起愛心。可以反覆聊天，獨立於故事中的正式選擇。
+- 從島上可打開該季故事和結局收藏冊。尚未解鎖的季數可試玩，正式故事仍用原來的三關進度與前季結局。原有各季試玩連結仍可使用。
+- 每日小遊戲跟著「今日」的年級，每天依台灣日期換題及輪換順序。照英文訂單點選水果，點選貨箱裝船或卸貨，再按英文方向找寶藏。支援提示、退一步、重新挑戰及瀏覽器英文朗讀。每過一關即儲存，三關完成後當天得 10 枚果幣，換年級或重玩都不會重複發獎。小遊戲獨立計算，不代替課程、考試或每日寶箱。
 
 ### 第十一季　誰訂了一場雨？ · [試玩雨傘收藏冊與棉棉分雨站](https://gm0621.github.io/gimmygo/?v=55&voyage=rain-album)
 

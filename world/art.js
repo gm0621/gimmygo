@@ -1,6 +1,15 @@
 'use strict';
 const WorldArt=(()=>{
   const shapes={
+    sunrise:'<path d="M2 18h20M7 21h10M12 2v3M3 6l2 2m16-2-2 2M2 13h1m18 0h1" stroke="#e88722"/><path d="M5 17a7 7 0 1 1 14 0" fill="#ffcf46" stroke="#e88722"/>',
+    planet:'<circle cx="12" cy="12" r="10" fill="#78d6fc" stroke="#147caa"/><path d="M4 7q6-7 10-4l-3 4-3 1v4l-4-2zm8 8 3-5 6 2-2 6-5 3 1-5z" fill="#81da8d" stroke="#248e86" stroke-width="1.6"/>',
+    schoolbag:'<g stroke="#9d5835"><path d="M9 6a3 3 0 0 1 6 0"/><rect x="4" y="5" width="16" height="16" rx="5" fill="#ff997b"/><rect x="7" y="13" width="10" height="6" rx="2" fill="#ffdb67"/><path d="M11 9h2"/></g>',
+    family:'<g stroke="#79559e" fill="#eacfff"><circle cx="9" cy="7" r="4"/><path d="M2 20q0-9 7-9t7 9z"/><circle cx="17" cy="11" r="3" fill="#ffc9a5"/><path d="M12 20q0-6 5-6t5 6z" fill="#ffc9a5"/></g>',
+    compass:'<circle cx="12" cy="12" r="10" fill="#fffce7"/><path d="m6 18 4-8 8-4-4 8z" fill="#ff7252"/><path d="m10 10 4 4"/>',
+    expand:'<path d="M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6"/>',
+    heart:'<path d="M12 21Q-2 11 4 5Q8 1 12 6Q16 1 20 5Q26 11 12 21Z" fill="#ff8894" stroke="#bc4264"/>',
+    start:'<path d="M6 4v16l13-8z" fill="currentColor"/>',
+    game:'<path d="M4 8q1-3 4-3h8q3 0 4 3l2 10q-2 4-6-2H8q-4 6-6 2Z" fill="#dcceff"/><path d="M6 11h4m-2-2v4m7-1h.2m2-2h.2"/>',
     sound:'<path d="M3 9h4l5-5v16l-5-5H3z" fill="currentColor"/><path d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>',
     mute:'<path d="M3 9h4l5-5v16l-5-5H3z" fill="currentColor"/><path d="m16 10 5 5m0-5-5 5"/>',
     book:'<path d="M12 6C10 4 6 4 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/>',
@@ -18,6 +27,7 @@ const WorldArt=(()=>{
     gift:'<path d="M4 11v10h16V11M2 7h20v4H2zM12 7v14M12 7C1 7 8-4 12 7c11 0 4-11 0 0"/>',
     edit:'<path d="m4 16 12-12q2-2 4 0t0 4L8 20l-5 1zm10-10 4 4"/>'
   };
+  shapes.cabin=shapes.home;
   const icon=k=>'<svg class="ico" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+shapes[k]+'</svg>';
   const gear=[
     '',
@@ -117,7 +127,7 @@ const WorldArt=(()=>{
       '<path d="M85 38C21 16 5 146 84 144 161 148 157 16 85 38Z" fill="url(#orange)"/>'+
       '<path d="M47 70q4-16 20-20" stroke="#fff1a9" stroke-width="7" fill="none"/><circle cx="47" cy="77" r="3" fill="#ffef9a" stroke="none"/>'+
       '<g fill="#3f2318" stroke="none" class="eyes"><ellipse cx="64" cy="81" rx="6" ry="9"/><ellipse cx="110" cy="81" rx="6" ry="9"/><g fill="white"><circle cx="62" cy="78" r="2.5"/><circle cx="108" cy="78" r="2.5"/></g></g>'+
-      '<path d="M49 96h8m60 0h8" stroke="#ff7156" stroke-width="9"/><path d="M76 92q11 4 22 0c1 22-24 20-22 0Z" fill="#522012"/><path d="M80 102q7-7 14 0-7 9-14 0" fill="#ff8f83" stroke="none"/>'+
+      '<path d="M49 96h8m60 0h8" stroke="#ff7156" stroke-width="9"/><g class="smile"><path d="M76 92q11 4 22 0c1 22-24 20-22 0Z" fill="#522012"/><path d="M80 102q7-7 14 0-7 9-14 0" fill="#ff8f83" stroke="none"/></g><path class="joyEyes" display="none" d="M55 84q9-15 18 0m28 0q9-15 18 0" fill="none" stroke-width="6"/><ellipse class="wonder" display="none" cx="87" cy="99" rx="6" ry="8" fill="#522012"/>'+
       '<path d="M36 108q47 27 97 1l-9 17q-14 9-32 10-10 14-35 14l14-16-26-8Z" fill="'+scarf+'" stroke="#185051"/><path d="M49 119q16 7 30 7" stroke="white" opacity=".52"/>'+
       '<circle cx="92" cy="130" r="10" fill="#ffdc54" stroke="#986326"/><path d="m91 126 4 4-4 4" stroke="#005a52" fill="none"/>'+
       gear[s.hat]+'</g></svg>';

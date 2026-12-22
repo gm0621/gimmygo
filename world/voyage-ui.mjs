@@ -46,7 +46,7 @@ export function createVoyage(update){
   const demoUrl=['demo','branches'].includes(new URLSearchParams(location.search).get('voyage'));
   const albumUrl=new URLSearchParams(location.search).get('voyage')==='album';
   let demoPath=null,reading=0,replayBoss=false;
-  let book,plan,week,log,first=true,preview=false,grade,duel,speech;
+  let active=1,book,plan,week,log,first=true,preview=false,grade,duel,speech;
 
   const railQuery=new URLSearchParams(location.search);
   let fromTrain=false;
@@ -184,6 +184,7 @@ export function createVoyage(update){
     const path=Post.path(log),pending=awaiting(book.total,path);
     const waiting=nextStop();
     const e=currentEpisode(pending??waiting??book.index,path);
+    active=Math.floor(e.arc/4)+1;
     const choosing=pending!==null||waiting!==null&&!!e.fork;
     const teaser=waiting===beyond-1?'幫棉棉送出第一場雨！':waiting===rainStart-1?'和微微點亮第十盞願望燈！':waiting===lanternStart-1?'和翻翻打開第九頁，把故事書送回家！':waiting===paperStart-1?'收下懷錶，陪滴答把指針調準吧！':waiting===clockStart-1?'收下食譜，換你為發發做早餐！':waiting===bakeryStart-1?'連起五顆星，畫出你的星圖！':waiting===starStart-1?'和點點一起種下結局花！':waiting===gardenStart-1?'收下唱片，和小休一起演奏！':waiting===moonStart-1?'第八張椅子留給誰？收下結局彩晶！':waiting===skyStart-1?'打開車門，收下你的結局車票！':choosing?'你來選路線，決定遇到哪一位 Boss！':book.today?'點我讀故事，看看明天的線索！':e.clue;
     $('voyArt').innerHTML=seascape(e.arc,'ribbon',e.number,e.design,e.companion);
@@ -537,5 +538,24 @@ export function createVoyage(update){
     }
   };
   page.onchange=e=>{if(e.target.id==='voyGrade')grade=+e.target.value};
-  return {render,open,mission};
+  // The atlas reuses the journal's locks, trial ledgers and replay screens.
+  const departures=[null,train,fly,concert,plant,stargaze,bake,wind,fold,light,shower];
+  function status(n){
+    const route=Object.values(stories)[n-2];
+    const ready=n===1?book.total>0:route.ready();
+    const length=n===1?seasonLength:railLength;
+    const offset=n===1?0:seasonLength+(n-2)*railLength;
+    const days=ready?Math.min(length,Math.max(0,book.total-offset)):0;
+    return {ready,days,length,active:active===n};
+  }
+  function sail(n,shelf=false){
+    const {ready,days}=status(n),index=Math.max(0,days-1);
+    if(n>1)return departures[n-1](!ready,'',index,shelf);
+    if(shelf)return showAlbum();
+    if(!ready)return demo();
+    demoPath=null;preview=false;replayBoss=false;fromTrain=false;
+    read(index);
+  }
+  $('voySea').onclick=()=>sail(1);
+  return {render,open,mission,status,sail};
 }

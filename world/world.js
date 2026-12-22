@@ -82,7 +82,7 @@
   function refresh(line){
     progress=Island.stats(state,lessons);
     const {level,count,title,percent,english,math}=progress;
-    $('level').textContent='Lv.'+(level+1);
+    $('miniLv').textContent=$('level').textContent='Lv.'+(level+1);
     $('bar').style.width=percent+'%';
     $('nickname').textContent=state.name||'吉米果';
     $('stars').textContent=count+' / 3';
@@ -92,7 +92,7 @@
     $('sound').setAttribute('aria-pressed',String(!state.muted));
     $('sound').innerHTML=icon(state.muted?'mute':'sound');
     starButtons.forEach((el,i)=>el.hidden=state.stars[i]);
-    for(const el of [walker,$('portrait'),$('preview'),$('roomPet')])el.innerHTML=fruit(state,level);
+    for(const el of [walker,$('deckKid'),$('miniFace'),$('portrait'),$('preview'),$('roomPet')])el.innerHTML=fruit(state,level);
     $('tip').textContent=count<3?'點小路散步，找出島上的 '+(3-count)+' 顆星星！':
       !state.nest?'小澄想回家了，去小屋擺上牠的玩偶吧！':
       !state.dressed?'幫吉米果換一條喜歡的領巾吧！':'點選建築出發，每完成一堂新故事課就能得到 10 點！';
@@ -160,7 +160,8 @@
     const high=portrait.matches?42:37,low=portrait.matches?68:59;
     const width=y<low-6?5:y>low+14?3:27;
     const target=[between(x,50-width,50+width),between(y,high,portrait.matches?86:82)];
-    walk([target]);
+    walker.dataset.mood='curious';
+    walk([target],()=>{walker.dataset.mood=''});
   });
   starButtons.forEach((el,i)=>el.onclick=()=>{
     if(state.stars[i])return;
@@ -170,6 +171,8 @@
     earn(all?'找到三顆星！小澄玩偶送到小屋了。':'找到星星！成長點數 +5');
     const dest=routes().stars[i];
     walk([dest],()=>{
+      walker.dataset.mood='happy';
+      setTimeout(()=>{walker.dataset.mood=''},950);
       const id=travel;
       setTimeout(()=>{if(travel===id)walk([routes().center])},360);
     });

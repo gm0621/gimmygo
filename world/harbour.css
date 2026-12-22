@@ -1,0 +1,245 @@
+/* The archipelago uses one transparent sheet with four columns and three rows. */
+body{background:radial-gradient(ellipse at 14% 5%,#fffdec,transparent 52%),linear-gradient(140deg,#fbfff4,#dbf8f3 75%,#c6eff1)}
+#port,.barInner{width:min(1360px,calc(100% - 56px));margin:auto}
+.topbar{background:#fffef9;box-shadow:0 3px #cae5de,0 6px 20px #3664560b}
+.barInner,.barInner h1 a,.routes a,.topTools,.topTools button,.seaTop,.seaTop h2,.seaTop button,.seaBottom,.seaBottom button,.tripShort,.tripShort>*,#dailyPlay,#voyAlbum,.libFoot,.libFoot>*,.pageTitle,.pageTitle button,.parentLinks a,.said,.sailRow,.replies,.pals button{display:flex;align-items:center}
+.barInner,.seaTop,.seaBottom,.pageTitle{justify-content:space-between}
+.barInner{min-height:79px;gap:12px}
+.barInner h1 img{width:clamp(134px,12.8vw,184px)}
+.barInner h1 span{font-size:17px;letter-spacing:.04em;font-weight:950;margin-left:14px}
+.routes{gap:4px}
+.routes a,.topTools button,.seaTop button,.seaBottom button,.tripShort>*,.pageTitle button,.libFoot>*{gap:7px;font-weight:850;justify-content:center;border-radius:22px;min-height:42px}
+.routes a{padding:0 clamp(10px,1.2vw,19px);color:#476476;font-size:17px}
+.routes a .ico{stroke-width:1.8}
+.routes a[aria-current]{color:#006b5c;background:#c7f4e2;box-shadow:0 3px #81d3b7}
+.topTools{gap:10px}
+.topTools button{border:2px solid #e1ece9;background:white;min-width:43px}
+.topTools .topCoin{padding:0 13px 0 6px;border-color:#ffdf92;background:#fff7d6}
+.topTools #sound{color:#197867}
+.topTools .miniProfile{padding:0 10px 0 1px;gap:3px;color:#264965;font-size:14px}
+#miniFace{width:38px}
+#port{display:grid;gap:22px 24px;padding:24px 0 32px;grid-template-columns:minmax(0,1fr)}
+#port[data-pane=today]{grid-template-columns:minmax(0,1fr) clamp(360px,32vw,434px)}
+#port>*{min-width:0}
+#port>:not(#atlas,#tasksColumn){grid-column:1/-1}
+#port:not([data-pane=today]) #recall{display:none}
+#port #recall{margin:0}
+#atlas,#port #today,#dailyPlay,.parentHome,.bookGates a,#seasonShelf{
+  border:4px solid white;border-radius:28px;box-shadow:0 4px 0 #aedcd5,0 9px 23px #226a7412}
+#atlas{display:flex;flex-direction:column;position:relative;isolation:isolate;overflow:hidden;border-radius:32px;
+  background:radial-gradient(ellipse at 90% 98%,#97edcf 1%,transparent 34%),radial-gradient(ellipse at 3% 24%,#a3f4dd,transparent 37%),linear-gradient(155deg,#78e7f1,#39bbeb 61%,#59d8ea);
+  box-shadow:0 4px 0 #71c2d3,0 12px 30px #177c9121}
+#atlas:before{content:"";position:absolute;inset:-4% -2%;z-index:-1;pointer-events:none;opacity:.6;
+  background:url('ripples.svg') center/355px auto repeat;animation:drift 11s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(16px,8px)}}
+.seaTop,.seaBottom{padding:13px 19px 0;gap:6px;z-index:1}
+.seaTop h2{font-size:23px;gap:8px;letter-spacing:.03em;font-weight:950;color:#094465;text-shadow:0 2px #fff8}
+.seaTop h2 svg{width:32px;height:32px}
+.seaTop button,.seaBottom button{padding:0 14px;color:#164867;font-size:14px;min-height:36px;background:#ffffffeb;box-shadow:0 3px #1280a94a}
+.seaBottom{padding:0 19px 15px}
+.seaBottom b{font-weight:950}
+#seaTip{font-size:14px;color:#12415f;border-radius:16px;background:#d8fcffbe;padding:5px 13px}
+#ocean{flex:1;min-height:470px;position:relative;container-type:inline-size;cursor:crosshair;touch-action:manipulation;user-select:none}
+#courseLine,#ports{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#courseLine path{stroke-linecap:round;fill:none;stroke-dasharray:5 11;stroke-width:8;stroke:#178eba75;vector-effect:non-scaling-stroke}
+#courseLine path+path{stroke-width:4;stroke:#fffbd4}
+.landmark{position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center;pointer-events:auto;border-radius:40%;width:min(20cqw,148px);max-height:30%;align-content:center}
+.landmark i,#gameArt{display:block;background:url(archipelago.webp) no-repeat;background-size:400% 300%;background-position:calc(var(--col) * 100% / 3) calc(var(--row) * 50%);aspect-ratio:1.125}
+.landmark i{width:100%;filter:drop-shadow(0 6px 2px #0578a83b);transition:transform .22s}
+.landmark b{display:flex;align-items:center;gap:5px;position:absolute;white-space:nowrap;top:91%;background:#fffef3;box-shadow:0 3px #2b779c8a,0 4px 9px #00699335;border-radius:24px;padding:3px 11px 3px 4px;font-size:clamp(13px,1.85cqw,16px);font-weight:900;color:#193e5b}
+.landmark em{display:grid;place-items:center;background:#138583;color:white;font-style:normal;width:1.68em;height:1.68em;font-weight:900;border-radius:50%;font-size:.9em}
+.landmark:first-child em{background:transparent;color:#8b4f23}
+.landmark:first-child b{background:#fff0ad;color:#824811}
+.landmark>.ico{display:none;position:absolute;right:8%;top:5%;background:#fff;border-radius:50%;padding:2px;width:26px;height:26px;box-shadow:0 2px #c05d6d}
+.landmark.met>.ico{display:block}
+.landmark.current b{background:#ffe26a;color:#623106;box-shadow:0 0 0 2px #fffbd7,0 4px #cb793a,0 0 15px #ffde4377}
+.landmark.current em{background:#c14a1c}
+.landmark.current i{filter:drop-shadow(0 0 7px #fff4a6) drop-shadow(0 5px 2px #08689c45)}
+#port[data-pane=world] #ocean{min-height:clamp(490px,49vw,700px)}
+#port[data-pane=world] .landmark{width:min(20cqw,14.5vw,208px)}
+#traveller{position:absolute;width:clamp(59px,9.3cqw,88px);transform:translate(-50%,-76%);z-index:2;cursor:pointer;border-radius:50%;filter:drop-shadow(0 4px 1px #06558155)}
+#deckKid{display:block;transform-origin:center bottom}
+#traveller.west .fruit{transform:scaleX(-1)}
+#traveller.sailing #deckKid{animation:sail .95s infinite alternate ease-in-out}
+#dinghy{display:none;position:absolute;bottom:-2%;width:116%;height:25%;left:-8%;border:2px solid #7b381c;background:linear-gradient(#fff5ae 22%,#ec933b 24% 70%,#c65d24 72%);box-shadow:0 4px #fff9;border-radius:8% 8% 50% 50% / 22% 22% 89% 89%}
+#traveller.sailing #dinghy{display:block}
+@keyframes sail{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+.fruit .joyEyes,.fruit .wonder,[data-mood=happy] .eyes,[data-mood=curious] .smile{display:none}
+[data-mood=happy] .joyEyes,[data-mood=curious] .wonder{display:block}
+[data-mood=happy] .arm{animation:wave .85s infinite}
+[data-mood=happy] .body{animation:hooray .53s ease-out 2}
+[data-mood=curious]:not(.walking) .body{transform:rotate(-8deg);animation:none}
+@keyframes hooray{45%{transform:translateY(-16px) rotate(7deg)}75%{transform:translateY(0) scale(1.06,.94)}}
+#tasksColumn{display:flex;flex-direction:column;gap:16px}
+#port #today{display:flex;flex:1;flex-direction:column;background:#fffef9;padding:18px 17px 9px;margin:0}
+#port .tripTop{gap:4px;min-height:0}
+#port .tripTop h2{font-size:24px;font-weight:950;gap:8px}
+#port #tripScore{font-size:14px;padding:3px 10px}
+#port #tripHint{font-size:14px;color:#577271}
+#port #tripGrade{background:#f3faf7;border:1px solid #bfdfd8;padding:7px 6px;font-size:14px;border-radius:13px}
+#tripProgress{display:flex;gap:5px;margin:12px 0 14px}
+#tripProgress i{display:block;flex:1;height:7px;background:#dcebe8;border-radius:10px}
+#tripProgress .earned{background:#24bc90}
+#port #tripTasks{grid-template-columns:1fr;gap:10px;flex:1}
+#port .tripCard{padding:6px 9px;gap:10px;min-height:73px;border:0;border-radius:17px;box-shadow:0 2px var(--depth);background:linear-gradient(110deg,var(--shade),#fff9),var(--shade)}
+#port .tripCard b{font-size:17px}
+#port .tripCard small{font-size:13px;gap:6px;flex-wrap:wrap}
+#port .tripCard .sprite{width:54px}
+#port .tripCard i{background:white}
+#port .tripCard.stamped i{background:#148667}
+#port .tripActions{margin-top:17px}
+#port .tripGold{width:100%;min-width:0;font-size:19px;font-weight:950;border-radius:17px}
+.tripShort{justify-content:space-around;margin-top:8px;gap:6px}
+.tripShort>*{font-size:14px;color:#276c71;flex:1;min-height:35px}
+#port #tripLinks{display:grid;grid-template-columns:1fr 1fr;margin:5px 0}
+#port #tripLinks a{padding:8px 4px;background:#e8f9ef;font-size:14px}
+#dailyPlay{position:relative;padding:7px 15px 7px 4px;text-align:left;gap:9px;background:linear-gradient(116deg,#fff5de,#ffe7b6 60%,#ffd578);box-shadow:0 4px #ecbc67,0 6px 14px #69431910;color:#633714;border-radius:24px}
+#dailyPlay strong,#gameHint,#dailyPlay small{display:block}
+#dailyPlay small{font-weight:900;color:#8c451a;font-size:13px;line-height:1.25}
+#dailyPlay strong{font-weight:950;font-size:20px}
+#gameHint{font-size:13px}
+#gameArt{width:26%;max-width:95px}
+#dailyPlay i{display:grid;place-items:center;color:white;background:#e76c25;margin-left:auto;border-radius:50%;width:43px;height:43px;box-shadow:0 3px #b84d18;border:2px solid #fff2c4}
+#port #voyBanner{margin:0;gap:16px}
+#port #voyBanner button{border-width:3px}
+#voyAlbum{align-self:stretch;gap:8px;padding:5px 20px 5px 8px;background:linear-gradient(120deg,#fffaff,#e4d9ff);justify-content:center}
+#voyAlbum .sprite{width:68px}
+#voyAlbum small{display:block}
+#seasonShelf{background:#fffdf4;padding:16px}
+#seasonList summary{cursor:pointer;font-weight:900;color:#12605e}
+#voySea{display:flex;align-items:center;justify-content:center;border-radius:16px;gap:8px;min-height:44px;padding:5px 12px;color:#fff;background:#344998;box-shadow:0 3px #142557}
+#voySea svg{width:45px}
+#voySea strong{font-size:14px;color:#fff3b3}
+.pageTitle{margin:4px 0 20px;flex-wrap:wrap;gap:8px}
+.pageTitle h2{font-weight:950;font-size:27px}
+.pageTitle p{color:#466968}
+.bookGates,.parentHome{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.bookGates a{padding:32px;display:flex;flex-direction:column;justify-content:end;min-height:clamp(200px,22vw,300px);color:white;background:linear-gradient(transparent 28%,#0e3349ee),url(../brand/detectives.webp) center/cover}
+.bookGates a+a{background:linear-gradient(transparent 28%,#182858ee),url(../brand/starport.webp) center/cover}
+.bookGates b{font-weight:950;font-size:26px}
+.libFoot{justify-content:center;gap:15px;margin-top:26px;flex-wrap:wrap}
+.libFoot>*,.pageTitle button,.parentHome a{background:white;box-shadow:0 3px #b7dcd6;padding:9px 16px;color:#166560}
+#homeland{width:min(100%,var(--width));margin:auto}
+#homeland .questCard{width:100%}
+#parents{width:min(100%,950px);margin:auto}
+.parentHome{background:#fffdf5;padding:26px;align-items:center}
+.parentHome>div:first-child{text-align:center}
+.parentHome img{width:116px;margin:auto}
+.parentHome p{margin:10px auto 18px;max-width:300px;color:#446477}
+.parentHome a{border-radius:15px}
+.parentHome>div>a#familyLink{display:inline-block;background:#077861;color:white;padding:10px 28px}
+.parentLinks{display:grid;gap:12px}
+.parentLinks a{gap:13px;min-height:54px;background:#e5f7ef}
+.parentLinks a:after{content:'›';margin-left:auto}
+#conversation{padding:0 18px 18px;text-align:center}
+.portScene{display:flex;align-items:end;justify-content:center;gap:20px;background:radial-gradient(ellipse at 28% 88%,#fff6b6 0 10%,transparent 40%),linear-gradient(#88ddff,#d8fbfd 71%,#7cdbcd 72%);margin:0 -18px;padding:8px 0 13px}
+.portScene>div{width:35%;animation:sail 2.5s infinite alternate ease-in-out}
+.portScene>span{width:24%;transform:scaleX(-1)}
+.say{display:grid;gap:3px;padding:14px 0;font-size:18px}
+.say b{font-size:15px;color:#047161}
+.replies,.sailRow,.said{gap:10px;justify-content:center;margin-bottom:10px}
+.replies button,.sailRow button,.pals button,.said button{font-size:16px;min-height:46px;background:#d3f3e9;box-shadow:0 3px #84ccbe;border-radius:15px;padding:8px;color:#105653;flex:1;font-weight:850}
+.sailRow{border-top:2px dashed #eadfc6;margin-top:14px;padding-top:17px}
+.sailRow button:first-child,#deliver{background:#ffcf54;color:#613508;box-shadow:0 3px #da8528}
+.sailRow button+button{background:#e8e4ff;color:#493685;box-shadow:0 3px #b0a8df}
+.said button{flex:0 0 auto;font-size:14px;min-height:38px}
+.pals{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:15px 0}
+.pals button{text-align:left;background:#e3f7ef;gap:5px;font-size:15px}
+.pals button>svg:first-child{width:30%}
+.pals small{display:block;font-size:12px}
+.pals .ico{margin-left:auto}
+@media(hover:hover){
+  .landmark:hover i{transform:translateY(-6px) scale(1.055)}
+  .landmark:hover b,.replies button:hover{background:#fff2a8}
+  .routes a:hover,.tripShort>*:hover{background:#d7f9ef}
+  .topTools button:hover,#dailyPlay:hover,#voyBanner button:hover,.parentLinks a:hover,.bookGates a:hover,.seaTop button:hover,.seaBottom button:hover{transform:translateY(-2px)}
+}
+@media(max-width:1180px){
+  .barInner h1 span{display:none}
+  #port,.barInner{width:calc(100% - 32px)}
+  #port{gap:18px 16px;padding-top:18px}
+}
+@media(max-width:1000px){
+  .routes a{padding:0 9px;gap:4px;font-size:15px}
+  #miniLv{display:none}
+  .topTools .miniProfile{padding:0}
+  .topTools{gap:5px}
+  #port #today{padding:15px 12px 8px}
+  #port .tripTop h2{font-size:21px}
+  #port #voyBanner{gap:10px}
+  #voyAlbum{padding:5px}
+  #voyAlbum .sprite{width:54px}
+}
+@container (max-width:624px){
+  #ocean .landmark,#port[data-pane=world] #ocean .landmark{width:min(29cqw,112px);max-height:23%}
+  #ocean .landmark b{font-size:clamp(11px,3.3cqw,14px);padding:2px 7px 2px 2px;gap:3px;top:89%}
+  #ocean .landmark>.ico{width:21px;height:21px}
+  #traveller{width:clamp(41px,13cqw,61px)}
+}
+@media(max-width:1070px) and (min-width:881px){
+  #port[data-pane=today] #ocean{min-height:551px}
+}
+@media(max-width:880px){
+  #port[data-pane=today]{grid-template-columns:1fr}
+  #tasksColumn{grid-row:1}
+  #port,.barInner{width:min(760px,calc(100% - 24px))}
+  .barInner{min-height:66px}
+  .barInner h1 span{display:inline;font-size:15px}
+  .routes{position:fixed;z-index:9;bottom:0;left:0;right:0;justify-content:space-evenly;background:#fffef8;border-radius:22px 22px 0 0;padding:6px 4px calc(7px + env(safe-area-inset-bottom));box-shadow:0 -3px 16px #1b697426;gap:0}
+  .routes a{font-size:13px;min-height:53px;width:18%;flex-direction:column;gap:1px;border-radius:17px}
+  .routes a .ico{width:25px;height:25px}
+  #port{padding:15px 0 calc(96px + env(safe-area-inset-bottom))}
+  #port #voyBanner{display:grid;grid-template-columns:1fr 1fr}
+  #voyRead{grid-column:1/-1}
+  #port #voyBoss,#port #voyAlbum{flex-direction:row;width:auto;min-height:69px;gap:2px;padding:6px;font-size:15px}
+  #port #voyBoss svg,#voyAlbum .sprite{width:48px}
+  #port #voyBoss b,#port #voyBoss small{white-space:nowrap}
+  #port #voyBoss b{font-size:15px}
+  #port #voyBoss small,#port #voyAlbum small{font-size:12px}
+  #tasksColumn{gap:14px}
+  #port #tripGrade{padding:8px 4px;font-size:13px}
+  #gameArt{max-width:80px}
+  #port .tripCard{min-height:69px}
+  .bookGates,.parentHome{grid-template-columns:1fr;gap:16px}
+  .parentHome{padding:18px}
+  .bookGates a{min-height:175px;padding:17px}
+  .pageTitle h2{font-size:23px}
+  .pageTitle p{font-size:14px}
+  .libFoot{gap:8px}
+  .libFoot>*{padding:7px 9px;font-size:14px}
+  #seasonShelf{padding:12px 6px}
+  #seasonList summary{padding-left:10px}
+  #seasonList .tripSeasons{display:grid;grid-template-columns:1fr}
+  #seasonList .tripSeasons button{margin:0;gap:5px;padding:5px 8px;justify-content:start}
+  #seasonList .tripSeasons button span{font-size:14px}
+  #seasonList .tripSeasons button strong{margin-left:auto;padding-left:5px;font-size:12px}
+}
+@media(max-width:656px){
+  #port #ocean,#port[data-pane=world] #ocean{min-height:clamp(465px,132vw,570px)}
+  .seaTop{padding:11px 10px 0}
+  .seaBottom{padding:0 9px 12px}
+  #seaTip{font-size:12px;padding:5px 7px}
+  .seaTop h2{font-size:19px}
+  .seaTop button,.seaBottom button{padding:0 9px;font-size:13px;gap:4px}
+  #atlas{border-radius:24px}
+  .barInner h1 span{display:none}
+  .barInner h1 img{width:min(38vw,153px)}
+  #port .tripCard .sprite{width:45px}
+  #port .tripCard b{font-size:16px}
+  #port .tripCard span>span{font-size:12px}
+  .pals button{font-size:13px;padding:5px}
+}
+@media(max-width:370px){
+  .pals{grid-template-columns:1fr}
+  #port .tripTop h2{font-size:18px;gap:3px}
+  #port #tripScore,#port #tripHint{font-size:12px}
+  .topTools button{min-width:36px;min-height:37px}
+  .topTools .topCoin{padding:0 6px}
+  #miniFace{width:32px}
+  #port #voyBoss svg,#voyAlbum .sprite{width:36px}
+  #port #voyAlbum,#port #voyBoss b{font-size:13px}
+  .seaBottom button{white-space:nowrap}
+}
+@media(prefers-reduced-motion:reduce){
+  #port *,#atlas:before,.portScene>div,.fruit *{animation:none!important;transition:none!important}
+}
