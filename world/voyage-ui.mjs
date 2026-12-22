@@ -1,5 +1,6 @@
-import {earn,profile} from './partners.mjs?v=58';
-import {mountAid} from './aid.mjs?v=58';
+import {duets} from './duets.mjs?v=59';
+import {earn,profile,crew,pairKey} from './partners.mjs?v=59';
+import {mountAid} from './aid.mjs?v=59';
 import {createAlbum} from './album.mjs?v=55';
 import * as rainStory from './rain.mjs?v=55';
 import {bindRain} from './rain-play.mjs?v=55';
@@ -390,12 +391,12 @@ export function createVoyage(update){
       return button('sample-'+k,cameo(k)+guard.name+'<small>'+label+'</small>',k===id?'picked':'');
     }).join('');
     grade=preview?grade||plan.grade:plan.grade;
-    const partner=profile(log);
+    const partners=crew(log).map(n=>profile(log,n)),combo=duets.get(pairKey(crew(log)));
     const back=fromTrain?backToStory():replayBoss?button('resumeRun','回重玩分支'):demoPath?button('resume','繼續故事'):button('current','回今日故事');
     view(['第一季','第二季','第三季','第四季','第五季','第六季','第七季','第八季','第九季','第十季','第十一季'][Math.floor(id/4)]+'週末 Boss · '+Post.grades[grade-1],`<div class="voyBody">
       <div class="voyHello">${cameo(id)}<div><h2 id="voyTitle">${g.name}</h2><p>${g.wish}</p></div></div>
       ${routeLine}${fortune(id)}<p class="voyNote">${status}</p>
-      ${partner?'<div class="mateGain">'+partner.name+' Lv.'+partner.level+(partner.art===id?' · 陪你對練':'')+' · '+partner.skill+'　'+(live&&!won?'首勝 +6 經驗':live?'重玩不加經驗':'試玩不加經驗')+'</div>':''}
+      ${partners.length?'<div class="mateGain">'+partners.map(p=>p.name+' Lv.'+p.level).join(' ＋ ')+(partners.some(p=>p.art===id)?' · 陪你對練':'')+' · '+(combo?'合體 · '+combo.skill:partners[0].skill)+'　'+(live&&!won?'首勝 +6 經驗':live?'重玩不加經驗':'試玩不加經驗')+'</div>':''}
       ${preview?`<label>試玩年級 <select id="voyGrade">${gradeOptions(grade)}</select></label>`:''}
       ${row(live&&won?button('prize-'+id,'看獎勵'):'',main((live?'start-':'play-')+id,live?(won?'再挑戰 ›':'出發挑戰 ›'):'開始試玩 ›'))}
       <h3>守護者圖鑑 · 點選試玩</h3>

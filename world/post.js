@@ -26,19 +26,29 @@ const Post=(()=>{
   }
   const balance=log=>playBonus*Object.keys(log.arcade||{}).filter(n=>playDone(log,n)).length+bonus*Object.keys(log.chests||{}).length+Object.values(log.days).reduce((sum,m)=>sum+10*count(m),0)-log.owned.reduce((sum,id)=>sum+find(id).price,0);
   function read(raw){
-    const log={friends:{},partner:'',outings:{},visits:{},arcade:{},days:{},owned:[],grade:1,wall:null,semester:'',chests:{},boss:{},rail:{},railPaths:{},railEndings:{},railReplay:'',sky:{},skyPaths:{},skyEndings:{},skyReplay:'',skyOrigin:'',moon:{},moonPaths:{},moonEndings:{},moonReplay:'',moonOrigin:'',garden:{},gardenPaths:{},gardenEndings:{},gardenReplay:'',gardenOrigin:'',star:{},starPaths:{},starEndings:{},starReplay:'',starOrigin:'',bakery:{},bakeryPaths:{},bakeryEndings:{},bakeryReplay:'',bakeryOrigin:'',clock:{},clockPaths:{},clockEndings:{},clockReplay:'',clockOrigin:'',paper:{},paperPaths:{},paperEndings:{},paperReplay:'',paperOrigin:'',lantern:{},lanternPaths:{},lanternEndings:{},lanternReplay:'',lanternOrigin:'',rain:{},rainPaths:{},rainEndings:{},rainReplay:'',rainOrigin:'',paths:{},endings:{},replay:''};
+    const log={friends:{},partner:'',outings:{},duets:{},pennant:'',visits:{},arcade:{},days:{},owned:[],grade:1,wall:null,semester:'',chests:{},boss:{},rail:{},railPaths:{},railEndings:{},railReplay:'',sky:{},skyPaths:{},skyEndings:{},skyReplay:'',skyOrigin:'',moon:{},moonPaths:{},moonEndings:{},moonReplay:'',moonOrigin:'',garden:{},gardenPaths:{},gardenEndings:{},gardenReplay:'',gardenOrigin:'',star:{},starPaths:{},starEndings:{},starReplay:'',starOrigin:'',bakery:{},bakeryPaths:{},bakeryEndings:{},bakeryReplay:'',bakeryOrigin:'',clock:{},clockPaths:{},clockEndings:{},clockReplay:'',clockOrigin:'',paper:{},paperPaths:{},paperEndings:{},paperReplay:'',paperOrigin:'',lantern:{},lanternPaths:{},lanternEndings:{},lanternReplay:'',lanternOrigin:'',rain:{},rainPaths:{},rainEndings:{},rainReplay:'',rainOrigin:'',paths:{},endings:{},replay:''};
     if(!raw||typeof raw!=='object')return log;
     for(const [n,record] of Object.entries(raw.friends||{})){
       if(/^([1-9]|1[01])$/.test(n)&&[1,2,3].includes(record?.step))log.friends[n]={step:record.step};
     }
     // A single selection (including its start time), and one owner per shared
     // milestone. Merge receipts across devices instead of adding XP counters.
-    const selected=typeof raw.partner==='string'&&/^([1-9]|1[01]):[1-9]\d{0,14}$/.exec(raw.partner);
-    if(selected&&friendship(log,+selected[1])===3)log.partner=raw.partner;
-    for(const [key,n] of Object.entries(raw.outings||{})){
-      if(!Number.isInteger(n)||friendship(log,n)!==3)continue;
+    const ready=n=>friendship(log,+n)===3;
+    const validPair=key=>{
+      const pair=typeof key==='string'&&/^([1-9]|10)-([2-9]|1[01])$/.exec(key);
+      return pair&&+pair[1]<+pair[2]&&ready(pair[1])&&ready(pair[2]);
+    };
+    const selected=typeof raw.partner==='string'&&/^([1-9]|1[01])(?:\+([1-9]|1[01]))?:[1-9]\d{0,14}$/.exec(raw.partner);
+    if(selected&&ready(selected[1])&&(!selected[2]||selected[1]!==selected[2]&&ready(selected[2])))log.partner=raw.partner;
+    for(const [key,state] of Object.entries(raw.duets||{})){
+      if(validPair(key)&&[1,2].includes(state?.step))log.duets[key]={step:state.step};
+    }
+    if(validPair(raw.pennant)&&log.duets[raw.pennant]?.step===2)log.pennant=raw.pennant;
+    for(const [key,owner] of Object.entries(raw.outings||{})){
+      const solo=Number.isInteger(owner)&&ready(owner);
+      if(!solo&&!validPair(owner))continue;
       if(/^(?:trip-\d{1,6}-(?:english|math|review)|mail-\d{1,6}-[012]|play-\d{1,6}-[123]|boss-\d{1,6}-(?:[1-9]|1[01]))$/.test(key)||
-        key.startsWith('isle-'+n+'-')&&/^isle-(?:[1-9]|1[01])-(?:[1-9]|1[01])$/.test(key))log.outings[key]=n;
+        solo&&key.startsWith('isle-'+owner+'-')&&/^isle-(?:[1-9]|1[01])-(?:[1-9]|1[01])$/.test(key))log.outings[key]=owner;
     }
     for(const [n,answer] of Object.entries(raw.visits||{})){
       if(/^([1-9]|1[01])$/.test(n)&&[1,2].includes(answer))log.visits[n]=answer;

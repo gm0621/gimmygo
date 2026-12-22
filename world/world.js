@@ -92,9 +92,9 @@
     $('sound').setAttribute('aria-pressed',String(!state.muted));
     $('sound').innerHTML=icon(state.muted?'mute':'sound');
     starButtons.forEach((el,i)=>el.hidden=state.stars[i]);
-    const walkMate=$('walkMate');
+    const walkMate=$('walkMate'),walkSecond=$('walkSecond');
     for(const el of [walker,$('deckKid'),$('miniFace'),$('portrait'),$('preview'),$('roomPet')])el.innerHTML=fruit(state,level);
-    walker.append(walkMate);
+    walker.append(walkMate,walkSecond);
     $('tip').textContent=count<3?'點小路散步，找出島上的 '+(3-count)+' 顆星星！':
       !state.nest?'小澄想回家了，去小屋擺上牠的玩偶吧！':
       !state.dressed?'幫吉米果換一條喜歡的領巾吧！':'點選建築出發，每完成一堂新故事課就能得到 10 點！';

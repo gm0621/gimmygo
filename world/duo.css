@@ -1,0 +1,110 @@
+/* Dual-companion storybook */
+#duoEntry,.visitDuo{background:linear-gradient(115deg,#f4edff,#eceaff);font-weight:900;border:1px solid #ded5ff;color:#543399;font-size:14px;border-radius:13px;min-height:38px;padding:6px 10px;width:100%;margin:0 0 9px}
+#duoEntry:hover,.visitDuo:hover{background:#e4dbff}
+#partyTabs{display:grid;grid-template-columns:.8fr 1fr 1.15fr;gap:5px;background:#eeeee4;padding:4px;border-radius:17px;margin:11px 17px 0}
+#partyTabs button{font-size:15px;color:#35546b;font-weight:850;min-height:40px;border-radius:14px}
+#partyTabs button[aria-pressed=true]{background:#fff;color:#492b94;box-shadow:0 2px 5px #4a34572b}
+#flagCount{font:800 13px/1 system-ui}
+#partyPlus,#partyRest{margin:10px 4px 0;color:#155568;font-size:14px;font-weight:850;min-height:37px}
+#partyPlus{background:#fff;border-radius:18px;padding:2px 14px;color:#4d3590}
+#duoBody{padding:12px 20px 20px}
+#duoBody h3{font-size:17px;margin:14px 0 8px}
+#duoBody h3 small{font-size:13px}
+.duoCaption,.duoFilters,.duoActions,.duoPair,.duoSkill{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.duoCaption{margin:0 2px 10px}
+.duoCaption h2{font-weight:950;font-size:21px;color:#252f5a;outline:none}
+.duoCaption span{white-space:nowrap;border-radius:50px;background:#ebe7fa;color:#554393;font-size:13px;padding:4px 10px;font-weight:900}
+.duoSky,.duoTreasure{position:relative;isolation:isolate;overflow:hidden;padding:14px 16px 0;background:radial-gradient(ellipse at center bottom,#b5d9ff 0%,transparent 55%),linear-gradient(130deg,var(--dye),#333369 50%,var(--edge2));border-radius:23px;box-shadow:inset 0 0 0 1px #262d6544}
+.duoSky:after,.duoTreasure:after{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(ellipse at 8% 108%,#d3f5ff99 0 23%,transparent 23.5%),radial-gradient(ellipse at 84% 128%,#fff8d988 0 34%,transparent 34.5%),radial-gradient(circle,#fff9 1px,transparent 1.8px) 0 0 / 47px 53px}
+.duoStars{position:absolute;top:6%;left:0;width:100%;text-align:center;font-size:22px;color:#ffdd83;word-spacing:12px;letter-spacing:7px;pointer-events:none;z-index:-1}
+.duoPair{justify-content:center;gap:13px;position:relative}
+.duoPlus{font:900 29px/1 system-ui;color:#ffe587;background:#ffffff1c;border:2px solid #fff8;box-shadow:0 0 16px #ffea9580;border-radius:50%;padding:4px 6px 7px}
+.duoBuddy{background:#fff1;border:2px solid #ffffff45;border-radius:20px;width:38%;max-width:163px;text-align:center;padding:5px}
+.duoBuddy[aria-pressed=true]{background:#fff3;border-color:#ffe077;box-shadow:0 0 0 2px #fff2}
+.duoBuddy>svg{height:86px;width:100%;filter:drop-shadow(0 4px 1px #22245155)}
+.duoBuddy strong,.duoBuddy small{display:block;color:white;font-size:16px;font-weight:900;text-shadow:0 1px 3px #0a235462}
+.duoBuddy small{font-size:12px;color:#e1f9ff}
+.duoBuddy[aria-pressed=true] small{color:#ffec9b}
+.duoSkill{margin:11px auto 0;background:#fff9ea;color:#342f67;justify-content:center;padding:8px 10px;border-radius:18px 18px 0 0;flex-wrap:wrap;gap:3px 12px}
+.duoSkill small{font-size:13px;color:#53457f}
+.duoHint,.duoText,#duoResponse{color:#34556b;text-align:center;font-size:15px;line-height:1.6;margin:12px 0}
+#duoBody .duoText{font-size:17px;font-weight:750;color:#2f4b66;text-align:left}
+#duoBody .duoQuestion{padding:13px;background:#fff0ca;border-radius:16px;color:#613b14;font-size:18px;font-weight:900}
+.duoAnswers{display:flex;gap:8px;margin:12px 0}
+.duoAnswers button{flex:1;background:white;border:2px solid #b9dfda;border-radius:15px;box-shadow:0 3px #b9dfda;padding:8px 4px;font-size:17px;font-weight:900;min-height:48px;overflow-wrap:anywhere}
+.duoAnswers button:disabled{opacity:.46;text-decoration:line-through}
+#duoResponse{min-height:24px;font-weight:800;color:#733e16}
+.duoMain,.flagWear{display:block;width:100%;padding:10px;min-height:48px;border-radius:17px;color:white;background:linear-gradient(110deg,#6742b6,#444caf);font-size:17px;font-weight:900;box-shadow:0 4px #2e2f78}
+.flagWear{background:#087465;box-shadow:0 4px #045349}
+.duoActions{justify-content:center;flex-wrap:wrap;margin:11px 0 0}
+.duoActions button,.duoFilters button,.duoFilters select{border:1px solid #dad9e4;border-radius:15px;background:white;color:#48417d;padding:7px 12px;min-height:39px;font:inherit;font-weight:850;font-size:14px;box-shadow:0 2px #dcdce5;width:auto;max-width:100%}
+.duoFilters{margin:12px 0}
+.duoFilters button[aria-pressed=true]{background:#473f8e;color:white}
+.duoRoster,.flagShelf{display:grid;gap:8px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.duoRoster button,.flagTile{display:grid;align-content:start;justify-items:center;border-radius:17px;background:white;border:2px solid #e6e6ec;padding:6px 2px;font-size:14px;font-weight:900;box-shadow:0 2px #deddea;gap:2px}
+.duoRoster button[aria-pressed=true]{background:#efedff;border-color:#6250ad;box-shadow:0 2px #6250ad}
+.duoRoster svg{width:64px;height:49px}
+.duoRoster small,.flagTile small{font-size:12px;font-weight:800}
+.duoRoster button[aria-pressed=true] small{color:#5b4397}
+.duoError{color:#a73a22}
+.flagShelf{grid-template-columns:repeat(3,minmax(0,1fr))}
+.flagTile{padding:11px 3px;gap:4px}
+.flagTile em{border-radius:12px;padding:3px 7px;color:#516277;background:#eff1f6;font-weight:850;font-size:12px;font-style:normal}
+.flagTile[data-step="1"] em{background:#f2e3ff;color:#563797}
+.flagTile[data-step="2"]{background:#fffae6;border-color:#f3d993}
+.flagTile[data-step="2"] em{background:#dcf8e9;color:#0f6f5a}
+.duoTreasure{display:grid;justify-items:center;text-align:center;gap:6px;padding:20px 14px;color:white}
+.duoTreasure strong,.duoTreasure small{padding:2px 12px;background:#282058d6;color:#fffce2;border-radius:25px;font-size:18px}
+.duoTreasure small{font-size:14px}
+.pennant,.flagShadow{display:grid;place-items:center;position:relative;width:74px;aspect-ratio:1.05;background:#ffe385;clip-path:polygon(0 0,100% 0,95% 76%,50% 100%,5% 76%)}
+.pennant>span,.flagShadow:before{position:absolute;inset:6%;background:linear-gradient(100deg,var(--dye) 49%,var(--edge2) 51%);clip-path:inherit}
+.pennant svg,.seaTop h2 .pennant svg{display:block;position:absolute;width:59%;height:57%;top:10%;left:0;filter:drop-shadow(0 1px 0 #fffc)}
+.pennant svg+svg,.seaTop h2 .pennant svg+svg{left:43%;top:21%}
+.pennant b{position:absolute;top:62%;left:40%;color:#ffef91;font:900 13px/1 system-ui}
+.flagShadow{color:#6c6798;background:#eae7f6;font-size:19px;font-weight:900}
+.duoTreasure .pennant{width:145px}
+.duoTreasure .pennant b{font-size:23px}
+#roomFlag{position:absolute;top:8%;right:13%;width:17%;pointer-events:none;filter:drop-shadow(0 3px 2px #632e3980)}
+#roomFlag .pennant{width:100%}
+#atlasFlag{display:inline-block;filter:drop-shadow(0 2px 2px #1d386b4a)}
+#atlasFlag .pennant{width:40px}
+#atlasFlag b{font-size:8px}
+@media(prefers-reduced-motion:no-preference){
+ .duoBuddy>svg{animation:mateFloat 3.3s infinite}
+ .duoBuddy:last-child>svg{animation-delay:-1.2s}
+ .duoTreasure .pennant{animation:starRise .45s cubic-bezier(.25,.3,.4,1.4)}
+ @keyframes starRise{from{transform:scale(.38) rotate(-14deg);opacity:.2}}
+}
+@media(hover:hover){
+ #duoBody button:enabled:hover,#partyTabs button:hover{filter:brightness(.96);transform:translateY(-2px)}
+}
+@media(max-width:510px){
+ #partyTabs{margin:9px 11px 0;gap:2px}
+ #duoBody{padding:10px 12px 15px}
+ .duoCaption h2{font-size:19px}
+ .duoBuddy>svg{height:64px}
+ .duoBuddy strong{font-size:14px}
+ .duoBuddy small{font-size:11px}
+ .duoSky{padding:11px 9px 0}
+ .duoPair{gap:9px}
+ .duoSkill{font-size:14px;padding:6px;line-height:1.3}
+ .duoSkill small{font-size:12px}
+ .duoRoster{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .flagShelf{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .duoActions button,.duoFilters button,.duoFilters select,#partyTabs button{font-size:13px;padding:5px 8px}
+ .duoActions{gap:6px}
+ .duoAnswers button{font-size:15px}
+ #duoBody .duoQuestion,#duoBody .duoText{font-size:16px}
+ #atlasFlag .pennant{width:29px}
+ .seaTop h2:has(#atlasFlag:not([hidden])){gap:2px;font-size:15px}
+}
+@media(max-width:360px){
+ .duoBuddy{width:40%}
+ .duoBuddy strong{font-size:13px}
+ .duoPair{gap:4px}
+ .duoPlus{font-size:19px}
+ #partyTabs button{padding:4px;font-size:12px}
+ #flagCount{font-size:11px}
+ #partyDoor svg+svg{margin-left:-15px}
+ .seaTop h2:has(#atlasFlag:not([hidden])){font-size:13px}
+}

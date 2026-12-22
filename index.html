@@ -22,16 +22,17 @@
 <script defer src="world/state.js?v=57"></script>
 <script defer src="world/art.js?v=57"></script>
 <script defer src="world/letters.js?v=17"></script>
-<script defer src="world/post.js?v=58"></script>
-<script defer src="world/office.js?v=58"></script>
+<script defer src="world/post.js?v=59"></script>
+<script defer src="world/office.js?v=59"></script>
 <script defer src="brand/hello.js?v=10"></script>
-<script defer src="world/world.js?v=58"></script>
-<script type="module" src="world/today.mjs?v=58"></script>
+<script defer src="world/world.js?v=59"></script>
+<script type="module" src="world/today.mjs?v=59"></script>
 <link rel="stylesheet" href="world/harbour.css?v=56">
 <link rel="preload" href="world/archipelago.webp" as="image">
 <link rel="stylesheet" href="world/arcade.css?v=56">
 <link rel="stylesheet" href="world/friends.css?v=57">
-<link rel="stylesheet" href="world/partners.css?v=58">
+<link rel="stylesheet" href="world/partners.css?v=59">
+<link rel="stylesheet" href="world/duo.css?v=59">
 </head>
 <body>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs><radialGradient id="orange" cx=".39" cy=".27" r=".73"><stop stop-color="#ffdc5f"/><stop offset=".63" stop-color="#ffaf22"/><stop offset="1" stop-color="#f67b0e"/></radialGradient></defs></svg>
@@ -55,14 +56,14 @@
 <main id="port" data-pane="today">
   <section id="atlas" aria-labelledby="atlasTitle">
     <div class="seaTop">
-      <h2 id="atlasTitle" data-icon="compass">冒險世界</h2>
+      <h2 id="atlasTitle" data-icon="compass">冒險世界<span id="atlasFlag" hidden></span></h2>
       <button id="partyDoor" disabled aria-haspopup="dialog">冒險夥伴</button>
       <button id="expandSea" data-icon="expand">展開地圖</button>
     </div>
     <div id="ocean" aria-label="點選小島，和島上的朋友說話">
       <svg id="courseLine" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"></svg>
       <div id="ports"></div>
-      <button id="traveller" aria-label="和吉米果打招呼"><span id="deckKid"></span><span id="dinghy"></span><span id="sailMate" class="mateFollow" aria-hidden="true" hidden></span></button>
+      <button id="traveller" aria-label="和吉米果打招呼"><span id="deckKid"></span><span id="dinghy"></span><span id="sailMate" class="mateFollow" aria-hidden="true" hidden></span><span id="sailSecond" class="mateFollow secondMate" aria-hidden="true" hidden></span></button>
     </div>
     <div class="seaBottom">
       <button id="friends" disabled data-icon="family">聊過天 <b id="friendScore">0/11</b></button>
@@ -79,6 +80,7 @@
       </div>
       <div id="tripProgress" aria-hidden="true"><i></i><i></i><i></i></div>
       <button id="tripMate" hidden aria-haspopup="dialog"></button>
+      <button id="duoEntry" hidden aria-haspopup="dialog"></button>
       <div id="tripGain" role="status"></div>
       <div id="tripTasks"></div>
       <div class="tripActions">
@@ -172,7 +174,7 @@
     <button class="find first" data-star="0" data-icon="star" aria-label="拾起花叢旁的星星"></button>
     <button class="find second" data-star="1" data-icon="star" aria-label="拾起瀑布旁的星星"></button>
     <button class="find third" data-star="2" data-icon="star" aria-label="拾起橘子樹旁的星星"></button>
-    <button id="walker" data-open="closet" aria-label="幫吉米果換裝"><span id="walkMate" class="mateFollow" hidden aria-hidden="true"></span></button>
+    <button id="walker" data-open="closet" aria-label="幫吉米果換裝"><span id="walkMate" class="mateFollow" hidden aria-hidden="true"></span><span id="walkSecond" class="mateFollow secondMate" hidden aria-hidden="true"></span></button>
     <div class="dock">
       <button data-open="daily" id="mailDoor"><span class="market sprite mailIcon"></span>每日來信<b id="todayCount">0/3</b></button>
       <button data-open="shop"><span class="market sprite storeIcon"></span>果幣商店</button>
@@ -205,7 +207,13 @@
 
 <dialog id="party" aria-labelledby="partyHeading">
   <div class="panelHead"><strong id="partyHeading">冒險夥伴 <small id="partyCount"></small></strong><button class="close" aria-label="關閉夥伴手冊">×</button></div>
+  <div id="partyTabs" role="group" aria-label="選擇手冊">
+    <button data-party-tab="solo">夥伴</button>
+    <button data-party-tab="pair">雙人合體</button>
+    <button data-party-tab="album">星旗 <span id="flagCount">0/55</span></button>
+  </div>
   <div id="partyBody"></div>
+  <div id="duoBody" hidden></div>
 </dialog>
 <dialog id="islandTalk" aria-labelledby="isleName">
   <div class="panelHead"><strong id="isleName"></strong><button class="close" aria-label="關閉島上對話">×</button></div>
@@ -255,6 +263,7 @@
   <div class="panelHead"><h2 id="roomTitle">我的小屋</h2><button class="close" aria-label="回到冒險島">×</button></div>
   <div id="floor" aria-label="小屋地板，拖曳家具或選好後點地板放置">
     <button id="wallArt" hidden data-open="album" aria-label="更換牆上的明信片"></button>
+    <div id="roomFlag" hidden></div>
     <div id="roomPet"></div><div id="placed"></div>
   </div>
   <div class="tools">

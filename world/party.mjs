@@ -1,5 +1,7 @@
-import {team,active,profile,unlocked,choose,earn,milestones} from './partners.mjs?v=58';
-import {mountAid} from './aid.mjs?v=58';
+import {createDuos} from './duo-ui.mjs?v=59';
+import {duets} from './duets.mjs?v=59';
+import {team,active,crew,pairKey,profile,unlocked,choose,earn,milestones} from './partners.mjs?v=59';
+import {mountAid} from './aid.mjs?v=59';
 import {cameo} from './seascape.mjs?v=55';
 const $=id=>document.getElementById(id);
 const heart=n=>'♥'.repeat(n)+'♡'.repeat(3-n);
@@ -45,20 +47,39 @@ function trySkill(host,t,who){
 export function createParty({homes,update,mission,sail}){
   const sheet=$('party'),body=$('partyBody'),door=$('partyDoor'),trip=$('tripMate');
   let log,pick;
+  const duos=createDuos({sheet,update,mission,sail,switchTo});
+  const tabs=[...document.querySelectorAll('[data-party-tab]')];
+  function switchTo(which){
+    body.hidden=which!=='solo';
+    $('duoBody').hidden=which==='solo';
+    for(const b of tabs)b.setAttribute('aria-pressed',String(b.dataset.partyTab===which));
+  }
+  function openDuo(key,album=false){
+    switchTo(album?'album':'pair');
+    duos.open(key,album);
+    if(!sheet.open)sheet.showModal();
+    sheet.scrollTop=0;
+  }
+  for(const b of tabs)b.onclick=()=>{
+    const which=b.dataset.partyTab;
+    if(which==='solo')open(active(log)||pick||1);
+    else openDuo(null,which==='album');
+  };
+  $('duoEntry').onclick=()=>openDuo();
   const ready=()=>team.slice(1).filter(t=>unlocked(log,t.n));
   const visited=(id,n)=>log.outings['isle-'+id+'-'+n]===id;
   const nextIsland=id=>team.slice(1).find(t=>!visited(id,t.n))?.n;
   const restingTip=()=>{
     const p=profile(log);
+    if(crew(log).length===2)return duets.get(pairKey(crew(log))).skill+' · 雙人同行';
     return p?p.name+'同行 · '+p.islands+'/11 島':'點島找朋友幫忙！';
   };
   function paint(){
     const current=active(log),t=team[pick],who=profile(log,pick);
-    const hearts=Post.friendship(log,pick),selected=current===pick;
+    const hearts=Post.friendship(log,pick),selected=crew(log).includes(pick);
     const name=homes[pick][0],next=team[t.bonus].skill;
-    const count=ready().length,goal=nextIsland(pick);
+    const goal=nextIsland(pick);
     const route=selected&&goal?'一起去'+homes[goal][0]+' ›':'一起回地圖 ›';
-    $('partyCount').textContent=count+' / 11';
     const growth=['專屬技能','星星徽章','加學「'+next+'」','金色光環',t.title+' · 星光足跡'];
     const detail=who?
       `<div class="mateStats">${xp(who)}<b>${who.xp} ${who.goal?'/ '+who.goal+' 經驗':'經驗 · 滿級'}</b></div>`:
@@ -69,8 +90,9 @@ export function createParty({homes,update,mission,sail}){
         <h2 tabindex="-1">${t.name} ${who?ribbon(who):''}</h2>
         ${detail}</div></div>
       <div class="mateSpeech">${t.line}</div>
-      <button id="partyGo">${!who?'去做好友任務 · 第 '+(hearts+1)+' 關 ›':selected?route:(current?'換成':'邀請')+t.name+'同行 ›'}</button>
-      ${selected?'<button id="partyRest">讓夥伴休息</button>':''}
+      <button id="partyGo">${!who?'去做好友任務 · 第 '+(hearts+1)+' 關 ›':selected?route:(current?'單獨帶':'邀請')+t.name+'同行 ›'}</button>
+      ${who?'<button id="partyPlus">✦ '+(crew(log).length===2?'調整雙人組合':'再邀一位夥伴')+'</button>':''}
+      ${selected?'<button id="partyRest">讓'+t.name+'休息</button>':''}
     </section>
     <div class="mateLesson"><b>${t.skill}</b>　${t.info}
       <div id="partyTry"></div>
@@ -81,18 +103,20 @@ export function createParty({homes,update,mission,sail}){
       <p>和這位夥伴初訪各島 +1，今日冒險及每日來信每關 +2，每日小遊戲每關 +1。各季週末 Boss 首勝 +6。每日任務每天、Boss 每週各算一次，換人或重玩不重領。</p>
       ${growth.map((award,k)=>`<div class="${who?.level>k?'reached':''}">${who?.level>k?'★':'☆'} Lv.${k+1} · ${milestones[k]} 經驗　${award}</div>`).join('')}
     </details>
-    <h3>選一位同行 <small>換夥伴也會保留各自的成長</small></h3>
+    <h3>夥伴手冊 <small>換夥伴也會保留各自的成長</small></h3>
     <div class="mateRoster">${team.slice(1).map(item=>{
       const {n,name,art}=item,p=profile(log,n);
       return `<button data-mate="${n}" aria-pressed="${pick===n}">${cameo(art)}<strong>${name}</strong>
-        <small class="${p?'':'mateHearts'}">${p?(n===current?'同行中 · ':'')+'Lv.'+p.level:heart(Post.friendship(log,n))}</small></button>`;
+        <small class="${p?'':'mateHearts'}">${p?(crew(log).includes(n)?'同行中 · ':'')+'Lv.'+p.level:heart(Post.friendship(log,n))}</small></button>`;
     }).join('')}</div>
     <p id="partyIssue" role="alert"></p>`;
     trySkill($('partyTry'),t,who);
   }
   function open(n){
+    if(!n&&crew(log).length===2)return openDuo();
+    switchTo('solo');
     pick=n||active(log)||ready()[0]?.n||1;
-    paint();sheet.showModal();sheet.scrollTop=0;
+    paint();if(!sheet.open)sheet.showModal();sheet.scrollTop=0;
   }
   function select(n){
     if(!update(record=>choose(record,n))){
@@ -109,10 +133,14 @@ export function createParty({homes,update,mission,sail}){
     if(b.dataset.mate){
       pick=+b.dataset.mate;paint();sheet.scrollTop=0;
       body.querySelector('h2').focus({preventScroll:true});
-    }else if(b.id==='partyRest')select(0);
+    }else if(b.id==='partyRest')select(crew(log).find(n=>n!==pick)||0);
+    else if(b.id==='partyPlus'){
+      const other=[...crew(log),...ready().map(t=>t.n),1,2].find(n=>n!==pick);
+      openDuo(pairKey([pick,other]));
+    }
     else if(b.id==='partyGo'){
       if(!unlocked(log,pick)){sheet.close();mission(pick)}
-      else if(pick===active(log)){
+      else if(crew(log).includes(pick)){
         sheet.close();$('atlas').scrollIntoView({block:'nearest'});
         const destination=nextIsland(pick);
         if(destination)sail(destination);
@@ -127,33 +155,49 @@ export function createParty({homes,update,mission,sail}){
       JSON.stringify(log?.outings)!==JSON.stringify(record.outings);
     if(log&&signed)$('tripGain').textContent='';
     log=record;
-    const who=profile(log);
+    const who=profile(log),ids=crew(log),key=pairKey(ids),tale=duets.get(key);
+    const party=ids.map(n=>profile(log,n));
+    $('partyCount').textContent=ready().length+' / 11';
+    duos.render(log);
     door.disabled=false;
     door.innerHTML=who?cameo(who.art)+who.name+' '+ribbon(who):WorldArt.icon('heart')+'冒險夥伴'+(ready().length?' · '+ready().length:'');
     door.setAttribute('aria-label','冒險夥伴'+(who?' · '+who.name+' Lv.'+who.level:''));
     trip.hidden=!who&&!ready().length;
     if(!who&&!trip.hidden)trip.innerHTML=cameo(ready()[0].art)+'<span>邀請冒險夥伴 ›<small>已有 '+ready().length+' 位三心好友等你同行</small></span>';
-    for(const id of ['sailMate','walkMate']){
-      const el=$(id);
-      el.hidden=!who;
-      if(!who)continue;
-      el.dataset.level=who.level;
-      el.innerHTML=cameo(who.art)+(who.level>=2?'<i>★</i>':'');
+    for(const prefix of ['sail','walk']){
+      for(const [i,suffix] of ['Mate','Second'].entries()){
+        const el=$(prefix+suffix),member=party[i];
+        el.parentElement.classList.toggle('pairWalk',!!tale);
+        el.hidden=!member;
+        el.dataset.level=member?.level||0;
+        el.innerHTML=member?cameo(member.art)+(member.level>=2?'<i>★</i>':''):'';
+      }
     }
-    if(who){
+    const visit=$('duoEntry'),step=log.duets[key]?.step;
+    visit.hidden=false;
+    if(tale){
+      door.innerHTML=party.map(p=>cameo(p.art)).join('')+'合體';
+      door.setAttribute('aria-label','雙人同行 · '+party.map(p=>p.name).join('和'));
+      trip.innerHTML=party.map(p=>'<span class="tripTeam">'+cameo(p.art)+'<span>'+p.name+' Lv.'+p.level+
+        '<small>'+p.xp+(p.goal?' / '+p.goal:'')+' 經驗</small>'+xp(p)+'</span></span>').join('');
+      visit.textContent='✦ '+tale.skill+' · '+(!step?'一起登島解鎖故事':step===1?'故事解鎖，來拿星旗':'重溫故事')+' ›';
+    }else visit.textContent='✦ 雙人合體 · '+(ready().length>=2?'挑選搭檔':'試玩 55 組故事')+' ›';
+    if(who&&!tale){
       trip.innerHTML=`${cameo(who.art)}<span>${who.level===5?who.title+' · ':''}${who.name} Lv.${who.level}
         <small>${who.skill}${who.level>=3?' ＋ '+team[who.bonus].skill:''}</small></span>
         <span>${who.xp}${who.goal?' / '+who.goal:''} 經驗${xp(who)}</span>`;
     }
     $('seaTip').textContent=restingTip();
-    if(sheet.open&&changed){
+    if(sheet.open&&!body.hidden&&changed){
       const pos=sheet.scrollTop;
       paint();sheet.scrollTop=pos;
     }
   }
   function arrive(n,selection){
     const id=active(log),key=`isle-${id}-${n}`;
-    if(!n||!id||!selection||log.outings[key])return '';
+    const ids=crew(log);
+    if(!n||!id||!selection)return '';
+    if(log.outings[key]&&(!ids[1]||visited(ids[1],n)&&log.duets[pairKey(ids)]))return '';
     let notice='';
     const saved=update(record=>{
       notice=earn(record,selection,key);
@@ -161,5 +205,5 @@ export function createParty({homes,update,mission,sail}){
     });
     return saved?notice:'';
   }
-  return {open,render,arrive,restingTip};
+  return {open,openDuo,render,arrive,restingTip};
 }

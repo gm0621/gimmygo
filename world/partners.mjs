@@ -18,13 +18,35 @@ export const team=[null,
 });
 export const milestones=[0,3,8,16,26];
 export const unlocked=(log,n)=>Number.isInteger(n)&&!!team[n]&&log?.friends?.[n]?.step===3;
-export function active(log){
-  const match=typeof log?.partner==='string'&&/^([1-9]|1[01]):[1-9]\d{0,14}$/.exec(log.partner);
-  return match&&unlocked(log,+match[1])?+match[1]:0;
+export function crew(log){
+  const match=typeof log?.partner==='string'&&/^([1-9]|1[01])(?:\+([1-9]|1[01]))?:[1-9]\d{0,14}$/.exec(log.partner);
+  if(!match)return [];
+  const ids=match[2]?[+match[1],+match[2]]:[+match[1]];
+  return ids[0]!==ids[1]&&ids.every(n=>unlocked(log,n))?ids:[];
 }
-export function choose(log,n,now=Date.now()){
-  if(n===active(log)||n!==0&&!unlocked(log,n)||!Number.isSafeInteger(now)||now<=0)return false;
-  log.partner=n?n+':'+now:'';
+export const active=log=>crew(log)[0]||0;
+// Keep the order of the portraits, but store a single story and XP receipt
+// for the unordered pair, even if two devices picked it in opposite orders.
+export const pairKey=ids=>ids.length===2?[...ids].sort((a,b)=>a-b).join('-'):'';
+export function assemble(log,ids,now=Date.now()){
+  if(!Array.isArray(ids)||ids.length>2||new Set(ids).size!==ids.length||
+    !ids.every(n=>unlocked(log,n))||!Number.isSafeInteger(now)||now<=0||now>=1e15)return false;
+  if(ids.join('+')===crew(log).join('+')||pairKey(ids)&&pairKey(ids)===pairKey(crew(log)))return false;
+  log.partner=ids.length?ids.join('+')+':'+now:'';
+  return true;
+}
+export const choose=(log,n,now)=>assemble(log,n===0?[]:[n],now);
+export function finishDuo(log,selection,key){
+  if(!key||log.partner!==selection||pairKey(crew(log))!==key||log.duets?.[key]?.step!==1)return false;
+  log.duets[key]={step:2};
+  return true;
+}
+export function displayFlag(log,key){
+  if(typeof key!=='string')return false;
+  if(key!==''&&(!/^(?:[1-9]|10)-(?:[2-9]|1[01])$/.test(key)||log.duets?.[key]?.step!==2||
+    !key.split('-').every(n=>unlocked(log,+n))))return false;
+  if(log.pennant===key)return false;
+  log.pennant=key;
   return true;
 }
 const points={isle:1,trip:2,mail:2,play:1,boss:6};
@@ -32,7 +54,7 @@ export function profile(log,n=active(log)){
   if(!unlocked(log,n))return null;
   let xp=0,islands=0;
   for(const [key,owner] of Object.entries(log.outings||{})){
-    if(owner!==n)continue;
+    if(owner!==n&&!(typeof owner==='string'&&owner.split('-').includes(String(n))))continue;
     const kind=key.split('-')[0];
     if(kind==='isle')islands++;
     xp+=points[kind]||0;
@@ -43,13 +65,29 @@ export function profile(log,n=active(log)){
 }
 // Capture the selection at launch. A stale tab can't give the next partner credit.
 export function earn(log,selection,key){
-  const n=active(log);
-  if(!n||selection!==log.partner||log.outings[key])return '';
-  const before=profile(log,n),gain=points[key.split('-')[0]];
+  const ids=crew(log),pair=pairKey(ids);
+  if(!ids.length||selection!==log.partner||typeof key!=='string')return '';
+  if(!/^(?:isle-(?:[1-9]|1[01])-(?:[1-9]|1[01])|trip-\d{1,6}-(?:english|math|review)|mail-\d{1,6}-[012]|play-\d{1,6}-[123]|boss-\d{1,6}-(?:[1-9]|1[01]))$/.test(key))return '';
+  const [kind,leader,island]=key.split('-'),gain=points[kind];
   if(!gain)return '';
-  log.outings[key]=n;
-  const after=profile(log,n);
-  return after.name+' 經驗 +'+gain+(after.level>before.level?'　升到 Lv.'+after.level+'！':'');
+  const shares=ids.map(n=>[n,kind==='isle'?'isle-'+n+'-'+island:key])
+    .filter(([,receipt])=>!log.outings[receipt]);
+  if(kind==='isle'){
+    if(+leader!==ids[0]||!team[+island])return '';
+  }else if(!shares.length)return '';
+  const before=shares.map(([n])=>profile(log,n));
+  for(const [n,receipt] of shares)log.outings[receipt]=kind==='isle'?n:pair||n;
+  const lines=before.map(p=>{
+    const after=profile(log,p.n);
+    return p.name+' 經驗 +'+gain+(after.level>p.level?'　升到 Lv.'+after.level+'！':'');
+  });
+  // A new team can find a story on a previously visited island without
+  // issuing a second exploration stamp to either member.
+  if(pair&&!log.duets[pair]){
+    log.duets[pair]={step:1};
+    lines.push('合體故事解鎖！');
+  }
+  return lines.join(' · ');
 }
 export function settle(log,plan,now=Date.now()){
   if(!active(log))return [];

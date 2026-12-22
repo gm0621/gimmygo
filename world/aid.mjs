@@ -1,4 +1,5 @@
-import {team,profile} from './partners.mjs?v=58';
+import {team,crew,pairKey,profile} from './partners.mjs?v=59';
+import {duets} from './duets.mjs?v=59';
 import {cameo} from './seascape.mjs?v=55';
 
 const dictionary=[
@@ -41,8 +42,7 @@ function draw(host){
   };
   button(host,'清空畫板',()=>ctx.clearRect(0,0,canvas.width,canvas.height));
 }
-function abacus(host){
-  let count=0;
+function abacus(host,count=0,send){
   const total=element(host,'output');
   const keys=[-10,-1,1,10].map(step=>button(host,(step>0?'+':'')+step,()=>{count+=step;show()}));
   function show(){
@@ -50,6 +50,7 @@ function abacus(host){
     keys.forEach((b,i)=>{b.disabled=count+[-10,-1,1,10][i]<0||count+[-10,-1,1,10][i]>999});
   }
   button(host,'歸零',()=>{count=0;show()});
+  if(send)button(host,'送出數量',()=>send(String(count)));
   show();
 }
 function play(host,id,line,context){
@@ -138,27 +139,128 @@ function play(host,id,line,context){
     show(dictionary.find(row=>row.slice(1).some(pair=>line.toLowerCase().split(/[^a-z]+/).includes(pair.split(' ')[0])))||dictionary[0]);
   }
 }
+// The first partner turns the live question into cue cards. Its output feeds
+// the second tool, so changing a cue changes the linked exercise too.
+const methods=['','分段讀題','挑字慢讀','上色標記','逐拍拍手','分三步想','畫圖找線索','數麵包','限時回想','摺起線索','找出關鍵字','中英對照'];
+export const relay=tale=>tale.ids.map(id=>methods[id]).join(' ＋ ');
+export function fuse(host,tale,line){
+  const [a,b]=tale.ids;
+  host.classList.add('mateAid','fusion');
+  const tokens=chunks(line).filter(s=>/[\p{L}\p{N}]/u.test(s));
+  const bits=line.split(/[，,。！？、!?；;]|\.(?=\s|$)/).map(s=>s.trim()).filter(Boolean);
+  const quotation=line.match(/「([^」]+)」/u)?.[1];
+  const parts=quotation?[quotation,...tokens.filter(word=>quotation.includes(word))]:bits.length>1?bits:tokens;
+  const clues=tokens.filter(s=>/[0-9a-z]/i.test(s));
+  const list=[1,5,6,8,9].includes(a)?parts:a===10&&clues.length?clues:tokens;
+  if(!list.length)list.push(line);
+  const ribbon=element(host,'div');
+  ribbon.className='relayTitle';
+  ribbon.innerHTML=cameo(team[a].art)+'<strong>'+tale.skill+'<small>'+relay(tale)+'</small></strong>'+cameo(team[b].art);
+  const top=element(host,'div');top.className='mateTools relaySource';
+  const second=element(host,'div');second.className='mateTools relayTarget';
+  const cue=element(second,'output');cue.setAttribute('aria-live','polite');
+  const linked=element(second,'div');linked.className='mateTools';
+  const garden=new Set();
+  let k=0;
+  function send(text){
+    cue.textContent=team[b].name+' 接到「'+text+'」';
+    if(b===6&&linked.childElementCount)return; // Preserve the drawing between clues.
+    if(b===9&&linked.childElementCount){
+      const note=linked.querySelector('textarea');
+      note.value=(note.value+' '+text).trim().slice(0,160);
+      return;
+    }
+    linked.replaceChildren();
+    if(b===5){
+      const report=element(linked,'output');
+      const update=()=>report.textContent=garden.size?'花圃　'+[...garden].map(word=>'✿ '+word).join('　'):'把關鍵字種進花圃，再用它們說一遍題目。';
+      button(linked,'種下這條線索',()=>{garden.add(text);update()});
+      button(linked,'重新種',()=>{garden.clear();update()});update();
+    }else if(b===7){
+      const digits=text.match(/\d{1,3}/)?.[0];
+      abacus(linked,digits?Number(digits):tokens.filter(word=>word===text).length);
+    }else{
+      play(linked,b,text,{});
+      if(b===9)linked.querySelector('textarea').value=text;
+    }
+  }
+  if(a===6)draw(top);
+  if(a===7)abacus(top,0,send);
+  const instructions=['','點一句傳送回聲','點字慢讀並傳送','點字上色並傳送','點下一拍傳送','點一個步驟試試','畫完再選一句','按「送出數量」或選字','看 5 秒，再憑記憶說一次','翻開紙條傳送','點亮一條線索'];
+  element(top,'span',instructions[a]);
+  if(a===4){
+    button(top,'♫ 下一拍',()=>{
+      const notes=[523,659,784,880];
+      window.dispatchEvent(new CustomEvent('gimmy-note',{detail:{hz:notes[k%4],beat:260}}));
+      send(list[k++%list.length]);
+    });
+  }else if(a===5){
+    ['讀題','找線索','說想法'].forEach((s,i)=>button(top,'🌱 '+s,btn=>{
+      btn.textContent='🌸 '+s;send([line,clues.join(' ')||parts[0],parts.at(-1)][i]);
+    }));
+  }else{
+    list.slice(0,24).forEach((word,i)=>{
+      const tile=button(top,a===9?'紙條 '+(i+1):word,btn=>{
+        if(a===2&&window.speechSynthesis&&window.SpeechSynthesisUtterance){
+          speechSynthesis.cancel();
+          const v=new SpeechSynthesisUtterance(word);v.lang=/[a-z]/i.test(word)?'en-US':'zh-TW';v.rate=.65;
+          speechSynthesis.speak(v);
+        }
+        if(a===3)btn.dataset.ink=((+btn.dataset.ink||0)+1)%4;
+        if(a===9)btn.textContent=btn.textContent===word?'紙條 '+(i+1):word;
+        if(a===10)btn.dataset.ink=1;
+        send(word);
+      });
+      if(a===8){
+        tile.onclick=()=>{
+          tile.disabled=true;tile.textContent=word;send(word);
+          setTimeout(()=>{tile.disabled=false;tile.textContent='再看一次';if(cue.textContent.includes('「'+word+'」'))cue.textContent='想想看，剛才是什麼？'},5000);
+        };
+        tile.textContent='看線索 '+(i+1);
+      }
+    });
+  }
+  if([8,9].includes(a))cue.textContent=team[b].name+' 等你送來線索！';
+  else{
+    const word=b===11&&list.find(s=>dictionary.some(row=>row.slice(1).some(pair=>s.toLowerCase().split(/[^a-z]+/).includes(pair.split(' ')[0]))));
+    send(a===7?'0':word||list[0]);
+  }
+}
 export function mountAid(host,context){
   const who=context.preview||profile(context.log);
   if(!who||!host)return;
+  const ids=context.preview?[who.n]:crew(context.log),tale=duets.get(pairKey(ids));
   host.classList.add('mateAid');
   const bar=element(host,'div');
   bar.className='mateBar';
-  bar.innerHTML=cameo(who.art);
-  element(bar,'strong',context.preview?'試用技能':who.name+' Lv.'+who.level);
+  bar.innerHTML=ids.map(n=>cameo(team[n].art)).join('');
+  element(bar,'strong',context.preview?'試用技能':tale?ids.map(n=>team[n].name).join(' ＋ '):who.name+' Lv.'+who.level);
   const tools=element(host,'div');
   tools.className='mateTools';tools.hidden=true;
   let selected;
-  for(const id of [who.n,...(who.level>=3?[who.bonus]:[])]){
-    const b=button(bar,team[id].skill,btn=>{
+  function toggle(parent,label,action){
+    const b=button(parent,label,btn=>{
       const hide=btn===selected&&!tools.hidden;
       selected?.setAttribute('aria-expanded','false');
       selected=btn;btn.setAttribute('aria-expanded',String(!hide));
       tools.hidden=hide;tools.replaceChildren();
       if(hide)return;
       const line=(typeof context.line==='function'?context.line():context.line)||'找出題目中的線索';
-      play(tools,id,line.trim().slice(0,280),context);
+      action(line.trim().slice(0,280));
     });
     b.setAttribute('aria-expanded','false');
+    return b;
   }
+  let shelf=bar;
+  const skills=new Set(ids);
+  for(const id of ids)if((context.preview||profile(context.log,id)).level>=3)skills.add(team[id].bonus);
+  if(tale){
+    toggle(bar,'✦ 合體 · '+tale.skill,line=>fuse(element(tools,'div'),tale,line)).className='duoCast';
+    const more=document.createElement('details');
+    host.insertBefore(more,tools);
+    more.className='soloTools';
+    element(more,'summary','個人技能');
+    shelf=element(more,'div');shelf.className='mateBar';
+  }
+  for(const id of skills)toggle(shelf,team[id].skill,line=>play(tools,id,line,context));
 }
