@@ -65,3 +65,48 @@
   @keyframes puff{0%,100%{opacity:.9}50%{transform:translate(2px,-4px) scale(1.12);opacity:.67}}
   @keyframes ticketOpen{from{transform:translateY(8px);opacity:.2}}
 }
+
+/* The rail pass is a separate book from the sea stamps. */
+.railPage .railCover{background:radial-gradient(ellipse at 6% 0,#30a28799,transparent 55%),linear-gradient(120deg,#0b5866,#1d376b)}
+#voyDialog .railPage .endCover h2{font-size:23px}
+.railPage .endCard{border-radius:8px;background:#edf3f2;border-color:#bdd3ce}
+.railPage .endCard.known{color:#104e50;border:1.5px solid #69b399;background:#dcf7e8;box-shadow:0 2px #a0d6ca}
+.railPage .ticketArt{border:2px solid #fff6ca;border-radius:50%;aspect-ratio:1.1;outline:2px solid #efaf50}
+.railPage .ticketIcon{width:86%;filter:drop-shadow(0 2px 1px #28245140)}
+.railPage .endCard .ticketArt{margin:2px 0}
+.railPage .endHint,.railTrail .sailed{background:#d6f3ee;color:#115860}
+.railPage .endMystery{background:#dae8e8;color:#607d86}
+.railPage .endReveal{padding:20px}
+.railPage .railHome{background:#e2f6ed;padding:12px 15px;border-radius:15px;color:#123f50;line-height:1.65}
+.railHome b{display:block;color:#136957;margin-bottom:5px}
+.railPage .trainStops b{font-size:13px}
+.railPage .railTrail span{font-size:12px}
+.railPage .railOptions button{background:linear-gradient(115deg,#ddfff2,#e6f4ff);--border:#71c6b2;--accent:#075e5d}
+.railPage .railOptions button+button{background:linear-gradient(115deg,#ffebd2,#ffedec);--border:#e8a275;--accent:#923616}
+.voyRow .railBookLink{background:#147468;color:white;box-shadow:0 3px #075349}
+.voyRow .railFast{background:#ffebad;color:#724202;box-shadow:0 3px #efbe59}
+.railPage .voyRow button{flex:auto}
+.railPage .voyRow button:only-child{flex:1}
+.railPage .trainStops span{font-size:12px;text-wrap:balance}
+.railPage .routeMemory{font-size:15px}
+.railPage .routeMemory b{font-size:14px}
+.railPage .voyBody:has(.railOptions) .voyText{font-size:16px;line-height:1.5}
+.railPage .railOptions button{padding:8px 10px}
+.railPage .railOptions svg{max-width:67px}
+@media(max-width:440px){
+  #voyDialog .railPage .endCover h2{font-size:19px}
+  .railPage .endCover>div{gap:10px}
+  .railPage .voyRow{gap:7px}
+  .railPage .railOptions b{font-size:17px}
+  .railPage .railOptions button{gap:7px}
+  .railPage .railOptions button>span>span{font-size:13px}
+  .railPage .railOptions small{font-size:12px}
+  .railPage .railTrail span,.railPage .trainStops span{font-size:11.5px}
+  #voyDialog .railPage .routeQuestion{font-size:16px}
+  .railPage .endReveal{padding:17px 13px}
+}
+@media(max-width:360px){
+  .railPage .endCover>div>svg{width:56px}
+  #voyDialog .railPage .endCover h2{font-size:17px}
+  .railPage .railOptions button{padding:8px}
+}

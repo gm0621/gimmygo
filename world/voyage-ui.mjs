@@ -1,6 +1,7 @@
-import {createAlbum} from './album.mjs?v=45';
-import {createRail} from './rail-ui.mjs?v=45';
-import {railEpisode,keepers,length as railLength} from './railway.mjs?v=45';
+import {createAlbum} from './album.mjs?v=46';
+import {createRail} from './rail-ui.mjs?v=46';
+import {lineEpisode,switches,pending as railPending} from './rail-forks.mjs?v=46';
+import {keepers,length as railLength} from './railway.mjs?v=45';
 import {forks,routeEpisode,awaiting,nextPage} from './branches.mjs?v=43';
 import {guardians as islandGuardians,journal,seasonLength} from './voyage.mjs?v=42';
 import {cameo,seascape} from './seascape.mjs?v=45';
@@ -31,7 +32,7 @@ export function createVoyage(update){
 
   const railQuery=new URLSearchParams(location.search);
   let fromTrain=false;
-  const rail=createRail({view,chime,diary,album:()=>showAlbum(),battle(id,sample){
+  const rail=createRail({view,update,chime,diary,album:()=>showAlbum(),battle(id,sample){
     fromTrain=true;
     preview=sample||trainWeek().id!==id;
     grade=plan.grade;
@@ -40,12 +41,21 @@ export function createVoyage(update){
   function trainWeek(ledger=log,now=day()){
     return Post.train(ledger,now,journal({...plan,day:now},ledger.chests).total);
   }
-  function train(demo=false,code='',i=0){
+  function nextStop(){
+    if(!rail.ready())return null;
+    const bits=Post.railPath(log),days=book.total-seasonLength;
+    const waiting=railPending(days,bits);
+    if(waiting!==null)return waiting;
+    // A returning reader may have enough days for the entire season.
+    // Keep the final door visible until the main ticket is in the album.
+    return days>=railLength&&!log.railEndings[bits]?railLength-1:null;
+  }
+  function train(demo=false,code='',i=0,showBook=false){
     demoPath=null;preview=false;replayBoss=false;fromTrain=false;
-    rail.launch(demo,code,i);
+    rail.launch(demo,code,i,showBook);
   }
   function currentEpisode(i,path){
-    if(i>=seasonLength&&i<beyond&&path.length===4)return railEpisode(i-seasonLength,path.join(''));
+    if(i>=seasonLength&&i<beyond&&path.length===4)return lineEpisode(i-seasonLength,path.join(''),Post.railPath(log));
     return routeEpisode(i,path);
   }
   $('voyRail').onclick=()=>rail.ready()?train(false,'',Math.max(0,book.index-seasonLength)):train(true);
@@ -67,16 +77,19 @@ export function createVoyage(update){
     const {id,open,sat}=rail.ready()?trainWeek(log,plan.day):week;
     const won=(id>=4?log.rail:log.boss)[sat];
     const path=Post.path(log),pending=awaiting(book.total,path);
-    const e=currentEpisode(pending??book.index,path);
-    const teaser=pending!==null?'你來選路線，決定遇到哪一位 Boss！':book.today?'點我讀故事，看看明天的線索！':e.clue;
+    const waiting=nextStop();
+    const e=currentEpisode(pending??(waiting===null?book.index:seasonLength+waiting),path);
+    const choosing=pending!==null||waiting!==null&&!!e.fork;
+    const teaser=waiting===railLength-1?'打開車門，收下你的結局車票！':choosing?'你來選路線，決定遇到哪一位 Boss！':book.today?'點我讀故事，看看明天的線索！':e.clue;
     $('voyArt').innerHTML=seascape(e.arc,'ribbon',e.number);
-    $('voyTeaser').innerHTML=`<small>${e.arc>=4?'第二季 · ':''}${e.series}　·　${pending!==null?'等你選擇':book.today?'新劇情已解鎖':e.fork?'過三關選路線':'過三關解鎖'}</small>
+    $('voyTeaser').innerHTML=`<small>${e.arc>=4?'第二季 · ':''}${e.series}　·　${choosing?'等你選擇':book.today?'新劇情已解鎖':e.fork?'過三關選路線':'過三關解鎖'}</small>
       <b>${e.ending&&!book.today?'第 28 話　你的專屬結局':title(e)} ›</b><span>${teaser}</span>`;
     $('voyBoss').innerHTML=cameo(id)+`<span><b>週末 Boss</b><small>${won?'已過關 · 看收藏':open?'開始挑戰 ›':'週六開放 · 試玩'}</small></span>`;
     $('voyBoss').classList.toggle('voyActive',open&&!won);
     album.render(book,log);
     if(first&&demoUrl)demo();
     if(first&&albumUrl)showAlbum(true);
+    if(first&&railQuery.get('voyage')==='train-album')train(true,'0000',0,true);
     if(first&&railQuery.get('voyage')==='train'){
       const no=Number(railQuery.get('ending'));
       train(true,Number.isInteger(no)&&no>=1&&no<=16?(no-1).toString(2).padStart(4,'0'):'0000');
@@ -127,7 +140,10 @@ export function createVoyage(update){
     const path=storyPath(),available=demoPath?seasonLength:book.total;
     const i=nextPage(requested,path);
     if(!Number.isInteger(i)||i<0||i>available||demoPath&&i===seasonLength)return;
-    if(!demoPath&&i>=seasonLength&&i<beyond&&rail.ready())return train(false,'',i-seasonLength);
+    if(!demoPath&&i>=seasonLength&&rail.ready()){
+      const waiting=nextStop();
+      if(waiting!==null||i<beyond)return train(false,'',i-seasonLength);
+    }
     reading=i;
     const unlocked=i<available, e=currentEpisode(i,path), next=currentEpisode(i+1,path);
     const fork=e.fork&&unlocked,selected=fork&&e.fork.options[path[e.stage]];
@@ -222,7 +238,8 @@ export function createVoyage(update){
     const k=demoPath?demoPath.length-1:week.stage;
     const option=storyPath()[k];
     const planned=!second&&!replayBoss&&option!==undefined&&bossFor(k,option)===id;
-    const routeLine=planned?'<div class="routeEcho">「'+forks[k].options[option].name+'」帶你遇到了'+g.name+'！</div>':'';
+    const line=second&&!preview&&w.stage!==undefined?switches[w.stage].options[Post.railPath(log)[w.stage]]:null;
+    const routeLine=line?'<div class="routeEcho">第 '+(w.stage+1)+' 站 · '+line.name+'　遇見'+g.name+'</div>':planned?'<div class="routeEcho">「'+forks[k].options[option].name+'」帶你遇到了'+g.name+'！</div>':'';
     const featured=second?w.id:bossOnRoute();
     const gallery=guardians.map((guard,k)=>{
       if((k>=4)!==second)return '';

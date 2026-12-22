@@ -64,6 +64,7 @@ export function createAlbum({view,update,home,chime,practice,train}){
       <progress value="${n}" max="16" aria-label="收集進度"></progress></div>
       <div class="voyBody">
       ${row(active?go('continue','接著重玩 · 第 '+(active.page+1)+' 話'):'',locked?go('home','回今日故事'):button('choose-'+main(),'重玩分支 ›',active?'':'voyGo'))}
+      ${row(button('trainBook',sample||n===0?'試玩第二季結局收藏冊 ›':'第二季結局收藏冊　'+Object.keys(record.railEndings).length+'/16 ›','railBookLink'))}
       ${suggestRun}
       <p class="endGuide">${note}</p>
       <div class="endGrid">${cards}</div>
@@ -192,6 +193,7 @@ export function createAlbum({view,update,home,chime,practice,train}){
     const el=event.target.closest('button[data-ending]');
     if(!el)return;
     const [cmd,a,b,c]=el.dataset.ending.split('-');
+    if(cmd==='trainBook')return train(!!sample||!found().size,main(),0,true);
     if(cmd==='train'&&found().has(a))return train(!!sample,a);
     if(cmd==='shelf')shelf();
     if(cmd==='example')launch(true);

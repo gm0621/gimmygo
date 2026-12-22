@@ -17,7 +17,7 @@ const Post=(()=>{
   const bonus=30;
   const balance=log=>bonus*Object.keys(log.chests||{}).length+Object.values(log.days).reduce((sum,m)=>sum+10*count(m),0)-log.owned.reduce((sum,id)=>sum+find(id).price,0);
   function read(raw){
-    const log={days:{},owned:[],grade:1,wall:null,semester:'',chests:{},boss:{},rail:{},paths:{},endings:{},replay:''};
+    const log={days:{},owned:[],grade:1,wall:null,semester:'',chests:{},boss:{},rail:{},railPaths:{},railEndings:{},railReplay:'',paths:{},endings:{},replay:''};
     if(!raw||typeof raw!=='object')return log;
     if(Number.isInteger(raw.grade)&&raw.grade>=1&&raw.grade<=6)log.grade=raw.grade;
     for(const [n,m] of Object.entries(raw.days||{})){
@@ -40,6 +40,18 @@ const Post=(()=>{
       if(i&&+value.slice(2)<=+log.paths[i-1].slice(2))break;
       log.paths[i]=value;
     }
+    // Two choices made while catching up can have the same earliest
+    // weekend, but never use the same receipt.
+    for(let i=0;i<4;i++){
+      const value=raw.railPaths?.[i];
+      if(typeof value!=='string'||!/^([01]):[1-9]\d{0,5}$/.test(value)||!saturday(value.slice(2)))break;
+      if(i&&+value.slice(2)<+log.railPaths[i-1].slice(2))break;
+      log.railPaths[i]=value;
+    }
+    for(const [ending,origin] of Object.entries(raw.railEndings||{})){
+      if(/^[01]{4}$/.test(ending)&&typeof origin==='string'&&/^[01]{4}$/.test(origin))log.railEndings[ending]=origin;
+    }
+    if(typeof raw.railReplay==='string'&&/^[01]{4}:[01]{1,4}:[0-3]:[01]{0,4}:([0-9]|1[0-9]|2[0-6]):([01]{4})?$/.test(raw.railReplay))log.railReplay=raw.railReplay;
     for(const [code,earned] of Object.entries(raw.endings||{})){
       if(earned===true&&/^[01]{4}$/.test(code))log.endings[code]=true;
     }
@@ -90,13 +102,32 @@ const Post=(()=>{
     log.boss[sat]='g'+id;
     return true;
   }
+  const railPath=log=>Object.values(log.railPaths).map(value=>value[0]).join('');
+  const railBoss=(stage,choice)=>4+(stage+Number(choice))%4;
+  function chooseRail(log,day,total,stage,choice){
+    if(!Number.isInteger(day)||day<0||!Number.isInteger(total)||total<29+stage*7||
+       path(log).length!==4||stage!==railPath(log).length||stage>=4||![0,1].includes(choice))return false;
+    let {sat}=weekend(day);
+    if(log.rail[sat])sat+=7;
+    if(stage)sat=Math.max(sat,+log.railPaths[stage-1].slice(2));
+    log.railPaths[stage]=choice+':'+sat;
+    return true;
+  }
   // A separate weekly ticket keeps the ship's scheduled weekends intact.
   // An unplayed weekend doesn't skip a station. Sunday shares Saturday's win.
   function train(log,day,total){
     const {sat,open}=weekend(day),receipt=log.rail[sat];
-    const past=Object.keys(log.rail).filter(n=>+n<sat).map(n=>log.rail[n]);
-    const next=[4,5,6,7].find(id=>!past.includes('g'+id))??4+past.length%4;
-    return {sat,id:receipt?+receipt[1]:next,won:!!receipt,open:open&&total>=28&&path(log).length===4};
+    const past=Object.keys(log.rail).map(Number).filter(n=>n<sat).sort((a,b)=>a-b);
+    const choices=Object.values(log.railPaths);
+    let stage=0;
+    const due=n=>stage<choices.length&&+choices[stage].slice(2)<=n;
+    const expected=()=>railBoss(stage,choices[stage][0]);
+    for(const n of past)if(due(n)&&log.rail[n]==='g'+expected())stage++;
+    const missing=[4,5,6,7].find(id=>!past.some(n=>log.rail[n]==='g'+id));
+    const next=due(sat)?expected():(missing??4+past.length%4);
+    const w={sat,id:receipt?+receipt[1]:next,won:!!receipt,open:open&&total>=28&&path(log).length===4};
+    if(due(sat)&&w.id===next)w.stage=stage;
+    return w;
   }
   function ride(log,day,sat,id,total){
     const w=train(log,day,total);
@@ -226,5 +257,5 @@ const Post=(()=>{
     if(tiles.every((v,i)=>i===v))tiles.reverse();
     return {cols,rows,tiles};
   }
-  return {key,day,date,weekend,routes,path,choose,departure,encounter,win,train,ride,inventory,card,grades,stock,find,count,claim,bonus,balance,read,earn,has,buy,stamps,english,math,puzzle};
+  return {key,day,date,weekend,routes,path,choose,departure,encounter,win,railPath,railBoss,chooseRail,train,ride,inventory,card,grades,stock,find,count,claim,bonus,balance,read,earn,has,buy,stamps,english,math,puzzle};
 })();
