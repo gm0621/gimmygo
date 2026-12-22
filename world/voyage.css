@@ -111,3 +111,45 @@
   @keyframes voyBob{50%{transform:translateY(-5px)}}
   @keyframes voyGlow{50%{opacity:.38}}
 }
+
+/* Story routes and the four stops on a child's ticket. */
+#voyDialog .routeQuestion{margin:14px 0 10px;color:#423187;font-size:17px;font-weight:900;line-height:1.5}
+.routeOptions{display:grid;gap:10px}
+.routeOptions button{--border:#80bbdd;--accent:#165883;display:flex;align-items:center;text-align:left;
+  width:100%;gap:10px;border:2px solid white;border-radius:19px;padding:10px;
+  background:linear-gradient(110deg,#c7ebff,#effbff);box-shadow:0 3px var(--border),0 4px 11px #21306019;color:var(--accent)}
+.routeOptions button+button{--border:#b79ae0;--accent:#673887;background:linear-gradient(110deg,#e3d1ff,#f9f2ff)}
+.routeOptions button>span{display:grid;flex:1;gap:2px}
+.routeOptions b{font-size:19px;line-height:1.25;font-weight:950}
+.routeOptions button>span>span{font-size:14px;line-height:1.46;color:#294353}
+.routeOptions svg{width:20%;max-width:78px;filter:drop-shadow(0 3px 0 #7d5a872e)}
+.routeOptions small{font-size:13px;color:var(--accent);font-weight:850}
+.routeOptions i{font:800 28px/1 system-ui}
+#voyDialog .routeFoot{text-align:center;font-size:13px;margin:15px 0 0}
+.voyTrail{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:16px 0}
+.voyTrail>*{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;color:#657089;background:#e9eef3;padding:6px 0;border-radius:14px;min-width:0}
+.voyTrail b{display:grid;place-items:center;width:32px;height:32px;background:white;border-radius:50%}
+.voyTrail .portNow{color:#8e4a09;background:#ffe8aa}
+.voyTrail .sailed{background:#eae5ff;color:#452c7c}
+.voyTrail span{font-size:13px;font-weight:850}
+.voyTrail svg{width:52px;max-width:100%}
+.routeMemory,.routeEcho{font-weight:700;line-height:1.6;margin:12px 0;background:#e1f6eb;color:#0b5e50;border-radius:14px;padding:10px 14px}
+.routeMemory b,.routeMemory small{display:block;color:#126758;font-weight:900}
+.routeEcho{font-size:14px}
+.voyEnding{font-size:17px;text-align:center;font-weight:950;border-radius:18px;background:linear-gradient(105deg,#303a85,#6444a9);color:#ffe784;margin-bottom:14px;padding:8px}
+#routeError{color:#a71f45}
+.forkScene{max-height:min(21dvh,158px)}
+.forkScene .voyScene{margin-top:-3%}
+@media(max-width:440px){
+  .routeOptions button{padding:8px;gap:7px}
+  .routeOptions b{font-size:17px}
+  .routeOptions button>span>span{font-size:13px}
+  .routeOptions small,.voyTrail span{font-size:12px}
+  #voyDialog .routeQuestion{font-size:16px}
+  .voyBody:has(.routeOptions) .voyText{font-size:16px;line-height:1.55}
+}
+@media(max-height:730px){
+  .forkScene{max-height:14dvh}
+  .forkScene .voyScene{margin-top:-6%}
+  .voyBody:has(.routeOptions) .voyText{font-size:15px}
+}
