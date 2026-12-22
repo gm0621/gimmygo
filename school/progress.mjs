@@ -1,4 +1,4 @@
-import {home,todayHeader,mostMissed} from '../world/trip-links.mjs?v=43';
+import {home,todayHeader,mostMissed} from '../world/trip-links.mjs?v=44';
 import {needsGuide} from './guidance.mjs?v=40';
 import {reviewDate,taiwanDay,dueNow,scheduled,reviewQuestion,reviewEntry} from './retention.mjs?v=34';
 import {similarPool} from './similar.mjs?v=34';

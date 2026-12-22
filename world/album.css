@@ -1,0 +1,73 @@
+/* The album is a book of illustrated postage stamps, separate from the shop. */
+#voyAlbum{color:#4a418c;white-space:nowrap}
+#voyAlbumCount{background:#e9e2ff;padding:2px 7px;border-radius:20px;font-size:.84em;box-shadow:0 2px #9787bf59}
+.endPage .voyBody{padding:15px 18px 20px}
+.endCover,.endReveal{isolation:isolate;position:relative;background:
+  radial-gradient(circle at 75% 10%,#a3a9ff50,transparent 44%),
+  linear-gradient(120deg,#3e49a1,#6639a2);padding:13px 22px 17px;overflow:hidden;color:#ffefad}
+.endCover:before,.endReveal:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.5;
+  background:radial-gradient(circle,#fffbc9 1.4px,transparent 1.6px) 12px 10px/60px 35px,
+  radial-gradient(circle,#f3d9ff 1px,transparent 1.4px) 2px 23px/42px 53px}
+.endCover>div,.endReveal{display:flex;align-items:center;justify-content:center;gap:19px}
+.endCover>div>svg{width:100px;filter:drop-shadow(0 3px 0 #20175756);transform:rotate(-6deg)}
+#voyDialog .endCover h2,#voyDialog .endReveal h2{color:white;font-size:25px;letter-spacing:.05em;text-shadow:0 2px #26187780}
+.endCover span,.endReveal small{display:block;margin-top:3px;font-size:16px;color:#ffdf79;font-weight:900}
+.endCover progress{display:block;width:100%;height:9px;appearance:none;border:0;border-radius:9px;overflow:hidden;background:#261960;margin-top:8px}
+.endCover progress::-webkit-progress-bar{background:#261960}
+.endCover progress::-webkit-progress-value{background:linear-gradient(90deg,#ffaf2e,#fff190);border-radius:9px}
+.endCover progress::-moz-progress-bar{background:#ffce52}
+.endPage .voyBody>.voyRow:first-child{margin-top:0}
+.endHint{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;color:#554293;background:#efeaff;
+  margin:14px 0 0;min-height:44px;font-size:15px;padding:5px;border-radius:15px}
+#voyDialog .endGuide{font-size:14px;margin:13px 0 11px;color:#43536b}
+.endGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.endCard{display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 2px 6px;border-radius:12px;
+  border:1.5px dashed #d4cfde;color:#596479;background:#f4f3f8;min-height:86px}
+.endCard.known{border:1.5px solid #ebc274;color:#553310;background:#fff3cf;box-shadow:0 2px #e9d8b8}
+#voyDialog .endCard small{font:800 11px/1.3 system-ui;letter-spacing:.045em;color:inherit}
+.endCard b{font-weight:850;font-size:12px;line-height:1.2;max-width:100%;text-wrap:balance;margin:auto}
+.endMystery,.endStamp{display:grid;place-items:center;width:min(86%,62px);aspect-ratio:1.24;border-radius:7px}
+.endMystery{background:#e3e3ef;color:#7a7b99;font-size:15px}
+.endStamp{position:relative;background:var(--stamp);border:3px dotted white;outline:1px solid #efcf92}
+.tone0{--stamp:linear-gradient(145deg,#80eadd,#14849d)}
+.tone1{--stamp:linear-gradient(145deg,#ffc9ca,#ce5989)}
+.tone2{--stamp:linear-gradient(145deg,#c3baff,#5759b4)}
+.tone3{--stamp:linear-gradient(145deg,#91dcff,#2c69b6)}
+.endStamp .sprite{width:79%;filter:drop-shadow(0 2px 1px #28245146)}
+.endStamp svg.sprite{width:78%}
+.endReveal{padding:23px 15px}
+.endReveal .endStamp{width:112px;flex:none;transform:rotate(-7deg);box-shadow:0 6px 0 #2018585c}
+.endReveal .endStamp:after{content:"✓";color:#654409;background:#ffe785;position:absolute;bottom:-4px;right:-9px;
+  width:32px;line-height:32px;text-align:center;border-radius:50%;border:2px solid #fff4cb;font-weight:950}
+.endPage .routeOptions .guidedPath{border-color:#ffbc2a;box-shadow:0 3px #e5a320,0 0 0 2px white}
+#endIssue:not(:empty){padding:12px;background:#ffe8e2;color:#852e33;text-align:center}
+@media(max-width:930px){
+  .tripActions{gap:12px}
+  .tripActions .tripGold{min-width:210px}
+}
+@media(max-width:800px),(max-width:960px) and (orientation:portrait){
+  .tripActions{gap:8px 12px}
+  .tripActions>:not(.tripGold){font-size:14px;gap:3px}
+  #voyAlbum .ico{display:none}
+  .endPage .voyBody{padding:12px 13px 17px}
+  .endGrid{gap:6px}
+  .endCard{min-height:76px}
+  .endCard b{font-size:11.5px}
+  .endCover{padding:9px 17px 13px}
+  .endCover>div>svg{width:80px}
+  .endReveal{gap:13px}
+  .endReveal .endStamp{width:89px}
+  #voyDialog .endReveal h2{font-size:22px}
+  .endReveal small{font-size:15px}
+}
+@media(max-width:368px){
+  .tripActions{gap:8px}
+  .tripActions>:not(.tripGold){font-size:13px}
+  .tripActions>:not(.tripGold) .ico{display:none}
+  .endCard b{font-size:11px}
+  .endHint{font-size:13px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .endFresh .endStamp{animation:stampIn .42s cubic-bezier(.2,.84,.4,1.45)}
+  @keyframes stampIn{from{opacity:0;transform:translateY(-16px) rotate(-22deg) scale(1.35)}}
+}

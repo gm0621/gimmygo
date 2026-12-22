@@ -16,15 +16,16 @@
 <link rel="stylesheet" href="world/recall.css?v=34">
 <link rel="stylesheet" href="world/today.css?v=41">
 <link rel="stylesheet" href="world/voyage.css?v=43">
+<link rel="stylesheet" href="world/album.css?v=44">
 <script type="module" src="world/recall.mjs?v=34"></script>
 <script defer src="world/state.js?v=42"></script>
 <script defer src="world/art.js?v=42"></script>
 <script defer src="world/letters.js?v=17"></script>
-<script defer src="world/post.js?v=43"></script>
+<script defer src="world/post.js?v=44"></script>
 <script defer src="world/office.js?v=42"></script>
 <script defer src="brand/hello.js?v=10"></script>
 <script defer src="world/world.js?v=42"></script>
-<script type="module" src="world/today.mjs?v=43"></script>
+<script type="module" src="world/today.mjs?v=44"></script>
 </head>
 <body>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs><radialGradient id="orange" cx=".39" cy=".27" r=".73"><stop stop-color="#ffdc5f"/><stop offset=".63" stop-color="#ffaf22"/><stop offset="1" stop-color="#f67b0e"/></radialGradient></defs></svg>
@@ -56,6 +57,7 @@
       <button id="tripShop" class="tripGold" data-open="shop" hidden>逛果幣商店 ›</button>
       <a href="#map" data-icon="map">自由探索</a>
       <button id="tripChoose" aria-expanded="false" aria-controls="tripLinks" data-icon="book">自由選關</button>
+      <button id="voyAlbum" aria-haspopup="dialog" data-icon="gift">結局收藏冊 <span id="voyAlbumCount">0/16</span></button>
     </div>
     <div id="tripLinks" hidden>
       <a href="english/">英文故事</a><a href="math/">數學故事</a>
@@ -176,6 +178,7 @@
     <h3>星鯨的回家路 · 航海日誌</h3>
     <p>英文找線索、數學定航向、複習點亮星光。每天集滿三道光就能讀一話，休息幾天也能接著看。在第 1、8、15、22 話選路線，一起寫出你的結局！航海日誌可以重讀，也能試玩別條路。</p>
     <p>每週六、日挑戰一位 Boss，解開三道密碼就能拿到限定造型和家具。每次選航線，會排定接下來的週末 Boss。沒有新選擇時，四位守護者輪流登場。試玩只供體驗，不會存入收藏。</p>
+    <p>打開「結局收藏冊」就能從選過的站點重玩。前面的選擇會保留，點還沒收集到的郵票可以找提示。重玩不消耗果幣，不會改變主線進度、週末 Boss 或原本的獎勵。</p>
     <button class="mailInfo" data-open="daily"><span class="sprite market mailIcon"></span><span>海風郵局 · 每日任務<small>每天三關，一關 10 枚果幣，可以換家具和頭飾。依裝置日期在午夜換信，休息一天也不會扣幣。</small></span></button>
     <h3>上課，陪吉米果長大</h3>
     <p>每堂新故事課得 10 點。學校同步每堂短課得 2 點，每組四堂集滿再加 2 點。課本練習每個新主題得 2 點。重玩或換路線不重複計點。</p>

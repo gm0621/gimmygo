@@ -17,7 +17,7 @@ const Post=(()=>{
   const bonus=30;
   const balance=log=>bonus*Object.keys(log.chests||{}).length+Object.values(log.days).reduce((sum,m)=>sum+10*count(m),0)-log.owned.reduce((sum,id)=>sum+find(id).price,0);
   function read(raw){
-    const log={days:{},owned:[],grade:1,wall:null,semester:'',chests:{},boss:{},paths:{}};
+    const log={days:{},owned:[],grade:1,wall:null,semester:'',chests:{},boss:{},paths:{},endings:{},replay:''};
     if(!raw||typeof raw!=='object')return log;
     if(Number.isInteger(raw.grade)&&raw.grade>=1&&raw.grade<=6)log.grade=raw.grade;
     for(const [n,m] of Object.entries(raw.days||{})){
@@ -37,6 +37,12 @@ const Post=(()=>{
       if(i&&+value.slice(2)<=+log.paths[i-1].slice(2))break;
       log.paths[i]=value;
     }
+    for(const [code,earned] of Object.entries(raw.endings||{})){
+      if(earned===true&&/^[01]{4}$/.test(code))log.endings[code]=true;
+    }
+    // Keep the bookmark atomic across devices. The reader validates its
+    // source, choices and page against the child's unlocked chapters.
+    if(typeof raw.replay==='string'&&/^[01]{1,4}:[0-3]:[01]{0,4}:([0-9]|1[0-9]|2[0-6]):([01]{4})?$/.test(raw.replay))log.replay=raw.replay;
     if(Array.isArray(raw.owned))for(const id of raw.owned)buy(log,id);
     if(Number.isInteger(raw.wall)&&stamps(log)[raw.wall]?.length)log.wall=raw.wall;
     return log;

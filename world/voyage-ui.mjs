@@ -1,3 +1,4 @@
+import {createAlbum} from './album.mjs?v=44';
 import {forks,routeEpisode,awaiting,nextPage} from './branches.mjs?v=43';
 import {guardians,journal,seasonLength} from './voyage.mjs?v=42';
 import {cameo,seascape} from './seascape.mjs?v=42';
@@ -20,8 +21,19 @@ const fortune=i=>`<div class="voyGifts"><div>${WorldArt.fruit({hat:9+i,scarf:0},
 export function createVoyage(update){
   const dialog=$('voyDialog'),page=$('voyPage');
   const demoUrl=['demo','branches'].includes(new URLSearchParams(location.search).get('voyage'));
-  let demoPath=null,reading=0;
+  const albumUrl=new URLSearchParams(location.search).get('voyage')==='album';
+  let demoPath=null,reading=0,replayBoss=false;
   let book,plan,week,log,first=true,preview=false,grade,duel,speech;
+
+  const album=createAlbum({view,update,home:open,chime,practice(id){
+    replayBoss=true;preview=true;grade=plan.grade;lobby(id);
+  }});
+  function showAlbum(example=false){
+    const original=demoPath?.join('');
+    preview=false;demoPath=null;replayBoss=false;
+    album.launch(example,original);
+  }
+  $('voyAlbum').onclick=()=>showAlbum();
 
   function render(next,record){
     plan=next;log=record;
@@ -36,7 +48,9 @@ export function createVoyage(update){
       <b>${e.ending&&!book.today?'第 28 話　你的專屬結局':title(e)} ›</b><span>${teaser}</span>`;
     $('voyBoss').innerHTML=cameo(id)+`<span><b>週末 Boss</b><small>${won?'已過關 · 看收藏':open?'開始挑戰 ›':'週六開放 · 試玩'}</small></span>`;
     $('voyBoss').classList.toggle('voyActive',open&&!won);
-    if(first&&demoUrl)demo()
+    album.render(book,log);
+    if(first&&demoUrl)demo();
+    if(first&&albumUrl)showAlbum(true);
     first=false;
   }
   function stopVoice(){if(speech){window.speechSynthesis?.cancel();speech=null}}
@@ -49,7 +63,7 @@ export function createVoyage(update){
     $('voyTitle').focus({preventScroll:true});
     dialog.scrollTop=0;
   }
-  function open(){demoPath=null;preview=false;read(book.index)}
+  function open(){demoPath=null;preview=false;replayBoss=false;read(book.index)}
   function demo(){demoPath=[];preview=true;grade=plan.grade;read(0)}
   const storyPath=()=>demoPath||Post.path(log);
   const bossFor=(stage,option)=>Post.routes[stage][option];
@@ -59,7 +73,7 @@ export function createVoyage(update){
   };
   $('voyRead').onclick=open;
   $('voyBoss').onclick=()=>{demoPath=null;preview=false;grade=plan.grade;lobby()};
-  dialog.addEventListener('close',()=>{stopVoice();duel=null;demoPath=null;preview=false});
+  dialog.addEventListener('close',()=>{stopVoice();duel=null;demoPath=null;preview=false;replayBoss=false});
   function trail(path,links=true){
     return `<div class="voyTrail" aria-label="四站航線">${forks.map((f,k)=>{
       const opt=f.options[path[k]];
@@ -110,9 +124,9 @@ export function createVoyage(update){
       ${demoPath?
         (choosing?`<p class="routeFoot">第 ${e.stage+1} 次選擇，共 4 次。試玩可以重選、快轉。</p>`:
         row(ending?main('demo','再走一條路'):advance,fast)+row(backToChoice,bossBtn))+
-        (i>0&&!ending?row(previous,button('demo','從頭試玩')):''):
+        (i>0&&!ending?row(previous,button('demo','從頭試玩')):ending?row(button('sampleAlbum','試玩結局收藏冊 ›')):''):
         (choosing?'':row(previous,skip))+row(button('log','航海日誌'),bossBtn)+
-        (!unlocked||ending?row(button('demo','試玩其他路線 · 不存檔')):'')}
+        (ending?row(main('album','已收藏 · 打開結局收藏冊 ›')):selected?row(button('forkReplay-'+e.stage,'從這一站重玩'),button('album','結局收藏冊')):!unlocked?row(button('demo','試玩其他路線 · 不存檔')):'')}
       </div>`);
   }
   function pick(stage,option){
@@ -126,7 +140,7 @@ export function createVoyage(update){
     view('確認航線 · 第 '+(stage+1)+' 站',`<div class="voyBody">
       <div class="voyHello">${cameo(id)}<div><h2 id="voyTitle">${o.name}</h2><p>${Post.date(sat).slice(5)} 週末 Boss · ${guardians[id].name}</p></div></div>
       <p class="voyText">${o.effect}</p>${trail([...storyPath(),option],false)}
-      <p class="voyNote">出發後，這一站的選擇會記在航海日誌，決定後面的故事和結局。想換一條路看看，隨時可以用試玩模式。</p>
+      <p class="voyNote">出發後，這一站的選擇會記在航海日誌，決定後面的故事和結局。想換一條路看看，可以從收藏冊重玩。</p>
       <p role="status" id="routeError"></p>${row(button('read-'+reading,'再想想'),main('confirm-'+stage+'-'+option,'就這樣出發！'))}
     </div>`);
   }
@@ -149,7 +163,7 @@ export function createVoyage(update){
       ${trail(path)}
       <p>第一季已解鎖 ${Math.min(seasonLength,book.total)} / ${seasonLength} 話。${pending!==null?'先選第 '+(pending+1)+' 話的航線，就能接著讀。累積的進度都會保留。':'每天完成三關，陪米粒再往前走一步。'}</p>
       ${row(main('current',pending!==null?'決定航線':book.today?'今天的故事':'今天的線索'),button('boss','週末 Boss'))}
-      ${row(button('demo','試玩其他路線 · 不存檔'))}
+      ${row(button('album','結局收藏冊','voyBlue'),button('demo','試玩其他路線'))}
       <div class="voyLog">${list.join('')}</div></div>`);
   }
 
@@ -161,7 +175,7 @@ export function createVoyage(update){
     const inventory=Post.inventory(log);
     const k=demoPath?demoPath.length-1:week.stage;
     const option=storyPath()[k];
-    const planned=option!==undefined&&bossFor(k,option)===id;
+    const planned=!replayBoss&&option!==undefined&&bossFor(k,option)===id;
     const routeLine=planned?'<div class="routeEcho">「'+forks[k].options[option].name+'」帶你遇到了'+g.name+'！</div>':'';
     const gallery=guardians.map((guard,k)=>button('sample-'+k,`${cameo(k)}${guard.name}<small>${inventory.includes('h'+(k+9))?'已收藏':k===bossOnRoute()?(demoPath?'你的路線':'本週'):'試玩'}</small>`,k===id?'picked':'')).join('');
     grade=preview?grade||plan.grade:plan.grade;
@@ -172,7 +186,7 @@ export function createVoyage(update){
       ${row(live&&won?button('prize-'+id,'看獎勵'):'',main((live?'start-':'play-')+id,live?(won?'再挑戰 ›':'出發挑戰 ›'):'開始試玩 ›'))}
       <h3>守護者圖鑑 · 點選試玩</h3>
       <div class="voyGallery">${gallery}</div>
-      ${demoPath?row(button('resume','繼續故事')):row(button('current','回今日故事'),preview?button('boss','正式挑戰資訊'):'')}
+      ${replayBoss?row(button('resumeRun','回重玩分支')):demoPath?row(button('resume','繼續故事')):row(button('current','回今日故事'),preview?button('boss','正式挑戰資訊'):'')}
     </div>`);
   }
   function start(id,sample){
@@ -241,7 +255,7 @@ export function createVoyage(update){
       ${why?`<p class="voyNote">答對了！${why}</p>`:''}
       <p class="voyText">${g.gift}</p>${fortune(id)}
       <p>${preview?'正式週末挑戰通關後，造型和家具就會加入收藏。':'限定禮物已收入收藏冊！重複挑戰不會多領。'}</p>
-      ${preview?row(main('preview','試玩其他 Boss'),demoPath?button('resume','繼續故事'):button('demo','試玩故事')):
+      ${preview?row(main('preview','試玩其他 Boss'),replayBoss?button('resumeRun','回重玩分支'):demoPath?button('resume','繼續故事'):button('demo','試玩故事')):
         row(main('wear-'+id,'穿上造型'),main('place-'+id,'放進小屋'))}
       ${row(button('close','回今日冒險'))}</div>`);
     chime();
@@ -250,6 +264,9 @@ export function createVoyage(update){
     const b=event.target.closest('button[data-voy]');
     if(!b||b.disabled)return;
     const [cmd,arg,opt]=b.dataset.voy.split('-'),i=Number(arg);
+    if(cmd==='album'||cmd==='sampleAlbum')showAlbum(cmd==='sampleAlbum');
+    if(cmd==='forkReplay'&&!preview&&!demoPath&&reading===i*7)album.fromFork(i);
+    if(cmd==='resumeRun'&&replayBoss){preview=false;replayBoss=false;album.resume()}
     if(cmd==='demo')demo();
     if(cmd==='resume'&&demoPath)read(reading);
     if(cmd==='pick')pick(i,+opt);
