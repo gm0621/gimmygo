@@ -7,7 +7,7 @@ const signals=[
 const names={red:'紅色',blue:'藍色',green:'綠色',yellow:'黃色',pink:'粉紅色',white:'白色',purple:'紫色',orange:'橘色',
   small:'小的',big:'大的',long:'長的',short:'短的',left:'左邊',right:'右邊',top:'上方',bottom:'下方'};
 const goods=['雲朵','貝殼','月石','星星','鈴鐺','水桶','書包','時鐘','桃子','花盆','小鼓','稜鏡','鈴鐺','笛子','鼓墊','音符','種子','蓮子','橡果','雪花貼紙'];
-const phrases=['發射飛船','敲響音樂盒','升起月亮','點亮燈塔','敲響發車鈴','放下彩虹橋','打開晚霞書櫃','停住秒針','轉動花輪','澆灌森林','喚醒太陽','點亮稜鏡塔','調準貓掌鈴','吹響竹笛','解凍鼓棒','打開月光大幕','裝滿花車','打開水閘','送出落葉信','擦亮溫室','調準望遠鏡','打開月牙海的出口','啟動工具箱','點亮山頂星圖','啟動磨坊','找回果醬標籤','放下吊籃','敲響早安鐘','轉動發條','啟動水車','叫醒七個夢','敲響暮鐘','找到摺線','找回墨水','畫出逗號','打開閱覽室','排好竹條','找回羽毛的顏色','拉開戲院布幕','點亮星海港'];
+const phrases=['發射飛船','敲響音樂盒','升起月亮','點亮燈塔','敲響發車鈴','放下彩虹橋','打開晚霞書櫃','停住秒針','轉動花輪','澆灌森林','喚醒太陽','點亮稜鏡塔','調準貓掌鈴','吹響竹笛','解凍鼓棒','打開月光大幕','裝滿花車','打開水閘','送出落葉信','擦亮溫室','調準望遠鏡','打開月牙海的出口','啟動工具箱','點亮山頂星圖','啟動磨坊','找回果醬標籤','放下吊籃','敲響早安鐘','轉動發條','啟動水車','叫醒七個夢','敲響暮鐘','找到摺線','找回墨水','畫出逗號','打開閱覽室','排好竹條','找回羽毛的顏色','拉開戲院布幕','點亮星海港','找出倒放的雨傘','調好雨天的顏色','敲響聽雨鼓','送出彩虹'];
 function signal(grade,index){
   const row=signals[grade<3?grade-1:grade===3?2:grade===4?3:0];
   const word=row[index],other=row[(index+1)%4];
@@ -82,6 +82,30 @@ function skyMath(grade,i,u){
     case 4:return ['把 '+(n+1)+' 個'+u+'送上塔，一趟最多帶 '+b+' 個。至少要幾趟？',a+1,'有剩下的也要再走一趟。',(n+1)+' ÷ '+b+' ＝ '+a+' 餘 1，共 '+(a+1)+' 趟'];
     case 5:return ['有 '+(5*n)+' 個'+u+'，其中 2/5 在塔裡，其他在市集。市集有幾個？',3*n,'市集占全部的五分之三。',(5*n)+' ÷ 5 × 3 ＝ '+3*n];
     case 6:return ['紅色和藍色的'+u+'共 '+(7*n)+' 個，數量比為 3：4。藍色多幾個？',n,'總共 7 份，藍色比紅色多 1 份。',(7*n)+' ÷ (3 ＋ 4) × (4 − 3) ＝ '+n];
+  }
+}
+function rainClue(grade,i){
+  const weather=['sunny','windy','rainy','cloudy'],meanings=['晴天','有風','下雨','多雲'];
+  const x=weather[i],y=weather[(i+1)%4];
+  const [voice,ask,help]=[
+    [x+'!', '棉棉說的天氣是什麼？','sun、wind、rain、cloud 分別是太陽、風、雨和雲。'],
+    ['It is '+x+' today.','今天天氣如何？','留意 is 後面的天氣。'],
+    ['It is '+y+' here. It is '+x+' at the lake.','湖邊的天氣如何？','at the lake 指在湖邊。'],
+    ['It was '+y+' yesterday. Now it is '+x+'.','現在天氣如何？','yesterday 是昨天，now 是現在。'],
+    ['It will be '+y+' after lunch, but the morning will be '+x+'.','上午的天氣如何？','after lunch 指午餐後，morning 才是上午。'],
+    ['We can fly if it is '+x+'. If it is '+y+', we will stay home.','依照這個約定，什麼天氣才可以出發飛行？','聽 can fly 後面的條件。stay home 是待在家裡。']
+  ][grade-1];
+  return {voice,ask,help,answer:meanings[i],others:[meanings[(i+1)%4],meanings[(i+2)%4]],why:x+' 表示「'+meanings[i]+'」。'+help};
+}
+function rainMath(grade,i){
+  const n=3+i;
+  switch(grade){
+    case 1:return ['小鴨接到 '+n+' 滴雨，又接到 2 滴，共有幾滴？',n+2,'從 '+n+' 往後數兩次。',n+' ＋ 2 ＝ '+(n+2)];
+    case 2:return ['每排有 4 把傘，排了 '+n+' 排，共有幾把傘？',4*n,'每排都是 4 把。','4 × '+n+' ＝ '+4*n];
+    case 3:return ['把 '+(6*n+2)+' 雙雨靴，每箱裝 6 雙，可裝滿幾箱？',n,'只算裝滿的箱子。',(6*n+2)+' ÷ 6 ＝ '+n+' 餘 2，裝滿 '+n+' 箱。'];
+    case 4:return ['長方形接雨布長 '+(n+3)+' 公尺、寬 4 公尺，面積是幾平方公尺？',4*(n+3),'面積是長乘以寬。',(n+3)+' × 4 ＝ '+4*(n+3)];
+    case 5:return ['水桶裡有 '+(5*n)+' 公升雨水，拿出五分之二澆花，還有幾公升？',3*n,'用掉五份中的兩份，還剩三份。',(5*n)+' ÷ 5 × 3 ＝ '+3*n];
+    case 6:return ['黃傘和藍傘的數量比是 2 比 3，共有 '+(5*n)+' 把。藍傘有幾把？',3*n,'先算每一份有幾把，再取三份。',(5*n)+' ÷ (2 ＋ 3) × 3 ＝ '+3*n];
   }
 }
 function lanternClue(grade,i){
@@ -279,8 +303,8 @@ function rotate(q,offset){
 }
 export function trial(grade,kind,seed=0){
   const i=(seed+kind)%4;
-  const lantern=kind>=36,paper=kind>=32,clock=kind>=28,bakery=kind>=24,star=kind>=20,garden=kind>=16,moon=kind>=12,sky=kind>=8,rail=kind>=4,one=lantern?lanternClue(grade,i):paper?paperClue(grade,i):clock?clockClue(grade,i):bakery?bakeryClue(grade,i):star?starClue(grade,i):garden?gardenClue(grade,i):moon?musicClue(grade,i):sky?skyClue(grade,i):rail?ticket(grade,i):signal(grade,i);
-  const [ask,value,help,why]=lantern?lanternMath(grade,i):paper?paperMath(grade,i):clock?clockMath(grade,i):bakery?bakeryMath(grade,i):star?starMath(grade,i):garden?gardenMath(grade,i,goods[kind]):moon?musicMath(grade,i,goods[kind]):sky?skyMath(grade,i,goods[kind]):rail?railMath(grade,i,goods[kind]):math(grade,i,kind);
+  const rain=kind>=40,lantern=kind>=36,paper=kind>=32,clock=kind>=28,bakery=kind>=24,star=kind>=20,garden=kind>=16,moon=kind>=12,sky=kind>=8,rail=kind>=4,one=rain?rainClue(grade,i):lantern?lanternClue(grade,i):paper?paperClue(grade,i):clock?clockClue(grade,i):bakery?bakeryClue(grade,i):star?starClue(grade,i):garden?gardenClue(grade,i):moon?musicClue(grade,i):sky?skyClue(grade,i):rail?ticket(grade,i):signal(grade,i);
+  const [ask,value,help,why]=rain?rainMath(grade,i):lantern?lanternMath(grade,i):paper?paperMath(grade,i):clock?clockMath(grade,i):bakery?bakeryMath(grade,i):star?starMath(grade,i):garden?gardenMath(grade,i,goods[kind]):moon?musicMath(grade,i,goods[kind]):sky?skyMath(grade,i,goods[kind]):rail?railMath(grade,i,goods[kind]):math(grade,i,kind);
   const two={ask,answer:value,others:[value+1,value-1],help,why};
   const subtract=grade>=3&&(i%2===1),change=grade===1?1:grade===2?2:Math.min(value-1,grade+1);
   const result=value+(subtract?-change:change);

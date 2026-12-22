@@ -2,10 +2,10 @@ import {begin,codes,collection,decide,limit,reachable} from './endings.mjs?v=44'
 import {taiwanDay} from '../school/retention.mjs?v=34';
 import {seasonLength} from './voyage.mjs?v=42';
 import {length} from './railway.mjs?v=45';
-import {cameo,seascape} from './seascape.mjs?v=54';
+import {cameo,seascape} from './seascape.mjs?v=55';
 import {station,lastPage,pending} from './rail-forks.mjs?v=46';
-import {createPass} from './rail-pass.mjs?v=54';
-import {ticketTitle,ticketNo,button,row,go,createShelf,seasons,memories} from './rail-album.mjs?v=54';
+import {createPass} from './rail-pass.mjs?v=55';
+import {ticketTitle,ticketNo,button,row,go,createShelf,seasons,memories} from './rail-album.mjs?v=55';
 
 const $=id=>document.getElementById(id);
 export function skyDefault(log){
@@ -29,8 +29,9 @@ export const bakeryDefault=log=>inherited(log,'bakery','star');
 export const clockDefault=log=>inherited(log,'clock','bakery');
 export const paperDefault=log=>inherited(log,'paper','clock');
 export const lanternDefault=log=>inherited(log,'lantern','paper');
-const pastIds=['','rail','sky','moon','garden','star','bakery','clock','paper'];
-const numerals='一二三四五六七八九';
+export const rainDefault=log=>inherited(log,'rain','lantern');
+const pastIds=['','rail','sky','moon','garden','star','bakery','clock','paper','lantern'];
+const numerals='一二三四五六七八九十';
 function inherited(log,season,previous){
   const last=Post.railPath(log,previous),first=Post.path(log).join('');
   const history=log[season+'Origin']||log[previous+'Endings'][last]+last;
@@ -43,8 +44,8 @@ function inherited(log,season,previous){
 
 export function createRail({view,chime,battle,diary,album,update,season='rail',nextSeason}){
   const {prefix,base,prize,switches,keeperId,lineEpisode,series,keepers,previous,buttonId}=seasons[season];
-  const sky=season==='sky',moon=season==='moon',garden=season==='garden',star=season==='star',bakery=season==='bakery',clock=season==='clock',paper=season==='paper',lantern=season==='lantern';
-  const ids=season==='rail'?['railSource']:['Sea','Rail','Sky','Moon','Garden','Star','Bakery','Clock','Paper'].slice(0,base/4).map(s=>season+s);
+  const sky=season==='sky',moon=season==='moon',garden=season==='garden',star=season==='star',bakery=season==='bakery',clock=season==='clock',paper=season==='paper',lantern=season==='lantern',rain=season==='rain';
+  const ids=season==='rail'?['railSource']:['Sea','Rail','Sky','Moon','Garden','Star','Bakery','Clock','Paper','Lantern'].slice(0,base/4).map(s=>season+s);
   const offset=seasonLength+length*(ids.length-1);
   const stamps=season+'Endings',savedKey=season+'Replay';
   const {discovered,resumePass,savePass,stampMain}=createPass(season);
@@ -62,8 +63,8 @@ export function createRail({view,chime,battle,diary,album,update,season='rail',n
     includes:code=>typeof code==='string'&&code.length===base&&
       ids.every((_,i)=>books[i](data).includes(code.slice(i*4,i*4+4)))
   });
-  const gate={sky:Post.canSky,moon:Post.canMoon,garden:Post.canGarden,star:Post.canStar,bakery:Post.canBakery,clock:Post.canClock,paper:Post.canPaper,lantern:Post.canLantern}[season];
-  const defaults={sky:skyDefault,moon:moonDefault,garden:gardenDefault,star:starDefault,bakery:bakeryDefault,clock:clockDefault,paper:paperDefault,lantern:lanternDefault}[season];
+  const gate={sky:Post.canSky,moon:Post.canMoon,garden:Post.canGarden,star:Post.canStar,bakery:Post.canBakery,clock:Post.canClock,paper:Post.canPaper,lantern:Post.canLantern,rain:Post.canRain}[season];
+  const defaults={sky:skyDefault,moon:moonDefault,garden:gardenDefault,star:starDefault,bakery:bakeryDefault,clock:clockDefault,paper:paperDefault,lantern:lanternDefault,rain:rainDefault}[season];
   const ready=()=>gate?gate(log,book.total):first.length===4&&book.total>=seasonLength;
   const days=()=>trial?length:available;
   const ledger=()=>trial||log;
@@ -87,7 +88,7 @@ export function createRail({view,chime,battle,diary,album,update,season='rail',n
   function show(name,heading,html){
     screen=name;
     const label=trial?prefix+'試玩 · 不存檔、不領獎':heading;
-    view(label,`<div data-season="${season}" class="endPage railPage${lantern?' lanternPage':paper?' paperPage':clock?' clockPage':bakery?' bakeryPage':star?' starPage':garden?' gardenPage':sky?' skyPage':moon?' moonPage':''}">${html}<p id="endIssue" role="alert"></p></div>`);
+    view(label,`<div data-season="${season}" class="endPage railPage${rain?' rainPage':lantern?' lanternPage':paper?' paperPage':clock?' clockPage':bakery?' bakeryPage':star?' starPage':garden?' gardenPage':sky?' skyPage':moon?' moonPage':''}">${html}<p id="endIssue" role="alert"></p></div>`);
   }
   function problem(msg){
     const issue=$('endIssue');
@@ -304,8 +305,8 @@ export function createRail({view,chime,battle,diary,album,update,season='rail',n
       <div class="voyBody">
       ${ticket}
       <h2 id="voyTitle">第 ${e.number} 話　${e.title}</h2>
-      ${(clock||paper||lantern)&&ask&&!index?'':'<p class="voyText">'+e.clue+'</p>'}
-      ${e.seals&&!open?'<div class="clockSeals" aria-label="前幾季的印記">'+e.seals.map((title,i)=>'<span>'+['船','車','雲','月','花','星','麵包','懷錶'][i]+' · '+title+'</span>').join('')+'</div>':''}
+      ${(clock||paper||lantern||rain)&&ask&&!index?'':'<p class="voyText">'+e.clue+'</p>'}
+      ${e.seals&&!open?'<div class="clockSeals" aria-label="前幾季的印記">'+e.seals.map((title,i)=>'<span>'+['船','車','雲','月','花','星','麵包','懷錶','紙龍'][i]+' · '+title+'</span>').join('')+'</div>':''}
       ${e.fork?info+memory:memory+info}
       ${controls(e,unlocked,open,ask)}
       ${ask?'<p class="routeFoot">'+(run?'重玩只會改變這次的路線。':'第 '+(k+1)+' 次選擇，共 4 次。')+'</p>':''}
@@ -325,7 +326,7 @@ export function createRail({view,chime,battle,diary,album,update,season='rail',n
     }
     show('list',prefix+' · 選話',`<div class="voyBody">
       <h2 id="voyTitle">${series}</h2><div class="routeMemory">從「${memories(origin)}」出發<br>隨身信物 · ${lineEpisode(0,origin,'').item}</div>
-      <p>${lantern?'翻翻先用第九季的本領開路。每站前兩個難題，分別把第一季和第七季、第二季和第八季的選擇配成一組，接著用第三到第六季的信物。你這次的選擇會改變花燈的形狀、燈光、剪影和去處。':paper?'每站先把第七季的早餐和第八季的懷錶合在一起，再依序用到第一至第六季的選擇。翻翻的角、顏色、胸前的記號和出發方式，都由你決定。':clock?'每站先用發發的食譜開門，再依序用上第一到第六季的選擇。換一段回憶，試試不同的解法！這季的四次選擇會決定懷錶的外形、顏色、圖案和去處。':bakery?'每站第 2 到第 7 天，依序用前六季的選擇幫發發。換一段回憶，看看你能用什麼新方法！這次選的形狀、抹醬、配料和分享方式，會變成你的專屬食譜。':star?'每站第 2 到第 6 天，依序用前五季的選擇幫跳跳找路。換一段回憶，同一個難題就有新解法。這次的四個決定，會畫出不同的星圖。':garden?'每站第 3 到第 6 天，依序用前四季的選擇解謎。切換結局，看看點點會發現什麼！這一季的四次選擇，會改變花器、花色、花瓣和花心。':moon?'每站的第 3、4、5 天，依序用到第一、二、三季的一次選擇。換一段前情，看小休怎麼過關。你在這一季的四個決定會變成唱片的旋律。':sky?'兩季的結局會帶來不同信物和幫手。你可以分別換一張郵票或車票。每一站都有兩次用前情解謎的機會。':trial?'任選第一季的車票，試玩四次選擇。可以快轉到下一次選擇。':'第一季車票會改變信物和到站故事。主線選完路，就能在收藏冊從那一站重玩。'}</p>
+      <p>${rain?'第十季的花燈帶你進入每一站。把第一、二、三季的信物依序和第七、八、九季搭配，接著用第四到六季的本領幫忙。誰在等雨？跟著十張訂單，做出自己的小傘。':lantern?'翻翻先用第九季的本領開路。每站前兩個難題，分別把第一季和第七季、第二季和第八季的選擇配成一組，接著用第三到第六季的信物。你這次的選擇會改變花燈的形狀、燈光、剪影和去處。':paper?'每站先把第七季的早餐和第八季的懷錶合在一起，再依序用到第一至第六季的選擇。翻翻的角、顏色、胸前的記號和出發方式，都由你決定。':clock?'每站先用發發的食譜開門，再依序用上第一到第六季的選擇。換一段回憶，試試不同的解法！這季的四次選擇會決定懷錶的外形、顏色、圖案和去處。':bakery?'每站第 2 到第 7 天，依序用前六季的選擇幫發發。換一段回憶，看看你能用什麼新方法！這次選的形狀、抹醬、配料和分享方式，會變成你的專屬食譜。':star?'每站第 2 到第 6 天，依序用前五季的選擇幫跳跳找路。換一段回憶，同一個難題就有新解法。這次的四個決定，會畫出不同的星圖。':garden?'每站第 3 到第 6 天，依序用前四季的選擇解謎。切換結局，看看點點會發現什麼！這一季的四次選擇，會改變花器、花色、花瓣和花心。':moon?'每站的第 3、4、5 天，依序用到第一、二、三季的一次選擇。換一段前情，看小休怎麼過關。你在這一季的四個決定會變成唱片的旋律。':sky?'兩季的結局會帶來不同信物和幫手。你可以分別換一張郵票或車票。每一站都有兩次用前情解謎的機會。':trial?'任選第一季的車票，試玩四次選擇。可以快轉到下一次選擇。':'第一季車票會改變信物和到站故事。主線選完路，就能在收藏冊從那一站重玩。'}</p>
       ${row(go('resume','回到第 '+(index+1)+' 話'),button('shelf',prefix+'收藏冊'))}
       <div class="voyLog">${chapters}</div></div>`);
   }
@@ -342,14 +343,14 @@ export function createRail({view,chime,battle,diary,album,update,season='rail',n
     const el=ev.target.closest('button[data-rail]');
     if(!el||el.disabled||el.closest('[data-season]')?.dataset.season!==season)return;
     const [cmd,a,b,c]=el.dataset.rail.split('-');
-    if(nextSeason&&['sky','moon','garden','star','bakery','clock','paper','lantern'].includes(cmd)&&screen==='ending')return nextSeason(!!trial,lastOrigin+lastDraw);
-    if(nextSeason&&['skyBook','moonBook','gardenBook','starBook','bakeryBook','clockBook','paperBook','lanternBook'].includes(cmd))return nextSeason(!!trial,'',0,true);
+    if(nextSeason&&['sky','moon','garden','star','bakery','clock','paper','lantern','rain'].includes(cmd)&&screen==='ending')return nextSeason(!!trial,lastOrigin+lastDraw);
+    if(nextSeason&&['skyBook','moonBook','gardenBook','starBook','bakeryBook','clockBook','paperBook','lanternBook','rainBook'].includes(cmd))return nextSeason(!!trial,'',0,true);
     if(cmd==='go')return move(+a);
     if(cmd==='reveal'&&index<days()){
       if(index===27)return arrive();
       shown=true;chime();draw();
       const area=$('voyPage');
-      ((clock||paper||lantern)&&area.querySelector('.railOptions')||area.querySelector('.trainStory'))?.scrollIntoView({block:'nearest'});
+      ((clock||paper||lantern||rain)&&area.querySelector('.railOptions')||area.querySelector('.trainStory'))?.scrollIntoView({block:'nearest'});
     }
     if(cmd==='pick'&&screen==='read')choose(+a,+b);
     if(cmd==='confirm'&&screen==='confirm')choose(+a,+b,true);

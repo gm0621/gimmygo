@@ -1,6 +1,7 @@
 // Original island characters and sets. Keep SVG paint servers local to each scene.
 import {dragon} from './fold.mjs?v=53';
 import {shade} from './lantern-art.mjs?v=54';
+import {cloud,umbrella} from './rain-art.mjs?v=55';
 const palette=[
  ['#273b92','#5688eb','#ffbe72','#b0edff','#6dbde2'],
  ['#322575','#8649ac','#ec98bf','#ffc1ee','#ce70d5'],
@@ -41,7 +42,11 @@ const palette=[
  ['#2d1f62','#9f3d76','#f89266','#e66a3b','#a5343b'],
  ['#1f2563','#116f94','#63e4da','#42cefb','#4773c8'],
  ['#181448','#6d4794','#f88394','#575181','#242044'],
- ['#411561','#c54774','#ffd564','#ffb043','#e96146']
+ ['#411561','#c54774','#ffd564','#ffb043','#e96146'],
+ ['#1963ad','#50cff2','#b5ffe6','#ffed78','#ffbb43'],
+ ['#554cb5','#68c8e7','#f8deb9','#7bf1bc','#2bb2a6'],
+ ['#1e6098','#63cab8','#ffe5a5','#ffd9af','#ff957c'],
+ ['#4156ab','#66b9f3','#ffdc83','#514c98','#18275d']
 ];
 const sparkle=(x,y,s)=>'<path transform="translate('+x+' '+y+') scale('+s+')" fill="#fff8ab" d="M0 -10Q1 -1 7 0Q1 1 0 10Q-1 1 -7 0Q-1 -1 0 -10"/>';
 const eyes='<g fill="#252251" stroke="none"><ellipse cx="73" cy="99" rx="7" ry="10"/><ellipse cx="132" cy="99" rx="7" ry="10"/><g fill="white"><circle cx="75" cy="95" r="3"/><circle cx="134" cy="95" r="3"/></g><g fill="#ff839b"><ellipse cx="56" cy="114" rx="10" ry="5"/><ellipse cx="148" cy="114" rx="10" ry="5"/></g></g><path d="M91 106Q101 113 113 106Q110 120 102 120T91 106Z" fill="#f87385" stroke-width="3"/>';
@@ -107,6 +112,13 @@ bodies.push(
   '<path d="M57 141C-6 154 -12 108 19 90Q-1 45 50 48Q42 -7 101 28Q154 -9 157 47Q204 39 187 89Q226 148 152 141Z" fill="#148e8a"/><g fill="#ffdd61"><circle cx="28" cy="117" r="12"/><circle cx="32" cy="68" r="12"/><circle cx="68" cy="37" r="12"/><circle cx="137" cy="37" r="12"/><circle cx="173" cy="68" r="12"/><circle cx="178" cy="117" r="12"/></g><path d="M41 111Q42 54 102 52Q163 54 163 112C167 188 39 189 41 111Z"/><path d="M42 105Q71 47 101 101Q125 48 163 106L138 119H74Z" stroke="none" fill="#e9fff4"/><path d="M103 56L86 18M103 56V9M103 56L120 18" fill="none"/><g fill="#61f7c8"><circle cx="86" cy="18" r="8"/><circle cx="103" cy="9" r="8"/><circle cx="120" cy="18" r="8"/></g><path d="M87 104L102 94L117 104L102 126Z" stroke-width="3" fill="#ffa727"/><path d="M67 132Q99 160 137 132" stroke="#7ee5ed" stroke-width="7" fill="none"/>',
   '<path d="M153 128Q221 133 199 83Q179 51 200 47Q228 50 221 112Q217 155 151 153Z"/><path d="M29 80L22 9L81 45Q107 37 128 45L181 9L175 86C217 186 -6 182 29 80Z"/><path d="M41 64L36 30L66 50M141 50L170 31L164 65" fill="#f787b0" stroke-width="2"/><path d="M48 76Q103 91 157 76L148 109L122 119L101 111L80 119L55 112Z" fill="#ffdb58" stroke-width="3"/><path d="M107 46Q96 65 124 65Q104 87 88 63Q87 48 107 46Z" fill="#fff4a4" stroke="none"/><path d="M22 101L3 97M23 114L5 121M181 101l19 -6M181 116l22 8" stroke="#fdebc6" stroke-width="4"/><path d="M61 146Q103 167 144 147L129 166H77Z" fill="#ec6472"/><circle cx="103" cy="162" r="12" fill="#ffce52"/>',
   '<path fill="#f7595c" d="M27 103Q0 75 8 39L45 62L53 33L85 58L129 52L167 30L160 63L198 31L192 87L176 105L197 124L175 150L153 146L143 161L108 174L66 164L48 145L25 148L7 129Z"/><path d="M69 58L42 39L37 10L53 8L57 28L72 38L71 19L85 21L90 54M132 58L166 36L169 11L154 9L150 29L135 40L138 16L121 22L113 55" fill="#ffdc53"/><path d="M37 113Q23 46 98 49Q180 43 168 109C158 179 47 176 37 113Z"/><path d="M62 112Q65 95 100 101Q144 96 141 121Q124 160 85 146Q58 141 62 112" fill="#fff0c2" stroke="none"/><path d="M68 76Q43 84 47 62M136 76Q160 84 157 62" fill="none" stroke="#ffeb65" stroke-width="8"/><path d="M102 30L119 60L102 80L85 60Z" fill="#55eef1"/><path d="M79 127Q42 134 47 111M125 127Q159 133 157 111" fill="none" stroke="#ee7546"/>'
+);
+bodies.push(
+  // Raincoat duckling, painter dinosaur, drum snail and rainbow toucan.
+  '<path d="M41 91L6 143L30 135L22 156Q105 185 193 154L170 114L202 125L182 85Z" fill="#04bdaf"/><path d="M22 97Q16 33 82 30C53 3 98 -1 113 29Q152 5 138 37Q191 59 182 101Q176 155 101 155Q26 155 22 97Z"/><path d="M84 108Q88 94 102 97Q116 94 122 108L136 115Q102 151 67 115Z" fill="#ff8a25"/><path d="M18 81Q7 53 29 26L15 12Q45 6 51 33L42 70L24 91Z" fill="#35d4bd"/><circle cx="32" cy="50" r="6" fill="#fffcc8"/>',
+  '<path d="M127 119Q188 133 212 70Q245 155 149 156Z"/><path d="M15 87L5 48L40 44L45 10L86 25L110 3L139 27L172 20L179 58L205 75L180 101Z" fill="#ff8673"/><path d="M24 99Q19 31 103 30Q187 34 179 98C180 182 26 181 24 99"/><path d="M33 123Q97 70 174 124Q119 190 33 123Z" fill="#fff9d2"/><path d="M76 122L80 135L89 125M116 125L124 135L130 119" fill="white"/><path d="M34 67Q40 25 79 42L57 59L47 78Z" fill="#f774a4"/><circle cx="135" cy="62" r="11" fill="#4580ee"/><circle cx="156" cy="78" r="5" fill="#ffd136"/>',
+  '<circle cx="157" cy="91" r="68" fill="#ff9064"/><path d="M105 85C127 1 242 69 196 117C159 160 118 104 154 84Q173 75 174 94" fill="none" stroke="#ffec80" stroke-width="11"/><path d="M23 114C-4 29 159 12 166 114Q170 147 214 141Q191 176 102 157Q4 167 23 114"/><path d="M57 61L37 29M128 54L141 21" stroke-width="9"/><circle cx="31" cy="24" r="17" fill="#ffdc55"/><circle cx="143" cy="20" r="16" fill="#ffdc55"/><path d="M44 141Q90 127 154 143" fill="none" stroke="#fa9d73" stroke-width="8"/>',
+  '<path d="M41 137L6 161L37 105L19 82L51 84C37 -6 143 -7 173 93L201 156Z"/><path d="M56 91Q39 44 80 50Q108 53 127 81Q166 70 169 107Q181 158 113 158Q55 161 56 91" fill="#fffbde"/><path d="M90 59C88 -6 227 0 224 91Q203 71 161 86Q92 98 90 59Z" fill="#ffb836"/><path d="M177 22Q198 49 182 80Q215 73 224 91Q226 48 177 22Z" fill="#f95f65"/><path d="M122 31L134 75M149 29L160 70" stroke="#41d5bd" stroke-width="12"/><path d="M113 67Q147 59 187 64" fill="none"/><path d="M23 119Q29 97 48 100L61 127L28 142Z" fill="#68ceff"/>'
 );
 function guardian(id,paint){
   return '<g fill="'+paint+'" stroke="#25235b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">'+bodies[id]+eyes+'</g>';
@@ -331,6 +343,28 @@ function lanternScene(hero,defs,stars,fill,number,bits,companion){
     ${bits.length?'<g transform="translate(432 50) scale(.65)">'+shade(bits)+'</g>':''}
     <g class="voyLights">${sparkle(33,79,1.6)}${sparkle(251,60,2)}${sparkle(389,82,1.9)}${sparkle(567,82,2)}</g></svg>`;
 }
+function rainScene(hero,defs,fill,number,bits,companion){
+  const stage=Math.floor((number-1)/7);
+  const sets=[
+    '<path d="M357 148V49H450V148M477 150V74H584V150" fill="#ffe4a2"/><path d="M340 61L397 14L464 61ZM448 81L532 22L606 81Z" fill="#f27970"/><path d="M374 81H404V123H374ZM500 99H525V143H500Z" fill="#4aa4bf"/>',
+    '<ellipse cx="486" cy="140" rx="132" ry="54" fill="#219fca"/><path d="M376 36L406 95L466 7L530 66L576 34L606 105H365Z" fill="#9bdf8c"/><path d="M391 140L450 140M524 123H578" stroke="white" stroke-width="7"/>',
+    '<path d="M330 143Q451 11 598 79V166H330Z" fill="#73c382"/><path d="M366 48V95L398 86V38L366 48M559 39V85" fill="none" stroke="#fff6b8" stroke-width="9"/><g fill="#fff6b8"><circle cx="355" cy="97" r="13"/><circle cx="388" cy="89" r="12"/><circle cx="549" cy="86" r="14"/></g>',
+    '<g fill="none" stroke-width="14"><path d="M364 125C357 -23 585 -23 577 124" stroke="#fd767d"/><path d="M377 125C370 -6 571 -6 564 124" stroke="#ffe276"/><path d="M390 125C383 12 557 12 551 124" stroke="#61d4aa"/></g>'
+  ];
+  const drops=Array.from({length:20},(_,i)=>'<path class="rainFall" style="animation-delay:-'+i*.07+'s" d="M'+(17+i*31)+' '+(i*71%138)+'l-5 14"/>').join('');
+  return `<svg class="voyScene" viewBox="0 0 600 228" aria-hidden="true"><defs>${defs}</defs>
+    <rect width="600" height="228" fill="${fill('air')}"/><circle cx="391" cy="52" r="32" fill="#fffab9"/>
+    <path d="M0 52Q49 28 76 38Q104 -11 145 30Q202 23 217 52ZM421 50Q465 20 492 31Q552 -5 600 19V56Z" fill="#fff" opacity=".65"/>
+    <g stroke="#fff" opacity=".75" stroke-width="6" stroke-linecap="round">${drops}</g>
+    <g stroke="#315080" stroke-width="4" stroke-linejoin="round">${sets[stage]}</g>
+    <path d="M0 136Q145 114 296 145T600 135V228H0" fill="#1898b0"/>
+    <ellipse cx="127" cy="174" rx="114" ry="15" fill="#8ce8f8"/><ellipse cx="311" cy="186" rx="60" ry="9" fill="#8ce8f8"/>
+    <g class="voyDrift"><g transform="translate(18 12) scale(.95)">${hero}</g>
+      <g transform="translate(229 23) scale(1.06)">${cloud}</g></g>
+    <g transform="translate(260 105) scale(.46)">${shade(companion||'0000')}</g>
+    <g transform="translate(398 27) scale(.88)">${bits?umbrella(bits):'<path d="M22 52L157 25L153 111L20 138Z" fill="#fff2c7" stroke="#384475" stroke-width="5"/><path d="M22 52L95 85L157 25" fill="none" stroke="#384475" stroke-width="5"/><circle cx="94" cy="86" r="14" fill="#ff8464"/>'}</g>
+    </svg>`;
+}
 export function seascape(id,key='scene',number=1,bits='',companion=''){
   const [night,sky,dusk,top,bottom]=palette[id];
   const fill=k=>'url(#'+key+k+')';
@@ -338,6 +372,7 @@ export function seascape(id,key='scene',number=1,bits='',companion=''){
   const hero=id<4&&(number<4||number===28)?littleWhale():guardian(id,fill('pet'));
   const friend=id<4&&(number<4||number===28)||key==='ribbon'?'':'<g transform="translate(65 131) scale(.38)">'+littleWhale()+'</g>';
   const stars=Array.from({length:60},(_,i)=>'<circle cx="'+(i*113%600)+'" cy="'+(i*i*13%145)+'" r="'+(i%3+1)*.65+'" opacity=".'+(4+i%6)+'"/>').join('');
+  if(id>=40)return rainScene(hero,gradient('air',night,sky,dusk)+gradient('pet',top,top,bottom),fill,number,bits,companion);
   if(id>=36)return lanternScene(hero,gradient('air',night,sky,dusk)+gradient('pet',top,top,bottom),stars,fill,number,bits,companion);
   if(id>=32)return paperScene(hero,gradient('air',night,sky,dusk)+gradient('pet',top,top,bottom),stars,fill,number,bits);
   if(id>=28)return clockScene(hero,gradient('air',night,sky,dusk)+gradient('pet',top,top,bottom),stars,fill,number);

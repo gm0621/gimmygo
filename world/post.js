@@ -17,7 +17,7 @@ const Post=(()=>{
   const bonus=30;
   const balance=log=>bonus*Object.keys(log.chests||{}).length+Object.values(log.days).reduce((sum,m)=>sum+10*count(m),0)-log.owned.reduce((sum,id)=>sum+find(id).price,0);
   function read(raw){
-    const log={days:{},owned:[],grade:1,wall:null,semester:'',chests:{},boss:{},rail:{},railPaths:{},railEndings:{},railReplay:'',sky:{},skyPaths:{},skyEndings:{},skyReplay:'',skyOrigin:'',moon:{},moonPaths:{},moonEndings:{},moonReplay:'',moonOrigin:'',garden:{},gardenPaths:{},gardenEndings:{},gardenReplay:'',gardenOrigin:'',star:{},starPaths:{},starEndings:{},starReplay:'',starOrigin:'',bakery:{},bakeryPaths:{},bakeryEndings:{},bakeryReplay:'',bakeryOrigin:'',clock:{},clockPaths:{},clockEndings:{},clockReplay:'',clockOrigin:'',paper:{},paperPaths:{},paperEndings:{},paperReplay:'',paperOrigin:'',lantern:{},lanternPaths:{},lanternEndings:{},lanternReplay:'',lanternOrigin:'',paths:{},endings:{},replay:''};
+    const log={days:{},owned:[],grade:1,wall:null,semester:'',chests:{},boss:{},rail:{},railPaths:{},railEndings:{},railReplay:'',sky:{},skyPaths:{},skyEndings:{},skyReplay:'',skyOrigin:'',moon:{},moonPaths:{},moonEndings:{},moonReplay:'',moonOrigin:'',garden:{},gardenPaths:{},gardenEndings:{},gardenReplay:'',gardenOrigin:'',star:{},starPaths:{},starEndings:{},starReplay:'',starOrigin:'',bakery:{},bakeryPaths:{},bakeryEndings:{},bakeryReplay:'',bakeryOrigin:'',clock:{},clockPaths:{},clockEndings:{},clockReplay:'',clockOrigin:'',paper:{},paperPaths:{},paperEndings:{},paperReplay:'',paperOrigin:'',lantern:{},lanternPaths:{},lanternEndings:{},lanternReplay:'',lanternOrigin:'',rain:{},rainPaths:{},rainEndings:{},rainReplay:'',rainOrigin:'',paths:{},endings:{},replay:''};
     if(!raw||typeof raw!=='object')return log;
     if(Number.isInteger(raw.grade)&&raw.grade>=1&&raw.grade<=6)log.grade=raw.grade;
     for(const [n,m] of Object.entries(raw.days||{})){
@@ -112,7 +112,7 @@ const Post=(()=>{
     return true;
   }
   const railPath=(log,season='rail')=>Object.values(log[season+'Paths']).map(value=>value[0]).join('');
-  const seasonBases={rail:4,sky:8,moon:12,garden:16,star:20,bakery:24,clock:28,paper:32,lantern:36};
+  const seasonBases={rail:4,sky:8,moon:12,garden:16,star:20,bakery:24,clock:28,paper:32,lantern:36,rain:40};
   const base=season=>seasonBases[season];
   const railBoss=(stage,choice,season='rail')=>base(season)+(stage+Number(choice))%4;
   const canSky=(log,total)=>total>=56&&path(log).length===4&&railPath(log).length===4&&!!log.railEndings[railPath(log)];
@@ -123,7 +123,9 @@ const Post=(()=>{
   const canClock=(log,total)=>total>=196&&canBakery(log,total)&&railPath(log,'bakery').length===4&&!!log.bakeryEndings[railPath(log,'bakery')];
   const canPaper=(log,total)=>total>=224&&canClock(log,total)&&railPath(log,'clock').length===4&&!!log.clockEndings[railPath(log,'clock')];
   const canLantern=(log,total)=>total>=252&&canPaper(log,total)&&railPath(log,'paper').length===4&&!!log.paperEndings[railPath(log,'paper')];
-  const eligible=(season,log,total)=>season==='lantern'?canLantern(log,total):season==='paper'?canPaper(log,total):season==='clock'?canClock(log,total):season==='bakery'?canBakery(log,total):season==='star'?canStar(log,total):season==='garden'?canGarden(log,total):season==='moon'?canMoon(log,total):season==='sky'?canSky(log,total):total>=28&&path(log).length===4;
+  const canRain=(log,total)=>total>=280&&canLantern(log,total)&&railPath(log,'lantern').length===4&&!!log.lanternEndings[railPath(log,'lantern')];
+  const gates={rail:(log,total)=>total>=28&&path(log).length===4,sky:canSky,moon:canMoon,garden:canGarden,star:canStar,bakery:canBakery,clock:canClock,paper:canPaper,lantern:canLantern,rain:canRain};
+  const eligible=(season,log,total)=>gates[season](log,total);
   function chooseRail(log,day,total,stage,choice,season='rail'){
     if(!Number.isInteger(day)||day<0||!Number.isInteger(total)||total<base(season)*7+1+stage*7||
        !eligible(season,log,total)||stage!==railPath(log,season).length||stage>=4||![0,1].includes(choice))return false;
@@ -278,5 +280,5 @@ const Post=(()=>{
     if(tiles.every((v,i)=>i===v))tiles.reverse();
     return {cols,rows,tiles};
   }
-  return {key,day,date,weekend,routes,path,choose,departure,encounter,win,canSky,canMoon,canGarden,canStar,canBakery,canClock,canPaper,canLantern,railPath,railBoss,chooseRail,train,ride,inventory,card,grades,stock,find,count,claim,bonus,balance,read,earn,has,buy,stamps,english,math,puzzle};
+  return {key,day,date,weekend,routes,path,choose,departure,encounter,win,canSky,canMoon,canGarden,canStar,canBakery,canClock,canPaper,canLantern,canRain,railPath,railBoss,chooseRail,train,ride,inventory,card,grades,stock,find,count,claim,bonus,balance,read,earn,has,buy,stamps,english,math,puzzle};
 })();

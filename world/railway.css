@@ -1,11 +1,11 @@
 /* A punched ticket on the island and a strip of four station signs. */
-:is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery,#voyClock,#voyPaper,#voyLantern){display:flex;align-items:center;justify-content:center;gap:9px;margin:13px auto 0;
+:is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery,#voyClock,#voyPaper,#voyLantern,#voyRain){display:flex;align-items:center;justify-content:center;gap:9px;margin:13px auto 0;
   border-radius:16px;background:linear-gradient(105deg,#165773,#176b76);color:#fffcdf;
   padding:3px 14px 4px 8px;box-shadow:0 3px #163a5b,0 0 0 2px #ffffff94;min-height:44px}
-:is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery,#voyClock,#voyPaper,#voyLantern) svg{width:46px}
-:is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery,#voyClock,#voyPaper,#voyLantern) b{color:#ffe897;font-size:14px}
-:is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery,#voyClock,#voyPaper,#voyLantern) span{font-size:16px;font-weight:900}
-:is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery,#voyClock,#voyPaper,#voyLantern) strong{border-left:2px dashed #a0dadb;padding-left:13px;color:#fff7b2;font-size:14px}
+:is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery,#voyClock,#voyPaper,#voyLantern,#voyRain) svg{width:46px}
+:is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery,#voyClock,#voyPaper,#voyLantern,#voyRain) b{color:#ffe897;font-size:14px}
+:is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery,#voyClock,#voyPaper,#voyLantern,#voyRain) span{font-size:16px;font-weight:900}
+:is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery,#voyClock,#voyPaper,#voyLantern,#voyRain) strong{border-left:2px dashed #a0dadb;padding-left:13px;color:#fff7b2;font-size:14px}
 .railPage .voyBody{padding-top:13px}
 .railPage .voyPicture>span{background:#12254be3;font-weight:900}
 .railTicket{overflow:hidden;display:flex;align-items:center;gap:9px;padding:0 13px;margin-bottom:15px;
@@ -32,11 +32,11 @@
 #voyDialog .railPage h2{font-size:22px}
 #voyDialog .railPage .voyText{line-height:1.62}
 @media(max-width:440px){
-  :is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery,#voyClock,#voyPaper,#voyLantern){width:100%;gap:6px;padding:2px 6px}
-  :is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery,#voyClock,#voyPaper,#voyLantern) span{font-size:14px}
-  :is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery,#voyClock,#voyPaper,#voyLantern) strong,:is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery,#voyClock,#voyPaper,#voyLantern) b{font-size:12px}
-  :is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery,#voyClock,#voyPaper,#voyLantern) strong{padding-left:8px}
-  :is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery,#voyClock,#voyPaper,#voyLantern) svg{width:40px}
+  :is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery,#voyClock,#voyPaper,#voyLantern,#voyRain){width:100%;gap:6px;padding:2px 6px}
+  :is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery,#voyClock,#voyPaper,#voyLantern,#voyRain) span{font-size:14px}
+  :is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery,#voyClock,#voyPaper,#voyLantern,#voyRain) strong,:is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery,#voyClock,#voyPaper,#voyLantern,#voyRain) b{font-size:12px}
+  :is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery,#voyClock,#voyPaper,#voyLantern,#voyRain) strong{padding-left:8px}
+  :is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery,#voyClock,#voyPaper,#voyLantern,#voyRain) svg{width:40px}
   #voyDialog .railPage h2{font-size:20px}
   #voyDialog .railPage .voyText{font-size:16px}
   .trainStops b{font-size:13px}
@@ -52,9 +52,9 @@
   .railTicket b{font-size:0}
   .railTicket b:after{content:'結局';font-size:12px}
   #railSource{font-size:13px}
-  :is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery,#voyClock,#voyPaper,#voyLantern){gap:4px}
-  :is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery,#voyClock,#voyPaper,#voyLantern) span{font-size:13px}
-  :is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery,#voyClock,#voyPaper,#voyLantern) svg{width:31px}
+  :is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery,#voyClock,#voyPaper,#voyLantern,#voyRain){gap:4px}
+  :is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery,#voyClock,#voyPaper,#voyLantern,#voyRain) span{font-size:13px}
+  :is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery,#voyClock,#voyPaper,#voyLantern,#voyRain) svg{width:31px}
   .trainStops b{font-size:12px}
   .trainStops{gap:4px}
   .railPage .voyRow button{font-size:13px}
@@ -112,7 +112,7 @@
 }
 
 .tripSeasons{display:flex;justify-content:center;flex-wrap:wrap;gap:10px 14px;margin:14px auto 2px}
-.tripSeasons :is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery,#voyClock,#voyPaper,#voyLantern){margin:0}
+.tripSeasons :is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery,#voyClock,#voyPaper,#voyLantern,#voyRain){margin:0}
 #voySky{background:linear-gradient(110deg,#524393,#79378c);box-shadow:0 3px #412474,0 0 0 2px #ffffff94}
 #voySky strong{border-color:#dab1f5}
 .skyPage .railCover{background:radial-gradient(ellipse at 6% 0,#36bfd488,transparent 55%),linear-gradient(125deg,#523378,#543b9a 58%,#a44885)}
@@ -333,13 +333,13 @@
 .clockPage .railCover{background:radial-gradient(ellipse at 85% 0,#187a83,transparent 64%),linear-gradient(120deg,#263364,#184365)}
 .clockPage .railBookLink{background:#136471;box-shadow:0 3px #203c62}
 .clockPage .trainStory small,.clockPage .skyNotes b{color:#0f6369}
-:is(.clockPage,.paperPage,.lanternPage) .moonHistory,.clockPage .skyNotes{background:#dbf3ed;color:#204965}
+:is(.clockPage,.paperPage,.lanternPage,.rainPage) .moonHistory,.clockPage .skyNotes{background:#dbf3ed;color:#204965}
 .clockPage .skyNotes div{border-color:#7cbbba}
-:is(.clockPage,.paperPage,.lanternPage) .moonHistory summary{color:#16515a}
-:is(.clockPage,.paperPage,.lanternPage) .moonHistory:not([open]) summary span{display:flex;flex-wrap:wrap;gap:3px;padding:4px 0 0;color:#235373}
-:is(.clockPage,.paperPage,.lanternPage) .moonHistory summary span b{flex:1 0 22%;background:#fffdf1;border-radius:6px;text-align:center;white-space:nowrap;padding:2px}
-:is(.clockPage,.paperPage,.lanternPage) .skyPair .railTicket:nth-child(even){background:#d8eaff;box-shadow:0 3px #94b9d6;color:#234d7a}
-:is(.clockPage,.paperPage,.lanternPage) .skyPair .railTicket:last-child{background:#ffddd4;box-shadow:0 3px #e49a7a;color:#882c1d}
+:is(.clockPage,.paperPage,.lanternPage,.rainPage) .moonHistory summary{color:#16515a}
+:is(.clockPage,.paperPage,.lanternPage,.rainPage) .moonHistory:not([open]) summary span{display:flex;flex-wrap:wrap;gap:3px;padding:4px 0 0;color:#235373}
+:is(.clockPage,.paperPage,.lanternPage,.rainPage) .moonHistory summary span b{flex:1 0 22%;background:#fffdf1;border-radius:6px;text-align:center;white-space:nowrap;padding:2px}
+:is(.clockPage,.paperPage,.lanternPage,.rainPage) .skyPair .railTicket:nth-child(even){background:#d8eaff;box-shadow:0 3px #94b9d6;color:#234d7a}
+:is(.clockPage,.paperPage,.lanternPage,.rainPage) .skyPair .railTicket:last-child{background:#ffddd4;box-shadow:0 3px #e49a7a;color:#882c1d}
 .clockPage .endCard.known{background:#e5fff5;color:#154166;border-color:#59b1b1;box-shadow:0 2px #399395}
 .clockPage .trainStops button[aria-current]{background:#cefff3;color:#194660;border-color:#7bd4ca;box-shadow:0 2px #2f8e86}
 .clockSeals{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 12px}
@@ -361,17 +361,17 @@
 .watchGame button:active{transform:translateY(2px)}
 #voyDialog .watchGame p[role=status]{color:#f8efcb;font-size:14px}
 @media(max-width:500px){
-  :is(.clockPage,.paperPage,.lanternPage) .moonHistory summary span{font-size:12px}
-  :is(.clockPage,.paperPage,.lanternPage) .voyPicture.forkScene{max-height:105px}
+  :is(.clockPage,.paperPage,.lanternPage,.rainPage) .moonHistory summary span{font-size:12px}
+  :is(.clockPage,.paperPage,.lanternPage,.rainPage) .voyPicture.forkScene{max-height:105px}
   .watchGame{padding:10px}
   .watchGame button{font-size:14px}
   #voyClock strong{padding-left:4px}
 }
 @media(max-width:365px){
-  :is(.clockPage,.paperPage,.lanternPage) .moonHistory summary span b{flex-basis:29%}
+  :is(.clockPage,.paperPage,.lanternPage,.rainPage) .moonHistory summary span b{flex-basis:29%}
   .watchGame button{font-size:13px}
-  :is(.clockPage,.paperPage,.lanternPage) .skyPair .railTicket b{font-size:11px}
-  :is(.clockPage,.paperPage,.lanternPage) .skyPair .railTicket b:after{display:none}
+  :is(.clockPage,.paperPage,.lanternPage,.rainPage) .skyPair .railTicket b{font-size:11px}
+  :is(.clockPage,.paperPage,.lanternPage,.rainPage) .skyPair .railTicket b:after{display:none}
 }
 
 /* Season nine — folded paper and a travelling picture book */
@@ -474,4 +474,79 @@
 }
 @media(prefers-reduced-motion:reduce){
   .litFinal i,.litFinal .lanternBadge,.litGrid button:disabled .lanternBadge{animation:none}
+}
+
+/* Rain town */
+#voyRain{background:linear-gradient(105deg,#124485,#087376);box-shadow:0 3px #143e67,0 0 0 2px #fffa}
+#voyRain strong{border-color:#96eddf}
+.rainPage .railCover{background:radial-gradient(ellipse at 90% 0,#188f98,transparent 70%),linear-gradient(145deg,#20418e,#153660)}
+.rainPage .railBookLink{background:#165597;box-shadow:0 3px #192c61}
+.rainPage .skyNotes,.rainPage .moonHistory{background:#dcf4ff;color:#254073}
+.rainPage .trainStory small,.rainPage .skyNotes b{color:#12488c;font-size:14px}
+.rainPage .railCover .rainBadge{width:30%;max-width:120px;flex:none}
+.rainPage .endCard.known{background:linear-gradient(#d1f5ff,#eafff8);color:#103e6c;border-color:#61bec6;box-shadow:0 2px #3993a9}
+.rainPage .endCard.known small{color:#075a74}
+.rainPage .moonHistory:not([open]) summary span b{flex:1 0 17%;font-size:12px}
+.rainPage .trainStops button[aria-current]{border-color:#65bde7;background:#d9fcff;color:#193c7b;box-shadow:0 2px #3e88b3}
+.rainBadge{display:block;width:97%;max-width:92px;filter:drop-shadow(0 3px 2px #17357430)}
+.rainBadge svg{display:block;width:100%}
+.rainGame{margin:14px 0;padding:11px 11px 15px;border-radius:22px;border:3px solid #87e8ec;text-align:center;color:white;background:radial-gradient(ellipse at 20% 0,#2c83b1,transparent 60%),linear-gradient(158deg,#194695,#143969 66%,#046e78)}
+.rainBanner,.rainBank,.rainTools{display:flex;align-items:center;justify-content:center;gap:9px}
+.rainBanner svg,.rainDone>svg{width:65px}
+.rainBanner span,.rainBanner b,.rainDone b{display:block;font-weight:900}
+.rainBanner b,.rainDone b{color:#ffe89b;font-size:19px}
+.rainBanner span{font-size:14px}
+.rainGame .rainBanner button{padding:4px 9px;background:#12356980;color:white;border:1px solid #89e6ef;box-shadow:none;font-size:14px}
+@media(max-width:380px){
+  .rainBanner svg{width:42px}
+  .rainBanner{gap:5px}
+  .rainBanner b{font-size:16px}
+  .rainBanner span{font-size:12px}
+  .rainGame .rainBanner button{padding-inline:6px;font-size:13px}
+}
+#voyDialog .rainGame p{font-size:15px;line-height:1.45;color:#fff;font-weight:750;margin:9px 0}
+#voyDialog .rainGame .rainAsk{font-size:18px;color:#fff6b1;text-wrap:balance}
+.rainBank{font-size:15px;font-weight:900;min-height:30px;background:#12356980;border-radius:13px}
+.rainBeads{display:flex;gap:4px;justify-content:center;margin:4px auto;min-height:11px}
+.rainBank .rainBeads{margin:0}
+.rainBeads i{width:10px;height:10px;background:#66ecff;box-shadow:inset -2px -1px #42aeff;border-radius:0 60% 60% 60%;transform:rotate(45deg)}
+.rainFriends{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:10px 0}
+.rainGame button{border-radius:14px;cursor:pointer;font-weight:900;font-size:15px;min-height:44px;color:#113d71;background:#e8fcff;box-shadow:0 3px #5cc1dd}
+.rainGame button:focus-visible{outline:3px solid #ffe076;outline-offset:2px}
+.rainGame button:not(:disabled):active{transform:translateY(2px)}
+.rainFriends button{display:flex;align-items:center;flex-direction:column;padding:6px 3px}
+.rainFriends button:disabled{background:#adfcdc;box-shadow:0 3px #50c389;cursor:default;opacity:1}
+.rainFriends svg{width:63px}
+.rainFriends strong{font-size:18px}
+.rainFriends small{font-size:12px;margin:0 auto 4px}
+.rainFriends b{font-size:16px;color:#006965}
+.rainFriends .rainBeads i{background:#1fb7ee;box-shadow:inset -2px -1px #176cbb}
+#voyDialog .rainGame p[role=status]{font-size:14px;color:#fff}
+.rainTools button,.rainDone button{flex:1;padding:6px}
+.rainTools button:first-child,.rainDone button{background:#ffe178;box-shadow:0 3px #eea052;color:#6e330e}
+.rainDone button{width:95%}
+.rainDone>svg{margin:0 auto}
+.rainPage .voyPicture.forkScene span{font-size:11px}
+@media(max-width:360px){
+  .rainPage .voyPicture>span{font-size:10px;padding-inline:6px}
+  .rainPage .voyPicture.forkScene span{white-space:nowrap}
+}
+.rainPage .moonHistory:not([open]) summary span{display:grid;grid-template-columns:repeat(5,1fr)}
+.rainDone .rainBadge{max-width:174px;margin:0 auto 12px}
+@media(max-width:470px){
+  #voyRain{gap:3px}
+  #voyRain strong{padding-left:4px}
+  .rainPage .clockSeals{gap:4px;margin-bottom:6px}
+  .rainPage .clockSeals span{font-size:11px;padding:2px 5px}
+  .rainPage .trainStory small{font-size:13px}
+  .rainPage .moonHistory:not([open]) summary span b{font-size:11px;white-space:normal}
+  .rainPage .voyBody:has(.railOptions) .moonHistory:not([open]) summary span{display:none}
+  .rainBeads{gap:3px}
+  .rainFriends .rainBeads i{height:8px;width:8px}
+  .rainTools button{font-size:14px;padding:4px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .rainFall{animation:rainDrop 1.5s ease-in-out infinite}
+  @keyframes rainDrop{0%{transform:translate(6px,-16px);opacity:0}40%{opacity:.84}100%{transform:translate(-12px,31px);opacity:0}}
+  .rainDone .rainBadge{animation:glowFloat 3s ease-in-out infinite}
 }
