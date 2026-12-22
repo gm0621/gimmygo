@@ -7,7 +7,7 @@ const signals=[
 const names={red:'紅色',blue:'藍色',green:'綠色',yellow:'黃色',pink:'粉紅色',white:'白色',purple:'紫色',orange:'橘色',
   small:'小的',big:'大的',long:'長的',short:'短的',left:'左邊',right:'右邊',top:'上方',bottom:'下方'};
 const goods=['雲朵','貝殼','月石','星星','鈴鐺','水桶','書包','時鐘','桃子','花盆','小鼓','稜鏡','鈴鐺','笛子','鼓墊','音符','種子','蓮子','橡果','雪花貼紙'];
-const phrases=['發射飛船','敲響音樂盒','升起月亮','點亮燈塔','敲響發車鈴','放下彩虹橋','打開晚霞書櫃','停住秒針','轉動花輪','澆灌森林','喚醒太陽','點亮稜鏡塔','調準貓掌鈴','吹響竹笛','解凍鼓棒','打開月光大幕','裝滿花車','打開水閘','送出落葉信','擦亮溫室','調準望遠鏡','打開月牙海的出口','啟動工具箱','點亮山頂星圖','啟動磨坊','找回果醬標籤','放下吊籃','敲響早安鐘','轉動發條','啟動水車','叫醒七個夢','敲響暮鐘','找到摺線','找回墨水','畫出逗號','打開閱覽室'];
+const phrases=['發射飛船','敲響音樂盒','升起月亮','點亮燈塔','敲響發車鈴','放下彩虹橋','打開晚霞書櫃','停住秒針','轉動花輪','澆灌森林','喚醒太陽','點亮稜鏡塔','調準貓掌鈴','吹響竹笛','解凍鼓棒','打開月光大幕','裝滿花車','打開水閘','送出落葉信','擦亮溫室','調準望遠鏡','打開月牙海的出口','啟動工具箱','點亮山頂星圖','啟動磨坊','找回果醬標籤','放下吊籃','敲響早安鐘','轉動發條','啟動水車','叫醒七個夢','敲響暮鐘','找到摺線','找回墨水','畫出逗號','打開閱覽室','排好竹條','找回羽毛的顏色','拉開戲院布幕','點亮星海港'];
 function signal(grade,index){
   const row=signals[grade<3?grade-1:grade===3?2:grade===4?3:0];
   const word=row[index],other=row[(index+1)%4];
@@ -82,6 +82,31 @@ function skyMath(grade,i,u){
     case 4:return ['把 '+(n+1)+' 個'+u+'送上塔，一趟最多帶 '+b+' 個。至少要幾趟？',a+1,'有剩下的也要再走一趟。',(n+1)+' ÷ '+b+' ＝ '+a+' 餘 1，共 '+(a+1)+' 趟'];
     case 5:return ['有 '+(5*n)+' 個'+u+'，其中 2/5 在塔裡，其他在市集。市集有幾個？',3*n,'市集占全部的五分之三。',(5*n)+' ÷ 5 × 3 ＝ '+3*n];
     case 6:return ['紅色和藍色的'+u+'共 '+(7*n)+' 個，數量比為 3：4。藍色多幾個？',n,'總共 7 份，藍色比紅色多 1 份。',(7*n)+' ÷ (3 ＋ 4) × (4 − 3) ＝ '+n];
+  }
+}
+function lanternClue(grade,i){
+  const colors=['red','blue','green','yellow'];
+  const names=['紅色','藍色','綠色','黃色'];
+  const x=colors[i],y=colors[(i+1)%4];
+  const [voice,ask,help]=[
+    [x+'!','微微想要什麼顏色？','聽聽顏色的英文。'],
+    ['A '+x+' lantern, please.','客人想要什麼顏色的燈？','lantern 是燈籠，顏色放在前面。'],
+    ['My lantern is '+y+'. Your lantern is '+x+'.','你的燈是什麼顏色？','your 是你的，留意第二句。'],
+    ['Put the '+y+' light above the '+x+' one.','下面那盞燈是什麼顏色？','above 表示在上方，後面提到的燈在下面。'],
+    ['Light the '+y+' lantern after the '+x+' one.','哪一種顏色要先點亮？','after 是在某件事之後，先點後面提到的燈。'],
+    ['We used to meet under the '+y+' light, but tonight we’ll meet by the '+x+' one.','今晚要在哪種顏色的燈旁集合？','used to 是以前的習慣，聽聽 tonight 後面說什麼。']
+  ][grade-1];
+  return {voice,ask,help,answer:names[i],others:[names[(i+1)%4],names[(i+2)%4]],why:x+' 是「'+names[i]+'」。'+help};
+}
+function lanternMath(grade,i){
+  const a=3+i,b=6+i;
+  switch(grade){
+    case 1:return ['已點亮 '+a+' 盞燈，又點亮 3 盞。現在亮了幾盞？',a+3,'從亮著的盞數再往後數 3 下。',a+' ＋ 3 ＝ '+(a+3)];
+    case 2:return ['有 '+(42+i)+' 張燈紙，用掉 7 張。還有幾張？',35+i,'把用掉的張數扣掉。',42+i+' − 7 ＝ '+(35+i)];
+    case 3:return ['每排掛 '+b+' 盞燈，掛滿 '+a+' 排後，還剩 2 盞沒掛。原本有幾盞？',b*a+2,'掛好的盞數加上沒掛的兩盞。',b+' × '+a+' ＋ 2 ＝ '+(b*a+2)];
+    case 4:return ['用彩帶繞長 '+b+' 公分、寬 '+a+' 公分的長方形燈框一圈，不重疊。需要幾公分？',2*(a+b),'兩條長邊、兩條短邊，全部加起來。','('+b+' ＋ '+a+') × 2 ＝ '+(2*(a+b))];
+    case 5:return ['一條 '+(5*b)+' 公分的緞帶，用掉全長的 2/5。還剩幾公分？',3*b,'把緞帶分成 5 份，剩下 3 份。',5*b+' × 3/5 ＝ '+3*b];
+    case 6:return ['做了 '+(4*b)+' 盞燈，已有 75% 送到。還有幾盞沒送到？',b,'100% 減掉 75%，剩下四分之一。',4*b+' × 25% ＝ '+b];
   }
 }
 function paperClue(grade,i){
@@ -254,8 +279,8 @@ function rotate(q,offset){
 }
 export function trial(grade,kind,seed=0){
   const i=(seed+kind)%4;
-  const paper=kind>=32,clock=kind>=28,bakery=kind>=24,star=kind>=20,garden=kind>=16,moon=kind>=12,sky=kind>=8,rail=kind>=4,one=paper?paperClue(grade,i):clock?clockClue(grade,i):bakery?bakeryClue(grade,i):star?starClue(grade,i):garden?gardenClue(grade,i):moon?musicClue(grade,i):sky?skyClue(grade,i):rail?ticket(grade,i):signal(grade,i);
-  const [ask,value,help,why]=paper?paperMath(grade,i):clock?clockMath(grade,i):bakery?bakeryMath(grade,i):star?starMath(grade,i):garden?gardenMath(grade,i,goods[kind]):moon?musicMath(grade,i,goods[kind]):sky?skyMath(grade,i,goods[kind]):rail?railMath(grade,i,goods[kind]):math(grade,i,kind);
+  const lantern=kind>=36,paper=kind>=32,clock=kind>=28,bakery=kind>=24,star=kind>=20,garden=kind>=16,moon=kind>=12,sky=kind>=8,rail=kind>=4,one=lantern?lanternClue(grade,i):paper?paperClue(grade,i):clock?clockClue(grade,i):bakery?bakeryClue(grade,i):star?starClue(grade,i):garden?gardenClue(grade,i):moon?musicClue(grade,i):sky?skyClue(grade,i):rail?ticket(grade,i):signal(grade,i);
+  const [ask,value,help,why]=lantern?lanternMath(grade,i):paper?paperMath(grade,i):clock?clockMath(grade,i):bakery?bakeryMath(grade,i):star?starMath(grade,i):garden?gardenMath(grade,i,goods[kind]):moon?musicMath(grade,i,goods[kind]):sky?skyMath(grade,i,goods[kind]):rail?railMath(grade,i,goods[kind]):math(grade,i,kind);
   const two={ask,answer:value,others:[value+1,value-1],help,why};
   const subtract=grade>=3&&(i%2===1),change=grade===1?1:grade===2?2:Math.min(value-1,grade+1);
   const result=value+(subtract?-change:change);

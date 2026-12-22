@@ -2,13 +2,38 @@
 
 [![GimmyGo 吉米果](brand/logo.svg)](https://gm0621.github.io/gimmygo/)
 
-[吉米果冒險島](https://gm0621.github.io/gimmygo/?v=53) · [英文偵探社](https://gm0621.github.io/gimmygo/english/?v=26) · [數學探險隊](https://gm0621.github.io/gimmygo/math/?v=26)
+[吉米果冒險島](https://gm0621.github.io/gimmygo/?v=54) · [英文偵探社](https://gm0621.github.io/gimmygo/english/?v=26) · [數學探險隊](https://gm0621.github.io/gimmygo/math/?v=26)
 
 ## GimmyGo World 吉米果冒險島
 
-### 第九季　第九頁的小紙龍 · [試玩紙龍收藏冊與翻翻送書去](https://gm0621.github.io/gimmygo/?v=53&voyage=paper-album)
+### 第十季　第十盞願望燈 · [試玩花燈收藏冊與九宮格點燈會](https://gm0621.github.io/gimmygo/?v=54&voyage=lantern-album)
 
-[從「落日星球」出發](https://gm0621.github.io/gimmygo/?v=53&voyage=paper) · [換成前八季的 No. 16 結局](https://gm0621.github.io/gimmygo/?v=53&voyage=paper&sea=16&rail=16&sky=16&moon=16&garden=16&star=16&bakery=16&clock=16)
+[跟「晴空小火箭」去燈會](https://gm0621.github.io/gimmygo/?v=54&voyage=lantern) · [換成前九季的 No. 16 結局](https://gm0621.github.io/gimmygo/?v=54&voyage=lantern&sea=16&rail=16&sky=16&moon=16&garden=16&star=16&bakery=16&clock=16&paper=16)
+
+翻翻掀開第十頁，一張燈會請帖掉了出來。小火苗微微每年都替大家點燈，媽媽每年都忙著修燈，兩個人卻從來沒牽著手看過燈會。今年，你要把攤子的屋頂變成看臺，還是划船把燈會送到媽媽面前？
+
+- 每一站由第九季的紙龍開路。試試換一隻翻翻，看看牠會怎麼用尖角或鹿角開門。接著要組合第一、七季與第二、八季的線索，再用第三到六季的選擇解謎。前九季各自的結局也會送來一盞燈，結局頁能重讀它們的故事。
+- 你選的燈骨、顏色、剪影和燈座會改變故事與週末 Boss。第 28 話收藏自己的花燈，再挑戰「九宮格點燈會」。讀英文找橫排，算加減法決定從左邊數第幾盞，點亮九位老朋友送的燈，最後為微微和媽媽點亮第十盞。收集 16 盞結局花燈可獲得「星海點燈人」稱號。
+- 試玩收藏冊裡的 No. 01「橘月跳跳兔」可以直接玩點燈遊戲。點 No. 02 的小鎖 → 去找這盞花燈 → 划到攤前，在第 23 話解開線索後快轉到結局，就能找到「柑橘兔子船」。試玩不存檔、不領獎。
+- 正式冒險承接第九季主線紙龍首次收藏時的前情，也可以換成已收藏的其他結局。累積完成每日三關的第 253 天起開放，第 280 天解鎖最後一話。重玩有獨立書籤，保留主線、學習進度與獎勵。
+
+| 選擇點 | 第一條路與 Boss | 第二條路與 Boss |
+| --- | --- | --- |
+| 第 1 話 · 竹影街 | 彎成圓燈 · 竹編小熊貓 | 摺成菱燈 · 彩光孔雀 |
+| 第 8 話 · 流光河 | 裝進夕陽 · 彩光孔雀 | 盛起月光 · 剪影黑貓 |
+| 第 15 話 · 影子戲院 | 剪小兔 · 剪影黑貓 | 剪小鯨 · 煙火麒麟 |
+| 第 22 話 · 星海港 | 登上星臺 · 煙火麒麟 | 划到攤前 · 竹編小熊貓 |
+
+| 週末 Boss | 限定造型 | 小屋家具 |
+| --- | --- | --- |
+| 竹編小熊貓 | 小熊貓燈匠 | 竹編燈架 |
+| 彩光孔雀 | 孔雀彩衣 | 孔雀琉璃窗 |
+| 剪影黑貓 | 月影貓俠 | 黑貓戲臺 |
+| 煙火麒麟 | 星海麒麟 | 麒麟煙火臺 |
+
+### 第九季　第九頁的小紙龍 · [試玩紙龍收藏冊與翻翻送書去](https://gm0621.github.io/gimmygo/?v=54&voyage=paper-album)
+
+[從「落日星球」出發](https://gm0621.github.io/gimmygo/?v=54&voyage=paper) · [換成前八季的 No. 16 結局](https://gm0621.github.io/gimmygo/?v=54&voyage=paper&sea=16&rail=16&sky=16&moon=16&garden=16&star=16&bakery=16&clock=16)
 
 滴答的懷錶傳來一聲「嗝！」一本故事書少了最後一頁，白紙摺的小龍翻翻也跳出來了。每次牠想說話，讀者就把書闔上。這次，你願意聽牠把話說完嗎？
 
@@ -31,9 +56,9 @@
 | 逗號變色龍 | 標點魔法師 | 變色龍書擋 |
 | 書塔獅王 | 書頁騎士 | 獅王圖書塔 |
 
-### 第八季　星期八的鐘錶店 · [試玩懷錶收藏冊和對時遊戲](https://gm0621.github.io/gimmygo/?v=53&voyage=clock-album)
+### 第八季　星期八的鐘錶店 · [試玩懷錶收藏冊和對時遊戲](https://gm0621.github.io/gimmygo/?v=54&voyage=clock-album)
 
-[從莓果月牙酥出發](https://gm0621.github.io/gimmygo/?v=53&voyage=clock) · [改用七季的 No. 16 結局](https://gm0621.github.io/gimmygo/?v=53&voyage=clock&sea=16&rail=16&sky=16&moon=16&garden=16&star=16&bakery=16)
+[從莓果月牙酥出發](https://gm0621.github.io/gimmygo/?v=54&voyage=clock) · [改用七季的 No. 16 結局](https://gm0621.github.io/gimmygo/?v=54&voyage=clock&sea=16&rail=16&sky=16&moon=16&garden=16&star=16&bakery=16)
 
 小鬧鐘滴答答應了七個朋友，等到星期八就陪他們玩。可是星期日之後，又是星期一。打開發發送來的早餐袋，找找那張蓋了六枚印章的邀請卡。
 
@@ -56,9 +81,9 @@
 | 午睡無尾熊 | 午夢守護者 | 無尾熊吊床 |
 | 暮鐘小象 | 暮鐘魔法師 | 小象鐘樓 |
 
-### 第七季　把早晨烤回來 · [試玩食譜收藏冊與發發的小廚房](https://gm0621.github.io/gimmygo/?v=53&voyage=bakery-album)
+### 第七季　把早晨烤回來 · [試玩食譜收藏冊與發發的小廚房](https://gm0621.github.io/gimmygo/?v=54&voyage=bakery-album)
 
-[帶著金鱗風箏座出發](https://gm0621.github.io/gimmygo/?v=53&voyage=bakery) · [切換六段回憶，從星河遠行座出發](https://gm0621.github.io/gimmygo/?v=53&voyage=bakery&sea=16&rail=16&sky=16&moon=16&garden=16&star=16)
+[帶著金鱗風箏座出發](https://gm0621.github.io/gimmygo/?v=54&voyage=bakery) · [切換六段回憶，從星河遠行座出發](https://gm0621.github.io/gimmygo/?v=54&voyage=bakery&sea=16&rail=16&sky=16&moon=16&garden=16&star=16)
 
 早上八點，天還是黑的。跳跳的星圖背面多了一張早餐訂單，日出烤箱旁的小麵糰「發發」卻睡著了。今天換誰來做早餐？
 
@@ -81,9 +106,9 @@
 | 可可水豚 | 可可點心師 | 水豚巧克力鍋 |
 | 晨光公雞 | 晨光店長 | 公雞早餐車 |
 
-### 第六季　跳出星圖的小星星 · [試玩星圖收藏冊與連星星](https://gm0621.github.io/gimmygo/?v=53&voyage=star-album)
+### 第六季　跳出星圖的小星星 · [試玩星圖收藏冊與連星星](https://gm0621.github.io/gimmygo/?v=54&voyage=star-album)
 
-[帶著晨光信箋花出發](https://gm0621.github.io/gimmygo/?v=53&voyage=star) · [換五段回憶，從漂流星球花出發](https://gm0621.github.io/gimmygo/?v=53&voyage=star&sea=16&rail=16&sky=16&moon=16&garden=16)
+[帶著晨光信箋花出發](https://gm0621.github.io/gimmygo/?v=54&voyage=star) · [換五段回憶，從漂流星球花出發](https://gm0621.github.io/gimmygo/?v=54&voyage=star&sea=16&rail=16&sky=16&moon=16&garden=16)
 
 點點的花瓣裡蹦出一顆小星星。跳跳每次離開星圖，街上的燈就熄了。牠為什麼還要往最黑的地方跑？
 
@@ -106,9 +131,9 @@
 | 彗尾浣熊 | 彗星修理師 | 彗星工具桌 |
 | 極夜飛鼠 | 極夜飛行家 | 飛鼠觀星帳 |
 
-### 第五季　四季花園的第五朵花 · [試玩種花、聽唱片和重玩分支](https://gm0621.github.io/gimmygo/?v=53&voyage=garden-album)
+### 第五季　四季花園的第五朵花 · [試玩種花、聽唱片和重玩分支](https://gm0621.github.io/gimmygo/?v=54&voyage=garden-album)
 
-[帶著第一組回憶出發](https://gm0621.github.io/gimmygo/?v=53&voyage=garden&sea=1&rail=1&sky=1&moon=1) · [換成另一組回憶](https://gm0621.github.io/gimmygo/?v=53&voyage=garden&sea=16&rail=16&sky=16&moon=16)
+[帶著第一組回憶出發](https://gm0621.github.io/gimmygo/?v=54&voyage=garden&sea=1&rail=1&sky=1&moon=1) · [換成另一組回憶](https://gm0621.github.io/gimmygo/?v=54&voyage=garden&sea=16&rail=16&sky=16&moon=16)
 
 四座花園都開花了，只有第五只花盆看起來空空的。帶著種子「點點」尋找那條白線，看看它在土裡忙什麼。
 
@@ -131,9 +156,9 @@
 | 楓糖松鼠 | 楓糖郵差 | 橡果信箱 |
 | 冬雪海豹 | 雪花守夢人 | 雪花玻璃屋 |
 
-### 第四季　月光劇場的休止符 · [試玩唱片收藏冊與合奏](https://gm0621.github.io/gimmygo/?v=53&voyage=moon-album)
+### 第四季　月光劇場的休止符 · [試玩唱片收藏冊與合奏](https://gm0621.github.io/gimmygo/?v=54&voyage=moon-album)
 
-[紙船晚安站 × 花田故事站 × 窗邊小春天](https://gm0621.github.io/gimmygo/?v=53&voyage=moon&sea=1&rail=1&sky=1) · [星海探險學校 × 接你回家的傘 × 滿天都是邀請函](https://gm0621.github.io/gimmygo/?v=53&voyage=moon&sea=16&rail=16&sky=16)
+[紙船晚安站 × 花田故事站 × 窗邊小春天](https://gm0621.github.io/gimmygo/?v=54&voyage=moon&sea=1&rail=1&sky=1) · [星海探險學校 × 接你回家的傘 × 滿天都是邀請函](https://gm0621.github.io/gimmygo/?v=54&voyage=moon&sea=16&rail=16&sky=16)
 
 月光劇場裡，樂團越唱越快，誰也來不及換氣。小休把自己的位置從譜上擦掉了。這個唱不出聲音的小傢伙，為什麼會是樂團最需要的夥伴？
 
@@ -157,9 +182,9 @@
 | 星鼓企鵝 | 冰星鼓手 | 冰晶爵士鼓 |
 | 弦月狼 | 月夜指揮家 | 月牙唱片機 |
 
-### 第三季　雲上城的第八色 · [試玩彩晶收藏冊與重玩分支](https://gm0621.github.io/gimmygo/?v=53&voyage=sky-album)
+### 第三季　雲上城的第八色 · [試玩彩晶收藏冊與重玩分支](https://gm0621.github.io/gimmygo/?v=54&voyage=sky-album)
 
-[紙船晚安站 × 花田故事站](https://gm0621.github.io/gimmygo/?v=53&voyage=sky&sea=1&rail=1) · [星海探險學校 × 接你回家的傘](https://gm0621.github.io/gimmygo/?v=53&voyage=sky&sea=16&rail=16)
+[紙船晚安站 × 花田故事站](https://gm0621.github.io/gimmygo/?v=54&voyage=sky&sea=1&rail=1) · [星海探險學校 × 接你回家的傘](https://gm0621.github.io/gimmygo/?v=54&voyage=sky&sea=16&rail=16)
 
 雲上城褪了色，只有小雲白白還跟原來一樣。牠真的把顏色藏起來了嗎？帶著米粒和慢慢，從一顆飄走的桃子查起。
 
@@ -183,9 +208,9 @@
 | 琥珀獅 | 晨光獅王 | 太陽鼓 |
 | 極光鹿 | 極光使者 | 極光水晶球 |
 
-### 第二季　明天號與零號月台 · [試玩結局收藏冊與重玩分支](https://gm0621.github.io/gimmygo/?v=53&voyage=train-album)
+### 第二季　明天號與零號月台 · [試玩結局收藏冊與重玩分支](https://gm0621.github.io/gimmygo/?v=54&voyage=train-album)
 
-[從紙船晚安站出發](https://gm0621.github.io/gimmygo/?v=53&voyage=train&ending=1) · [從星海探險學校出發](https://gm0621.github.io/gimmygo/?v=53&voyage=train&ending=16)
+[從紙船晚安站出發](https://gm0621.github.io/gimmygo/?v=54&voyage=train&ending=1) · [從星海探險學校出發](https://gm0621.github.io/gimmygo/?v=54&voyage=train&ending=16)
 
 - 明天號的最後一節車廂不見了，全島的日曆停在今天。翻開車票，帶上第一季的信物，跟米粒一起尋找地圖上沒有的月台。
 - 試玩可換 16 個第一季出發地。翻開車票後選「風鈴快車」或「雨傘滑車」，可以逐話閱讀、練習 Boss，也能按「下一個選擇」快轉。第 9 話要用到第一季的信物，第 28 話打開車門，就能收下紀念車票。試玩收藏和書籤不寫入正式存檔。
@@ -210,14 +235,14 @@
 | 晚霞書城 | 暮光梟 | 暮光學者 | 晚霞書櫃 |
 | 零號月台 | 時光龍 | 時光龍騎士 | 龍蛋座鐘 |
 
-### [第一季結局收藏冊與重玩分支](https://gm0621.github.io/gimmygo/?v=53&voyage=album)
+### [第一季結局收藏冊與重玩分支](https://gm0621.github.io/gimmygo/?v=54&voyage=album)
 
 - 先試玩看看。點「No. 02 的線索」→「去找這枚郵票」→「飛行燈塔」→「快轉到結局」。試玩從一枚郵票開始，重新整理就會重置，不寫入孩子的正式存檔。
 - 從「今日冒險」或「航海日誌」打開正式收藏冊。已完成第 28 話和四次選擇的孩子會自動收到原本的結局郵票。點郵票重讀故事，點小鎖看最接近的出發點，再跟著星號找新結局。集滿 16 枚會顯示「星海收藏家」。
 - 從第 1、8、15、22 話中選過的任一站重玩。前面的決定會沿用，可以從主線或收藏裡的結局出發，快轉已解鎖的劇情，不用重做課程。主線解鎖新章節後，重玩也可以繼續前進。
 - 每個孩子有一個獨立的重玩書籤。換一條路前會先確認，已收集的郵票都會保留。重玩時可以練習不同的 Boss，主線選擇、學習進度、正式週末挑戰、果幣、造型和小屋家具維持原狀。
 
-### [星鯨的回家路](https://gm0621.github.io/gimmygo/?v=53) · [試玩分支與週末 Boss](https://gm0621.github.io/gimmygo/?v=53&voyage=branches)
+### [星鯨的回家路](https://gm0621.github.io/gimmygo/?v=54) · [試玩分支與週末 Boss](https://gm0621.github.io/gimmygo/?v=54&voyage=branches)
 
 - 第一季有四次選擇、16 種結局。正式版每次先預覽路線與挑戰日期，按「就這樣出發！」才會記住這一站的決定。下一話會走進選好的路線，四次選擇一起影響第 28 話的結局。航海日誌會留下每次選擇，重讀不會改變路線。
 - 試玩版可以快轉到下一個選擇或結局，點「重選這一站」可以從該站試另一條路。從試玩挑戰回來還能繼續剛才的故事。試玩不會儲存選擇、進度或獎勵。
@@ -231,7 +256,7 @@
 | 第 22 話 | 星星樹屋 · 星鯨王 | 飛行燈塔 · 雲朵船長 |
 
 - 點今日冒險上的故事，看米粒留下的線索。英文找線索、數學定航向、複習點星光，完成當天三項任務就能解鎖一話，也可以開寶箱時一起閱讀。漏玩不會跳過故事，航海日誌可以回看前幾話。
-- 進度按台灣日期，從同一孩子的完成紀錄與已領寶箱取聯集。同一天只解鎖一話，最後一題答完直接關頁也能補讀。兩科必須是同年級、同學期，複習須為同年級。第一季共四站、28 話，第二季到第九季各 28 話，九季讀完後是輪替的「星海郵差」漂流信。
+- 進度按台灣日期，從同一孩子的完成紀錄與已領寶箱取聯集。同一天只解鎖一話，最後一題答完直接關頁也能補讀。兩科必須是同年級、同學期，複習須為同年級。第一季共四站、28 話，第二季到第十季各 28 話，十季讀完後是輪替的「星海郵差」漂流信。
 - 台灣時間每週六、日共用一位守護者。每次選擇會安排一位守護者，在下一個還沒通關也沒有安排的週末登場。當週已通關便保留該次紀錄，連續補選會依序往後排。沒有新選擇時按四位守護者的順序輪替。週末隨時可以挑戰。先從英文拿到線索，再用數學找出數字，最後根據方向解密。依首頁年級調整，答錯可看提示再試。這是額外的遊戲，不計入模擬考、錯題本或今日三關。
 - 每次正式通關可收藏該守護者的限定造型和家具。週末通關紀錄沿用孩子的郵局存檔，重玩或重遇不會扣幣或重複累加。同一套造型與家具可在衣櫃、小屋或收藏冊重新使用。
 - 試玩入口可以模擬隔天，也能切換年級和四位守護者。離開試玩後，回到今日冒險可照常遊玩。
@@ -243,7 +268,7 @@
 | 月牙蟹 | 月牙騎士 | 月牙鞦韆 |
 | 星鯨王 | 星鯨使者 | 星鯨燈塔 |
 
-### [個人化今日冒險](https://gm0621.github.io/gimmygo/?v=53)
+### [個人化今日冒險](https://gm0621.github.io/gimmygo/?v=54)
 
 - 打開首頁，點「開始冒險」依序練英文、數學、複習，也能任選一張卡先玩。卡片會顯示選題原因與預估時間。從「自由探索」回到島上，或用「自由選關」挑英數故事與學校課本。
 - 預設參考孩子在站內最近的學校同步設定、上課和模擬考紀錄，再參考其他活動和郵局年級。沒有紀錄從小一上開始。右上角可固定小一到小六的上下學期，選「自動跟進度」恢復自動判斷。

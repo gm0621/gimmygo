@@ -1,4 +1,4 @@
-export const home='../?v=53';
+export const home='../?v=54';
 export const completeLink='<a class="go" id="next" href="'+home+'">✓ 完成 · 回今日冒險 ›</a>';
 export function todayHeader(){
   const link=document.querySelector('header .back');

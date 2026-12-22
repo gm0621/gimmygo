@@ -1,11 +1,11 @@
 /* A punched ticket on the island and a strip of four station signs. */
-:is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery,#voyClock,#voyPaper){display:flex;align-items:center;justify-content:center;gap:9px;margin:13px auto 0;
+:is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery,#voyClock,#voyPaper,#voyLantern){display:flex;align-items:center;justify-content:center;gap:9px;margin:13px auto 0;
   border-radius:16px;background:linear-gradient(105deg,#165773,#176b76);color:#fffcdf;
   padding:3px 14px 4px 8px;box-shadow:0 3px #163a5b,0 0 0 2px #ffffff94;min-height:44px}
-:is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery,#voyClock,#voyPaper) svg{width:46px}
-:is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery,#voyClock,#voyPaper) b{color:#ffe897;font-size:14px}
-:is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery,#voyClock,#voyPaper) span{font-size:16px;font-weight:900}
-:is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery,#voyClock,#voyPaper) strong{border-left:2px dashed #a0dadb;padding-left:13px;color:#fff7b2;font-size:14px}
+:is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery,#voyClock,#voyPaper,#voyLantern) svg{width:46px}
+:is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery,#voyClock,#voyPaper,#voyLantern) b{color:#ffe897;font-size:14px}
+:is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery,#voyClock,#voyPaper,#voyLantern) span{font-size:16px;font-weight:900}
+:is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery,#voyClock,#voyPaper,#voyLantern) strong{border-left:2px dashed #a0dadb;padding-left:13px;color:#fff7b2;font-size:14px}
 .railPage .voyBody{padding-top:13px}
 .railPage .voyPicture>span{background:#12254be3;font-weight:900}
 .railTicket{overflow:hidden;display:flex;align-items:center;gap:9px;padding:0 13px;margin-bottom:15px;
@@ -32,11 +32,11 @@
 #voyDialog .railPage h2{font-size:22px}
 #voyDialog .railPage .voyText{line-height:1.62}
 @media(max-width:440px){
-  :is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery,#voyClock,#voyPaper){width:100%;gap:6px;padding:2px 6px}
-  :is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery,#voyClock,#voyPaper) span{font-size:14px}
-  :is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery,#voyClock,#voyPaper) strong,:is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery,#voyClock,#voyPaper) b{font-size:12px}
-  :is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery,#voyClock,#voyPaper) strong{padding-left:8px}
-  :is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery,#voyClock,#voyPaper) svg{width:40px}
+  :is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery,#voyClock,#voyPaper,#voyLantern){width:100%;gap:6px;padding:2px 6px}
+  :is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery,#voyClock,#voyPaper,#voyLantern) span{font-size:14px}
+  :is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery,#voyClock,#voyPaper,#voyLantern) strong,:is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery,#voyClock,#voyPaper,#voyLantern) b{font-size:12px}
+  :is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery,#voyClock,#voyPaper,#voyLantern) strong{padding-left:8px}
+  :is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery,#voyClock,#voyPaper,#voyLantern) svg{width:40px}
   #voyDialog .railPage h2{font-size:20px}
   #voyDialog .railPage .voyText{font-size:16px}
   .trainStops b{font-size:13px}
@@ -52,9 +52,9 @@
   .railTicket b{font-size:0}
   .railTicket b:after{content:'結局';font-size:12px}
   #railSource{font-size:13px}
-  :is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery,#voyClock,#voyPaper){gap:4px}
-  :is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery,#voyClock,#voyPaper) span{font-size:13px}
-  :is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery,#voyClock,#voyPaper) svg{width:31px}
+  :is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery,#voyClock,#voyPaper,#voyLantern){gap:4px}
+  :is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery,#voyClock,#voyPaper,#voyLantern) span{font-size:13px}
+  :is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery,#voyClock,#voyPaper,#voyLantern) svg{width:31px}
   .trainStops b{font-size:12px}
   .trainStops{gap:4px}
   .railPage .voyRow button{font-size:13px}
@@ -112,7 +112,7 @@
 }
 
 .tripSeasons{display:flex;justify-content:center;flex-wrap:wrap;gap:10px 14px;margin:14px auto 2px}
-.tripSeasons :is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery,#voyClock,#voyPaper){margin:0}
+.tripSeasons :is(#voyRail,#voySky,#voyMoon,#voyGarden,#voyStar,#voyBakery,#voyClock,#voyPaper,#voyLantern){margin:0}
 #voySky{background:linear-gradient(110deg,#524393,#79378c);box-shadow:0 3px #412474,0 0 0 2px #ffffff94}
 #voySky strong{border-color:#dab1f5}
 .skyPage .railCover{background:radial-gradient(ellipse at 6% 0,#36bfd488,transparent 55%),linear-gradient(125deg,#523378,#543b9a 58%,#a44885)}
@@ -333,13 +333,13 @@
 .clockPage .railCover{background:radial-gradient(ellipse at 85% 0,#187a83,transparent 64%),linear-gradient(120deg,#263364,#184365)}
 .clockPage .railBookLink{background:#136471;box-shadow:0 3px #203c62}
 .clockPage .trainStory small,.clockPage .skyNotes b{color:#0f6369}
-:is(.clockPage,.paperPage) .moonHistory,.clockPage .skyNotes{background:#dbf3ed;color:#204965}
+:is(.clockPage,.paperPage,.lanternPage) .moonHistory,.clockPage .skyNotes{background:#dbf3ed;color:#204965}
 .clockPage .skyNotes div{border-color:#7cbbba}
-:is(.clockPage,.paperPage) .moonHistory summary{color:#16515a}
-:is(.clockPage,.paperPage) .moonHistory:not([open]) summary span{display:flex;flex-wrap:wrap;gap:3px;padding:4px 0 0;color:#235373}
-:is(.clockPage,.paperPage) .moonHistory summary span b{flex:1 0 22%;background:#fffdf1;border-radius:6px;text-align:center;white-space:nowrap;padding:2px}
-:is(.clockPage,.paperPage) .skyPair .railTicket:nth-child(even){background:#d8eaff;box-shadow:0 3px #94b9d6;color:#234d7a}
-:is(.clockPage,.paperPage) .skyPair .railTicket:last-child{background:#ffddd4;box-shadow:0 3px #e49a7a;color:#882c1d}
+:is(.clockPage,.paperPage,.lanternPage) .moonHistory summary{color:#16515a}
+:is(.clockPage,.paperPage,.lanternPage) .moonHistory:not([open]) summary span{display:flex;flex-wrap:wrap;gap:3px;padding:4px 0 0;color:#235373}
+:is(.clockPage,.paperPage,.lanternPage) .moonHistory summary span b{flex:1 0 22%;background:#fffdf1;border-radius:6px;text-align:center;white-space:nowrap;padding:2px}
+:is(.clockPage,.paperPage,.lanternPage) .skyPair .railTicket:nth-child(even){background:#d8eaff;box-shadow:0 3px #94b9d6;color:#234d7a}
+:is(.clockPage,.paperPage,.lanternPage) .skyPair .railTicket:last-child{background:#ffddd4;box-shadow:0 3px #e49a7a;color:#882c1d}
 .clockPage .endCard.known{background:#e5fff5;color:#154166;border-color:#59b1b1;box-shadow:0 2px #399395}
 .clockPage .trainStops button[aria-current]{background:#cefff3;color:#194660;border-color:#7bd4ca;box-shadow:0 2px #2f8e86}
 .clockSeals{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 12px}
@@ -361,17 +361,17 @@
 .watchGame button:active{transform:translateY(2px)}
 #voyDialog .watchGame p[role=status]{color:#f8efcb;font-size:14px}
 @media(max-width:500px){
-  :is(.clockPage,.paperPage) .moonHistory summary span{font-size:12px}
-  :is(.clockPage,.paperPage) .voyPicture.forkScene{max-height:105px}
+  :is(.clockPage,.paperPage,.lanternPage) .moonHistory summary span{font-size:12px}
+  :is(.clockPage,.paperPage,.lanternPage) .voyPicture.forkScene{max-height:105px}
   .watchGame{padding:10px}
   .watchGame button{font-size:14px}
   #voyClock strong{padding-left:4px}
 }
 @media(max-width:365px){
-  :is(.clockPage,.paperPage) .moonHistory summary span b{flex-basis:29%}
+  :is(.clockPage,.paperPage,.lanternPage) .moonHistory summary span b{flex-basis:29%}
   .watchGame button{font-size:13px}
-  :is(.clockPage,.paperPage) .skyPair .railTicket b{font-size:11px}
-  :is(.clockPage,.paperPage) .skyPair .railTicket b:after{display:none}
+  :is(.clockPage,.paperPage,.lanternPage) .skyPair .railTicket b{font-size:11px}
+  :is(.clockPage,.paperPage,.lanternPage) .skyPair .railTicket b:after{display:none}
 }
 
 /* Season nine — folded paper and a travelling picture book */
@@ -421,3 +421,57 @@
   .paperGame{padding:8px 6px 12px}
 }
 @media(prefers-reduced-motion:reduce){.paperMap .paperBadge{transition:none}}
+
+/* Season ten — a night market on the water */
+#voyLantern{background:linear-gradient(105deg,#342365,#a92a59);box-shadow:0 3px #361b50,0 0 0 2px #fffa}
+#voyLantern strong{border-color:#ffcf86}
+.lanternPage .railCover{background:radial-gradient(ellipse at 85% 0,#cd5667,transparent 71%),linear-gradient(128deg,#1f245e,#5e246f)}
+.lanternPage .railBookLink{background:#9a2e56;box-shadow:0 3px #591c48}
+.lanternPage .trainStory small,.lanternPage .skyNotes b{font-size:14px;color:#742552}
+.lanternPage .skyNotes,.lanternPage .moonHistory{background:#fae4e3;color:#642139}
+.lanternPage .moonHistory summary,.lanternPage .moonHistory:not([open]) summary span{color:#702045}
+.lanternPage .moonHistory:not([open]) summary span b{flex:1 0 30%}
+.lanternPage .endCard.known{background:#343064;color:#fff0b5;border-color:#ebad69;box-shadow:0 2px #bb764b}
+.lanternPage .endCard.known small{color:#ffe8a0}
+.lanternPage .trainStops button[aria-current]{border-color:#e5a567;background:#fff1cd;color:#6f244c;box-shadow:0 2px #ca8654}
+.lanternBadge{display:block;width:97%;max-width:85px;filter:drop-shadow(0 0 4px #ffb94665)}
+.lanternBadge svg{display:block;width:100%}
+.endReveal .lanternBadge{flex:none;width:31%;max-width:117px}
+.lightGame{text-align:center;margin:15px 0;border:3px solid #febc68;border-radius:20px;background:radial-gradient(ellipse at 70% 75%,#723371,transparent 68%),linear-gradient(#171e50,#362759);color:white;padding:12px 11px 16px}
+.litTop,.litClue strong{display:flex;align-items:center;gap:10px}
+.litTop{justify-content:space-between;color:#ffdf87;font-size:17px}
+.litTop span{font-size:14px;font-weight:900;border:1px solid #ffcf8d;border-radius:15px;padding:2px 11px}
+#voyDialog .lightGame p{font-size:15px;line-height:1.55;color:#fff;font-weight:750;margin:7px 0}
+.litClue strong,.lightGame>strong{color:#ffe887;justify-content:center;font-size:18px}
+.litGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:min(100%,294px);margin:12px auto;gap:7px}
+.litGrid button{position:relative;display:grid;place-items:center;aspect-ratio:1.1;border-radius:14px;border:1.5px solid #b594d7;background:#393969;padding:1px;cursor:pointer}
+.litGrid b{position:absolute;color:white;font-size:20px;font-weight:900;text-shadow:0 1px 2px #31205c}
+.litGrid .lanternBadge{width:74%;filter:none}
+.litGrid button:disabled{opacity:1;background:#702f59;border-color:#f7ae57;cursor:default}
+.litGrid button:disabled .lanternBadge{filter:drop-shadow(0 0 5px #ffa45296);animation:lightUp .36s ease}
+.lightGame button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.lightGame button:not(:disabled):active{transform:translateY(2px)}
+.lightGame>button{padding:9px;width:100%;background:#ffda6b;color:#612744;font-size:15px;font-weight:900;min-height:45px;cursor:pointer;border-radius:14px;box-shadow:0 3px #e18156}
+#voyDialog .lightGame p[role=status]{font-size:14px;color:#ffebc6;margin:10px 0}
+.litFinal{position:relative;display:grid;place-items:center;height:225px;background:radial-gradient(ellipse,#ffc64f50,transparent 69%)}
+.litFinal .lanternBadge{max-width:185px;filter:drop-shadow(0 0 10px #ffbf669e);animation:glowFloat 3s ease-in-out infinite}
+.litFinal i{position:absolute;left:var(--x);top:var(--y);height:16px;width:13px;background:#ffc95a;clip-path:polygon(50% 0,61% 37%,100% 50%,61% 63%,50% 100%,39% 63%,0 50%,39% 37%);animation:lanternSparks 2s var(--lag) ease-in-out infinite}
+.litFinal i:nth-child(even){background:#b7ffed}
+@keyframes glowFloat{50%{transform:translateY(-6px) rotate(4deg)}}
+@keyframes lanternSparks{50%{transform:scale(.35);opacity:.25}}
+@keyframes lightUp{50%{transform:scale(1.14)}}
+@media(max-width:500px){
+  #voyLantern strong{padding-left:4px}
+  .lanternPage .trainStory small{font-size:13px}
+  .lanternPage .clockSeals{gap:4px;margin-bottom:7px}
+  .lanternPage .clockSeals span{font-size:11px;padding:2px 5px}
+  .lanternPage .voyBody:has(.railOptions) .moonHistory:not([open]) summary span{display:none}
+}
+@media(max-width:370px){
+  .litClue strong{font-size:16px;gap:6px}
+  .litGrid b{font-size:16px}
+  .lightGame{padding:10px 7px 14px}
+}
+@media(prefers-reduced-motion:reduce){
+  .litFinal i,.litFinal .lanternBadge,.litGrid button:disabled .lanternBadge{animation:none}
+}
