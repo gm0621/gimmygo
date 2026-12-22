@@ -1,7 +1,7 @@
 import {begin,codes,collect,collection,decide,decode,digits,encode,hint,limit,number,reachable,suggest} from './endings.mjs?v=44';
 import {forks,routeEpisode} from './branches.mjs?v=43';
 import {guardians} from './voyage.mjs?v=42';
-import {cameo,seascape} from './seascape.mjs?v=52';
+import {cameo,seascape} from './seascape.mjs?v=53';
 
 const $=id=>document.getElementById(id);
 const row=(...items)=>`<div class="voyRow">${items.join('')}</div>`;

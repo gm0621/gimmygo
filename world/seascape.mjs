@@ -1,4 +1,5 @@
 // Original island characters and sets. Keep SVG paint servers local to each scene.
+import {dragon} from './fold.mjs?v=53';
 const palette=[
  ['#273b92','#5688eb','#ffbe72','#b0edff','#6dbde2'],
  ['#322575','#8649ac','#ec98bf','#ffc1ee','#ce70d5'],
@@ -31,7 +32,11 @@ const palette=[
  ['#30357e','#a25e98','#ffce68','#ffcd72','#f17335'],
  ['#163573','#247eb5','#d4eafc','#61ead4','#1491ce'],
  ['#573088','#ab80cb','#fff0ac','#d2c2f2','#827bba'],
- ['#672f76','#e56c84','#ffe57e','#b2defd','#808bdb']
+ ['#672f76','#e56c84','#ffe57e','#b2defd','#808bdb'],
+ ['#724492','#df737f','#ffcb85','#ecba8d','#956460'],
+ ['#224082','#447abb','#6dddd3','#f8a7d1','#ad5bc8'],
+ ['#35185c','#7752aa','#e587c6','#b7e96c','#17aa92'],
+ ['#a32c64','#ed6747','#ffe069','#ffde7a','#fea942']
 ];
 const sparkle=(x,y,s)=>'<path transform="translate('+x+' '+y+') scale('+s+')" fill="#fff8ab" d="M0 -10Q1 -1 7 0Q1 1 0 10Q-1 1 -7 0Q-1 -1 0 -10"/>';
 const eyes='<g fill="#252251" stroke="none"><ellipse cx="73" cy="99" rx="7" ry="10"/><ellipse cx="132" cy="99" rx="7" ry="10"/><g fill="white"><circle cx="75" cy="95" r="3"/><circle cx="134" cy="95" r="3"/></g><g fill="#ff839b"><ellipse cx="56" cy="114" rx="10" ry="5"/><ellipse cx="148" cy="114" rx="10" ry="5"/></g></g><path d="M91 106Q101 113 113 106Q110 120 102 120T91 106Z" fill="#f87385" stroke-width="3"/>';
@@ -83,6 +88,13 @@ bodies.push(
   '<path d="M157 102Q208 72 218 93L201 104L215 111Q211 137 166 138Z" fill="#3acddc"/><path d="M44 89Q54 47 99 42Q67 42 59 14L107 28L91 6Q144 8 158 67C221 201 -7 197 44 89Z"/><path d="M57 111Q39 150 71 164Q110 179 151 154L139 108Q110 132 57 111Z" fill="#ffb748" stroke="none"/><path d="M50 94Q77 42 101 94Q122 45 156 98Q146 119 103 110Q68 119 50 94" fill="#f4fff1" stroke="none"/><path d="M44 87Q4 86 4 127L23 118L21 134Q51 140 56 106Z"/><path d="M150 96Q212 132 166 154L166 142L154 148Q136 125 150 96Z"/><path d="M88 105L102 94L116 105L101 122Z" fill="#ffb53b" stroke-width="3"/><path d="M78 55L99 26L136 47L119 63Z" fill="#ffde58"/><path d="M104 48L153 18" stroke="#f05b4a" stroke-width="7"/>',
   '<circle cx="45" cy="67" r="42"/><circle cx="161" cy="67" r="42"/><g fill="#ffc3c9" stroke="white"><circle cx="45" cy="67" r="25"/><circle cx="161" cy="67" r="25"/></g><path d="M34 106C40 16 165 14 171 105Q185 158 104 161Q24 162 34 106Z"/><ellipse cx="102" cy="113" rx="21" ry="26" stroke="none" fill="#fff4d9"/><ellipse cx="102" cy="94" rx="11" ry="14" fill="#453453" stroke-width="3"/><path d="M49 62Q102 -31 181 44Q150 28 147 62Z" fill="#6d61d0"/><path d="M52 55Q105 42 153 56L153 72Q99 60 51 71Z" fill="#fff2cc"/><circle cx="180" cy="44" r="14" fill="#fff2cc"/><path d="M105 17Q94 36 121 33Q97 52 89 30Z" fill="#ffe043" stroke="none"/><path d="M42 153Q104 172 164 150Q130 198 42 153Z" fill="#ffe76d"/>',
   '<path d="M62 74C-22 -43 -17 190 60 137M144 73C228 -41 222 182 146 138"/><path d="M44 76Q10 37 17 93Q18 129 55 126M159 73Q193 32 188 96Q189 133 151 121" fill="#ffb9c5" stroke="none"/><path d="M46 112C24 15 175 8 161 107Q151 144 115 147Q156 180 180 137L197 150Q171 201 103 170L90 145Q53 142 46 112Z"/><path d="M87 138Q89 114 87 99M117 95Q112 131 122 151M98 135h9M105 149l8 -2" fill="none" stroke-width="3"/><path d="M65 62Q86 48 80 29Q106 0 131 33Q124 46 146 61Z" fill="#ffbd38"/><circle cx="104" cy="16" r="8" fill="#ff7e51"/><path d="M72 61Q100 56 140 61" stroke="#ffef91" stroke-width="6"/>'
+);
+bodies.push(
+  // Folded-paper raccoon, inky octopus, comma chameleon, library lion.
+  '<path d="M151 112Q222 37 215 117Q209 170 151 153Z"/><path d="M178 91l30 40M164 108l24 48" stroke="#49304e" stroke-width="13"/><path d="M38 76Q-3 9 38 16Q64 19 76 41Q99 32 128 42Q159 1 182 25Q194 40 167 77L189 122Q101 192 15 121Z"/><path fill="#ff9b9e" stroke-width="3" d="M39 58L28 30L61 47M145 47L173 30L165 60"/><path fill="#fff0cc" stroke="none" d="M21 119L57 100L100 85L159 101L181 122Q103 180 21 119"/><path fill="#463556" stroke="none" d="M25 90Q57 56 96 95Q56 137 25 90M180 90Q146 57 108 95Q151 137 180 90"/><path d="M61 102Q65 70 88 98M119 101Q127 71 145 99" fill="#fff5d2" stroke-width="2"/><path d="M96 95h11l-6 6Z" fill="#362e55"/><path d="M51 34L105 5L157 34L130 54L76 54Z" fill="#ffdc65"/><path d="M55 35H153L108 46ZM105 7L105 35" fill="#ff875a" stroke-width="3"/>',
+  '<path d="M35 114C20 9 178 4 168 119Q186 151 199 112C234 131 187 189 152 148Q160 178 127 173Q103 169 103 149Q100 179 71 174Q40 170 55 147C19 179 -10 135 11 110Q31 154 35 114Z"/><path d="M60 126Q103 151 146 126M25 134L22 129M73 159h6M127 157h6M184 140l6 -6" stroke="#ffd5df" stroke-width="8" fill="none"/><path d="M113 32L118 10L134 14L129 33M38 57C-9 6 213 11 155 58Q77 76 38 57Z" fill="#273f71"/><path d="M53 56Q76 51 149 47" stroke="#61f1db" stroke-width="8"/><path d="M122 50Q112 89 132 81T146 46" fill="#3652a1" stroke="none"/><circle cx="59" cy="73" r="7" fill="white" stroke="none"/>',
+  '<path d="M152 111C216 5 246 164 180 154Q156 150 178 119Q203 101 195 131Q191 137 188 126" fill="none" stroke-width="27"/><path d="M152 111C216 5 246 164 180 154Q156 150 178 119Q203 101 195 131Q191 137 188 126" fill="none" stroke="#7ae0b9" stroke-width="17"/><path d="M34 103Q29 50 55 41L49 18L83 34L102 6L123 33L157 19L149 45Q166 55 165 110Q166 168 98 160Q29 157 34 103Z"/><path d="M54 130Q100 144 149 128Q107 179 54 130" stroke="none" fill="#ffe8a3"/><circle cx="67" cy="89" r="30" fill="#ffde77"/><circle cx="139" cy="89" r="30" fill="#ffde77"/><circle cx="68" cy="93" r="22" fill="#fffdee" stroke="none"/><circle cx="137" cy="93" r="22" fill="#fffdee" stroke="none"/><path d="M99 47Q85 39 100 30Q119 33 101 57Z" fill="#cd59a2" stroke-width="3"/>',
+  '<path d="M101 8L129 22L162 16L175 42L197 54L193 82L207 109L185 136L176 160L142 157L122 177L95 164L63 178L43 154L13 145L16 115L1 86L20 61L25 31L53 29L74 12Z" fill="#c45b42"/><circle cx="51" cy="64" r="21"/><circle cx="152" cy="64" r="21"/><path d="M35 98Q37 38 104 48Q172 39 169 106Q165 164 98 149Q34 157 35 98Z"/><path d="M71 111Q98 84 133 112Q159 147 100 142Q47 143 71 111" fill="#fff6dd" stroke="none"/><path d="M92 98h19l-10 6Z" fill="#513057"/><path d="M100 91h5" stroke-width="7"/><g fill="none" stroke="#624267" stroke-width="4"><circle cx="72" cy="96" r="24"/><circle cx="132" cy="96" r="24"/></g><path d="M64 54L58 13L83 25L100 5L119 25L144 13L139 55L101 65Z" fill="#ffe264"/><path d="M70 39L100 49L133 39M101 49V62" stroke-width="4" stroke="#ac453f" fill="none"/>'
 );
 function guardian(id,paint){
   return '<g fill="'+paint+'" stroke="#25235b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">'+bodies[id]+eyes+'</g>';
@@ -262,13 +274,31 @@ function clockScene(hero,defs,stars,fill,number){
       <path d="M-20 9h4M16 9h4" stroke="#ff9d86" stroke-width="5"/></g></g>
     <g class="voyLights">${sparkle(42,48,2)}${sparkle(265,34,1.5)}${sparkle(387,47,1.9)}${sparkle(572,89,1.8)}</g></svg>`;
 }
-export function seascape(id,key='scene',number=1){
+function paperScene(hero,defs,stars,fill,number,bits){
+  const k=Math.floor((number-1)/7);
+  const tower='<path d="M393 164V121H545V166M412 119V82H559V119M399 82V46H535V82" fill="#fff2bc"/><path d="M408 47H528V82H407M553 82H420V119H550M397 124H534V158H392" fill="none" stroke="#ae485b" stroke-width="10"/><path d="M446 71V44H471V96L459 85L446 98Z" fill="#27c7a4"/>';
+  const stops=[
+    '<path fill="#fff3d5" d="M373 162L397 75H533L573 172Z"/><path fill="#ff8757" d="M359 83L460 9L564 83L465 57Z"/><path d="M398 143L418 94H453V144M478 97H522L535 146H480Z" fill="#96f1dc"/><path d="M460 11L464 54L552 80Z" fill="#ffcf60"/>',
+    '<circle cx="478" cy="68" r="50" fill="#ffdd84" stroke="none"/><path d="M333 136Q390 99 453 131T600 111V201H343" fill="#3999bc" stroke="none"/><path d="M386 113L501 99L551 79L520 140H421Z" fill="#ffd766"/><path d="M421 105L462 47L502 98Z" fill="#fff1c6"/><path d="M463 47L472 97L428 105" fill="#ff8b7e"/>',
+    '<path d="M350 160L407 65L434 62L487 16L552 40L610 147Z" fill="#7455ab"/><path d="M390 169L434 93L480 65L513 98L540 159Z" fill="#34285e"/><g fill="#ffe687" stroke="none" font-family="system-ui" font-weight="900"><text x="430" y="138" font-size="59">?</text><text x="501" y="68" font-size="48">!</text></g>',
+    tower+'<path d="M473 42V4L511 19L473 31Z" fill="#f74a72"/>'
+  ];
+  return `<svg class="voyScene" viewBox="0 0 600 228" aria-hidden="true"><defs>${defs}</defs><rect width="600" height="228" fill="${fill('air')}"/><g fill="#fff">${stars}</g>
+    <path d="M0 150L114 43L260 133L319 80L440 166L600 40V228H0Z" fill="#3b276a" opacity=".33"/>
+    <g stroke="#422745" stroke-width="4" stroke-linejoin="round">${stops[k]}</g>
+    <path d="M-10 147Q128 118 293 162Q469 119 611 146V235H-10Z" fill="#ffefca"/>
+    <path d="M-1 161Q129 133 293 178Q469 136 611 160M-1 180Q129 155 293 196Q469 151 611 180M293 161V230" stroke="#da9583" fill="none" stroke-width="4"/>
+    <g class="voyDrift"><g transform="translate(35 6)">${hero}</g><g transform="translate(257 34) scale(.84)">${dragon(bits)}</g></g>
+    <g class="voyLights">${sparkle(20,49,1.8)}${sparkle(256,51,1.8)}${sparkle(390,46,1.5)}${sparkle(574,84,1.9)}</g></svg>`;
+}
+export function seascape(id,key='scene',number=1,bits=''){
   const [night,sky,dusk,top,bottom]=palette[id];
   const fill=k=>'url(#'+key+k+')';
   const gradient=(k,a,b,c)=>'<linearGradient id="'+key+k+'" x2="0" y2="1"><stop stop-color="'+a+'"/><stop offset=".64" stop-color="'+b+'"/><stop offset="1" stop-color="'+c+'"/></linearGradient>';
   const hero=id<4&&(number<4||number===28)?littleWhale():guardian(id,fill('pet'));
   const friend=id<4&&(number<4||number===28)||key==='ribbon'?'':'<g transform="translate(65 131) scale(.38)">'+littleWhale()+'</g>';
   const stars=Array.from({length:60},(_,i)=>'<circle cx="'+(i*113%600)+'" cy="'+(i*i*13%145)+'" r="'+(i%3+1)*.65+'" opacity=".'+(4+i%6)+'"/>').join('');
+  if(id>=32)return paperScene(hero,gradient('air',night,sky,dusk)+gradient('pet',top,top,bottom),stars,fill,number,bits);
   if(id>=28)return clockScene(hero,gradient('air',night,sky,dusk)+gradient('pet',top,top,bottom),stars,fill,number);
   if(id>=24)return bakeryScene(hero,gradient('air',night,sky,dusk)+gradient('pet',top,top,bottom),stars,fill,number);
   if(id>=20)return starScene(hero,gradient('air',night,sky,dusk)+gradient('pet',top,top,bottom),stars,fill,number);
