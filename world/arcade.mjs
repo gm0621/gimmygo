@@ -1,3 +1,5 @@
+import {earn} from './partners.mjs?v=58';
+import {mountAid} from './aid.mjs?v=58';
 import {dailyGames,equal,sum,compass} from './play-plan.mjs?v=56';
 import {taiwanDay} from '../school/retention.mjs?v=34';
 const $=id=>document.getElementById(id);
@@ -8,12 +10,12 @@ const chime=()=>window.dispatchEvent(new Event('gimmy-chime'));
 
 export function createArcade(update){
   const dialog=$('arcade'),screen=$('playArea'),tile=$('dailyPlay');
-  let day,grade,games,step,index,round,bag,solved,voice;
+  let ledger,selection,day,grade,games,step,index,round,bag,solved,voice;
   const counts=()=>round.items.map((_,i)=>bag.filter(v=>v===i).length);
   let openAfterRefresh=false;
   function render(plan,log){
     if(dialog.open&&(day!==plan.day||grade!==plan.grade))dialog.close();
-    day=plan.day;grade=plan.grade;
+    ledger=log;day=plan.day;grade=plan.grade;
     games=dailyGames(day,grade);
     step=log.arcade[day]?.[grade]?.step||0;
     const paid=Post.playDone(log,day);
@@ -42,6 +44,7 @@ export function createArcade(update){
   tile.onclick=open;
   document.querySelectorAll('.playLink').forEach(btn=>btn.onclick=open);
   function start(){
+    selection=ledger.partner;
     round=games[index];bag=[];solved=false;
     $('roundLabel').textContent=Post.grades[grade-1]+' · 每日小遊戲　'+(index+1)+' / 3';
     const {kind,title,voice:line,ask,hint}=round;
@@ -55,11 +58,13 @@ export function createArcade(update){
     screen.innerHTML=`<h2 tabindex="-1" id="roundName">${title}</h2>
       <p>${instructions[kind]}</p>
       <div class="playAsk">${line?`<span lang="en" id="spoken">${line}</span>${window.speechSynthesis&&window.SpeechSynthesisUtterance?'<button data-listen aria-label="聽英文">'+WorldArt.icon('sound')+'</button>':''}`:ask}</div>
+      <div id="arcadeMate"></div>
       <div id="playBoard">${board}</div>
       <div id="playTips"><button data-reset>重來</button><button data-back>退一步</button><button data-help aria-expanded="false">提示</button></div>
       <p id="clue" hidden>${hint}</p>
       <div id="playReport" role="status"></div>
       <button id="deliver" ${kind==='trail'?'hidden':''}>${kind==='order'?'交出水果':'檢查重量'}</button>`;
+    mountAid($('arcadeMate'),{log:ledger,line:line||ask});
     paint();
     dialog.scrollTop=0;
     if(dialog.open)$('roundName').focus({preventScroll:true});
@@ -99,12 +104,15 @@ export function createArcade(update){
       dialog.close();window.dispatchEvent(new Event('gimmy-restored'));return;
     }
     const next=index+1;
-    let already=false,won=false;
+    let already=false,won=false,gain='';
     const saved=update(log=>{
       const done=log.arcade[day]?.[grade]?.step||0;
       if(done>=next){already=true;return false}
       won=next===3&&!Post.playDone(log,day);
-      return Post.passRound(log,day,grade,next);
+      const first=!Object.values(log.arcade[day]||{}).some(run=>run.step>=next);
+      if(!Post.passRound(log,day,grade,next))return false;
+      if(first)gain=earn(log,selection,'play-'+day+'-'+next);
+      return true;
     });
     if(!saved&&!already){
       tell('進度還沒存好。請檢查儲存權限，或重新開啟小遊戲。');
@@ -116,6 +124,7 @@ export function createArcade(update){
     const explain=round.kind==='order'?'訂單完成！'+round.hint:round.kind==='cargo'?'船出發了！'+round.hint.split('。')[0]+'。':'找到寶藏了！你走對了 '+bag.length+' 步。';
     screen.innerHTML=`<div class="playWin"><span data-mood="happy">${$('deckKid').innerHTML}</span>
       <h2 tabindex="-1" id="roundName">${more?'過關了！':'三關全過！'}</h2>
+      ${gain?'<div class="mateGain">'+gain+'</div>':''}
       <p>${explain}</p><b>${more?'接下來玩「'+games[next].title+'」':won?'獲得 '+Post.playBonus+' 果幣！':'今天已領過果幣，明天再來！'}</b>
       <button id="deliver">${more?'下一關 ›':'完成'}</button>${more?'':'<button data-replay>再玩一次</button>'}</div>`;
     dialog.scrollTop=0;
@@ -133,6 +142,7 @@ export function createArcade(update){
   document.addEventListener('keydown',e=>{
     if(!dialog.open)return;
     const dir=kbd.indexOf(e.key);
+    if(e.target.closest('.mateAid'))return;
     if(dir!==-1&&!solved&&round.kind==='trail'){e.preventDefault();if(!e.repeat)move(dir)}
   });
   function quiet(){

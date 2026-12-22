@@ -98,7 +98,7 @@ function createOffice({current,ring,use}){
   });
   function launch(i){
     if(![0,1,2].includes(i))return;
-    problem={i};
+    problem={i,selection:log.partner};
     const head=`<div class="taskBar">${action('tab','daily','‹ 回信箱','plain')}<strong>${grades[log.grade-1]} · ${kinds[i]}</strong>${complete(i)?'<small>已領取</small>':coin('+10')}</div>`;
     if(i===2){
       puzzle=Post.puzzle(n,log.grade);selected=-1;
@@ -106,7 +106,9 @@ function createOffice({current,ring,use}){
         <div class="puzzle" id="puzzle"></div><div class="solveTools">
           <button id="answerPic" data-reveal>看原圖</button>${action('assist','','幫我拼一塊','plain')}</div>
         <p id="clue" role="status" class="subline">拼對的圖塊會亮起綠色勾勾。</p>`,'拼明信片');
-      paintTiles();return;
+      paintTiles();
+      assist('先找出四個角，再把邊拼起來。');
+      return;
     }
     const q=i===0?Post.english(n,log.grade):Post.math(n,log.grade);
     problem.q=q;
@@ -116,6 +118,14 @@ function createOffice({current,ring,use}){
       ${q.pictures?picture(v):''}<span>${q.pictures?Letters[v].label:v}</span></button>`).join('');
     display(head+audio+`<p class="prompt">${q.ask}</p><div class="answers ${q.pictures?'pics':i===1?'digits':''}">${opts}</div>
       <div id="clue" role="status">${action('hint','','給我提示','plain')}</div>`,q.ask);
+    assist(q.text||q.ask,q.answer);
+  }
+  function assist(line,correct){
+    if(!log.partner||!globalThis.GimmyTeam)return;
+    const host=document.createElement('div');
+    pages.querySelector('.prompt').after(host);
+    GimmyTeam.mountAid(host,{log,line,correct,choices:[...pages.querySelectorAll('.answers button')],
+      onHelp:()=>{problem.hintUsed=true}});
   }
   function listen(){
     stopVoice();
@@ -160,12 +170,14 @@ function createOffice({current,ring,use}){
   }
   function reward(){
     if(!problem||dayChanged())return;
-    const {i,q,attempts,hintUsed}=problem;problem=null;puzzle=null;
+    const {i,q,attempts,hintUsed,selection}=problem;problem=null;puzzle=null;
     log=read();
     const fresh=Post.earn(log,n,i);
     if(fresh&&i<2)globalThis.GimmyStore?.learn?.(i===0?'english':'math','daily',log.grade,
       'daily'+Post.card(n),i===0?'每日聽力 · '+Letters[Post.card(n)].word:'每日數學 · '+Letters[Post.card(n)].unit,i,attempts||hintUsed);
+    const gain=fresh&&globalThis.GimmyTeam?.earn(log,selection,'mail-'+n+'-'+i);
     if(fresh)save();
+    if(gain&&canSave)window.dispatchEvent(new Event('gimmy-outing'));
     const done=today()===3;
     const next=[0,1,2].find(j=>!complete(j));
     const headline=done&&fresh?'明信片送達了！':i===2?'拼好了！':'答對了！';
@@ -175,6 +187,7 @@ function createOffice({current,ring,use}){
       ${done||i===2?picture(Post.card(n)):decor(23)}
       <h3>${headline}</h3>
       <strong class="reward">${fresh?'果幣 +10':'今天已領過這一關的果幣'} ・ 共有 ${amount()} 枚</strong>
+      ${gain&&canSave?'<div class="mateGain">'+gain+'</div>':''}
       <p>${note}</p>${done?'<p class="ending"><b>'+title().title+'</b><br>'+title().end+'</p>':'<p>今日完成 '+today()+' / 3 關</p>'}
       <div class="rowBtns">${action('tab','shop','逛商店','plain')}${done?action('gallery','cards','看我的收藏'):action('task',next,'下一關 ›')}</div>
       ${action('tab','daily','回到每日任務','textLink')}</div>`,headline+(fresh?'果幣加十':'已領過果幣'));

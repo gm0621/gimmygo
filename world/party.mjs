@@ -1,0 +1,165 @@
+import {team,active,profile,unlocked,choose,earn,milestones} from './partners.mjs?v=58';
+import {mountAid} from './aid.mjs?v=58';
+import {cameo} from './seascape.mjs?v=55';
+const $=id=>document.getElementById(id);
+const heart=n=>'♥'.repeat(n)+'♡'.repeat(3-n);
+const ribbon=who=>`<span class="mateLevel">Lv.${who.level}</span>`;
+const xp=who=>`<span class="mateMeter"><i style="width:${who.percent}%"></i></span>`;
+// Practice without writing a lesson, an outing or a heart.
+const samples=[null,
+  ['燈塔閃了 3 次，又閃了 4 次。共幾次？',['6 次','7 次','8 次'],1,'先數 3 下，再接著數 4 下。'],
+  ['I see a red train. 火車是什麼顏色？',['紅色','藍色','綠色'],0,'聽聽看 train 前面的字。'],
+  ['雲朵有 5 顆星和 2 個月亮，星星多幾個？',['7 個','2 個','3 個'],2,'把星星和月亮一對一配好，剩下幾顆星？'],
+  ['Clap, tap, clap, tap. 下一拍是什麼？',['tap','clap','stop'],1,'先把前兩拍當成一組。'],
+  ['每盆種 2 顆種子，種了 3 盆。共幾顆？',['6 顆','5 顆','3 顆'],0,'每一盆都要數 2 顆喔。'],
+  ['畫一個長 5 格、寬 2 格的長方形。面積是多少？',['7 格','14 格','10 格'],2,'排成兩行，每行 5 格。'],
+  ['有 12 個麵包，送出 5 個，還剩幾個？',['5 個','7 個','17 個'],1,'先按 +10，再按兩次 +1，最後按五次 −1。'],
+  ['時鐘指向 8 點，再過 2 小時是幾點？',['10 點','6 點','9 點'],0,'從 8 開始，往後走兩大格。'],
+  ['把 moon 寫下來再摺起來。它有幾個 o？',['1 個','3 個','2 個'],2,'回想 m 和 n 之間的字母。'],
+  ['9 盞燈籠熄了 3 盞。還有幾盞亮著？',['3 盞','6 盞','12 盞'],1,'從總數拿掉熄掉的部分。'],
+  ['Turn left. 小鴨要往哪邊走？',['← 左','↑ 上','→ 右'],0,'打開小傘的「方向」找 left。']
+];
+function trySkill(host,t,who){
+  const [line,options,correct,hint]=samples[t.n];
+  host.textContent='試一試　'+line;
+  const choices=options.map(label=>{
+    const b=document.createElement('button');
+    b.textContent=label;
+    return b;
+  });
+  mountAid(host,{preview:who||{...t,level:1},line,choices,correct});
+  const row=document.createElement('div'),reply=document.createElement('output');
+  row.className='mateSample';
+  row.append(...choices);host.append(row,reply);
+  choices.forEach((b,i)=>b.onclick=()=>{
+    const ok=i===correct;
+    b.disabled=true;
+    if(ok){
+      choices.forEach(btn=>btn.disabled=true);
+      b.classList.add('right');
+      window.dispatchEvent(new Event('gimmy-chime'));
+    }
+    reply.textContent=ok?'答對了！'+t.name+'和你擊掌！':hint;
+  });
+}
+export function createParty({homes,update,mission,sail}){
+  const sheet=$('party'),body=$('partyBody'),door=$('partyDoor'),trip=$('tripMate');
+  let log,pick;
+  const ready=()=>team.slice(1).filter(t=>unlocked(log,t.n));
+  const visited=(id,n)=>log.outings['isle-'+id+'-'+n]===id;
+  const nextIsland=id=>team.slice(1).find(t=>!visited(id,t.n))?.n;
+  const restingTip=()=>{
+    const p=profile(log);
+    return p?p.name+'同行 · '+p.islands+'/11 島':'點島找朋友幫忙！';
+  };
+  function paint(){
+    const current=active(log),t=team[pick],who=profile(log,pick);
+    const hearts=Post.friendship(log,pick),selected=current===pick;
+    const name=homes[pick][0],next=team[t.bonus].skill;
+    const count=ready().length,goal=nextIsland(pick);
+    const route=selected&&goal?'一起去'+homes[goal][0]+' ›':'一起回地圖 ›';
+    $('partyCount').textContent=count+' / 11';
+    const growth=['專屬技能','星星徽章','加學「'+next+'」','金色光環',t.title+' · 星光足跡'];
+    const detail=who?
+      `<div class="mateStats">${xp(who)}<b>${who.xp} ${who.goal?'/ '+who.goal+' 經驗':'經驗 · 滿級'}</b></div>`:
+      `<p>完成「${name}」三關好友任務，就能邀我一起走。</p>`;
+    body.innerHTML=`<section class="mateHero">
+      <div class="mateIntro"><span class="matePortrait">${cameo(t.art)}</span>
+        <div><small>${name}　<span class="mateHearts" aria-label="好感度 ${hearts} 顆心">${heart(hearts)}</span></small>
+        <h2 tabindex="-1">${t.name} ${who?ribbon(who):''}</h2>
+        ${detail}</div></div>
+      <div class="mateSpeech">${t.line}</div>
+      <button id="partyGo">${!who?'去做好友任務 · 第 '+(hearts+1)+' 關 ›':selected?route:(current?'換成':'邀請')+t.name+'同行 ›'}</button>
+      ${selected?'<button id="partyRest">讓夥伴休息</button>':''}
+    </section>
+    <div class="mateLesson"><b>${t.skill}</b>　${t.info}
+      <div id="partyTry"></div>
+    </div>
+    <details class="mateGrowth"><summary>${who?'已同行 '+who.islands+'/11 島':'一起出發後'}　·　${who?.goal?'再 '+(who.goal-who.xp)+' 經驗升級':'查看成長獎勵'}</summary>
+      ${who?`<div class="mateStamps">${team.slice(1).map(({n})=>
+        '<span class="'+(visited(pick,n)?'stamped':'')+'">'+(visited(pick,n)?'✓ ':'○ ')+homes[n][0]+'</span>').join('')}</div>`:''}
+      <p>和這位夥伴初訪各島 +1，今日冒險及每日來信每關 +2，每日小遊戲每關 +1。各季週末 Boss 首勝 +6。每日任務每天、Boss 每週各算一次，換人或重玩不重領。</p>
+      ${growth.map((award,k)=>`<div class="${who?.level>k?'reached':''}">${who?.level>k?'★':'☆'} Lv.${k+1} · ${milestones[k]} 經驗　${award}</div>`).join('')}
+    </details>
+    <h3>選一位同行 <small>換夥伴也會保留各自的成長</small></h3>
+    <div class="mateRoster">${team.slice(1).map(item=>{
+      const {n,name,art}=item,p=profile(log,n);
+      return `<button data-mate="${n}" aria-pressed="${pick===n}">${cameo(art)}<strong>${name}</strong>
+        <small class="${p?'':'mateHearts'}">${p?(n===current?'同行中 · ':'')+'Lv.'+p.level:heart(Post.friendship(log,n))}</small></button>`;
+    }).join('')}</div>
+    <p id="partyIssue" role="alert"></p>`;
+    trySkill($('partyTry'),t,who);
+  }
+  function open(n){
+    pick=n||active(log)||ready()[0]?.n||1;
+    paint();sheet.showModal();sheet.scrollTop=0;
+  }
+  function select(n){
+    if(!update(record=>choose(record,n))){
+      $('partyIssue').textContent='夥伴狀態有變動或未存好，請重新開啟手冊再試。';
+      $('partyIssue').scrollIntoView({block:'nearest'});return;
+    }
+    sheet.close();
+    window.dispatchEvent(new Event('gimmy-chime'));
+    $('atlas').scrollIntoView({block:'nearest'});
+  }
+  body.onclick=e=>{
+    const b=e.target.closest('button');
+    if(!b)return;
+    if(b.dataset.mate){
+      pick=+b.dataset.mate;paint();sheet.scrollTop=0;
+      body.querySelector('h2').focus({preventScroll:true});
+    }else if(b.id==='partyRest')select(0);
+    else if(b.id==='partyGo'){
+      if(!unlocked(log,pick)){sheet.close();mission(pick)}
+      else if(pick===active(log)){
+        sheet.close();$('atlas').scrollIntoView({block:'nearest'});
+        const destination=nextIsland(pick);
+        if(destination)sail(destination);
+      }
+      else select(pick);
+    }
+  };
+  door.onclick=trip.onclick=()=>open();
+  function render(record){
+    const signed=log?.partner!==record.partner;
+    const changed=signed||JSON.stringify(log?.friends)!==JSON.stringify(record.friends)||
+      JSON.stringify(log?.outings)!==JSON.stringify(record.outings);
+    if(log&&signed)$('tripGain').textContent='';
+    log=record;
+    const who=profile(log);
+    door.disabled=false;
+    door.innerHTML=who?cameo(who.art)+who.name+' '+ribbon(who):WorldArt.icon('heart')+'冒險夥伴'+(ready().length?' · '+ready().length:'');
+    door.setAttribute('aria-label','冒險夥伴'+(who?' · '+who.name+' Lv.'+who.level:''));
+    trip.hidden=!who&&!ready().length;
+    if(!who&&!trip.hidden)trip.innerHTML=cameo(ready()[0].art)+'<span>邀請冒險夥伴 ›<small>已有 '+ready().length+' 位三心好友等你同行</small></span>';
+    for(const id of ['sailMate','walkMate']){
+      const el=$(id);
+      el.hidden=!who;
+      if(!who)continue;
+      el.dataset.level=who.level;
+      el.innerHTML=cameo(who.art)+(who.level>=2?'<i>★</i>':'');
+    }
+    if(who){
+      trip.innerHTML=`${cameo(who.art)}<span>${who.level===5?who.title+' · ':''}${who.name} Lv.${who.level}
+        <small>${who.skill}${who.level>=3?' ＋ '+team[who.bonus].skill:''}</small></span>
+        <span>${who.xp}${who.goal?' / '+who.goal:''} 經驗${xp(who)}</span>`;
+    }
+    $('seaTip').textContent=restingTip();
+    if(sheet.open&&changed){
+      const pos=sheet.scrollTop;
+      paint();sheet.scrollTop=pos;
+    }
+  }
+  function arrive(n,selection){
+    const id=active(log),key=`isle-${id}-${n}`;
+    if(!n||!id||!selection||log.outings[key])return '';
+    let notice='';
+    const saved=update(record=>{
+      notice=earn(record,selection,key);
+      return !!notice;
+    });
+    return saved?notice:'';
+  }
+  return {open,render,arrive,restingTip};
+}

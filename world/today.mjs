@@ -1,9 +1,13 @@
-import {createVoyage} from './voyage-ui.mjs?v=56';
-import {createHarbour} from './harbour.mjs?v=57';
-import {itinerary} from './itinerary.mjs?v=55';
+import {createVoyage} from './voyage-ui.mjs?v=58';
+import {createHarbour} from './harbour.mjs?v=58';
+import {itinerary} from './itinerary.mjs?v=58';
 import {readEntries} from '../school/exam-history.mjs?v=41';
 import {taiwanDay} from '../school/retention.mjs?v=34';
 
+import {earn,settle} from './partners.mjs?v=58';
+import {mountAid} from './aid.mjs?v=58';
+// The original letter office is a classic script shared with the walkable map.
+window.GimmyTeam={earn,mountAid};
 const $=id=>document.getElementById(id);
 const {icon,furniture}=WorldArt;
 const subjects={english:'英文',math:'數學',review:'複習'};
@@ -76,7 +80,19 @@ async function refresh(){
   if(id!==revision)return;
   try{if(!GimmyStore.same())return}catch{}
   const log=Post.read(read(Post.key));
+  const before=plan?.day;
   plan=itinerary({read,events,profile:log.semester});
+  if(before!==plan.day)$('tripGain').textContent='';
+  const notices=settle(log,plan);
+  if(notices.length){
+    try{
+      GimmyStore.setItem(Post.key,JSON.stringify(log));
+      $('tripGain').textContent=notices.join('　');
+    }catch{
+      issue('夥伴經驗還沒存好。請檢查儲存空間，再回到今日冒險。');
+      return render(Post.read(read(Post.key)));
+    }
+  }
   render(log);
 }
 function update(change){
@@ -104,6 +120,7 @@ $('tripChoose').onclick=e=>{
 };
 window.addEventListener('pageshow',e=>{if(e.persisted)refresh()});
 window.addEventListener('gimmy-restored',refresh);
+window.addEventListener('gimmy-outing',refresh);
 window.addEventListener('storage',e=>{
   if(!e.key||e.key.startsWith(GimmyStore.space+'gimmygo.')||e.key.startsWith(GimmyStore.space+'buddy1.'))refresh();
 });

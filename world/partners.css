@@ -1,0 +1,122 @@
+/* Island companions */
+#partyDoor{background:#fff4cf;color:#76411f;white-space:nowrap}
+#partyDoor svg{width:31px;height:29px}
+#partyDoor .ico{width:20px;height:20px;color:#df505e}
+.mateLevel{font:900 13px/1.5 system-ui;color:white;border-radius:1em;background:#146e65;padding:1px 7px;white-space:nowrap;vertical-align:middle}
+.mateFollow{position:absolute;width:77%;bottom:0;left:-55%;pointer-events:none;filter:drop-shadow(0 3px 2px #024e7750)}
+.mateFollow svg{display:block;width:100%;height:auto;filter:drop-shadow(1px 1px 0 white) drop-shadow(-1px -1px 0 white)}
+.mateRight .mateFollow{left:75%}
+.mateFollow i{position:absolute;top:-6%;right:6%;color:#ffcc25;text-shadow:0 1px 2px #843a0e;font:900 clamp(13px,2vw,20px)/1 system-ui}
+.mateFollow[data-level="4"],.mateFollow[data-level="5"]{background:#fffaad94;box-shadow:0 0 10px 3px #ffe788;border-radius:100%}
+.mateFollow[data-level="5"]:after{content:'✦ · ✦';position:absolute;left:-47%;bottom:10%;font-size:17px;color:#fff9b6;white-space:nowrap;text-shadow:0 1px 3px #b45817}
+@media(prefers-reduced-motion:no-preference){
+  .mateFollow{transition:left .3s ease;animation:mateFloat 2.5s infinite ease-in-out}
+  .walking .mateFollow,.sailing .mateFollow{animation-duration:.48s}
+  .mateFollow[data-level="5"]:after{animation:mateDust 1.25s infinite}
+  .matePortrait svg{animation:mateFloat 3s infinite ease-in-out}
+}
+@keyframes mateFloat{50%{transform:translateY(-10%) rotate(-5deg)}}
+@keyframes mateDust{to{transform:translate(-12px,-20px);opacity:0}}
+#tripMate{width:100%;display:flex;align-items:center;text-align:left;padding:5px 12px;gap:9px;border-radius:18px;background:#e4f7f3;color:#144b54;font-size:14px;font-weight:900;margin-bottom:9px}
+#tripMate svg{width:42px;flex:none}
+#tripMate small{display:block;font-size:12px;color:#206766}
+#tripMate>span:last-child{margin-left:auto;font-size:12px;text-align:right;min-width:68px;white-space:nowrap}
+.mateMeter{display:block;height:7px;margin-top:4px;border-radius:9px;background:#0d586428;overflow:hidden}
+.mateMeter i{display:block;height:100%;background:linear-gradient(90deg,#00a789,#66c642);border-radius:9px}
+#tripGain:not(:empty),.mateGain{padding:6px 10px;background:#fff1b8;color:#734012;font-size:14px;font-weight:850;text-align:center;border-radius:12px;margin:6px auto 10px}
+#party{width:min(570px,calc(100% - 20px));background:#fffdf5}
+#partyHeading{display:flex;gap:10px;align-items:center;font-size:21px}
+#partyCount{background:#def4ec;padding:2px 12px;color:#146e65;border-radius:22px;font-weight:900}
+#partyBody{padding:14px 20px 20px}
+.mateHero{padding:16px;border-radius:22px;position:relative;text-align:center;background:radial-gradient(ellipse at 95% 0,#fff8ba 0,transparent 40%),linear-gradient(145deg,#a7e4ed,#d8f5df 80%);border:1px solid #a8dcd2}
+.mateIntro{display:flex;align-items:center;text-align:left;gap:16px}
+.mateIntro>div{flex:1}
+.matePortrait{flex:none;position:relative;width:30%;max-width:125px;isolation:isolate}
+.matePortrait:before,.matePortrait:after{position:absolute;content:"";inset:-5% 4%;border:2px dashed white;border-radius:50%;z-index:-1;background:#ffffff61}
+.matePortrait:after{inset:auto 16% -4%;height:12%;border:0;background:#0d746c28}
+.matePortrait svg{width:100%;filter:drop-shadow(0 3px 0 #fff)}
+.mateHearts{color:#c73553!important;letter-spacing:2px}
+.mateIntro h2{font-size:24px;line-height:1.5;font-weight:950}
+.mateIntro p,.mateIntro small{color:#265667}
+.mateStats{display:flex;align-items:center;gap:10px;font-size:13px}
+.mateStats .mateMeter{flex:1;margin:0}
+.mateSpeech{position:relative;padding:9px 12px;border-radius:15px;background:#fffffff2;margin:14px 0 11px;color:#164c58;font-size:15px}
+.mateSpeech:before{position:absolute;content:"";bottom:100%;left:15%;border:8px solid transparent;border-bottom-color:white}
+#partyGo,#islandTalk .mateInvite{width:100%;padding:10px 12px;border-radius:16px;min-height:46px;background:#007866;color:#fff;box-shadow:0 4px #085a52;font-weight:900;font-size:17px}
+#partyRest{color:#22515e;font-size:14px;min-height:36px;margin:9px 0 -6px;font-weight:800}
+#islandTalk .mateInvite{margin:4px 0 12px}
+.mateLesson{font-size:14px;line-height:1.6;color:#405f73;margin:15px 0 10px}
+.mateLesson>b{font-size:17px;color:#146b63}
+#partyTry{background:#f6eedc;padding:9px 12px;text-align:center}
+.mateSample{display:flex;gap:7px;margin:10px 0 2px}
+.mateSample button{flex:1;background:white;min-height:38px;border-radius:12px;border:1px solid #ddcfb3;font-size:15px;color:#244662;font-weight:850}
+.mateSample button:disabled{opacity:.45}
+.mateSample button.right{background:#067560;color:white;opacity:1}
+#partyTry>output:not(:empty){display:block;margin:8px auto 3px;color:#7d4711;font-size:14px;font-weight:800}
+.mateGrowth{border-bottom:1px solid #dce5dc;color:#48606a;font-size:14px;padding:0 3px 8px}
+.mateGrowth summary{color:#21516a;cursor:pointer;font-weight:850;padding:6px 0}
+.mateStamps{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 7px}
+.mateStamps span{padding:2px 6px;border:1px dashed #b1cac6;border-radius:10px;font-size:13px}
+.mateStamps .stamped{background:#ddf7e9;color:#09695a;border:1px solid #8dd4bf}
+.landmark.together em{background:#06675b;box-shadow:0 0 0 2px #fff,0 0 0 4px #47ba9c}
+.landmark.together b{background:#d3ffeb;color:#13564e}
+.landmark.current.together b{background:#ffdf6b;color:#583e0c}
+.mateGrowth p{margin:0 0 6px}
+.mateGrowth div{padding:3px 0}
+.mateGrowth .reached{color:#007868;font-weight:850}
+#partyBody h3{font-size:17px;margin:13px 0 10px}
+#partyBody h3 small{font-size:13px}
+.mateRoster{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.mateRoster button{display:grid;justify-items:center;gap:2px;align-content:start;background:#f5f6ea;border:2px solid #e2e6d8;box-shadow:0 2px #e5e6cf;border-radius:17px;padding:8px 2px 5px;font-size:14px}
+.mateRoster button[aria-pressed=true]{background:#dff9ef;border-color:#178572;box-shadow:0 2px #117567}
+.mateRoster svg{width:64px;height:50px}
+.mateRoster small{font-size:12px;font-weight:850;color:#0e695e}
+#partyIssue{color:#972947}
+@media(hover:hover){
+  .mateRoster button:hover,#tripMate:hover,#partyGo:hover{filter:brightness(.97);transform:translateY(-2px)}
+}
+@media(max-width:510px){
+  #partyBody{padding:10px 12px 18px}
+  .mateRoster{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+  .mateHero{padding:12px}
+  .mateIntro{gap:10px}
+  .mateIntro h2{font-size:21px}
+  .mateIntro p,.mateIntro small{font-size:13px}
+  .mateStats{font-size:12px;gap:5px}
+  .mateSpeech{font-size:14px}
+  .seaTop h2 svg,#partyDoor .ico{display:none}
+  #partyDoor{font-size:13px;padding:0 8px;gap:4px}
+  #partyDoor svg{width:25px}
+  #partyDoor .mateLevel{padding:0 4px;font-size:11px}
+}
+@media(max-width:390px){
+  #expandSea svg,#partyDoor .mateLevel{display:none}
+  .seaTop h2{font-size:16px;letter-spacing:0}
+  #expandSea{font-size:12px;padding:0 7px}
+  #partyDoor{font-size:12px}
+}
+/* Reused on the school, notebook, classroom, arcade, post and Boss screens. */
+.mateAid{color:#164d56;padding:6px 10px;background:#e3f6f0;border-radius:16px;line-height:1.5;margin:10px auto;max-width:100%;font-size:14px;overflow-wrap:anywhere;text-align:left;white-space:normal}
+.mateBar,.mateTools{display:flex;flex-wrap:wrap;align-items:center;gap:6px;justify-content:center}
+.mateBar>svg{display:block;width:41px;height:34px;flex:none}
+.mateBar strong{font-size:14px;line-height:1.35;color:#245564}
+.mateAid :is(.mateBar,.mateTools) button{display:inline-flex;justify-content:center;align-items:center;min-height:37px;min-width:34px;border:1px solid #aadad5;padding:5px 10px;color:#174456;background:white;border-radius:12px;box-shadow:0 2px #a8cbc4;font-family:inherit;font-size:14px;font-weight:800;line-height:1.3;cursor:pointer;touch-action:manipulation;width:auto;margin:0;text-align:center}
+.mateAid .mateBar button{background:#087869;color:white;box-shadow:0 2px #0e584f}
+.mateAid .mateBar button[aria-expanded=true]{color:#62430c;background:#ffdf80;box-shadow:0 2px #e19a2b}
+.mateTools{margin:9px auto 3px}
+.mateTools[hidden],.mateTools textarea[hidden]{display:none!important}
+.mateTools canvas,.mateTools textarea{display:block;width:100%;border:0;border-radius:12px;background:white;color:#194656}
+.mateTools canvas{touch-action:none;cursor:crosshair;background-color:white;background-image:radial-gradient(#b1cfcb 1px,transparent 1px);background-size:14px 14px}
+.mateTools textarea{padding:10px;font:inherit;font-size:16px;resize:vertical}
+.mateTools output,.mateTools>span{display:block;color:#174556;font-size:15px;line-height:1.6;font-weight:750;text-align:center;flex-basis:100%}
+.mateTools button:disabled{opacity:.6}
+.mateAid .mateTools button[data-ink="1"]{background:#ffe585}
+.mateAid .mateTools button[data-ink="2"]{background:#ffc3d3}
+.mateAid .mateTools button[data-ink="3"]{background:#aff0ff}
+button.echoMiss{opacity:.38;text-decoration:line-through}
+@media(max-width:510px){
+  .mateAid{padding:5px 6px}
+  .mateBar>svg{width:32px;height:28px}
+  .mateBar strong{font-size:13px}
+  .mateAid .mateBar button{padding:6px 8px;font-size:13px}
+}

@@ -1,7 +1,29 @@
-export const home='../?v=57';
+export const home='../?v=58';
 export const completeLink='<a class="go" id="next" href="'+home+'">✓ 完成 · 回今日冒險 ›</a>';
 export function todayHeader(){
   const link=document.querySelector('header .back');
   if(link){link.href=home;link.textContent='‹ 回今日冒險'}
+  let log;
+  try{log=JSON.parse(globalThis.GimmyStore?.getItem('gimmygo.post.v1'))}catch{return}
+  if(!log?.partner)return;
+  // Keep this optional. Lesson questions are replaced between stages, and
+  // notebook reviews render inside a separate modal.
+  import('./aid.mjs?v=58').then(({mountAid})=>{
+    const style=document.createElement('link');
+    style.rel='stylesheet';
+    style.href=new URL('./partners.css?v=58',import.meta.url);
+    document.head.append(style);
+    const desk=document.getElementById('desk');
+    const show=()=>{
+      const question=document.querySelector('#desk #question,dialog.training .train-body h2,dialog.practice .prompt');
+      if(!question||question.nextElementSibling?.classList.contains('mateSlot'))return;
+      const host=document.createElement('div');
+      host.className='mateSlot';
+      question.after(host);
+      mountAid(host,{log,line:()=>[desk?.querySelector('.spoken')?.innerText,question.textContent].filter(Boolean).join(' ')});
+    };
+    new MutationObserver(show).observe(desk||document.body,{childList:true,subtree:!desk});
+    show();
+  }).catch(()=>{});
 }
 export const mostMissed=(a,b)=>(b.streak||0)-(a.streak||0)||b.times-a.times;

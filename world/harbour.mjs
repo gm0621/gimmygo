@@ -1,7 +1,8 @@
-import {createFriends} from './friends.mjs?v=57';
+import {createParty} from './party.mjs?v=58';
+import {createFriends} from './friends.mjs?v=58';
 import {seasons} from './rail-album.mjs?v=55';
 import {cameo} from './seascape.mjs?v=55';
-import {createArcade} from './arcade.mjs?v=56';
+import {createArcade} from './arcade.mjs?v=58';
 
 const $=id=>document.getElementById(id);
 const {icon}=WorldArt;
@@ -32,12 +33,13 @@ const homes=[
 ];
 const wide=[[11,18],[36,14],[60,19],[86,15],[84,47],[61,51],[37,46],[13,50],[12,82],[36,78],[61,83],[86,79]];
 const narrow=[[16,12],[49,10],[82,13],[83,37],[50,34],[17,36],[16,60],[49,58],[82,61],[83,85],[50,82],[17,84]];
-const seaTip='點島找朋友幫忙！';
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 const chime=()=>window.dispatchEvent(new Event('gimmy-chime'));
 export function createHarbour(voyage,update){
   const arcade=createArcade(update);
-  const friends=createFriends({homes,update,greet});
+  const party=createParty({homes,update,mission:n=>friends.start(n),sail:n=>travel(n)});
+  const friends=createFriends({homes,update,greet,invite:n=>{talk.close();party.open(n)}});
+  $('partyDoor').addEventListener('click',stop);
   let friendLink;
   const sea=$('ocean'),kid=$('traveller'),talk=$('islandTalk'),box=$('conversation');
   const tabs=[...document.querySelectorAll('[data-page]')];
@@ -66,6 +68,7 @@ export function createHarbour(voyage,update){
   });
   function move(a,b){
     x=a;y=b;
+    kid.classList.toggle('mateRight',x<28);
     kid.style.left=x+'%';kid.style.top=y+'%';
   }
   function dock(n){
@@ -102,10 +105,11 @@ export function createHarbour(voyage,update){
   function stop(){
     cancelAnimationFrame(frame);
     kid.classList.remove('walking','sailing');
-    $('seaTip').textContent=seaTip;
+    $('seaTip').textContent=party.restingTip();
   }
   function travel(n,chat=true,destination){
     stop();
+    const selection=log?.partner;
     const [a,b]=destination||dock(n),sx=x,sy=y;
     const distance=Math.hypot((a-x)*sea.clientWidth,(b-y)*sea.clientHeight)/100;
     const duration=reduce.matches||distance<1?0:clamp(distance*1.15+460,660,1250);
@@ -125,10 +129,12 @@ export function createHarbour(voyage,update){
       stop();
       if(destination){kid.classList.add('sailing');return}
       here=n;
+      const notice=party.arrive(n,selection);
+      if(notice)$('seaTip').textContent=notice;
       pose('happy');
       if(!chat)return;
       if(!n){location.hash='me';return} // The original walkable island lives here.
-      greet(n);
+      greet(n,0,true,notice);
     }
     tick(start);
   }
@@ -140,7 +146,7 @@ export function createHarbour(voyage,update){
   kid.onclick=()=>{pose('happy');chime();$('seaTip').textContent='嗨！一起去島上找朋友吧！'};
   new ResizeObserver(layout).observe(sea);
 
-  function greet(n,answer=0,saved=true){
+  function greet(n,answer=0,saved=true,notice=''){
     friends.leave();
     const [name,id,friend,prompt,...choices]=homes[n],{days,length,ready}=voyage.status(n);
     const previous=log.visits[n];
@@ -148,6 +154,7 @@ export function createHarbour(voyage,update){
     $('isleName').textContent='第 '+n+' 季 · '+title;
     const line=answer?choices[answer-1][1]:prompt;
     box.innerHTML=`<div class="portScene"><div>${cameo(id)}</div><span data-mood="${answer?'happy':'curious'}">${$('deckKid').innerHTML}</span></div>
+      ${notice?'<div class="mateGain" role="status">✦ '+notice+' · 初次同行到這座島</div>':''}
       ${friends.teaser(n)}
       <div class="say"><b>${name} · ${friend}</b><span role="status">${line}</span></div>
       ${answer?`<div class="said">${icon('heart')}${saved?'我們是朋友了！':'還沒存好，請再試一次。'}<button data-again>再聊聊</button></div>`:
@@ -190,7 +197,8 @@ export function createHarbour(voyage,update){
   function route(){
     const hash=location.hash.slice(1);
     const shortcut=/^friend-([1-9]|1[01])$/.exec(hash);
-    friendLink=shortcut?+shortcut[1]:hash==='bonds'?'book':null;
+    friendLink=shortcut?+shortcut[1]:hash==='bonds'?'book':hash==='party'?'party':null;
+    if($('party').open)$('party').close();
     if(talk.open){friends.leave();talk.close()}
     const key=friendLink?'world':['map','daily','shop','album'].includes(hash)?'me':hash==='school'?'learn':hash;
     pane=tabs.find(t=>t.dataset.page===key)?.dataset.page||'today';
@@ -214,6 +222,7 @@ export function createHarbour(voyage,update){
     playingLink=false;
     const target=friendLink;friendLink=null;
     if(document.querySelector('dialog[open]'))return;
+    if(target==='party')return party.open();
     if(target==='book')return friends.showBook();
     if(target){
       here=target;move(...dock(here));friends.start(here);return;
@@ -225,20 +234,24 @@ export function createHarbour(voyage,update){
   route();
   return {render(next,record){
     plan=next;log=record;
+    const partner=Number(log.partner.split(':')[0]);
     buttons.forEach((btn,n)=>{
       btn.disabled=false;
       if(!n)return;
       const {ready,active,days}=voyage.status(n);
       const hearts=Post.friendship(log,n);
+      const stamp=partner&&log.outings['isle-'+partner+'-'+n]===partner;
+      btn.classList.toggle('together',!!stamp);
       btn.classList.toggle('met',!!log.visits[n]||hearts>0);
       btn.dataset.bond=hearts;
-      btn.setAttribute('aria-label','第 '+n+' 季，'+homes[n][0]+'，拜訪'+homes[n][2]+'，好感度 '+hearts+' / 3');
+      btn.setAttribute('aria-label','第 '+n+' 季，'+homes[n][0]+'，拜訪'+homes[n][2]+'，好感度 '+hearts+' / 3'+(stamp?'，已和夥伴探索':''));
       btn.classList.toggle('current',active);
       btn.title=(active?'目前的故事 · ':'')+homes[n][2]+(ready?' · 已解鎖 '+days+' 話':' · 可試玩');
       if(active)btn.setAttribute('aria-current','step');
       else btn.removeAttribute('aria-current');
     });
     friends.render(plan,log);
+    party.render(log);
     $('friendBook').disabled=false;
     $('friends').disabled=false;
     $('friendScore').textContent=Object.keys(log.visits).length+'/11';

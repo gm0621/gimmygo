@@ -2,29 +2,55 @@
 
 [![GimmyGo 吉米果](brand/logo.svg)](https://gm0621.github.io/gimmygo/)
 
-[吉米果冒險島](https://gm0621.github.io/gimmygo/?v=57) · [英文偵探社](https://gm0621.github.io/gimmygo/english/?v=26) · [數學探險隊](https://gm0621.github.io/gimmygo/math/?v=26)
+[吉米果冒險島](https://gm0621.github.io/gimmygo/?v=58) · [英文偵探社](https://gm0621.github.io/gimmygo/english/?v=26) · [數學探險隊](https://gm0621.github.io/gimmygo/math/?v=26)
 
 ## GimmyGo World 吉米果冒險島
 
+### 三心好友 · 冒險夥伴
+
+[打開夥伴手冊](https://gm0621.github.io/gimmygo/?v=58#party) · [星鯨王的第一個任務](https://gm0621.github.io/gimmygo/?v=58#friend-1) · [今日冒險](https://gm0621.github.io/gimmygo/?v=58#today)
+
+選一位朋友，按「試用技能」旁的技能名稱就能體驗練習題。完成這位朋友的三關任務後，按「邀請同行」。已有三顆心的朋友可直接加入，每次一位。再點地圖上方的夥伴名稱，就能換人、休息，或前往還沒一起去過的島。
+
+夥伴會跟著吉米果走路、搭船。到「今日冒險」的英文、數學與複習題，以及每日來信、小遊戲或 Boss 戰，按夥伴旁的技能就能用工具。手冊試題、畫板和練習紙不寫入學習紀錄。
+
+| 夥伴 | 專屬技能 | Lv.3 再學一招 |
+| --- | --- | --- |
+| 星鯨王 | 回聲探測，分段讀題或在 Boss 和來信中排除一個干擾選項 | 線索燈籠 |
+| 風鈴狐 | 慢速風鈴，放慢句子跟讀 | 彩雲畫筆 |
+| 薄荷熊 | 彩雲畫筆，標出關鍵字 | 摺紙記憶 |
+| 鈴尾貓 | 月光節拍，逐拍讀題 | 慢速風鈴 |
+| 春芽刺蝟 | 萌芽三步，拆解解題步驟 | 星砂畫板 |
+| 星砂天馬 | 星砂畫板，手繪圖形與算式 | 麵包算盤 |
+| 麥穗小羊 | 麵包算盤，練習十進位加減 | 萌芽三步 |
+| 發條柴犬 | 專心沙漏，練習呼吸再挑戰 | 月光節拍 |
+| 摺紙浣熊 | 摺紙記憶，寫完摺起再回想 | 專心沙漏 |
+| 竹編小熊貓 | 線索燈籠，逐個找出關鍵字和數字 | 雙語小傘 |
+| 雨衣小鴨 | 雙語小傘，對照方向、數字、顏色與運算 | 回聲探測 |
+
+每位夥伴分開成長。一起初訪每座島 +1 經驗，今日冒險及每日來信每關 +2，每日小遊戲每關 +1，各季正式週末 Boss 首勝 +6。今日冒險依完成的作答紀錄在回首頁時結算。每日各關限領一次，各季 Boss 每週限領一次，換年級、換夥伴或試玩不會重複發獎。原有造型、家具、果幣、課程與故事進度都保留。
+
+3 經驗解鎖星星徽章，8 經驗學到第二招，16 經驗出現金色光環，26 經驗獲得專屬稱號和星光足跡。夥伴的等級與探索足跡會跟著孩子的存檔保留。
+
 ### 星光野餐會 · 十一位朋友的故事任務
 
-[好友手冊](https://gm0621.github.io/gimmygo/?v=57#bonds) · [世界地圖](https://gm0621.github.io/gimmygo/?v=57#world)
+[好友手冊](https://gm0621.github.io/gimmygo/?v=58#bonds) · [世界地圖](https://gm0621.github.io/gimmygo/?v=58#world)
 
 從「世界」拜訪島上的朋友，按金色的任務卡，或從好友手冊任選一位。每位朋友有三段故事，讀完一段就能動手幫忙。題目會依「今日」的年級調整。支援中文朗讀的裝置可按「聽故事」。答錯可以退一步、看提示再試。
 
 | 朋友與故事 | 動手做的事 |
 | --- | --- |
-| [星鯨王 · 遠方的小燈](https://gm0621.github.io/gimmygo/?v=57#friend-1) | 讀英文色彩指令，為小鯨點亮燈塔 |
-| [風鈴狐 · 不存在的末班車](https://gm0621.github.io/gimmygo/?v=57#friend-2) | 比較數值，重新排列火車車廂 |
-| [薄荷熊 · 不敢下雨的雲](https://gm0621.github.io/gimmygo/?v=57#friend-3) | 讀英文色名，動手混合顏料 |
-| [鈴尾貓 · 月亮少了一拍](https://gm0621.github.io/gimmygo/?v=57#friend-4) | 找出旋律規律，接著演奏 |
-| [春芽刺蝟 · 花兒的另一半](https://gm0621.github.io/gimmygo/?v=57#friend-5) | 在鏡子另一側種出對稱花紋 |
-| [星砂天馬 · 星星寫的地址](https://gm0621.github.io/gimmygo/?v=57#friend-6) | 讀格子座標，連出星圖 |
-| [麥穗小羊 · 數不完的早餐](https://gm0621.github.io/gimmygo/?v=57#friend-7) | 平分或按比例分牛角麵包 |
-| [發條柴犬 · 借來的五分鐘](https://gm0621.github.io/gimmygo/?v=57#friend-8) | 看時間、算經過幾分鐘，撥動鐘面 |
-| [摺紙浣熊 · 飛不出去的信](https://gm0621.github.io/gimmygo/?v=57#friend-9) | 按順序選字母，拼出英文單字 |
-| [竹編小熊貓 · 藏在影子裡的燈](https://gm0621.github.io/gimmygo/?v=57#friend-10) | 開關燈籠，湊出指定亮度 |
-| [雨衣小鴨 · 雨傘失物招領所](https://gm0621.github.io/gimmygo/?v=57#friend-11) | 把英文失物標籤分到正確的類別 |
+| [星鯨王 · 遠方的小燈](https://gm0621.github.io/gimmygo/?v=58#friend-1) | 讀英文色彩指令，為小鯨點亮燈塔 |
+| [風鈴狐 · 不存在的末班車](https://gm0621.github.io/gimmygo/?v=58#friend-2) | 比較數值，重新排列火車車廂 |
+| [薄荷熊 · 不敢下雨的雲](https://gm0621.github.io/gimmygo/?v=58#friend-3) | 讀英文色名，動手混合顏料 |
+| [鈴尾貓 · 月亮少了一拍](https://gm0621.github.io/gimmygo/?v=58#friend-4) | 找出旋律規律，接著演奏 |
+| [春芽刺蝟 · 花兒的另一半](https://gm0621.github.io/gimmygo/?v=58#friend-5) | 在鏡子另一側種出對稱花紋 |
+| [星砂天馬 · 星星寫的地址](https://gm0621.github.io/gimmygo/?v=58#friend-6) | 讀格子座標，連出星圖 |
+| [麥穗小羊 · 數不完的早餐](https://gm0621.github.io/gimmygo/?v=58#friend-7) | 平分或按比例分牛角麵包 |
+| [發條柴犬 · 借來的五分鐘](https://gm0621.github.io/gimmygo/?v=58#friend-8) | 看時間、算經過幾分鐘，撥動鐘面 |
+| [摺紙浣熊 · 飛不出去的信](https://gm0621.github.io/gimmygo/?v=58#friend-9) | 按順序選字母，拼出英文單字 |
+| [竹編小熊貓 · 藏在影子裡的燈](https://gm0621.github.io/gimmygo/?v=58#friend-10) | 開關燈籠，湊出指定亮度 |
+| [雨衣小鴨 · 雨傘失物招領所](https://gm0621.github.io/gimmygo/?v=58#friend-11) | 把英文失物標籤分到正確的類別 |
 
 每過新的一關就存下 1 顆好感心，解鎖下一段。2 心收到可擺進小屋的水晶球，3 心拿到可穿戴的限定造型與後日談。聊天過的朋友會在信裡提起你的回答。11 位朋友全滿心後，回好友手冊開啟全島結局。
 
@@ -32,7 +58,7 @@
 
 ### 探索十一座故事島
 
-[今日冒險](https://gm0621.github.io/gimmygo/?v=57) · [世界地圖](https://gm0621.github.io/gimmygo/?v=57#world) · [每日小遊戲](https://gm0621.github.io/gimmygo/?v=57#play)
+[今日冒險](https://gm0621.github.io/gimmygo/?v=58) · [世界地圖](https://gm0621.github.io/gimmygo/?v=58#world) · [每日小遊戲](https://gm0621.github.io/gimmygo/?v=58#play)
 
 - 「今日」保留英文、數學和複習三關。到「學習」自由選故事課、學校同步、模擬考或複習。「我的」可以找星星、換裝和布置小屋。「家長」提供家庭登入、錯題本和週報。
 - 在「世界」點島嶼，或用 Tab 選取島嶼、方向鍵移動、Enter 拜訪。點海面也能乘船。金色標籤指出故事進度，點橘子小屋回到家園。十一位朋友各有兩種對話回應，聊過的島會亮起愛心。可以反覆聊天，獨立於故事中的正式選擇。

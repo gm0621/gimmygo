@@ -22,15 +22,16 @@
 <script defer src="world/state.js?v=57"></script>
 <script defer src="world/art.js?v=57"></script>
 <script defer src="world/letters.js?v=17"></script>
-<script defer src="world/post.js?v=57"></script>
-<script defer src="world/office.js?v=42"></script>
+<script defer src="world/post.js?v=58"></script>
+<script defer src="world/office.js?v=58"></script>
 <script defer src="brand/hello.js?v=10"></script>
-<script defer src="world/world.js?v=57"></script>
-<script type="module" src="world/today.mjs?v=57"></script>
+<script defer src="world/world.js?v=58"></script>
+<script type="module" src="world/today.mjs?v=58"></script>
 <link rel="stylesheet" href="world/harbour.css?v=56">
 <link rel="preload" href="world/archipelago.webp" as="image">
 <link rel="stylesheet" href="world/arcade.css?v=56">
 <link rel="stylesheet" href="world/friends.css?v=57">
+<link rel="stylesheet" href="world/partners.css?v=58">
 </head>
 <body>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs><radialGradient id="orange" cx=".39" cy=".27" r=".73"><stop stop-color="#ffdc5f"/><stop offset=".63" stop-color="#ffaf22"/><stop offset="1" stop-color="#f67b0e"/></radialGradient></defs></svg>
@@ -55,12 +56,13 @@
   <section id="atlas" aria-labelledby="atlasTitle">
     <div class="seaTop">
       <h2 id="atlasTitle" data-icon="compass">冒險世界</h2>
+      <button id="partyDoor" disabled aria-haspopup="dialog">冒險夥伴</button>
       <button id="expandSea" data-icon="expand">展開地圖</button>
     </div>
     <div id="ocean" aria-label="點選小島，和島上的朋友說話">
       <svg id="courseLine" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"></svg>
       <div id="ports"></div>
-      <button id="traveller" aria-label="和吉米果打招呼"><span id="deckKid"></span><span id="dinghy"></span></button>
+      <button id="traveller" aria-label="和吉米果打招呼"><span id="deckKid"></span><span id="dinghy"></span><span id="sailMate" class="mateFollow" aria-hidden="true" hidden></span></button>
     </div>
     <div class="seaBottom">
       <button id="friends" disabled data-icon="family">聊過天 <b id="friendScore">0/11</b></button>
@@ -76,6 +78,8 @@
         <select id="tripGrade" aria-label="今日冒險的年級與學期"></select>
       </div>
       <div id="tripProgress" aria-hidden="true"><i></i><i></i><i></i></div>
+      <button id="tripMate" hidden aria-haspopup="dialog"></button>
+      <div id="tripGain" role="status"></div>
       <div id="tripTasks"></div>
       <div class="tripActions">
         <a id="tripStart" class="tripGold"></a>
@@ -168,7 +172,7 @@
     <button class="find first" data-star="0" data-icon="star" aria-label="拾起花叢旁的星星"></button>
     <button class="find second" data-star="1" data-icon="star" aria-label="拾起瀑布旁的星星"></button>
     <button class="find third" data-star="2" data-icon="star" aria-label="拾起橘子樹旁的星星"></button>
-    <button id="walker" data-open="closet" aria-label="幫吉米果換裝"></button>
+    <button id="walker" data-open="closet" aria-label="幫吉米果換裝"><span id="walkMate" class="mateFollow" hidden aria-hidden="true"></span></button>
     <div class="dock">
       <button data-open="daily" id="mailDoor"><span class="market sprite mailIcon"></span>每日來信<b id="todayCount">0/3</b></button>
       <button data-open="shop"><span class="market sprite storeIcon"></span>果幣商店</button>
@@ -199,6 +203,10 @@
   <p id="storageNote" role="alert" hidden>這個瀏覽器無法儲存，重新整理後可能會失去這次的進度。</p>
 </main>
 
+<dialog id="party" aria-labelledby="partyHeading">
+  <div class="panelHead"><strong id="partyHeading">冒險夥伴 <small id="partyCount"></small></strong><button class="close" aria-label="關閉夥伴手冊">×</button></div>
+  <div id="partyBody"></div>
+</dialog>
 <dialog id="islandTalk" aria-labelledby="isleName">
   <div class="panelHead"><strong id="isleName"></strong><button class="close" aria-label="關閉島上對話">×</button></div>
   <div id="conversation"></div>

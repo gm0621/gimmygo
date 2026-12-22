@@ -22,9 +22,10 @@ function prize(n,tier,step){
   return `<button data-wear="${key}" ${step<tier?'disabled':''}>${art}<span>${name}<small>${step<tier?tier+' 心解鎖':tier===2?'放進小屋 ›':'馬上穿戴 ›'}</small></span></button>`;
 }
 
-export function createFriends({homes,update,greet}){
+export function createFriends({homes,update,greet,invite}){
   const talk=$('islandTalk'),box=$('conversation');
   let log,grade,n,q,state,history,help,voice,timers=[],screen;
+  const join=()=>'<button class="mateInvite" data-friend="join">♥ 三心夥伴 · 邀請'+homes[n][2]+'同行 ›</button>';
   const step=i=>Post.friendship(log,i);
   const total=()=>homes.reduce((acc,_,i)=>acc+step(i),0);
   function quiet(){
@@ -139,6 +140,7 @@ export function createFriends({homes,update,greet}){
       <div class="fWon"><h2 tabindex="-1">${existing?'再次過關！':stages[k-1]+' · 好感度 +1'}</h2>${hearts(s)}
       <p>${story.chapters[k-1][2]}</p></div>
       ${k===1?`<p>第 2 關完成後，就能帶走「${gift(n,2).name}」。</p>`:`<div class="fGifts">${prize(n,k,s)}</div>`}
+      ${k===3?join():''}
       <button class="fGo" data-chapter="${k+1}">${k===3?'讀給你的信 · 後日談':'下一關 · '+story.chapters[k][0]} ›</button>
       <div class="fFooter"><button data-friend="again">再玩一次</button>${back}${album}</div>`);
   }
@@ -153,6 +155,7 @@ export function createFriends({homes,update,greet}){
         <strong>你的朋友　${homes[n][2]}</strong>
       </div>
       <div class="fGifts">${prize(n,2,3)}${prize(n,3,3)}</div>
+      ${join()}
       <button class="fGo" data-friend="${total()===33?'picnic':'album'}">${total()===33?'參加星光野餐會':'看看還有誰需要你'} ›</button>
       <div class="fFooter">${back}<button data-friend="again">重玩學習遊戲</button></div>`);
   }
@@ -168,6 +171,7 @@ export function createFriends({homes,update,greet}){
     const b=e.target.closest('button');
     if(!b||b.disabled)return;
     const {friend:cmd,chapter,moveFriend,wear,entry}=b.dataset;
+    if(cmd==='join'&&step(n)===3){leave();invite(n);return}
     if(entry)return start(+entry);
     if(chapter)return start(n,+chapter);
     if(wear){

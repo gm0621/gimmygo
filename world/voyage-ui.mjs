@@ -1,3 +1,5 @@
+import {earn,profile} from './partners.mjs?v=58';
+import {mountAid} from './aid.mjs?v=58';
 import {createAlbum} from './album.mjs?v=55';
 import * as rainStory from './rain.mjs?v=55';
 import {bindRain} from './rain-play.mjs?v=55';
@@ -388,10 +390,12 @@ export function createVoyage(update){
       return button('sample-'+k,cameo(k)+guard.name+'<small>'+label+'</small>',k===id?'picked':'');
     }).join('');
     grade=preview?grade||plan.grade:plan.grade;
+    const partner=profile(log);
     const back=fromTrain?backToStory():replayBoss?button('resumeRun','回重玩分支'):demoPath?button('resume','繼續故事'):button('current','回今日故事');
     view(['第一季','第二季','第三季','第四季','第五季','第六季','第七季','第八季','第九季','第十季','第十一季'][Math.floor(id/4)]+'週末 Boss · '+Post.grades[grade-1],`<div class="voyBody">
       <div class="voyHello">${cameo(id)}<div><h2 id="voyTitle">${g.name}</h2><p>${g.wish}</p></div></div>
       ${routeLine}${fortune(id)}<p class="voyNote">${status}</p>
+      ${partner?'<div class="mateGain">'+partner.name+' Lv.'+partner.level+(partner.art===id?' · 陪你對練':'')+' · '+partner.skill+'　'+(live&&!won?'首勝 +6 經驗':live?'重玩不加經驗':'試玩不加經驗')+'</div>':''}
       ${preview?`<label>試玩年級 <select id="voyGrade">${gradeOptions(grade)}</select></label>`:''}
       ${row(live&&won?button('prize-'+id,'看獎勵'):'',main((live?'start-':'play-')+id,live?(won?'再挑戰 ›':'出發挑戰 ›'):'開始試玩 ›'))}
       <h3>守護者圖鑑 · 點選試玩</h3>
@@ -414,7 +418,7 @@ export function createVoyage(update){
     if(!sample&&(!w.open||id!==w.id||week.sat!==w.sat))return expired();
     if(sample&&$('voyGrade'))grade=+$('voyGrade').value;
     preview=sample;
-    duel={id,sample,sat:w.sat,questions:trial(grade,id,Math.floor((w.sat-2)/28)),step:0,solved:false};
+    duel={id,sample,selection:log.partner,sat:w.sat,questions:trial(grade,id,Math.floor((w.sat-2)/28)),step:0,solved:false};
     ask();
   }
   function ask(){
@@ -427,8 +431,11 @@ export function createVoyage(update){
       ${step===2?`<div class="voyNote">你的兩把鑰匙　${questions[0].answer}　＋　${questions[1].answer}</div>`:''}
       ${q.voice?`<div class="voyVoice"><b lang="en">${q.voice}</b>${window.speechSynthesis?button('hear','聽英文'):''}</div>`:''}
       <p class="voyText">${q.ask}</p>
+      <div id="bossMate"></div>
       <div class="voyAnswers">${q.options.map((s,k)=>button('answer-'+k,`<i>${'ABC'[k]}</i>${s}`)).join('')}</div>
       <p id="voyFeedback" role="status">選一個試試看，答錯可以再想一次。</p><div id="voyNext"></div></div>`);
+    if(log.partner===duel.selection)mountAid($('bossMate'),{log,line:q.voice||q.ask,
+      choices:[...page.querySelectorAll('.voyAnswers button')],correct:q.options.indexOf(q.answer)});
   }
   function answer(k,b){
     if(!duel||duel.solved)return;
@@ -451,18 +458,23 @@ export function createVoyage(update){
   }
   function finish(){
     const {id,sample,sat}=duel;
+    let gain='';
     if(!sample){
       const today=day(),w=id>=4?trainWeek(seasonOf(id),log,today):Post.encounter(log,today);
       if(!w.open||w.sat!==sat||id!==w.id)return expired();
       let same;
       const saved=update(ledger=>{
+        let first;
         if(id>=4){
           const active=trainWeek(seasonOf(id),ledger,today);
           same=active.open&&active.id===id&&active.sat===sat;
-          return same&&Post.ride(ledger,today,sat,id,journal({...plan,day:today},ledger.chests).total,seasonOf(id));
+          first=same&&Post.ride(ledger,today,sat,id,journal({...plan,day:today},ledger.chests).total,seasonOf(id));
+        }else{
+          same=Post.encounter(ledger,today).id===id;
+          first=same&&Post.win(ledger,today,sat,id);
         }
-        same=Post.encounter(ledger,today).id===id;
-        return same&&Post.win(ledger,today,sat,id);
+        if(first)gain=earn(ledger,duel.selection,'boss-'+sat+'-'+(1+Math.floor(id/4)));
+        return first;
       });
       if(saved===false&&!same)return expired();
       if(saved===undefined){
@@ -471,13 +483,14 @@ export function createVoyage(update){
       }
     }
     const q=duel.questions[2];
-    awards(id,q.why);
+    awards(id,q.why,gain);
   }
-  function awards(id,why=''){
+  function awards(id,why='',gain=''){
     const g=guardians[id];
     view(preview?'試玩':'週末 Boss · 挑戰成功',`<div class="voyBody">
       <div class="voyBattle">${cameo(id)}<div><strong>★ ★ ★</strong><h2 id="voyTitle">${preview?'試玩成功！':'三道星光亮了！'}</h2></div></div>
       ${why?`<p class="voyNote">答對了！${why}</p>`:''}
+      ${gain?'<div class="mateGain">'+gain+'</div>':''}
       <p class="voyText">${g.gift}</p>${fortune(id)}
       <p>${preview?'正式週末挑戰通關後，造型和家具就會加入收藏。':'限定禮物已收入收藏冊！重複挑戰不會多領。'}</p>
       ${preview?row(main('sample-'+id,'試玩其他 Boss'),fromTrain?backToStory():replayBoss?button('resumeRun','回重玩分支'):demoPath?button('resume','繼續故事'):button('demo','試玩故事')):
