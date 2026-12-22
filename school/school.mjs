@@ -1,10 +1,11 @@
+import {completeLink,todayHeader} from '../world/trip-links.mjs?v=41';
 import {englishUnits} from './english.mjs?v=20';
 import {mathUnits} from './math.mjs?v=20';
 import {names,stages,journey,storylines,schoolKey,catalogue,findUnits,progress,attempt,complete,pending,matchTiles,shuffle,exampleIndex} from './course.mjs?v=20';
 import {dayNumber,dayLabel} from '../classroom/plan.mjs?v=20';
 import {model} from '../classroom/tools.mjs?v=20';
 import {bookKey,publishersFor} from './books.mjs?v=26';
-import {openReader} from './reader.mjs?v=26';
+import {openReader} from './reader.mjs?v=41';
 import {openExam} from './exam-ui.mjs?v=26';
 
 const $=id=>document.getElementById(id);
@@ -69,7 +70,8 @@ const semesterLabel=label(grade,term)+' · '+subjectLabel;
 document.body.className=subject;
 $('heading').href=url();
 $('warning').hidden=!offline;
-save(prefKey,{grade,term});
+if(params.has('today'))todayHeader();
+else save(prefKey,{grade,term,at:Date.now()});
 const book=journey[subject][grade-1];
 const shortTitle=['懂觀念','動手做','生活題','當老師'];
 function stampLinks(t,s){
@@ -119,7 +121,7 @@ function library(){
   $('grade').onchange=e=>location.assign(browse(+e.target.value));
   $('publishers').innerHTML=`<strong>${ico('book')} 課本版本</strong>`+
     Object.entries(publishers).map(([p,name])=>`<a data-publisher="${p}" href="${browse(grade,term,subject,p)}" ${publisher===p?'aria-current="page"':''}>${name}${p==='nani'&&!math?'<small>自訂</small>':''}</a>`).join('');
-  if(params.has('publisher')&&!params.has('unit')&&Object.hasOwn(publishers,chosen)){
+  if(!params.has('today')&&params.has('publisher')&&!params.has('unit')&&Object.hasOwn(publishers,chosen)){
     const k=bookKey(subject);
     save(k,{...read(k),publisher});
   }
@@ -315,6 +317,7 @@ function succeed(){
   $('feedback').className='yes';
   $('feedback').innerHTML=`<b>${final?(teaching?'謝謝老師！':assisted?'跟著線索完成了！':'答對了！'):'找到關鍵了！'}${earned}</b><p>${details}</p>`;
   $('advance').innerHTML=`${math?'':showAudio}<button class="go" id="next">${next}　›</button>`;
+  if(final&&params.has('today'))$('next').outerHTML=completeLink;
   $('next').focus({preventScroll:true});reveal($('advance'));
 }
 
@@ -373,7 +376,7 @@ function boot(){
   if(!topic||!lesson){library();return}
   $('layout').hidden=false;
   document.title=topic.title+' · '+stages[lesson-1]+'｜GimmyGo 學校同步';
-  save(key+'.last',{id:topic.id});
+  if(params.get('today')!=='review')save(key+'.last',{id:topic.id});
   exercise();
 }
 window.addEventListener('pageshow',e=>{if(e.persisted&&!exam){if(!topic||!lesson)library();else notebook()}});

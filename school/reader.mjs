@@ -1,3 +1,4 @@
+import {completeLink} from '../world/trip-links.mjs?v=41';
 import {getBook,bookKey,publishersFor,practiceBank,selectChapter,matchChapter,practiceStatus,updatePractice,drawRound} from './books.mjs?v=26';
 import {shuffle} from './course.mjs?v=20';
 
@@ -138,7 +139,8 @@ export function openReader(context){
     const {skill}=active;
     const data=read(key);
     const {items,history,round,total}=drawRound(active.items,data.draws?.[skill]);
-    save(key,{...data,last:{...data.last,[id]:active.n},draws:{...data.draws,[skill]:history}});
+    if(params.get('today')!=='review')data.last={...data.last,[id]:active.n};
+    save(key,{...data,draws:{...data.draws,[skill]:history}});
     let i=0,assisted=false,solved=false,sound;
     const next=chapters[chapters.indexOf(active)+1];
     function record(passed){
@@ -237,7 +239,12 @@ export function openReader(context){
           <a id="continue" class="listen" href="${next?route(next):url()}">${next?'下一課 · '+chapterName(next.n):'看本冊進度'} ›</a>`:
           '<button id="next" class="go">下一題 ›</button>';
         shelf();
-        $(i?'again':'next').focus({preventScroll:true});
+        if(i&&params.has('today')){
+          $('continue').outerHTML=completeLink;
+          $('again').className='listen';
+          $('advance').prepend($('next'));
+        }
+        $(i&&!params.has('today')?'again':'next').focus({preventScroll:true});
         $('advance').scrollIntoView({block:'nearest'});
       };
     }

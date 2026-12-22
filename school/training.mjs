@@ -16,7 +16,7 @@ export function reviewMiss(parent,m){
   add(d,'p',null,'你選了「'+m.selected+'」，答案是「'+m.answer+'」。');
   add(d,'p',null,m.reason);
 }
-export function openTraining({title,pool,round=0,streak=0,previous,save,onClose,sample=false}){
+export function openTraining({title,pool,round=0,streak=0,previous,save,onClose,back='回錯題本',sample=false}){
   if(!pool||pool.length<3)return;
   const dialog=add(document.body,'dialog','training');
   dialog.setAttribute('aria-label',title+' · 類似題');
@@ -27,7 +27,7 @@ export function openTraining({title,pool,round=0,streak=0,previous,save,onClose,
   add(heading,'b',null,title);
   const step=add(heading,'div');
   const close=add(top,'button',null,'✕');
-  close.setAttribute('aria-label','回錯題本');
+  close.setAttribute('aria-label',back);
   const body=add(dialog,'div','train-body');
   const stop=()=>window.speechSynthesis?.cancel();
   const focus=el=>{el.tabIndex=-1;el.focus({preventScroll:true});dialog.scrollTop=0};
@@ -164,10 +164,10 @@ export function openTraining({title,pool,round=0,streak=0,previous,save,onClose,
     status.setAttribute('role','status');
     if(state==='saved'){
       status.textContent=(sample?'試玩完成，沒有改變正式成績。':'這回已存入錯題本。')+(result.success?'✓ 已掌握，移到「已訂正」。首次掌握後隔 3 天複習。':'這題還在「待訂正」。');
-      add(body,'button','train-primary',result.success?'回錯題本':needsGuide(nextStreak)?'跟吉米果一步步學 ›':'再練 3 題 ›').onclick=result.success?dismiss:()=>{
+      add(body,'button','train-primary',result.success?back:needsGuide(nextStreak)?'跟吉米果一步步學 ›':'再練 3 題 ›').onclick=result.success?dismiss:()=>{
         streak=nextStreak;previous=result;round++;start();
       };
-      if(!result.success)add(body,'button','train-back','先休息，回錯題本').onclick=dismiss;
+      if(!result.success)add(body,'button','train-back','先休息，'+back).onclick=dismiss;
     }else if(state==='failed'){
       status.textContent=({expired:'連結已失效。請回最新的週報。',changed:'題目已更新，請重開週報。',slow:'先休息一分鐘，再試著儲存。'})[error]||'還沒存好，請確認網路後重試。';
       add(body,'button','train-primary','重新儲存').onclick=()=>{persist();finish()};
@@ -179,7 +179,7 @@ export function openTraining({title,pool,round=0,streak=0,previous,save,onClose,
 
 // A delayed check is a single independent answer. Reveal the explanation
 // after selecting, and keep the same attempt on a storage retry.
-export function openCheck({title,stage,q,save,onClose,sample=false}){
+export function openCheck({title,stage,q,save,onClose,back='回錯題本',sample=false}){
   const dialog=add(document.body,'dialog','training recall-test');
   dialog.setAttribute('aria-label','到期複習 · '+title);
   const top=add(dialog,'div','train-top');
@@ -189,7 +189,7 @@ export function openCheck({title,stage,q,save,onClose,sample=false}){
   add(heading,'b',null,title);
   add(heading,'div',null,'到期複習 · 第 '+(stage+1)+' / 2 次');
   const close=add(top,'button',null,'✕');
-  close.setAttribute('aria-label','回錯題本');
+  close.setAttribute('aria-label',back);
   const body=add(dialog,'div','train-body');
   add(body,'p','train-note','自己試一題，選好後就能看解析。');
   const prompt=add(body,'h2',null,q.prompt);
@@ -222,9 +222,9 @@ export function openCheck({title,stage,q,save,onClose,sample=false}){
       accepted=result.applied;
       status.textContent=(sample?'試玩結果只留在這個頁面。':'')+result.message;
       const failed=accepted&&choice!==answer;
-      action.textContent=failed?'練類似題 · 3 題 ›':'回錯題本';
+      action.textContent=failed?'練類似題 · 3 題 ›':back;
       action.onclick=()=>{retrain=failed;dialog.close()};
-      if(failed)add(body,'button','train-back','先回錯題本').onclick=()=>dialog.close();
+      if(failed)add(body,'button','train-back','先'+back).onclick=()=>dialog.close();
     }catch{
       status.textContent='還沒存好，請檢查裝置的儲存空間後重試。';
       action.textContent='重新儲存';action.onclick=submit;

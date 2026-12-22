@@ -60,7 +60,7 @@ export function trainingEntry(note,practice){
     key:item.key,parent:r.id,success:practice.success,practice};
 }
 
-export function summarize(rows,{onPractice}={}){
+export function summarize(rows,{onPractice,onCorrection}={}){
   const exams=[],units=new Map(),notes=new Map(),reviews=[];
   for(const r of [...rows].sort(byTime)){
     if(r.kind==='drill'){
@@ -91,7 +91,10 @@ export function summarize(rows,{onPractice}={}){
         for(const m of r.practice.mistakes)missed.set(m.prompt,m);
         note.missed=[...missed.values()];
       }
-      if(note&&r.task!=='similar')note.streak=0;
+      if(note&&r.task!=='similar'){
+        note.streak=0;
+        if(!r.task&&r.parent===note.exam.id&&note.item.choices.includes(r.choice))onCorrection?.(r,note);
+      }
       if(note&&!r.success){note.plan=null;note.retained=false}
       if(note&&note.resolved!==r.success){note.resolved=r.success;note.checked=r.time;if(r.success)note.reopened=null}
       continue;

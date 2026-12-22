@@ -97,3 +97,23 @@ test('unaffordable and duplicate merchandise cannot be charged, every receipt un
   assert.equal(old.hat,0);
   assert.ok(old.room[0]&&!old.room[12]);
 });
+
+test('one chest per Taiwan day shares the shop balance, survives receipts and never stamps a postcard',()=>{
+  const log=Post.read({semester:'42',chests:{invalid:true,123:'yes'}});
+  assert.equal(Post.balance(log),0);
+  assert.equal(Post.claim(log,first,2),false);
+  assert.equal(Post.claim(log,first,3),true);
+  assert.equal(Post.claim(log,first,3),false);
+  assert.equal(Post.balance(log),30);
+  assert.equal(Post.buy(log,'h6'),true);
+  const restored=Post.read(JSON.parse(JSON.stringify(log)));
+  assert.equal(restored.semester,'42');
+  assert.equal(Post.balance(restored),10);
+  assert.equal(Post.stamps(restored).flat().length,0);
+  restored.semester='52';
+  assert.equal(Post.claim(restored,first,3),false);
+  assert.equal(Post.claim(restored,first+1,3),true);
+  assert.equal(Post.earn(restored,first,0),true);
+  assert.equal(Post.balance(restored),50);
+  assert.equal(Post.read({semester:'71'}).semester,'');
+});

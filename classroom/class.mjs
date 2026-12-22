@@ -1,3 +1,4 @@
+import {completeLink,todayHeader} from '../world/trip-links.mjs?v=41';
 import {english} from './english.mjs?v=20';
 import {math} from './math.mjs?v=20';
 import {topics,grades,storageKey,recommend,history,finish,dayLabel,dayNumber} from './plan.mjs?v=20';
@@ -5,6 +6,7 @@ import {model,solution} from './tools.mjs?v=20';
 
 const $=id=>document.getElementById(id);
 const query=new URLSearchParams(location.search);
+if(query.has('today'))todayHeader();
 const subject=query.get('subject')==='math'?'math':'english';
 const isMath=subject==='math', subjectName=isMath?'數學':'英文';
 const teaching=query.get('mode')==='teach';
@@ -177,7 +179,7 @@ function show(){
       <div id="feedback" role="status"></div>
       <div id="advance"></div>
     </section>
-    <div class="why"><span>${icon('repeat')}${pinned?'自己選的題目':reason}</span><a href="${current.link}">回原課堂 ›</a></div>`;
+    <div class="why"><span>${icon('repeat')}${query.has('today')?'今日冒險':pinned?'自己選的題目':reason}</span><a href="${current.link}">回原課堂 ›</a></div>`;
   $('bubble').querySelector('small').textContent=nickname;
   shelf();
   desk.focus({preventScroll:true});
@@ -237,6 +239,7 @@ function choose(button){
   $('feedback').innerHTML=`<b>${title}</b> ${done||!step?'<strong>'+example[1]+'</strong>':''}${worked}<p>${detail}</p>`;
   const playButton=!isMath?listen('聽英文示範'):'speechSynthesis' in window?listen('聽解法'):'';
   $('advance').innerHTML=`${playButton}<button class="go" id="next">${next}　›</button>`;
+  if(done&&query.has('today'))$('next').outerHTML=completeLink;
   $('next').focus({preventScroll:true});
   reveal($('advance'));
 }

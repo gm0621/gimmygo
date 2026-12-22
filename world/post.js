@@ -1,6 +1,6 @@
 'use strict';
 // This ledger is independent from lesson saves and can be reconstructed from
-// the three earned bits per local day and the receipts for permanent items.
+// the postal rewards, daily adventure chests and the receipts for permanent items.
 const Post=(()=>{
   const key='gimmygo.post.v1';
   const start=Date.UTC(2026,11,18)/86400000;
@@ -14,17 +14,27 @@ const Post=(()=>{
   ];
   const find=id=>stock.find(p=>p.id===id);
   const count=mask=>Number(!!(mask&1))+Number(!!(mask&2))+Number(!!(mask&4));
-  const balance=log=>Object.values(log.days).reduce((sum,m)=>sum+10*count(m),0)-log.owned.reduce((sum,id)=>sum+find(id).price,0);
+  const bonus=30;
+  const balance=log=>bonus*Object.keys(log.chests||{}).length+Object.values(log.days).reduce((sum,m)=>sum+10*count(m),0)-log.owned.reduce((sum,id)=>sum+find(id).price,0);
   function read(raw){
-    const log={days:{},owned:[],grade:1,wall:null};
+    const log={days:{},owned:[],grade:1,wall:null,semester:'',chests:{}};
     if(!raw||typeof raw!=='object')return log;
     if(Number.isInteger(raw.grade)&&raw.grade>=1&&raw.grade<=6)log.grade=raw.grade;
     for(const [n,m] of Object.entries(raw.days||{})){
       if(/^\d{1,6}$/.test(n)&&String(+n)===n&&Number.isInteger(m)&&m>0&&m<8)log.days[n]=m;
     }
+    if(typeof raw.semester==='string'&&/^[1-6][12]$/.test(raw.semester))log.semester=raw.semester;
+    for(const [n,earned] of Object.entries(raw.chests||{})){
+      if(earned===true&&/^\d{1,6}$/.test(n)&&String(+n)===n)log.chests[n]=true;
+    }
     if(Array.isArray(raw.owned))for(const id of raw.owned)buy(log,id);
     if(Number.isInteger(raw.wall)&&stamps(log)[raw.wall]?.length)log.wall=raw.wall;
     return log;
+  }
+  function claim(log,n,completed){
+    if(completed!==3||!Number.isInteger(n)||n<0||n>999999||log.chests[n])return false;
+    log.chests[n]=true;
+    return true;
   }
   function earn(log,n,task){
     if(![0,1,2].includes(task)||has(log,n,task))return false;
@@ -129,5 +139,5 @@ const Post=(()=>{
     if(tiles.every((v,i)=>i===v))tiles.reverse();
     return {cols,rows,tiles};
   }
-  return {key,day,date,card,grades,stock,find,count,balance,read,earn,has,buy,stamps,english,math,puzzle};
+  return {key,day,date,card,grades,stock,find,count,claim,bonus,balance,read,earn,has,buy,stamps,english,math,puzzle};
 })();

@@ -191,7 +191,7 @@ function createOffice({current,ring,use}){
       return `<button data-offer="${p.id}" class="good ${bought?'got':''}">
         ${productArt(p.id)}<b>${p.label}</b>${bought?'<small>已收藏 ›</small>':coin(p.price)}</button>`;
     }).join('');
-    display(`<div class="stall">${furniture(21)}<div><h3>橘子市集開張囉！</h3><p>挑一件試試看。果幣來自每日任務，只能在島上用。</p></div></div>
+    display(`<div class="stall">${furniture(21)}<div><h3>橘子市集開張囉！</h3><p>挑一件試試看。完成今日冒險或每日來信都能賺果幣，果幣只能在島上用。</p></div></div>
       <div class="filters">${links}<small>已買 ${owned.length} / ${Post.stock.length}</small></div><div class="goods">${goods}</div>
       <div class="rowBtns">${action('tab','daily','解任務賺果幣','plain')}${action('gallery','goods','查看收藏')}</div>`,'果幣商店');
   }

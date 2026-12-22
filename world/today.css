@@ -1,0 +1,80 @@
+#today{
+  position:relative;isolation:isolate;margin:0 0 20px;padding:0 22px 18px;
+  border:4px solid #fff;border-radius:30px;
+  background:radial-gradient(ellipse at 10% 2%,#fffbe1,transparent 48%),
+    linear-gradient(125deg,#d8f8de,#bef0eb 64%,#b7eaf9);
+  box-shadow:0 4px #85cdca,0 10px 20px #17667917;
+}
+#today:before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;
+  background:radial-gradient(#ffffffb5 1.7px,transparent 2px) 0 0/16px 16px;
+  mask-image:linear-gradient(115deg,transparent 46%,black 95%)}
+.tripTop,.tripTop h2,.tripCard,.tripCard small,.tripActions,.tripActions>*,#tripLinks{display:flex;align-items:center}
+.tripTop{gap:10px}
+.tripTop img{object-fit:contain;align-self:end}
+.tripTop h2{font-size:26px;font-weight:1000;gap:11px;line-height:1.24;letter-spacing:.02em}
+#tripScore{background:#167767;color:white;font-size:15px;letter-spacing:.04em;padding:3px 12px;border-radius:18px}
+#tripHint{color:#365e59;font-size:15px;margin-top:3px}
+#tripGrade{margin-left:auto;font:inherit;font-weight:800;color:#174a53;
+  padding:8px 12px;border:2px solid #fff;box-shadow:0 3px #317f8133;background:#ffffffcf;border-radius:16px;cursor:pointer}
+#tripTasks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.tripCard{position:relative;gap:10px;padding:10px 13px 10px 8px;min-height:100px;border:3px solid white;
+  background:linear-gradient(110deg,var(--shade),white 78%);border-radius:22px;
+  box-shadow:0 4px var(--depth),0 6px 10px #20495914;transition:transform .18s;line-height:1.32}
+.tripCard.english{--depth:#f1b483;--accent:#ab4a1a;--shade:#ffdfba}
+.tripCard.math{--depth:#7bbce5;--accent:#196399;--shade:#c6e9ff}
+.tripCard.review{--depth:#b5a3e8;--accent:#744799;--shade:#e5d8ff}
+.tripCard.stamped{--depth:#72c9a5;--accent:#187356;--shade:#cbf8e2}
+.tripCard .sprite{width:clamp(46px,18%,76px);flex:none;filter:drop-shadow(0 3px 2px #0001)}
+.tripCard small{color:var(--accent);font-size:15px;font-weight:900;gap:9px}
+.tripCard em{font-size:12px;font-style:normal;letter-spacing:.02em}
+.tripCard b{display:block;font-size:clamp(16px,1.5vw,21px);font-weight:900;margin:2px 0;overflow-wrap:anywhere}
+.tripCard span>span{display:block;color:#476177;font-size:13px}
+.tripCard i{flex:none;display:grid;place-items:center;margin-left:auto;background:var(--shade);color:var(--accent);border-radius:100%;width:28px;height:28px;font-size:14px}
+.tripCard.stamped i{background:#128562;color:white}
+.tripActions{gap:26px;justify-content:center;margin-top:18px}
+.tripActions>*{font-weight:850;color:#1b5360;gap:5px;justify-content:center;min-height:44px}
+.tripActions .tripGold{min-width:245px;padding:7px 17px;border-radius:22px;background:linear-gradient(#ffe581,#ffbf32);
+  box-shadow:inset 0 2px #fff4b6,0 4px #d88320,0 6px 10px #8f611627;color:#643607;font-size:19px;font-weight:950}
+.tripGold .sprite{width:36px}
+#tripLinks{justify-content:center;gap:8px;margin-top:16px}
+#tripLinks a{background:#fffe;border-radius:14px;padding:10px 18px;text-align:center}
+#tripIssue{font-size:14px;text-align:center;margin-top:12px}
+#map{scroll-margin-top:8px}
+@media(hover:hover){
+  a.tripCard:hover,.tripGold:hover{transform:translateY(-3px)}
+  .tripActions>:not(.tripGold):hover,#tripLinks a:hover{text-decoration:underline}
+}
+@media(max-width:1000px){
+  #today{padding:0 12px 15px}
+  #tripTasks{gap:10px}
+  .tripCard{gap:6px;padding:8px 7px}
+  .tripCard i{width:23px;height:23px;font-size:12px}
+}
+@media(max-width:800px),(max-width:960px) and (orientation:portrait){
+  #today{padding:3px 10px 12px;border-radius:24px;border-width:3px;margin-bottom:14px}
+  .tripTop{gap:4px;min-height:64px;padding-bottom:4px}
+  .tripTop img{width:52px;height:56px}
+  .tripTop h2{font-size:21px;gap:6px}
+  #tripScore{font-size:12px;padding:3px 8px}
+  #tripHint{font-size:12px}
+  #tripGrade{font-size:14px;padding:7px 4px}
+  #tripTasks{grid-template-columns:1fr}
+  .tripCard{min-height:72px;padding:6px 11px 6px 7px;gap:10px;border-width:2px;border-radius:17px}
+  .tripCard .sprite{width:51px}
+  .tripCard small{font-size:13px}
+  .tripCard b{font-size:17px;margin:1px 0}
+  .tripCard span>span{font-size:12px}
+  .tripCard i{width:27px;height:27px;font-size:14px}
+  .tripActions{margin-top:14px;gap:8px 24px;flex-wrap:wrap}
+  .tripActions .tripGold{width:100%;min-width:0;font-size:18px;padding:5px 10px}
+  .tripActions>:not(.tripGold){font-size:15px;min-height:36px}
+  #tripLinks{display:grid;grid-template-columns:1fr 1fr;margin-top:5px}
+}
+@media(max-width:368px){
+  .tripTop img{display:none}
+  .tripTop{padding-inline:3px}
+  #tripGrade{font-size:13px}
+  .tripCard{gap:6px}
+  .tripCard .sprite{width:42px}
+}
+@media(prefers-reduced-motion:reduce){.tripCard{transition:none}}

@@ -1,15 +1,19 @@
+import {home,todayHeader,mostMissed} from '../world/trip-links.mjs?v=41';
 import {needsGuide} from './guidance.mjs?v=40';
 import {reviewDate,taiwanDay,dueNow,scheduled,reviewQuestion,reviewEntry} from './retention.mjs?v=34';
 import {similarPool} from './similar.mjs?v=34';
-import {openTraining,openCheck,reviewMiss} from './training.mjs?v=40';
+import {openTraining,openCheck,reviewMiss} from './training.mjs?v=41';
 import {publishersFor} from './books.mjs?v=26';
 import {names,shuffle} from './course.mjs?v=20';
-import {newID,summarize,trainingEntry,readEntries,correction,saveEntry,recoverSessions,readable} from './exam-history.mjs?v=40';
+import {newID,summarize,trainingEntry,readEntries,correction,saveEntry,recoverSessions,readable} from './exam-history.mjs?v=41';
 
 const $=id=>document.getElementById(id),panel=$('panel'),params=new URLSearchParams(location.search);
 const demo=params.get('demo')==='1';
 const recallDemo=demo&&params.get('recall')==='1';
 const child=demo?null:params.get('child');
+const todayRun=params.get('today')==='review'&&!demo&&!child;
+const back=todayRun?'回今日冒險':'回錯題本';
+if(todayRun)todayHeader();
 const familyLink='../family/?v=34'+(child?'&child='+encodeURIComponent(child):'');
 if(child){
   $('familyAccount').href=familyLink;
@@ -317,7 +321,7 @@ function check(index){
   const q=reviewQuestion(note,similarPool(note.unit,note.item));
   let entry;
   const findNote=()=>stats.notebook.findIndex(n=>n.exam.id===note.exam.id&&n.item.key===note.item.key);
-  openCheck({title:note.item.title,stage:note.plan.stage,q,sample:demo,
+  openCheck({back,title:note.item.title,stage:note.plan.stage,q,sample:demo,
     save:async choice=>{
       entry??=reviewEntry(note,q,choice,newID());
       if(!demo){
@@ -334,6 +338,7 @@ function check(index){
       return {applied,message};
     },
     onClose:(applied,retrain)=>{
+      if(todayRun&&!retrain){location.assign(home);return}
       if(applied)choose('mistakes',focusUnit,!entry.success?'pending':currentNotes('review').length?'review':'resolved');
       else render();
       const i=findNote();
@@ -347,7 +352,7 @@ function train(index){
   if(pool.length<3){drill(index);return}
   silence();
   const saved=new Map();
-  openTraining({title:note.item.title,pool,round:note.rounds||0,previous:note.practice,streak:note.streak,sample:demo,
+  openTraining({back,title:note.item.title,pool,round:note.rounds||0,previous:note.practice,streak:note.streak,sample:demo,
     save:async({attempt,result})=>{
       if(!saved.has(attempt))saved.set(attempt,trainingEntry(note,result));
       const entry=saved.get(attempt);
@@ -355,6 +360,7 @@ function train(index){
       rows.push(entry);
     },
     onClose:()=>{
+      if(todayRun){location.assign(home);return}
       filter();page=Math.min(page,Math.max(0,Math.ceil(currentNotes().length/pageSize)-1));
       render();refresh();
     }
@@ -376,6 +382,7 @@ function drill(index){
   let changed=false;
   dialog.onclose=()=>{
     silence();dialog.remove();
+    if(todayRun){location.assign(home);return}
     if(changed){
       filter();page=Math.max(0,Math.min(page,Math.ceil(currentNotes().length/pageSize)-1));render();
     }
@@ -394,7 +401,7 @@ function drill(index){
     }
     if(!dialog.open)return;
     $('checked').innerHTML=`<b>${entry.success?'答對了！':'再看看這個線索。'}${saved?'':'這次無法儲存，請稍後再試。'}</b>${explain(item,choice)}
-      <button class="go" id="doneDrill">回錯題本 ›</button>`;
+      <button class="go" id="doneDrill">${back} ›</button>`;
     $('doneDrill').onclick=()=>dialog.close();
     $('doneDrill').focus();
   });
@@ -495,6 +502,13 @@ async function loadRecords(){
   selectSubject(subject);
   const unit=tab==='mistakes'?params.get('unit'):'';
   choose(tab,unit&&summarize(rows.filter(r=>r.subject===subject)).notebook.some(n=>n.unit===unit)?unit:'',initial);
+  if(todayRun&&unit&&focusUnit===unit){
+    const notes=currentNotes();
+    if(initial==='pending')notes.sort(mostMissed);
+    const index=stats.notebook.indexOf(notes[0]);
+    if(index>=0&&initial==='review')check(index);
+    if(index>=0&&initial==='pending')train(index);
+  }
 }
 async function refresh(){
   if(!stats||document.querySelector('dialog[open]'))return;

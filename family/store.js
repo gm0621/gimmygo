@@ -17,6 +17,7 @@
       const time=Date.now(),id=globalThis.crypto?.randomUUID?.()||time+'-'+Math.random().toString(36).slice(2);
       const entry={id,time,kind:'activity',subject,area,grade,unit:String(unit),title,
         task:String(task),helped:!!helped,term,publisher};
+      if((area==='school'||area==='book')&&new URLSearchParams(location.search).get('today')==='review')entry.adventure='review';
       const db=space+'gimmygo.exam.history.v1',pending=db+'.entry.'+id;
       try{
         if(!same())return;

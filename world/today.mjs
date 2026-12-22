@@ -1,0 +1,103 @@
+import {itinerary} from './itinerary.mjs?v=41';
+import {readEntries} from '../school/exam-history.mjs?v=41';
+import {taiwanDay} from '../school/retention.mjs?v=34';
+
+const $=id=>document.getElementById(id);
+const {icon,furniture}=WorldArt;
+const subjects={english:'英文',math:'數學',review:'複習'};
+const art={english:6,math:16,review:5};
+const select=$('tripGrade');
+const level=(grade,term)=>Post.grades[grade-1]+(term===1?'上':'下');
+select.add(new Option('自動',''));
+for(let g=1;g<=6;g++)for(const term of [1,2])select.add(new Option(level(g,term),''+g+term));
+let plan,revision=0;
+function read(key){
+  try{
+    const raw=JSON.parse(GimmyStore.getItem(key));
+    if(raw&&typeof raw==='object'&&!Array.isArray(raw))return raw;
+  }catch{}
+  return {};
+}
+
+function card(t){
+  const el=document.createElement(t.done?'div':'a');
+  el.className='tripCard '+t.slot+(t.done?' stamped':'');
+  if(!t.done)el.href=t.href;
+  el.innerHTML=furniture(art[t.slot])+'<span><small>'+subjects[t.slot]+'<em></em></small><b></b><span></span></span><i>'+icon(t.done?'check':'next')+'</i>';
+  el.querySelector('em').textContent=t.done?'完成':t.minutes+' 分鐘';
+  el.querySelector('b').textContent=t.title;
+  el.querySelector('span > span').textContent=t.why;
+  return el;
+}
+function render(log){
+  const {grade,term,count,minutes,tasks,next,day}=plan;
+  const claimed=!!log.chests[day];
+  select.options[0].textContent=log.semester?'自動跟進度':level(grade,term)+' · 自動';
+  select.value=log.semester;
+  $('tripScore').textContent=count+' / 3';
+  const pace=next?(count?'還有約 ':'約 ')+minutes+' 分鐘':'三關完成';
+  const reward=claimed?'已領 '+Post.bonus+' 果幣':next?'過三關領 '+Post.bonus+' 果幣':'快來領寶箱！';
+  $('tripHint').textContent=pace+' · '+reward;
+  const holder=$('tripTasks');
+  const focus=[...holder.children].indexOf(document.activeElement);
+  holder.replaceChildren(...tasks.map(card));
+  if(focus>=0)holder.children[focus]?.focus({preventScroll:true});
+  const start=$('tripStart'),claim=$('tripClaim');
+  start.hidden=!next;
+  claim.hidden=!!next||claimed;
+  $('tripShop').hidden=!!next||!claimed;
+  if(next){
+    start.href=next.href;
+    start.innerHTML=(count?'繼續冒險':'開始冒險')+' · '+subjects[next.slot]+icon('next');
+  }else claim.innerHTML=furniture(11)+'打開寶箱 ＋'+Post.bonus+' 果幣';
+  const links=$('tripLinks').querySelectorAll('a');
+  for(const [i,subject] of ['english','math'].entries()){
+    links[i].href=subject+'/?v=41&grade='+grade+(i===0?'#chapters':'');
+    links[i+2].href='school/?v=41&subject='+subject+'&grade='+grade+'&term='+term;
+  }
+  $('today').hidden=false;
+}
+function issue(text){
+  $('tripIssue').hidden=!text;
+  $('tripIssue').textContent=text;
+}
+async function refresh(){
+  const id=++revision;
+  let events=[];
+  try{events=await readEntries(true)}
+  catch{issue('暫時讀不到作答紀錄，先從年級任務開始吧。')}
+  if(id!==revision)return;
+  try{if(!GimmyStore.same())return}catch{}
+  const log=Post.read(read(Post.key));
+  plan=itinerary({read,events,profile:log.semester});
+  render(log);
+}
+function update(change){
+  try{
+    const log=Post.read(JSON.parse(GimmyStore.getItem(Post.key)));
+    if(change(log))GimmyStore.setItem(Post.key,JSON.stringify(log));
+    issue('');
+    window.dispatchEvent(new Event('gimmy-restored'));
+  }catch{
+    issue('這次沒有存好。請檢查網站儲存權限，再試一次。');
+    refresh();
+  }
+}
+select.onchange=()=>update(log=>{log.semester=select.value;return true});
+$('tripClaim').onclick=()=>{
+  if(plan.day!==taiwanDay(Date.now())){refresh();return}
+  update(log=>Post.claim(log,plan.day,plan.count));
+};
+$('tripChoose').onclick=e=>{
+  const links=$('tripLinks');
+  links.hidden=!links.hidden;
+  e.currentTarget.setAttribute('aria-expanded',String(!links.hidden));
+};
+window.addEventListener('pageshow',e=>{if(e.persisted)refresh()});
+window.addEventListener('gimmy-restored',refresh);
+window.addEventListener('storage',e=>{
+  if(!e.key||e.key.startsWith(GimmyStore.space+'gimmygo.')||e.key.startsWith(GimmyStore.space+'buddy1.'))refresh();
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+setInterval(()=>{if(!document.hidden&&plan?.day!==taiwanDay(Date.now()))refresh()},30000);
+refresh();

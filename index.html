@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#e7f9f7">
 <title>GimmyGo World 吉米果冒險島｜英文偵探社與數學探險隊</title>
-<meta name="description" content="打開吉米果的每日來信，解英文與數學任務，拼明信片、賺果幣、換裝和布置小屋。小一到小六故事課與國一銜接課都能自由選關。">
+<meta name="description" content="跟著個人化今日冒險，練英文、數學與複習，拼明信片、賺果幣、換裝和布置小屋。小一到小六故事課與國一銜接課都能自由選關。">
 <meta property="og:title" content="GimmyGo World 吉米果冒險島">
 <meta property="og:image" content="https://gm0621.github.io/gimmygo/world/island.webp">
 <link rel="icon" href="brand/icon.svg" type="image/svg+xml">
@@ -14,14 +14,16 @@
 <link rel="stylesheet" href="classroom/entry.css?v=26">
 <script src="family/store.js?v=34"></script>
 <link rel="stylesheet" href="world/recall.css?v=34">
+<link rel="stylesheet" href="world/today.css?v=41">
 <script type="module" src="world/recall.mjs?v=34"></script>
 <script defer src="world/state.js?v=20"></script>
 <script defer src="world/art.js?v=17"></script>
 <script defer src="world/letters.js?v=17"></script>
-<script defer src="world/post.js?v=17"></script>
-<script defer src="world/office.js?v=26"></script>
+<script defer src="world/post.js?v=41"></script>
+<script defer src="world/office.js?v=41"></script>
 <script defer src="brand/hello.js?v=10"></script>
 <script defer src="world/world.js?v=26"></script>
+<script type="module" src="world/today.mjs?v=41"></script>
 </head>
 <body>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs><radialGradient id="orange" cx=".39" cy=".27" r=".73"><stop stop-color="#ffdc5f"/><stop offset=".63" stop-color="#ffaf22"/><stop offset="1" stop-color="#f67b0e"/></radialGradient></defs></svg>
@@ -35,6 +37,27 @@
   </nav>
 </header>
 <main>
+  <section id="today" aria-labelledby="todayTitle" hidden>
+    <div class="tripTop">
+      <img src="brand/guide.webp" alt="" width="76" height="76">
+      <div><h2 id="todayTitle">今日冒險 <span id="tripScore"></span></h2>
+        <p id="tripHint" aria-live="polite"></p></div>
+      <select id="tripGrade" aria-label="今日冒險的年級與學期"></select>
+    </div>
+    <div id="tripTasks"></div>
+    <div class="tripActions">
+      <a id="tripStart" class="tripGold"></a>
+      <button id="tripClaim" class="tripGold" hidden></button>
+      <button id="tripShop" class="tripGold" data-open="shop" hidden>逛果幣商店 ›</button>
+      <a href="#map" data-icon="map">自由探索</a>
+      <button id="tripChoose" aria-expanded="false" aria-controls="tripLinks" data-icon="book">自由選關</button>
+    </div>
+    <div id="tripLinks" hidden>
+      <a href="english/">英文故事</a><a href="math/">數學故事</a>
+      <a href="school/?subject=english">英文課本</a><a href="school/?subject=math">數學課本</a>
+    </div>
+    <p id="tripIssue" role="status" hidden></p>
+  </section>
   <section id="recall" aria-label="到期複習" hidden>
     <img src="brand/guide.webp" alt="">
     <div><b>到期複習 · 還記得嗎？</b><span>上次學會的觀念，換一題自己試試。</span></div>
@@ -67,7 +90,7 @@
     <button class="find third" data-star="2" data-icon="star" aria-label="拾起橘子樹旁的星星"></button>
     <button id="walker" data-open="closet" aria-label="幫吉米果換裝"></button>
     <div class="dock">
-      <button data-open="daily" id="mailDoor"><span class="market sprite mailIcon"></span>每日任務<b id="todayCount">0/3</b></button>
+      <button data-open="daily" id="mailDoor"><span class="market sprite mailIcon"></span>每日來信<b id="todayCount">0/3</b></button>
       <button data-open="shop"><span class="market sprite storeIcon"></span>果幣商店</button>
       <button data-open="album"><span class="market sprite albumIcon"></span>我的收藏</button>
       <button data-open="closet" data-icon="shirt">角色養成</button>
@@ -137,6 +160,9 @@
   <div class="guideBody">
     <div class="intro"><button id="friend" aria-label="聽吉米果的口頭禪"><img src="brand/guide.webp" alt=""></button><div><h3>小澄的星星掉到島上了！</h3><p>點亮花叢、瀑布、橘子樹旁的星星，帶小澄玩偶回家。點小路就能陪我散步！</p></div></div>
     <div id="quests"></div>
+    <h3>今日冒險 · 每天一個寶箱</h3>
+    <p>先看右上角的年級。到「自由選關」的英文或數學課本選好版本，設定「老師教到」哪一課，就會跟著班上進度出題。哪一關先玩都可以！</p>
+    <p>完成英文、數學和複習，回首頁開寶箱領 30 枚果幣。用提示也算練習，還沒學會的題目會留著再練。每天台灣時間午夜換新任務。</p>
     <button class="mailInfo" data-open="daily"><span class="sprite market mailIcon"></span><span>海風郵局 · 每日任務<small>每天三關，一關 10 枚果幣，可以換家具和頭飾。依裝置日期在午夜換信，休息一天也不會扣幣。</small></span></button>
     <h3>上課，陪吉米果長大</h3>
     <p>每堂新故事課得 10 點。學校同步每堂短課得 2 點，每組四堂集滿再加 2 點。課本練習每個新主題得 2 點。重玩或換路線不重複計點。</p>
