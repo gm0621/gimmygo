@@ -1,4 +1,6 @@
-import {createAlbum} from './album.mjs?v=51';
+import {createAlbum} from './album.mjs?v=52';
+import * as clockStory from './clock.mjs?v=52';
+import {bindWatch} from './watch.mjs?v=52';
 import * as bakeryStory from './bakery.mjs?v=51';
 import {bindKitchen} from './recipe.mjs?v=51';
 import * as starStory from './star.mjs?v=50';
@@ -7,19 +9,19 @@ import * as gardenStory from './garden.mjs?v=49';
 import {bindGarden} from './bloom.mjs?v=49';
 import * as theatre from './moon.mjs?v=48';
 import {bindPlayer} from './moon-player.mjs?v=48';
-import {createRail,skyDefault,moonDefault,gardenDefault,starDefault,bakeryDefault} from './rail-ui.mjs?v=51';
+import {createRail,skyDefault,moonDefault,gardenDefault,starDefault,bakeryDefault,clockDefault} from './rail-ui.mjs?v=52';
 import * as clouds from './sky.mjs?v=47';
 import {lineEpisode,switches,pending as railPending} from './rail-forks.mjs?v=46';
 import {keepers,length as railLength} from './railway.mjs?v=45';
 import {forks,routeEpisode,awaiting,nextPage} from './branches.mjs?v=43';
 import {guardians as islandGuardians,journal,seasonLength} from './voyage.mjs?v=42';
-import {cameo,seascape} from './seascape.mjs?v=51';
-import {trial} from './trial.mjs?v=51';
+import {cameo,seascape} from './seascape.mjs?v=52';
+import {trial} from './trial.mjs?v=52';
 import {taiwanDay} from '../school/retention.mjs?v=34';
 
-const guardians=[...islandGuardians,...keepers,...clouds.keepers,...theatre.keepers,...gardenStory.keepers,...starStory.keepers,...bakeryStory.keepers];
-const skyStart=seasonLength+railLength,moonStart=skyStart+railLength,gardenStart=moonStart+railLength,starStart=gardenStart+railLength,bakeryStart=starStart+railLength,beyond=bakeryStart+railLength;
-const seasonOf=id=>['boss','rail','sky','moon','garden','star','bakery'][Math.floor(id/4)];
+const guardians=[...islandGuardians,...keepers,...clouds.keepers,...theatre.keepers,...gardenStory.keepers,...starStory.keepers,...bakeryStory.keepers,...clockStory.keepers];
+const skyStart=seasonLength+railLength,moonStart=skyStart+railLength,gardenStart=moonStart+railLength,starStart=gardenStart+railLength,bakeryStart=starStart+railLength,clockStart=bakeryStart+railLength,beyond=clockStart+railLength;
+const seasonOf=id=>['boss','rail','sky','moon','garden','star','bakery','clock'][Math.floor(id/4)];
 const $=id=>document.getElementById(id);
 const chime=()=>window.dispatchEvent(new Event('gimmy-chime'));
 const button=(action,label,style='')=>`<button data-voy="${action}" class="${style}">${label}</button>`;
@@ -53,21 +55,23 @@ export function createVoyage(update){
   const moon=createRail({view,update,chime,diary,album:()=>fly(false,'',0,true),battle,season:'moon',nextSeason:plant});
   const garden=createRail({view,update,chime,diary,album:()=>concert(false,'',0,true),battle,season:'garden',nextSeason:stargaze});
   const star=createRail({view,update,chime,diary,album:()=>plant(false,'',0,true),battle,season:'star',nextSeason:bake});
-  const bakery=createRail({view,update,chime,diary,album:()=>stargaze(false,'',0,true),battle,season:'bakery'});
+  const bakery=createRail({view,update,chime,diary,album:()=>stargaze(false,'',0,true),battle,season:'bakery',nextSeason:wind});
+  const clock=createRail({view,update,chime,diary,album:()=>bake(false,'',0,true),battle,season:'clock'});
+  bindWatch(page,chime);
   bindKitchen(page,chime);
   bindChart(page,chime);
   bindGarden(page,chime);
   const stopRecord=bindPlayer(page,dialog);
-  const stories={rail,sky,moon,garden,star,bakery};
-  const latest=()=>bakery.ready()?'bakery':star.ready()?'star':garden.ready()?'garden':moon.ready()?'moon':sky.ready()?'sky':rail.ready()?'rail':'boss';
-  const backToStory=()=>button('resumeTrain',{rail:'回明天號',sky:'回雲上城',moon:'回月光劇場',garden:'回四季花園',star:'回星圖島',bakery:'回麵包店'}[fromTrain]);
+  const stories={rail,sky,moon,garden,star,bakery,clock};
+  const latest=()=>clock.ready()?'clock':bakery.ready()?'bakery':star.ready()?'star':garden.ready()?'garden':moon.ready()?'moon':sky.ready()?'sky':rail.ready()?'rail':'boss';
+  const backToStory=()=>button('resumeTrain',{rail:'回明天號',sky:'回雲上城',moon:'回月光劇場',garden:'回四季花園',star:'回星圖島',bakery:'回麵包店',clock:'回鐘錶店'}[fromTrain]);
   function trainWeek(season,ledger=log,now=day()){
     return Post.train(ledger,now,journal({...plan,day:now},ledger.chests).total,season);
   }
   // Keep an unfinished decision or a final unstamped chapter visible,
   // even when a returning player has earned enough days for later seasons.
   function nextStop(){
-    for(const [story,season,offset] of [[rail,'rail',seasonLength],[sky,'sky',skyStart],[moon,'moon',moonStart],[garden,'garden',gardenStart],[star,'star',starStart],[bakery,'bakery',bakeryStart]]){
+    for(const [story,season,offset] of [[rail,'rail',seasonLength],[sky,'sky',skyStart],[moon,'moon',moonStart],[garden,'garden',gardenStart],[star,'star',starStart],[bakery,'bakery',bakeryStart],[clock,'clock',clockStart]]){
       if(!story.ready())break;
       const bits=Post.railPath(log,season),days=book.total-offset;
       const waiting=railPending(days,bits);
@@ -75,6 +79,10 @@ export function createVoyage(update){
       if(days>=railLength&&!log[season+'Endings'][bits])return offset+railLength-1;
     }
     return null;
+  }
+  function wind(demo=false,code='',i=0,showBook=false){
+    demoPath=null;preview=false;replayBoss=false;fromTrain=false;
+    clock.launch(demo,code,i,showBook);
   }
   function bake(demo=false,code='',i=0,showBook=false){
     demoPath=null;preview=false;replayBoss=false;fromTrain=false;
@@ -101,7 +109,8 @@ export function createVoyage(update){
     rail.launch(demo,code,i,showBook);
   }
   function currentEpisode(i,path){
-    if(i>=bakeryStart&&i<beyond&&bakery.ready())return bakeryStory.lineEpisode(i-bakeryStart,bakeryDefault(log),Post.railPath(log,'bakery'));
+    if(i>=clockStart&&i<beyond&&clock.ready())return clockStory.lineEpisode(i-clockStart,clockDefault(log),Post.railPath(log,'clock'));
+    if(i>=bakeryStart&&i<clockStart&&bakery.ready())return bakeryStory.lineEpisode(i-bakeryStart,bakeryDefault(log),Post.railPath(log,'bakery'));
     if(i>=starStart&&i<bakeryStart&&star.ready())return starStory.lineEpisode(i-starStart,starDefault(log),Post.railPath(log,'star'));
     if(i>=gardenStart&&i<starStart&&garden.ready())return gardenStory.lineEpisode(i-gardenStart,gardenDefault(log),Post.railPath(log,'garden'));
     if(i>=moonStart&&i<gardenStart&&moon.ready())return theatre.lineEpisode(i-moonStart,moonDefault(log),Post.railPath(log,'moon'));
@@ -110,6 +119,7 @@ export function createVoyage(update){
     return routeEpisode(i,path);
   }
   $('voyBakery').onclick=()=>bakery.ready()?bake(false,'',Math.max(0,book.index-bakeryStart)):bake(true);
+  $('voyClock').onclick=()=>clock.ready()?wind(false,'',Math.max(0,book.index-clockStart)):wind(true);
   $('voyStar').onclick=()=>star.ready()?stargaze(false,'',Math.max(0,book.index-starStart)):stargaze(true);
   $('voyGarden').onclick=()=>garden.ready()?plant(false,'',Math.max(0,book.index-gardenStart)):plant(true);
   $('voyMoon').onclick=()=>moon.ready()?concert(false,'',Math.max(0,book.index-moonStart)):concert(true);
@@ -135,15 +145,16 @@ export function createVoyage(update){
     garden.render(book,log,plan.day);
     star.render(book,log,plan.day);
     bakery.render(book,log,plan.day);
+    clock.render(book,log,plan.day);
     const {id,open,sat}=rail.ready()?trainWeek(latest(),log,plan.day):week;
     const won=log[seasonOf(id)][sat];
     const path=Post.path(log),pending=awaiting(book.total,path);
     const waiting=nextStop();
     const e=currentEpisode(pending??waiting??book.index,path);
     const choosing=pending!==null||waiting!==null&&!!e.fork;
-    const teaser=waiting===beyond-1?'收下食譜，換你為發發做早餐！':waiting===bakeryStart-1?'連起五顆星，畫出你的星圖！':waiting===starStart-1?'和點點一起種下結局花！':waiting===gardenStart-1?'收下唱片，和小休一起演奏！':waiting===moonStart-1?'第八張椅子留給誰？收下結局彩晶！':waiting===skyStart-1?'打開車門，收下你的結局車票！':choosing?'你來選路線，決定遇到哪一位 Boss！':book.today?'點我讀故事，看看明天的線索！':e.clue;
+    const teaser=waiting===beyond-1?'收下懷錶，陪滴答把指針調準吧！':waiting===clockStart-1?'收下食譜，換你為發發做早餐！':waiting===bakeryStart-1?'連起五顆星，畫出你的星圖！':waiting===starStart-1?'和點點一起種下結局花！':waiting===gardenStart-1?'收下唱片，和小休一起演奏！':waiting===moonStart-1?'第八張椅子留給誰？收下結局彩晶！':waiting===skyStart-1?'打開車門，收下你的結局車票！':choosing?'你來選路線，決定遇到哪一位 Boss！':book.today?'點我讀故事，看看明天的線索！':e.clue;
     $('voyArt').innerHTML=seascape(e.arc,'ribbon',e.number);
-    $('voyTeaser').innerHTML=`<small>${e.arc>=24?'第七季 · ':e.arc>=20?'第六季 · ':e.arc>=16?'第五季 · ':e.arc>=12?'第四季 · ':e.arc>=8?'第三季 · ':e.arc>=4?'第二季 · ':''}${e.series}　·　${choosing?'等你選擇':book.today?'新劇情已解鎖':e.fork?'過三關選路線':'過三關解鎖'}</small>
+    $('voyTeaser').innerHTML=`<small>${e.arc>=28?'第八季 · ':e.arc>=24?'第七季 · ':e.arc>=20?'第六季 · ':e.arc>=16?'第五季 · ':e.arc>=12?'第四季 · ':e.arc>=8?'第三季 · ':e.arc>=4?'第二季 · ':''}${e.series}　·　${choosing?'等你選擇':book.today?'新劇情已解鎖':e.fork?'過三關選路線':'過三關解鎖'}</small>
       <b>${e.ending&&!book.today?'第 28 話　你的專屬結局':title(e)} ›</b><span>${teaser}</span>`;
     $('voyBoss').innerHTML=cameo(id)+`<span><b>週末 Boss</b><small>${won?'已過關 · 看收藏':open?'開始挑戰 ›':'週六開放 · 試玩'}</small></span>`;
     $('voyBoss').classList.toggle('voyActive',open&&!won);
@@ -155,13 +166,14 @@ export function createVoyage(update){
       const no=Number(railQuery.get('ending'));
       train(true,Number.isInteger(no)&&no>=1&&no<=16?(no-1).toString(2).padStart(4,'0'):'0000');
     }
-    if(first&&['sky','sky-album','moon','moon-album','garden','garden-album','star','star-album','bakery','bakery-album'].includes(railQuery.get('voyage'))){
+    if(first&&['sky','sky-album','moon','moon-album','garden','garden-album','star','star-album','bakery','bakery-album','clock','clock-album'].includes(railQuery.get('voyage'))){
       const key=name=>{
         const n=Number(railQuery.get(name));
         return Number.isInteger(n)&&n>=1&&n<=16?(n-1).toString(2).padStart(4,'0'):'0000';
       };
       const name=railQuery.get('voyage'),pair=key('sea')+key('rail');
-      if(name.startsWith('bakery'))bake(true,pair+key('sky')+key('moon')+key('garden')+key('star'),0,name==='bakery-album');
+      if(name.startsWith('clock'))wind(true,pair+key('sky')+key('moon')+key('garden')+key('star')+key('bakery'),0,name==='clock-album');
+      else if(name.startsWith('bakery'))bake(true,pair+key('sky')+key('moon')+key('garden')+key('star'),0,name==='bakery-album');
       else if(name.startsWith('star'))stargaze(true,pair+key('sky')+key('moon')+key('garden'),0,name==='star-album');
       else if(name.startsWith('garden'))plant(true,pair+key('sky')+key('moon'),0,name==='garden-album');
       else if(name.startsWith('moon'))concert(true,pair+key('sky'),0,name==='moon-album');
@@ -221,7 +233,8 @@ export function createVoyage(update){
       if(target<gardenStart||!garden.ready())return concert(false,'',target-moonStart);
       if(target<starStart||!star.ready())return plant(false,'',target-gardenStart);
       if(target<bakeryStart||!bakery.ready())return stargaze(false,'',target-starStart);
-      if(target<beyond)return bake(false,'',target-bakeryStart);
+      if(target<clockStart||!clock.ready())return bake(false,'',target-bakeryStart);
+      if(target<beyond)return wind(false,'',target-clockStart);
     }
     reading=i;
     const unlocked=i<available, e=currentEpisode(i,path), next=currentEpisode(i+1,path);
@@ -298,6 +311,7 @@ export function createVoyage(update){
       ${row(button('sky',sky.ready()?'第三季 · 雲上城 ›':'試玩第三季 ›','voyBlue'),button('moon',moon.ready()?'第四季 · 月光劇場 ›':'試玩第四季 ›','voyBlue'))}
       ${row(button('garden',garden.ready()?'第五季 · 四季花園 ›':'試玩第五季 ›','voyBlue'),button('star',star.ready()?'第六季 · 星圖島 ›':'試玩第六季 ›','voyBlue'))}
       ${row(button('bakery',bakery.ready()?'第七季 · 日出麵包店 ›':'試玩第七季 ›','voyBlue'))}
+      ${row(button('clock',clock.ready()?'第八季 · 鐘錶店 ›':'試玩第八季 ›','voyBlue'))}
       <div class="voyLog">${list.join('')}</div></div>`);
   }
 
@@ -320,7 +334,7 @@ export function createVoyage(update){
     const k=demoPath?demoPath.length-1:week.stage;
     const option=storyPath()[k];
     const planned=!second&&!replayBoss&&option!==undefined&&bossFor(k,option)===id;
-    const line=second&&!preview&&w.stage!==undefined?({rail:switches,sky:clouds.switches,moon:theatre.switches,garden:gardenStory.switches,star:starStory.switches,bakery:bakeryStory.switches})[season][w.stage].options[Post.railPath(log,season)[w.stage]]:null;
+    const line=second&&!preview&&w.stage!==undefined?({rail:switches,sky:clouds.switches,moon:theatre.switches,garden:gardenStory.switches,star:starStory.switches,bakery:bakeryStory.switches,clock:clockStory.switches})[season][w.stage].options[Post.railPath(log,season)[w.stage]]:null;
     const routeLine=line?'<div class="routeEcho">第 '+(w.stage+1)+' 站 · '+line.name+'　遇見'+g.name+'</div>':planned?'<div class="routeEcho">「'+forks[k].options[option].name+'」帶你遇到了'+g.name+'！</div>':'';
     const featured=second?w.id:bossOnRoute();
     const gallery=guardians.map((guard,k)=>{
@@ -332,7 +346,7 @@ export function createVoyage(update){
     }).join('');
     grade=preview?grade||plan.grade:plan.grade;
     const back=fromTrain?backToStory():replayBoss?button('resumeRun','回重玩分支'):demoPath?button('resume','繼續故事'):button('current','回今日故事');
-    view(['第一季','第二季','第三季','第四季','第五季','第六季','第七季'][Math.floor(id/4)]+'週末 Boss · '+Post.grades[grade-1],`<div class="voyBody">
+    view(['第一季','第二季','第三季','第四季','第五季','第六季','第七季','第八季'][Math.floor(id/4)]+'週末 Boss · '+Post.grades[grade-1],`<div class="voyBody">
       <div class="voyHello">${cameo(id)}<div><h2 id="voyTitle">${g.name}</h2><p>${g.wish}</p></div></div>
       ${routeLine}${fortune(id)}<p class="voyNote">${status}</p>
       ${preview?`<label>試玩年級 <select id="voyGrade">${gradeOptions(grade)}</select></label>`:''}
@@ -345,7 +359,8 @@ export function createVoyage(update){
         season!=='moon'&&moon.ready()?button('moonBoss','第四季 Boss','voyBlue'):'',
         season!=='garden'&&garden.ready()?button('gardenBoss','第五季 Boss','voyBlue'):'',
         season!=='star'&&star.ready()?button('starBoss','第六季 Boss','voyBlue'):'',
-        season!=='bakery'&&bakery.ready()?button('bakeryBoss','第七季 Boss','voyBlue'):''):''}
+        season!=='bakery'&&bakery.ready()?button('bakeryBoss','第七季 Boss','voyBlue'):'',
+        season!=='clock'&&clock.ready()?button('clockBoss','第八季 Boss','voyBlue'):''):''}
     </div>`);
   }
   function start(id,sample){
@@ -440,6 +455,7 @@ export function createVoyage(update){
     if(cmd==='current')open();
     if(cmd==='log')diary();
     if(cmd==='close')dialog.close();
+    if(cmd==='clock')wind(!clock.ready());
     if(cmd==='bakery')bake(!bakery.ready());
     if(cmd==='star')stargaze(!star.ready());
     if(cmd==='garden')plant(!garden.ready());
@@ -451,6 +467,7 @@ export function createVoyage(update){
     if(cmd==='letter')letter(i);
     if(cmd==='boss'||cmd==='seaBoss')weekendLobby('boss');
     if(cmd==='railBoss')weekendLobby('rail');
+    if(cmd==='clockBoss')weekendLobby('clock');
     if(cmd==='bakeryBoss')weekendLobby('bakery');
     if(cmd==='starBoss')weekendLobby('star');
     if(cmd==='gardenBoss')weekendLobby('garden');

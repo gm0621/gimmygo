@@ -17,7 +17,7 @@ const Post=(()=>{
   const bonus=30;
   const balance=log=>bonus*Object.keys(log.chests||{}).length+Object.values(log.days).reduce((sum,m)=>sum+10*count(m),0)-log.owned.reduce((sum,id)=>sum+find(id).price,0);
   function read(raw){
-    const log={days:{},owned:[],grade:1,wall:null,semester:'',chests:{},boss:{},rail:{},railPaths:{},railEndings:{},railReplay:'',sky:{},skyPaths:{},skyEndings:{},skyReplay:'',skyOrigin:'',moon:{},moonPaths:{},moonEndings:{},moonReplay:'',moonOrigin:'',garden:{},gardenPaths:{},gardenEndings:{},gardenReplay:'',gardenOrigin:'',star:{},starPaths:{},starEndings:{},starReplay:'',starOrigin:'',bakery:{},bakeryPaths:{},bakeryEndings:{},bakeryReplay:'',bakeryOrigin:'',paths:{},endings:{},replay:''};
+    const log={days:{},owned:[],grade:1,wall:null,semester:'',chests:{},boss:{},rail:{},railPaths:{},railEndings:{},railReplay:'',sky:{},skyPaths:{},skyEndings:{},skyReplay:'',skyOrigin:'',moon:{},moonPaths:{},moonEndings:{},moonReplay:'',moonOrigin:'',garden:{},gardenPaths:{},gardenEndings:{},gardenReplay:'',gardenOrigin:'',star:{},starPaths:{},starEndings:{},starReplay:'',starOrigin:'',bakery:{},bakeryPaths:{},bakeryEndings:{},bakeryReplay:'',bakeryOrigin:'',clock:{},clockPaths:{},clockEndings:{},clockReplay:'',clockOrigin:'',paths:{},endings:{},replay:''};
     if(!raw||typeof raw!=='object')return log;
     if(Number.isInteger(raw.grade)&&raw.grade>=1&&raw.grade<=6)log.grade=raw.grade;
     for(const [n,m] of Object.entries(raw.days||{})){
@@ -39,7 +39,7 @@ const Post=(()=>{
     }
     // Two choices made while catching up can have the same earliest
     // weekend, but never use the same receipt.
-    for(const season of ['rail','sky','moon','garden','star','bakery']){
+    for(const season of ['rail','sky','moon','garden','star','bakery','clock']){
       const paths=season+'Paths',endings=season+'Endings',bookmark=season+'Replay';
       const guardians=[0,1,2,3].map(i=>'g'+(base(season)+i));
       const source=new RegExp('^[01]{'+base(season)+'}$');
@@ -59,6 +59,7 @@ const Post=(()=>{
       if(typeof saved==='string'&&source.test(saved.split(':')[0])&&
          /^:[01]{1,4}:[0-3]:[01]{0,4}:([0-9]|1[0-9]|2[0-6]):([01]{4})?$/.test(saved.slice(saved.indexOf(':'))))log[bookmark]=saved;
     }
+    if(typeof raw.clockOrigin==='string'&&/^[01]{28}$/.test(raw.clockOrigin))log.clockOrigin=raw.clockOrigin;
     if(typeof raw.bakeryOrigin==='string'&&/^[01]{24}$/.test(raw.bakeryOrigin))log.bakeryOrigin=raw.bakeryOrigin;
     if(typeof raw.starOrigin==='string'&&/^[01]{20}$/.test(raw.starOrigin))log.starOrigin=raw.starOrigin;
     if(typeof raw.gardenOrigin==='string'&&/^[01]{16}$/.test(raw.gardenOrigin))log.gardenOrigin=raw.gardenOrigin;
@@ -115,14 +116,15 @@ const Post=(()=>{
     return true;
   }
   const railPath=(log,season='rail')=>Object.values(log[season+'Paths']).map(value=>value[0]).join('');
-  const base=season=>({rail:4,sky:8,moon:12,garden:16,star:20,bakery:24})[season];
+  const base=season=>({rail:4,sky:8,moon:12,garden:16,star:20,bakery:24,clock:28})[season];
   const railBoss=(stage,choice,season='rail')=>base(season)+(stage+Number(choice))%4;
   const canSky=(log,total)=>total>=56&&path(log).length===4&&railPath(log).length===4&&!!log.railEndings[railPath(log)];
   const canMoon=(log,total)=>total>=84&&canSky(log,total)&&railPath(log,'sky').length===4&&!!log.skyEndings[railPath(log,'sky')];
   const canGarden=(log,total)=>total>=112&&canMoon(log,total)&&railPath(log,'moon').length===4&&!!log.moonEndings[railPath(log,'moon')];
   const canStar=(log,total)=>total>=140&&canGarden(log,total)&&railPath(log,'garden').length===4&&!!log.gardenEndings[railPath(log,'garden')];
   const canBakery=(log,total)=>total>=168&&canStar(log,total)&&railPath(log,'star').length===4&&!!log.starEndings[railPath(log,'star')];
-  const eligible=(season,log,total)=>season==='bakery'?canBakery(log,total):season==='star'?canStar(log,total):season==='garden'?canGarden(log,total):season==='moon'?canMoon(log,total):season==='sky'?canSky(log,total):total>=28&&path(log).length===4;
+  const canClock=(log,total)=>total>=196&&canBakery(log,total)&&railPath(log,'bakery').length===4&&!!log.bakeryEndings[railPath(log,'bakery')];
+  const eligible=(season,log,total)=>season==='clock'?canClock(log,total):season==='bakery'?canBakery(log,total):season==='star'?canStar(log,total):season==='garden'?canGarden(log,total):season==='moon'?canMoon(log,total):season==='sky'?canSky(log,total):total>=28&&path(log).length===4;
   function chooseRail(log,day,total,stage,choice,season='rail'){
     if(!Number.isInteger(day)||day<0||!Number.isInteger(total)||total<base(season)*7+1+stage*7||
        !eligible(season,log,total)||stage!==railPath(log,season).length||stage>=4||![0,1].includes(choice))return false;
@@ -162,7 +164,7 @@ const Post=(()=>{
       rewards.add('h'+(9+id));
       rewards.add('f'+(20+id));
     }
-    for(const receipt of [...Object.values(log.rail),...Object.values(log.sky),...Object.values(log.moon),...Object.values(log.garden),...Object.values(log.star),...Object.values(log.bakery)]){
+    for(const receipt of [...Object.values(log.rail),...Object.values(log.sky),...Object.values(log.moon),...Object.values(log.garden),...Object.values(log.star),...Object.values(log.bakery),...Object.values(log.clock)]){
       const id=+receipt.slice(1);
       rewards.add('h'+(9+id));
       rewards.add('f'+(20+id));
@@ -277,5 +279,5 @@ const Post=(()=>{
     if(tiles.every((v,i)=>i===v))tiles.reverse();
     return {cols,rows,tiles};
   }
-  return {key,day,date,weekend,routes,path,choose,departure,encounter,win,canSky,canMoon,canGarden,canStar,canBakery,railPath,railBoss,chooseRail,train,ride,inventory,card,grades,stock,find,count,claim,bonus,balance,read,earn,has,buy,stamps,english,math,puzzle};
+  return {key,day,date,weekend,routes,path,choose,departure,encounter,win,canSky,canMoon,canGarden,canStar,canBakery,canClock,railPath,railBoss,chooseRail,train,ride,inventory,card,grades,stock,find,count,claim,bonus,balance,read,earn,has,buy,stamps,english,math,puzzle};
 })();

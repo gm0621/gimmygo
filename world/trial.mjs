@@ -7,7 +7,7 @@ const signals=[
 const names={red:'紅色',blue:'藍色',green:'綠色',yellow:'黃色',pink:'粉紅色',white:'白色',purple:'紫色',orange:'橘色',
   small:'小的',big:'大的',long:'長的',short:'短的',left:'左邊',right:'右邊',top:'上方',bottom:'下方'};
 const goods=['雲朵','貝殼','月石','星星','鈴鐺','水桶','書包','時鐘','桃子','花盆','小鼓','稜鏡','鈴鐺','笛子','鼓墊','音符','種子','蓮子','橡果','雪花貼紙'];
-const phrases=['發射飛船','敲響音樂盒','升起月亮','點亮燈塔','敲響發車鈴','放下彩虹橋','打開晚霞書櫃','停住秒針','轉動花輪','澆灌森林','喚醒太陽','點亮稜鏡塔','調準貓掌鈴','吹響竹笛','解凍鼓棒','打開月光大幕','裝滿花車','打開水閘','送出落葉信','擦亮溫室','調準望遠鏡','打開月牙海的出口','啟動工具箱','點亮山頂星圖','啟動磨坊','找回果醬標籤','放下吊籃','敲響早安鐘'];
+const phrases=['發射飛船','敲響音樂盒','升起月亮','點亮燈塔','敲響發車鈴','放下彩虹橋','打開晚霞書櫃','停住秒針','轉動花輪','澆灌森林','喚醒太陽','點亮稜鏡塔','調準貓掌鈴','吹響竹笛','解凍鼓棒','打開月光大幕','裝滿花車','打開水閘','送出落葉信','擦亮溫室','調準望遠鏡','打開月牙海的出口','啟動工具箱','點亮山頂星圖','啟動磨坊','找回果醬標籤','放下吊籃','敲響早安鐘','轉動發條','啟動水車','叫醒七個夢','敲響暮鐘'];
 function signal(grade,index){
   const row=signals[grade<3?grade-1:grade===3?2:grade===4?3:0];
   const word=row[index],other=row[(index+1)%4];
@@ -82,6 +82,30 @@ function skyMath(grade,i,u){
     case 4:return ['把 '+(n+1)+' 個'+u+'送上塔，一趟最多帶 '+b+' 個。至少要幾趟？',a+1,'有剩下的也要再走一趟。',(n+1)+' ÷ '+b+' ＝ '+a+' 餘 1，共 '+(a+1)+' 趟'];
     case 5:return ['有 '+(5*n)+' 個'+u+'，其中 2/5 在塔裡，其他在市集。市集有幾個？',3*n,'市集占全部的五分之三。',(5*n)+' ÷ 5 × 3 ＝ '+3*n];
     case 6:return ['紅色和藍色的'+u+'共 '+(7*n)+' 個，數量比為 3：4。藍色多幾個？',n,'總共 7 份，藍色比紅色多 1 份。',(7*n)+' ÷ (3 ＋ 4) × (4 − 3) ＝ '+n];
+  }
+}
+function clockClue(grade,i){
+  const numbers=['three','four','five','six'],x=numbers[i],y=numbers[(i+1)%4];
+  const [voice,ask,help]=[
+    [x+'!','滴答說的是哪個數字？','從 one 開始慢慢數，數到你聽到的字。'],
+    ['I see '+x+' clocks.','滴答看見幾個鐘？','聽聽 clocks 前面的數字。'],
+    ['It’s '+x+' o’clock.','現在幾點？','o’clock 前面的數字就是幾點。'],
+    ['We play at '+x+' and eat at '+y+'.','幾點開始玩？','play 是玩，找它後面的時間。'],
+    ['Meet me at half past '+x+'.','約在幾點半？','half past five 指五點半。'],
+    ['We planned to meet at '+y+', but the new time is a quarter past '+x+'.','改成幾點十五分？','but 後面是新時間，a quarter past 是過了十五分鐘。']
+  ][grade-1];
+  const labels=['三','四','五','六'];
+  return {voice,ask,help,answer:labels[i],others:[labels[(i+1)%4],labels[(i+2)%4]],why:x+' 是「'+labels[i]+'」。'+(grade>=3?help:'')};
+}
+function clockMath(grade,i){
+  const h=3+i,n=5+i;
+  switch(grade){
+    case 1:return ['大鐘剛敲了 '+h+' 下，接著又敲 3 下。共敲幾下？',h+3,'從剛才的數字繼續數 3 下。',h+' ＋ 3 ＝ '+(h+3)];
+    case 2:return ['上午 '+h+' 點整開始計時，兩小時後是上午幾點？',h+2,'短針往前走兩大格。',h+' ＋ 2 ＝ '+(h+2)];
+    case 3:return ['下午 3 點 '+(50+i)+' 分出發，走了 25 分鐘。到達時是下午 4 點幾分？',15+i,'一小時有 60 分鐘。',(50+i)+' ＋ 25 − 60 ＝ '+(15+i)];
+    case 4:return ['做一只懷錶要 '+n+' 分鐘。連做 8 只，中間只休息一次，共休息 5 分鐘。總共幾分鐘？',8*n+5,'做錶的時間乘以 8，再加休息時間。',n+' × 8 ＋ 5 ＝ '+(8*n+5)];
+    case 5:return ['今天有 '+(4*n)+' 分鐘空檔。用掉 3/4 後，還有幾分鐘？',n,'剩下的時間占全部的 1/4。',4*n+' × 1/4 ＝ '+n];
+    case 6:return ['大小齒輪轉的圈數比是 2：5。大齒輪轉了 '+(h*2)+' 圈，小齒輪轉幾圈？',h*5,'先用大齒輪的圈數除以 2，求出一份，再取 5 份。',h*2+' ÷ 2 × 5 ＝ '+h*5];
   }
 }
 function bakeryClue(grade,i){
@@ -205,8 +229,8 @@ function rotate(q,offset){
 }
 export function trial(grade,kind,seed=0){
   const i=(seed+kind)%4;
-  const bakery=kind>=24,star=kind>=20,garden=kind>=16,moon=kind>=12,sky=kind>=8,rail=kind>=4,one=bakery?bakeryClue(grade,i):star?starClue(grade,i):garden?gardenClue(grade,i):moon?musicClue(grade,i):sky?skyClue(grade,i):rail?ticket(grade,i):signal(grade,i);
-  const [ask,value,help,why]=bakery?bakeryMath(grade,i):star?starMath(grade,i):garden?gardenMath(grade,i,goods[kind]):moon?musicMath(grade,i,goods[kind]):sky?skyMath(grade,i,goods[kind]):rail?railMath(grade,i,goods[kind]):math(grade,i,kind);
+  const clock=kind>=28,bakery=kind>=24,star=kind>=20,garden=kind>=16,moon=kind>=12,sky=kind>=8,rail=kind>=4,one=clock?clockClue(grade,i):bakery?bakeryClue(grade,i):star?starClue(grade,i):garden?gardenClue(grade,i):moon?musicClue(grade,i):sky?skyClue(grade,i):rail?ticket(grade,i):signal(grade,i);
+  const [ask,value,help,why]=clock?clockMath(grade,i):bakery?bakeryMath(grade,i):star?starMath(grade,i):garden?gardenMath(grade,i,goods[kind]):moon?musicMath(grade,i,goods[kind]):sky?skyMath(grade,i,goods[kind]):rail?railMath(grade,i,goods[kind]):math(grade,i,kind);
   const two={ask,answer:value,others:[value+1,value-1],help,why};
   const subtract=grade>=3&&(i%2===1),change=grade===1?1:grade===2?2:Math.min(value-1,grade+1);
   const result=value+(subtract?-change:change);

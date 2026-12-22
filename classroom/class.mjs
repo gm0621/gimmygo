@@ -1,4 +1,4 @@
-import {completeLink,todayHeader} from '../world/trip-links.mjs?v=51';
+import {completeLink,todayHeader} from '../world/trip-links.mjs?v=52';
 import {english} from './english.mjs?v=20';
 import {math} from './math.mjs?v=20';
 import {topics,grades,storageKey,recommend,history,finish,dayLabel,dayNumber} from './plan.mjs?v=20';

@@ -1,4 +1,4 @@
-import {completeLink} from '../world/trip-links.mjs?v=51';
+import {completeLink} from '../world/trip-links.mjs?v=52';
 import {getBook,bookKey,publishersFor,practiceBank,selectChapter,matchChapter,practiceStatus,updatePractice,drawRound} from './books.mjs?v=26';
 import {shuffle} from './course.mjs?v=20';
 
