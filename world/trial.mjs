@@ -6,8 +6,8 @@ const signals=[
 ];
 const names={red:'紅色',blue:'藍色',green:'綠色',yellow:'黃色',pink:'粉紅色',white:'白色',purple:'紫色',orange:'橘色',
   small:'小的',big:'大的',long:'長的',short:'短的',left:'左邊',right:'右邊',top:'上方',bottom:'下方'};
-const goods=['雲朵','貝殼','月石','星星','鈴鐺','水桶','書包','時鐘'];
-const phrases=['發射飛船','敲響音樂盒','升起月亮','點亮燈塔','敲響發車鈴','放下彩虹橋','打開晚霞書櫃','停住秒針'];
+const goods=['雲朵','貝殼','月石','星星','鈴鐺','水桶','書包','時鐘','桃子','花盆','小鼓','稜鏡'];
+const phrases=['發射飛船','敲響音樂盒','升起月亮','點亮燈塔','敲響發車鈴','放下彩虹橋','打開晚霞書櫃','停住秒針','轉動花輪','澆灌森林','喚醒太陽','點亮稜鏡塔'];
 function signal(grade,index){
   const row=signals[grade<3?grade-1:grade===3?2:grade===4?3:0];
   const word=row[index],other=row[(index+1)%4];
@@ -58,6 +58,32 @@ function railMath(grade,i,u){
     case 6:return ['車上有 '+(10*n)+' 個'+u+'，已卸下 60%。還剩幾個？',4*n,'剩下百分之幾？用 100% 減掉 60%。',(10*n)+' × 40% ＝ '+4*n];
   }
 }
+function skyClue(grade,i){
+  const things=['cloud','star','tree','flower'],colors=['pink','green','yellow','purple'];
+  const objects=['雲朵','星星','樹','花'],paints=colors.map(c=>names[c]);
+  const j=(i+1)%4;
+  const [voice,ask,answers,help]=[
+    ['Find the '+things[i]+'.','白白要找什麼？',objects,'注意聽 the 後面的字。'],
+    ['The flower is '+colors[i]+'.','小花是什麼顏色？',paints,'找出 is 後面的顏色。'],
+    ['Put the key under the '+things[i]+'.','鑰匙要放在哪個東西下面？',objects,'under 表示在下面，留意最後一個字。'],
+    ['First paint the door '+colors[i]+', then paint the roof '+colors[j]+'.','門要塗什麼顏色？',paints,'door 是門，roof 是屋頂。'],
+    ['I saw a '+things[j]+' before I saw a '+things[i]+'.','白白後來才看到什麼？',objects,'before 是「在……之前」，先看到的是前面那樣東西。'],
+    ['If the sky turns dark, use the '+colors[i]+' light. Otherwise, use the '+colors[j]+' one.','天已經黑了。要開哪種顏色的燈？',paints,'If 表示條件，otherwise 是條件不成立時的做法。']
+  ][grade-1];
+  return {voice,ask,answer:answers[i],others:[answers[j],answers[(i+2)%4]],help,
+    why:(answers===paints?colors:things)[i]+' 就是「'+answers[i]+'」。'+(grade>=4?help:'')};
+}
+function skyMath(grade,i,u){
+  const a=i+2,b=i%3+2,n=a*b;
+  switch(grade){
+    case 1:return ['白白有 '+a+' 個'+u+'，米粒有 '+b+' 個。合起來有幾個？',a+b,'從第一個數接著往上數。',a+' ＋ '+b+' ＝ '+(a+b)];
+    case 2:return ['市集有 50 個'+u+'，送給大家 '+(18+a)+' 個，還有幾個？',32-a,'用原來的數量減去送出的。','50 − '+(18+a)+' ＝ '+(32-a)];
+    case 3:return ['每層放 '+a+' 個'+u+'，共有 '+b+' 層。再加塔頂 2 個，共有幾個？',n+2,'先算各層合計，再加塔頂的。',a+' × '+b+' ＋ 2 ＝ '+(n+2)];
+    case 4:return ['把 '+(n+1)+' 個'+u+'送上塔，一趟最多帶 '+b+' 個。至少要幾趟？',a+1,'有剩下的也要再走一趟。',(n+1)+' ÷ '+b+' ＝ '+a+' 餘 1，共 '+(a+1)+' 趟'];
+    case 5:return ['有 '+(5*n)+' 個'+u+'，其中 2/5 在塔裡，其他在市集。市集有幾個？',3*n,'市集占全部的五分之三。',(5*n)+' ÷ 5 × 3 ＝ '+3*n];
+    case 6:return ['紅色和藍色的'+u+'共 '+(7*n)+' 個，數量比為 3：4。藍色多幾個？',n,'總共 7 份，藍色比紅色多 1 份。',(7*n)+' ÷ (3 ＋ 4) × (4 − 3) ＝ '+n];
+  }
+}
 function math(grade,i,kind){
   const a=i+2,b=i%3+2,u=goods[kind],n=a*b;
   switch(grade){
@@ -75,8 +101,8 @@ function rotate(q,offset){
 }
 export function trial(grade,kind,seed=0){
   const i=(seed+kind)%4;
-  const rail=kind>=4,one=rail?ticket(grade,i):signal(grade,i);
-  const [ask,value,help,why]=rail?railMath(grade,i,goods[kind]):math(grade,i,kind);
+  const sky=kind>=8,rail=kind>=4,one=sky?skyClue(grade,i):rail?ticket(grade,i):signal(grade,i);
+  const [ask,value,help,why]=sky?skyMath(grade,i,goods[kind]):rail?railMath(grade,i,goods[kind]):math(grade,i,kind);
   const two={ask,answer:value,others:[value+1,value-1],help,why};
   const subtract=grade>=3&&(i%2===1),change=grade===1?1:grade===2?2:Math.min(value-1,grade+1);
   const result=value+(subtract?-change:change);

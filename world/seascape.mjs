@@ -7,7 +7,11 @@ const palette=[
  ['#238ad0','#77d9ef','#ffe797','#ffae55','#e65d32'],
  ['#257a98','#50cfca','#ffe28d','#9ce95d','#43bc95'],
  ['#613baf','#fa8795','#ffcc86','#cca5ff','#9262ca'],
- ['#1f2361','#3c579c','#f898c3','#6de5de','#3a94d3']
+ ['#1f2361','#3c579c','#f898c3','#6de5de','#3a94d3'],
+ ['#7450c1','#ff929b','#ffe4b2','#ffe7ed','#ff80ac'],
+ ['#1976a9','#46c6c6','#ffebb0','#97f5cc','#36bca0'],
+ ['#ac447c','#ff845b','#ffe391','#ffdf72','#ffaa36'],
+ ['#302c82','#8061ce','#60ebee','#cfb9ff','#8483f6']
 ];
 const sparkle=(x,y,s)=>'<path transform="translate('+x+' '+y+') scale('+s+')" fill="#fff8ab" d="M0 -10Q1 -1 7 0Q1 1 0 10Q-1 1 -7 0Q-1 -1 0 -10"/>';
 const eyes='<g fill="#252251" stroke="none"><ellipse cx="73" cy="99" rx="7" ry="10"/><ellipse cx="132" cy="99" rx="7" ry="10"/><g fill="white"><circle cx="75" cy="95" r="3"/><circle cx="134" cy="95" r="3"/></g><g fill="#ff839b"><ellipse cx="56" cy="114" rx="10" ry="5"/><ellipse cx="148" cy="114" rx="10" ry="5"/></g></g><path d="M91 106Q101 113 113 106Q110 120 102 120T91 106Z" fill="#f87385" stroke-width="3"/>';
@@ -22,6 +26,12 @@ const bodies=[
   '<path d="M77 146L70 164M123 146L130 164" stroke="#ffbc4c" stroke-width="16"/><path d="M30 74L19 23L66 37Q100 19 138 37L184 23L174 74C219 199 -16 199 30 74Z"/><path d="M30 109Q5 122 12 152L46 144M169 108Q211 110 213 137L169 143" fill="#9671d6"/><path d="M99 76C47 29 14 117 55 132Q98 164 148 131C188 106 151 28 99 76Z" fill="#fff5d3" stroke="none"/><g fill="none" stroke="#774382"><circle cx="70" cy="96" r="26"/><circle cx="134" cy="96" r="26"/><path d="M96 92L108 92"/></g><path d="M37 24L102 2L169 24L102 46Z" fill="#444183"/><path d="M153 29V52" stroke="#ffbe31"/><circle cx="153" cy="57" r="7" fill="#ffba43"/>',
   '<path d="M143 122Q160 83 187 84L185 101L214 92L206 113L226 125L166 146Z" fill="#c78fff"/><path d="M39 86L1 64L8 99L35 111M166 84L204 62L194 99L167 110" fill="#64c7cd"/><path d="M69 57Q30 43 36 9Q63 33 83 28L100 55M130 57Q170 35 166 7Q145 31 127 28L107 59" fill="#ffd359"/><path d="M29 116Q23 40 99 39Q173 39 176 117Q173 153 104 157T29 116"/><path d="M60 131Q105 117 144 131L150 149Q104 166 52 149Z" fill="#fff9c1" stroke="none"/><circle cx="101" cy="43" r="27" fill="#ffcd4f"/><circle cx="101" cy="43" r="19" fill="#fffbd8" stroke="none"/><path d="M101 30V43L113 47" fill="none"/><path d="M45 76L56 66M151 66L162 76" stroke="#ecffff"/>'
 ];
+bodies.push(
+  '<path d="M46 79C-9 2 70 -23 82 63L122 63C132 -27 209 1 159 79"/><path d="M60 58L45 24M145 58L158 24" stroke="#ff88a4" stroke-width="14"/><path d="M31 102C30 26 176 26 175 102C185 181 17 181 31 102Z"/><path d="M61 131Q101 99 143 131Q101 163 61 131" fill="#fff0e0" stroke="none"/><path d="M140 44Q146 21 158 40Q184 35 171 56Q187 82 156 73Q136 91 133 68Q104 59 140 44Z" fill="#ff5985"/><circle cx="151" cy="56" r="10" fill="#ffdf5f"/>',
+  '<circle cx="48" cy="59" r="32"/><circle cx="157" cy="59" r="32"/><g fill="#259a80"><circle cx="48" cy="59" r="17"/><circle cx="157" cy="59" r="17"/></g><path d="M27 109C21 13 179 12 178 108C192 184 14 182 27 109Z"/><ellipse cx="102" cy="125" rx="33" ry="23" fill="#fffae1" stroke="none"/><path d="M104 50Q61 40 72 4Q102 4 104 50Q117 7 150 16Q149 50 104 50Z" fill="#2bc887"/>',
+  '<path d="M30 98Q-11 75 31 54Q21 12 65 24Q90 -13 116 21Q152 0 164 42Q209 36 191 83Q230 117 181 130Q188 177 145 159Q110 198 88 164Q44 189 43 151Q-14 150 30 98Z" fill="#ed6531"/><path d="M42 88Q18 45 62 51Q105 30 144 51Q190 45 163 89C199 167 2 167 42 88Z"/><path d="M75 139Q52 113 102 107Q145 110 129 139Q100 154 75 139Z" fill="#fff9d0" stroke="none"/>'+crown,
+  '<path d="M69 68Q33 49 47 8M44 35Q19 36 15 13M139 68Q170 49 158 8M162 35Q187 36 191 13" fill="none" stroke="#ffe685" stroke-width="13"/><path d="M46 101Q11 96 4 54Q41 53 62 76M159 101Q194 96 201 54Q164 53 143 76"/><path d="M40 107C37 24 170 25 166 107C171 179 34 179 40 107Z"/><path d="M59 120Q100 98 147 121Q115 172 59 120" fill="#fffcda" stroke="none"/><path d="M103 29L120 58L103 80L86 58Z" fill="#54efcd"/><path d="M103 43V64" stroke="#fff" stroke-width="6"/>'
+);
 function guardian(id,paint){
   return '<g fill="'+paint+'" stroke="#25235b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">'+bodies[id]+eyes+'</g>';
 }
@@ -60,6 +70,40 @@ function railway(id,hero,friend,sky,stars,fill){
     <g class="voyDrift"><g transform="translate(112 12) scale(1.12)">${hero}</g>${friend}</g>
     <g class="voyLights">${sparkle(108,88,1.7)}${sparkle(329,36,1.3)}${sparkle(68,33,1)}${sparkle(352,141,1.8)}${sparkle(536,37,1.4)}</g></svg>`;
 }
+function carnival(hero,defs,stars,fill,number){
+  const pane=['#ff7298','#ffb448','#ffe887','#5ee3c5','#7adaff','#bba6ff'];
+  const wheel=pane.map((color,i)=>`<g transform="rotate(${60*i})"><path d="M0 0V-58"/><g transform="translate(0 -58) rotate(${-60*i})"><rect x="-13" y="-14" width="26" height="28" rx="10" fill="${color}"/><rect x="-8" y="-9" width="16" height="12" rx="4" fill="#fffcd5"/></g></g>`).join('');
+  const stage=Math.floor((number-1)/7);
+  let landmark;
+  if(stage===1){
+    const tree=(x,y,size)=>`<g transform="translate(${x} ${y}) scale(${size})"><path d="M-12 98L-6 30L-42 14L-10 19L-16 1L1 21L22 4L14 20L41 11L9 32L14 101Z" fill="#c87c64"/>
+      <path d="M-45 127Q-78 96 -35 81Q-26 52 0 68Q35 51 39 85Q80 109 45 130Q13 160 -4 139Q-38 164 -45 127Z" fill="#249882"/><path d="M-45 97Q-76 71 -39 55Q-19 23 9 47Q24 31 40 61Q84 79 43 99Q21 121 -8 102Q-34 123 -45 97" fill="#8fd775"/><path d="M-36 69Q-19 59 -9 71M20 66L29 80" stroke="#dcf989" stroke-width="8" stroke-linecap="round"/></g>`;
+    landmark=tree(369,46,.88)+tree(547,40,.88)+tree(458,8,1.12);
+  }else if(stage===2){
+    landmark=`<circle cx="456" cy="87" r="68" fill="#ffe978" stroke="#ffb953" stroke-width="10"/>
+      <path d="M307 5Q446 102 600 10" stroke-width="4" fill="none"/>
+      ${pane.map((color,i)=>`<path transform="translate(${338+45*i} ${53-3.8*(i-2.5)**2})" d="M-16 0H16L0 31Z" fill="${color}"/>`).join('')}
+      <path d="M394 110V164Q451 194 516 164V110Z" fill="#eb575b"/><path d="M399 117L424 170L452 119L485 170L511 118" stroke="#ffce77" stroke-width="9" fill="none"/><ellipse cx="455" cy="109" rx="62" ry="19" fill="#fff3b6"/>
+      <path d="M353 78L419 105M553 78L487 105" stroke="#693248" stroke-width="10" stroke-linecap="round"/><circle cx="419" cy="105" r="11" fill="#f67636"/><circle cx="487" cy="105" r="11" fill="#f67636"/>`;
+  }else if(stage===3){
+    landmark=`<path d="M408 190L425 97H489L510 190" fill="#9f91ea"/><path d="M442 179V138Q457 118 473 138V179" fill="#ffe591"/><path d="M408 95H505V111H408Z" fill="#675dc7"/>
+      <path d="M453 28L391 94H519Z" fill="#b7fcff"/><path d="M453 28L440 94H519Z" fill="#7397eb"/><path d="M350 46L454 69" stroke="white" stroke-width="7"/>
+      ${[...pane,'#d3a4fe'].map((color,i)=>`<path d="M454 69L605 ${3+20*i}" stroke="${color}" stroke-width="7"/>`).join('')}
+      ${sparkle(454,69,2.7)}`;
+  }else landmark=`<path d="M339 165V93H381V161M528 158V82H575V162" fill="#ffe598"/><path d="M328 96L359 51L390 96ZM518 85L553 31L587 85Z" fill="#df527b"/>
+    <path d="M400 178L460 90L515 175H498L460 110L420 178Z" fill="#ffbabe"/>
+    <g transform="translate(460 91)"><circle r="58" fill="#fff8e442" stroke="#fdf8b8" stroke-width="8"/>${wheel}<circle r="16" fill="#ffde6a"/><circle r="6" fill="#ff6682"/></g>`;
+  return `<svg class="voyScene" viewBox="0 0 600 228" aria-hidden="true"><defs>${defs}</defs>
+    <rect width="600" height="228" fill="${fill('air')}"/><g fill="white">${stars}</g>
+    <g fill="none" stroke-width="10" opacity=".7">${pane.map((color,i)=>`<path stroke="${color}" d="M-40 215Q182 ${-155+21*i} 435 180"/>`).join('')}</g>
+    <path fill="#fff8e9" opacity=".74" d="M0 130Q45 80 72 117Q144 98 169 149H0ZM352 104Q369 72 404 85Q430 39 470 87L528 98Q567 39 600 66V145H345Z"/>
+    <g stroke="#493873" stroke-width="3" stroke-linejoin="round">${landmark}</g>
+    <path d="M0 176Q31 108 95 158Q134 134 173 176Q218 109 277 169Q307 128 352 160Q397 135 438 178Q501 131 537 160Q562 119 600 147V228H0Z" fill="#ffeefc"/>
+    <path d="M0 194Q60 147 109 196Q140 150 199 201Q253 175 273 191Q308 156 360 190Q430 168 479 211Q525 169 600 175V228H0Z" fill="#bcbeff"/>
+    <g class="voyDrift"><g transform="translate(104 11) scale(1.12)">${hero}</g>
+    <g transform="translate(258 116)" stroke="#57417f" stroke-width="3"><path d="M23 63Q-8 60 3 36Q8 25 20 27C17 -6 67 -8 68 24Q101 16 96 52Q90 71 69 62Q51 76 23 63Z" fill="#fffdf4"/><path d="M33 38V41M66 38V41M45 44Q50 51 54 44" fill="none" stroke-width="5" stroke-linecap="round"/><path d="M21 48H31M68 48H78" stroke="#ff9aab" stroke-width="6"/></g></g>
+    <g class="voyLights">${sparkle(95,90,1.8)}${sparkle(339,32,1.5)}${sparkle(45,132,1.3)}${sparkle(527,145,1.7)}</g></svg>`;
+}
 export function seascape(id,key='scene',number=1){
   const [night,sky,dusk,top,bottom]=palette[id];
   const fill=k=>'url(#'+key+k+')';
@@ -67,6 +111,7 @@ export function seascape(id,key='scene',number=1){
   const hero=id<4&&(number<4||number===28)?littleWhale():guardian(id,fill('pet'));
   const friend=id<4&&(number<4||number===28)||key==='ribbon'?'':'<g transform="translate(65 131) scale(.38)">'+littleWhale()+'</g>';
   const stars=Array.from({length:60},(_,i)=>'<circle cx="'+(i*113%600)+'" cy="'+(i*i*13%145)+'" r="'+(i%3+1)*.65+'" opacity=".'+(4+i%6)+'"/>').join('');
+  if(id>=8)return carnival(hero,gradient('air',night,sky,dusk)+gradient('pet',top,top,bottom),stars,fill,number);
   if(id>=4)return railway(id,hero,friend,gradient('air',night,sky,dusk)+gradient('pet',top,top,bottom),stars,fill);
   return `<svg viewBox="0 0 600 228" aria-hidden="true" class="voyScene"><defs>
     ${gradient('air',night,sky,dusk)}${gradient('pet',top,top,bottom)}${gradient('sea','#449fe1','#1954ac','#203579')}

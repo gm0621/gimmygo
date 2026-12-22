@@ -1,31 +1,36 @@
 import {codes,decode,encode,reachable,completed} from './endings.mjs?v=44';
 
-// One stamp per season-two story. The value remembers which first-season
-// ticket was in the reader's pocket the first time it was found.
-export function discovered(log,main,days){
-  const found=new Set(codes.filter(key=>codes.includes(log.railEndings[key])));
-  if(!completed(main,days))return new Set();
-  return found;
+// Each stamp keeps the first set of earlier endings used to discover it.
+// A replay bookmark includes its own origins so switching devices is safe.
+export function createPass(season='rail'){
+  const stamps=season+'Endings',bookmark=season+'Replay',width=season==='sky'?8:4;
+  const valid=code=>typeof code==='string'&&code.length===width&&/^[01]+$/.test(code);
+  function discovered(log,main,days){
+    if(!completed(main,days))return new Set();
+    return new Set(codes.filter(key=>valid(log[stamps][key])));
+  }
+  function stampMain(log,main,days,tickets,origin){
+    if(!completed(main,days)||!codes.includes(main)||!valid(origin)||!tickets.includes(origin))return false;
+    log[stamps][main]??=origin;
+    return true;
+  }
+  function resumePass(log,main,days,tickets){
+    const saved=log[bookmark];
+    if(!saved||saved[width]!==':')return null;
+    const origin=saved.slice(0,width),run=decode(saved.slice(width+1));
+    if(!valid(origin)||!tickets.includes(origin)||!reachable(run,main,days,discovered(log,main,days)))return null;
+    return {origin,run};
+  }
+  function savePass(log,main,days,tickets,token,origin,run,end=false){
+    if(log[bookmark]!==token||!tickets.includes(origin)||!valid(origin)||
+       !reachable(run,main,days,discovered(log,main,days)))return false;
+    if(end){
+      if(!completed(main,days)||!codes.includes(run.bits))return false;
+      log[stamps][run.bits]??=origin;
+      log[bookmark]='';
+    }else log[bookmark]=origin+':'+encode(run);
+    return true;
+  }
+  return {discovered,stampMain,resumePass,savePass};
 }
-export function stampMain(log,main,days,tickets,origin){
-  if(!completed(main,days)||!codes.includes(main)||!codes.includes(origin)||!tickets.includes(origin))return false;
-  log.railEndings[main]??=origin;
-  return true;
-}
-export function resumePass(log,main,days,tickets){
-  const saved=log.railReplay;
-  if(!saved||saved[4]!==':')return null;
-  const origin=saved.slice(0,4),run=decode(saved.slice(5));
-  if(!tickets.includes(origin)||!reachable(run,main,days,discovered(log,main,days)))return null;
-  return {origin,run};
-}
-export function savePass(log,main,days,tickets,token,origin,run,end=false){
-  if(log.railReplay!==token||!tickets.includes(origin)||!codes.includes(origin)||
-     !reachable(run,main,days,discovered(log,main,days)))return false;
-  if(end){
-    if(!completed(main,days)||!codes.includes(run.bits))return false;
-    log.railEndings[run.bits]??=origin;
-    log.railReplay='';
-  }else log.railReplay=origin+':'+encode(run);
-  return true;
-}
+export const {discovered,stampMain,resumePass,savePass}=createPass();

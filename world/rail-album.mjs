@@ -1,7 +1,9 @@
 import {codes,digits,hint,number,suggest} from './endings.mjs?v=44';
-import {keepers} from './railway.mjs?v=45';
-import {switches,station,keeperId,endingName,lineEpisode} from './rail-forks.mjs?v=46';
-import {cameo} from './seascape.mjs?v=45';
+import * as skyStory from './sky.mjs?v=47';
+import {keepers as railKeepers} from './railway.mjs?v=45';
+import * as train from './rail-forks.mjs?v=46';
+import {station} from './rail-forks.mjs?v=46';
+import {cameo} from './seascape.mjs?v=47';
 import {routeEpisode} from './branches.mjs?v=43';
 
 export const ticketTitle=code=>routeEpisode(27,digits(code)).title;
@@ -9,7 +11,6 @@ export const ticketNo=code=>String(number(code)).padStart(2,'0');
 export const button=(id,text,style='')=>`<button data-rail="${id}" class="${style}">${text}</button>`;
 export const row=(...children)=>`<div class="voyRow">${children.join('')}</div>`;
 export const go=(id,text)=>button(id,text,'voyGo');
-const option=(k,b)=>switches[k].options[b];
 const tag=bits=>'No. '+ticketNo(bits);
 // Match each souvenir to its ending. Some are miniatures of the real
 // rewards (the clock, train, bookcase and fountain) already in the room.
@@ -29,67 +30,91 @@ const images=[
   cloud+'<path d="M25 59Q31 68 38 59M57 59Q64 68 70 59" fill="none"/><path d="M67 30H89L67 10H89" stroke="#fff" fill="none"/>',
   25,umbrella+tiny(mail),20,11,umbrella+'<path d="M72 52L78 65L93 66L81 76L84 91L71 84L58 91L60 76L50 65L66 64Z" fill="#ffe34c"/>'
 ];
-function emblem(bits){
+function railEmblem(bits){
   const image=images[number(bits)-1];
   const icon=typeof image==='number'?WorldArt.furniture(image):'<svg class="ticketIcon" viewBox="0 0 100 100" stroke="#402752" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">'+image+'</svg>';
   return '<span aria-hidden="true" class="endStamp ticketArt tone'+number(bits)%4+'">'+icon+'</span>';
 }
-function startList(source){
-  return digits(source).map((b,i)=>button('start-'+source+'-'+i,
-    `${cameo(keeperId(i,b))}<span><b>第 ${station(i)+1} 話 · ${keepers[i].port}</b>
-    <span>走過「${option(i,b).name}」</span><small>另一條路 · ${option(i,1-b).name}</small></span><i>›</i>`)).join('');
+// Each facet records a choice: wheel or wings, tree or drum, sun or
+// stars, framed in a window or sailing away.
+function crystal(bits){
+  const [wings,drum,stars,ship]=digits(bits);
+  const colors=['#f573ad','#39cabc','#ffad38','#a389fb'];
+  const ink=colors[2*drum+wings];
+  const rim=ship?'M5 57H95L75 86H25Z':'M11 87V45A39 39 0 0 1 89 45V87Z';
+  const sky=stars?'<path d="M50 3L57 18L74 20L61 32L64 49L50 40L36 49L39 32L26 20L43 18Z" fill="#fff191"/>':'<circle cx="50" cy="25" r="17" fill="#ffcb47"/>';
+  const base=wings?'<path d="M49 62Q16 18 3 29Q0 60 36 66L12 63Q20 89 49 72Q80 89 88 63L64 66Q100 60 97 29Q84 18 49 62" fill="#c3fff5"/>':'<circle cx="50" cy="55" r="36" stroke="#993567" stroke-width="8" fill="none" stroke-dasharray="12 5"/>';
+  const heart=drum?'<path d="M28 52V73Q48 86 72 73V52Z" fill="#ff795f"/><ellipse fill="#fff3bf" cx="50" cy="51" rx="22" ry="9"/><path d="M33 59L44 76L55 60L64 75" fill="none"/>':'<path d="M49 80V51" stroke-width="7"/><path d="M50 62Q19 66 23 40Q49 36 50 62Q51 36 77 40Q81 66 50 62Z" fill="#70e09e"/>';
+  return '<span class="endStamp ticketArt tone'+number(bits)%4+'" aria-hidden="true"><svg class="ticketIcon" viewBox="0 0 100 100" stroke="#423365" stroke-width="4" stroke-linejoin="round"><path fill="'+ink+'" d="'+rim+'"/>'+base+sky+heart+'</svg></span>';
 }
-export function drawStarts(source,main){
-  return `<div class="voyBody"><h2 id="voyTitle">從哪一站重玩？</h2>
-    <p class="endGuide">${source===main?'第二季主線':'從「'+endingName(source)+'」出發'}。保留前面的選擇，從這一站重新決定。只會練習 Boss，不影響週末挑戰和獎勵。</p>
-    <div class="routeOptions">${startList(source)}</div>
-    ${source.length<4?'<p class="endGuide">主線選過的車站都能重玩。</p>':''}
-    ${row(button('shelf','回第二季收藏冊'))}</div>`;
-}
-export function drawShelf(found,main,saved,sample){
-  const n=found.size,idea=suggest(found);
-  const cards=codes.map(key=>{
-    const got=found.has(key);
-    const face=got?emblem(key):'<span class="endMystery">'+WorldArt.icon('lock')+'</span>';
-    return button('stamp-'+key,`<small>${tag(key)}</small>${face}<b>${got?endingName(key):'未發現'}</b>`,got?'endCard known':'endCard');
-  }).join('');
-  const tip=idea&&!saved?button('stamp-'+idea.target,
-    WorldArt.icon('star')+'<span>'+tag(idea.target)+' 的線索　從第 '+(station(idea.stage)+1)+' 話出發</span>›','endHint'):'';
-  const guide=n===16?'16 張紀念車票都到齊了！點車票重讀結局。':n?
-    '點車票重讀，點小鎖找線索。換第一季郵票能看不同的到站故事，同一張車票只算一次。':
-    '走完四次選擇，在第 28 話打開車門，就能收到第一張紀念車票。'+(main?'已選過的車站可以先重玩。':'');
-  return `<div class="endCover railCover"><div>${cameo(7)}<div><h2 id="voyTitle">第二季結局收藏冊</h2>
-    <span>${n===16?'★ 明天號特等車長 ★':'紀念車票　'+n+' / 16 張'}</span></div></div>
-    <progress aria-label="第二季車票收藏" value="${n}" max="16"></progress></div>
-    <div class="voyBody">
-    ${row(saved?go('continue','接著重玩 · 第 '+(saved.run.page+1)+' 話'):'',
-      main?button('starts-'+main,'重玩分支 ›',saved?'':'voyGo'):go('main','搭上明天號 ›'))}
-    ${tip}<p class="endGuide">${guide}</p><div class="endGrid">${cards}</div>
-    ${row(button('main','回第二季主線'),sample?button('reset','重置試玩'):button('album','第一季收藏冊'))}
-    </div>`;
-}
-export function drawClue(found,key){
-  const clue=hint(found,key);
-  if(!clue)return `<div class="voyBody"><h2 id="voyTitle">${tag(key)} · 神祕車票</h2>
-    <p class="voyText">先跟米粒找到最後一節車廂。收下第一張車票後，這裡會告訴你從哪裡換車。</p>
-    ${row(button('shelf','回收藏冊'),go('main','回第二季主線'))}</div>`;
-  const {source,stage}=clue,b=key[stage];
-  return `<div class="voyBody"><div class="voyHello">${cameo(keeperId(stage,b))}
-    <div><h2 id="voyTitle">從第 ${station(stage)+1} 話出發</h2><p>${tag(key)} · 神祕車票</p></div></div>
-    <p class="voyText">沿用「${endingName(source)}」的路線，在${keepers[stage].port}改選「${option(stage,b).name}」。</p>
-    <div class="voyNote">接下來跟著 ★ 選擇，就能找到新結局！</div>
-    ${row(button('shelf','回收藏冊'),go('start-'+source+'-'+stage+'-'+key,'去找這張車票'))}</div>`;
-}
-export function drawEnding(bits,origin,total,status){
-  const e=lineEpisode(27,origin,bits);
-  const ribbon=status==='new'?(total===16?'★ 16 張全收集！':'得到新車票！'):status==='again'?'這張已收藏':status==='main'?'主線結局':'結局回顧';
-  return `<div class="endReveal railCover${status==='new'?' endFresh':''}">${emblem(bits)}
-    <div><small>${ribbon} · ${tag(bits)}</small><h2 id="voyTitle">${e.arrival.name}</h2></div></div>
-    <div class="voyBody">
-    <p class="voyText">${e.arrival.story}</p>
-    <div class="railHome"><b>回到第一季 · ${ticketTitle(origin)}</b><p>${e.story}</p></div>
-    <div class="voyTrail railTrail">${digits(bits).map((b,k)=>`<div class="sailed">${cameo(keeperId(k,b))}<span>${option(k,b).name}</span></div>`).join('')}</div>
-    ${row(go('shelf','結局收藏冊 '+total+'/16'),button('starts-'+bits,'從這條路重玩'))}
-    ${row(button('main','回第二季主線'),button('close','回今日冒險'))}
-    </div>`;
+
+export function createShelf(sky=false){
+  const {switches,keeperId,endingName,lineEpisode}=sky?skyStory:train;
+  const keepers=sky?skyStory.keepers:railKeepers;
+  const option=(k,b)=>switches[k].options[b];
+  const season=sky?'第三季':'第二季',prize=sky?'彩晶':'車票';
+  const emblem=sky?crystal:railEmblem;
+  function startList(source){
+    return digits(source).map((b,i)=>button('start-'+source+'-'+i,
+      `${cameo(keeperId(i,b))}<span><b>第 ${station(i)+1} 話 · ${keepers[i].port}</b>
+      <span>走過「${option(i,b).name}」</span><small>另一條路 · ${option(i,1-b).name}</small></span><i>›</i>`)).join('');
+  }
+  function drawStarts(source,main){
+    return `<div class="voyBody"><h2 id="voyTitle">從哪一站重玩？</h2>
+      <p class="endGuide">${source===main?season+'主線':'從「'+endingName(source)+'」出發'}。保留前面的選擇，從這一站重新決定。只會練習 Boss，不影響週末挑戰和獎勵。</p>
+      <div class="routeOptions">${startList(source)}</div>
+      ${source.length<4?'<p class="endGuide">主線選過的地點都能重玩。</p>':''}
+      ${row(button('shelf','回'+season+'收藏冊'))}</div>`;
+  }
+  function drawShelf(found,main,saved,sample){
+    const n=found.size,idea=suggest(found);
+    const cards=codes.map(key=>{
+      const got=found.has(key);
+      const face=got?emblem(key):'<span class="endMystery">'+WorldArt.icon('lock')+'</span>';
+      return button('stamp-'+key,`<small>${tag(key)}</small>${face}<b>${got?endingName(key):'未發現'}</b>`,got?'endCard known':'endCard');
+    }).join('');
+    const tip=idea&&!saved?button('stamp-'+idea.target,
+      WorldArt.icon('star')+'<span>'+tag(idea.target)+' 的線索　從第 '+(station(idea.stage)+1)+' 話出發</span>›','endHint'):'';
+    const guide=sky?(n===16?'16 顆彩晶都亮了！點彩晶重讀你的故事。':n?
+      '點彩晶重讀，點小鎖找線索。每顆彩晶會記得第一次找到它時的兩段前情。':
+      '陪白白走過四次選擇，在第 28 話收下第一顆彩晶。選過的路可以先重玩。'):n===16?'16 張紀念車票都到齊了！點車票重讀結局。':n?
+      '點車票重讀，點小鎖找線索。換第一季郵票能看不同的到站故事，同一張車票只算一次。':
+      '走完四次選擇，在第 28 話打開車門，就能收到第一張紀念車票。'+(main?'已選過的車站可以先重玩。':'');
+    return `<div class="endCover railCover"><div>${cameo(sky?11:7)}<div><h2 id="voyTitle">${season}結局收藏冊</h2>
+      <span>${sky?(n===16?'★ 第八色調色師 ★':'第八色彩晶　'+n+' / 16 顆'):n===16?'★ 明天號特等車長 ★':'紀念車票　'+n+' / 16 張'}</span></div></div>
+      <progress aria-label="${season}${prize}收藏" value="${n}" max="16"></progress></div>
+      <div class="voyBody">
+      ${row(saved?go('continue','接著重玩 · 第 '+(saved.run.page+1)+' 話'):'',
+        main?button('starts-'+main,'重玩分支 ›',saved?'':'voyGo'):go('main',sky?'去雲上城 ›':'搭上明天號 ›'))}
+      ${tip}<p class="endGuide">${guide}</p><div class="endGrid">${cards}</div>
+      ${row(button('main','回'+season+'主線'),sample?button('reset','重置試玩'):button('album',sky?'第二季收藏冊':'第一季收藏冊'))}
+      ${sky?'':row(button('skyBook','第三季 · 彩晶收藏冊 ›','voyBlue'))}</div>`;
+  }
+  function drawClue(found,key){
+    const clue=hint(found,key);
+    if(!clue)return `<div class="voyBody"><h2 id="voyTitle">${tag(key)} · 神祕${prize}</h2>
+      <p class="voyText">${sky?'先在第 28 話收下第一顆彩晶，再回來找線索。':'先跟米粒找到最後一節車廂。收下第一張車票後，這裡會告訴你從哪裡換車。'}</p>
+      ${row(button('shelf','回收藏冊'),go('main','回'+season+'主線'))}</div>`;
+    const {source,stage}=clue,b=key[stage];
+    return `<div class="voyBody"><div class="voyHello">${cameo(keeperId(stage,b))}
+      <div><h2 id="voyTitle">從第 ${station(stage)+1} 話出發</h2><p>${tag(key)} · 神祕${prize}</p></div></div>
+      <p class="voyText">沿用「${endingName(source)}」的路線，在${keepers[stage].port}改選「${option(stage,b).name}」。</p>
+      <div class="voyNote">接下來跟著 ★ 選擇，就能找到新結局！</div>
+      ${row(button('shelf','回收藏冊'),go('start-'+source+'-'+stage+'-'+key,sky?'去找這顆彩晶':'去找這張車票'))}</div>`;
+  }
+  function drawEnding(bits,origin,total,status){
+    const e=lineEpisode(27,origin,bits);
+    const ribbon=status==='new'?(total===16?'★ 16 種全收集！':'得到新'+prize+'！'):status==='again'?'這個結局已收藏':status==='main'?'主線結局':'結局回顧';
+    return `<div class="endReveal railCover${status==='new'?' endFresh':''}">${emblem(bits)}
+      <div><small>${ribbon} · ${tag(bits)}</small><h2 id="voyTitle">${e.arrival.name}</h2></div></div>
+      <div class="voyBody">
+      <p class="voyText">${e.arrival.story}</p>
+      <div class="railHome"><b>${sky?ticketTitle(origin.slice(0,4))+' × '+train.endingName(origin.slice(4)):'回到第一季 · '+ticketTitle(origin)}</b><p>${e.story}</p></div>
+      <div class="voyTrail railTrail">${digits(bits).map((b,k)=>`<div class="sailed">${cameo(keeperId(k,b))}<span>${option(k,b).name}</span></div>`).join('')}</div>
+      ${row(go('shelf','結局收藏冊 '+total+'/16'),button('starts-'+bits,'從這條路重玩'))}
+      ${sky?'':row(go('sky','帶著這兩段回憶去第三季 ›'))}
+      ${row(button('main','回'+season+'主線'),button('close','回今日冒險'))}
+      </div>`;
+  }
+  return {drawStarts,drawShelf,drawEnding,drawClue};
 }
