@@ -3,11 +3,11 @@ import {taiwanDay} from '../school/retention.mjs?v=34';
 import {seasonLength} from './voyage.mjs?v=42';
 import * as train from './rail-forks.mjs?v=46';
 import * as clouds from './sky.mjs?v=47';
-import {series as express,keepers as railKeepers,length} from './railway.mjs?v=45';
-import {cameo,seascape} from './seascape.mjs?v=47';
+import {length} from './railway.mjs?v=45';
+import {cameo,seascape} from './seascape.mjs?v=48';
 import {station,lastPage,pending} from './rail-forks.mjs?v=46';
-import {createPass} from './rail-pass.mjs?v=47';
-import {ticketTitle,ticketNo,button,row,go,createShelf} from './rail-album.mjs?v=47';
+import {createPass} from './rail-pass.mjs?v=48';
+import {ticketTitle,ticketNo,button,row,go,createShelf,seasons,memories} from './rail-album.mjs?v=48';
 
 const $=id=>document.getElementById(id);
 export function skyDefault(log){
@@ -18,14 +18,21 @@ export function skyDefault(log){
   return (sea===first||log.endings[sea]?sea:first)+(log.railEndings[rail]?rail:second);
 }
 
-export function createRail({view,chime,battle,diary,album,update,sky=false,onSky}){
-  const season=sky?'sky':'rail',prefix=sky?'第三季':'第二季',base=sky?8:4;
-  const offset=seasonLength+(sky?length:0);
-  const stamps=season+'Endings',savedKey=season+'Replay',prize=sky?'彩晶':'車票';
-  const {switches,keeperId,lineEpisode}=sky?clouds:train;
-  const series=sky?clouds.series:express,keepers=sky?clouds.keepers:railKeepers;
+export function moonDefault(log){
+  const sky=Post.railPath(log,'sky');
+  const code=log.moonOrigin||log.skyEndings[sky]+sky;
+  const sea=code.slice(0,4),rail=code.slice(4,8),third=code.slice(8),main=Post.path(log).join('');
+  return (sea===main||log.endings[sea]?sea:main)+(log.railEndings[rail]?rail:Post.railPath(log))+(log.skyEndings[third]?third:sky);
+}
+
+export function createRail({view,chime,battle,diary,album,update,season='rail',nextSeason}){
+  const {prefix,base,prize,switches,keeperId,lineEpisode,series,keepers,previous,buttonId}=seasons[season];
+  const sky=season==='sky',moon=season==='moon';
+  const ids=moon?['moonSea','moonRail','moonSky']:sky?['skySea','skyRail']:['railSource'];
+  const offset=seasonLength+length*(ids.length-1);
+  const stamps=season+'Endings',savedKey=season+'Replay';
   const {discovered,resumePass,savePass,stampMain}=createPass(season);
-  const {drawStarts,drawShelf,drawEnding,drawClue}=createShelf(sky);
+  const {drawStarts,drawShelf,drawEnding,drawClue}=createShelf(season);
   const plain=(k,b)=>switches[k].options[b];
   const testBook=bits=>({bits,[stamps]:{},[savedKey]:''});
   let today,book,log,origin,index,shown,first='',available=0;
@@ -33,8 +40,13 @@ export function createRail({view,chime,battle,diary,album,update,sky=false,onSky
   const main=(data=log)=>trial?trial.bits:Post.railPath(data,season);
   const seaTickets=(data=log)=>trial?codes:[...collection(data,Post.path(data).join(''),book.total)].sort();
   const trainTickets=(data=log)=>trial?codes:codes.filter(code=>data.railEndings[code]);
-  const tickets=(data=log)=>sky?seaTickets(data).flatMap(a=>trainTickets(data).map(b=>a+b)):seaTickets(data);
-  const ready=()=>sky?Post.canSky(log,book.total):first.length===4&&book.total>=seasonLength;
+  const skyTickets=(data=log)=>trial?codes:codes.filter(code=>data.skyEndings[code]);
+  // Check each booklet separately instead of materializing 4096 combinations.
+  const tickets=(data=log)=>({
+    includes:code=>typeof code==='string'&&code.length===base&&
+      ids.every((_,i)=>[seaTickets,trainTickets,skyTickets][i](data).includes(code.slice(i*4,i*4+4)))
+  });
+  const ready=()=>moon?Post.canMoon(log,book.total):sky?Post.canSky(log,book.total):first.length===4&&book.total>=seasonLength;
   const days=()=>trial?length:available;
   const ledger=()=>trial||log;
   const found=()=>discovered(ledger(),main(),days());
@@ -45,18 +57,18 @@ export function createRail({view,chime,battle,diary,album,update,sky=false,onSky
   const original=()=>trial?trial.original:first;
   const originFor=bits=>ledger()[stamps][bits]||original();
   function render(progress,record,day){
-    book=progress;log=record;first=sky&&Post.canSky(log,book.total)?skyDefault(log):Post.path(log).join('');
+    book=progress;log=record;first=moon&&Post.canMoon(log,book.total)?moonDefault(log):sky&&Post.canSky(log,book.total)?skyDefault(log):Post.path(log).join('');
     available=ready()?Math.min(length,book.total-offset):0;
     today=day;
     const bits=Post.railPath(log,season),stage=Math.floor(Math.max(0,(pending(available,bits)??available-1))/7);
     const count=discovered(log,bits,available).size;
-    $(sky?'voySky':'voyRail').innerHTML=cameo(keeperId(stage,bits[stage]||0))+
+    $(buttonId).innerHTML=cameo(keeperId(stage,bits[stage]||0))+
       '<b>'+prefix+'</b><span>'+series+'</span><strong>'+(ready()?(count?prize+' '+count+'/16':available+' / '+length+' 話'):'試玩')+' ›</strong>';
   }
   function show(name,heading,html){
     screen=name;
     const label=trial?prefix+'試玩 · 不存檔、不領獎':heading;
-    view(label,`<div class="endPage railPage${sky?' skyPage':''}">${html}<p id="endIssue" role="alert"></p></div>`);
+    view(label,`<div data-season="${season}" class="endPage railPage${sky?' skyPage':moon?' moonPage':''}">${html}<p id="endIssue" role="alert"></p></div>`);
   }
   function problem(msg){
     const issue=$('endIssue');
@@ -65,7 +77,7 @@ export function createRail({view,chime,battle,diary,album,update,sky=false,onSky
   }
   function launch(demo=false,code='',page=0,showBook=false){
     trial=demo||!ready()?testBook(showBook?'0000':''):null;
-    if(trial)trial.original=tickets().includes(code)?code:sky?'00000000':'0000';
+    if(trial)trial.original=tickets().includes(code)?code:'0'.repeat(base);
     origin=tickets().includes(code)?code:original();
     lastDraw='';lastOrigin='';
     if(trial&&showBook)trial[stamps]['0000']=trial.original;
@@ -85,7 +97,7 @@ export function createRail({view,chime,battle,diary,album,update,sky=false,onSky
   }
   function shelf(){
     run=null;
-    show('shelf',sky?'雲上城 · 第八色彩晶':'明天號 · 紀念車票',drawShelf(found(),main(),bookmark(),trial));
+    show('shelf',seasons[season].shelf,drawShelf(found(),main(),bookmark(),trial));
   }
   function ending(bits,code,status){
     if(!found().has(bits))return shelf();
@@ -103,7 +115,7 @@ export function createRail({view,chime,battle,diary,album,update,sky=false,onSky
       const patch=data=>{
         latest=data;
         if(main(data)!==bits||!stampMain(data,bits,days(),tickets(data),origin))return false;
-        if(sky&&!trial)data.skyOrigin=origin;
+        if(season!=='rail'&&!trial)data[season+'Origin']=origin;
         return true;
       };
       const ok=trial?patch(trial):update(patch);
@@ -196,9 +208,9 @@ export function createRail({view,chime,battle,diary,album,update,sky=false,onSky
       const ok=update(data=>{
         latest=data;
         if(!tickets(data).includes(origin)||Post.railPath(data,season)!==expected||
-           (!sky&&Post.path(data).join('')!==first))return false;
+           (season==='rail'&&Post.path(data).join('')!==first))return false;
         if(!Post.chooseRail(data,taiwanDay(Date.now()),book.total,k,b,season))return false;
-        if(sky)data.skyOrigin=origin;
+        if(season!=='rail')data[season+'Origin']=origin;
         return true;
       });
       if(ok===undefined)return problem(prize+'還沒存好，請檢查儲存空間再試一次。');
@@ -238,7 +250,7 @@ export function createRail({view,chime,battle,diary,album,update,sky=false,onSky
     const hint=atEnd?'<p class="railTip">'+(run?'主線解鎖更多故事後，從書籤接著玩。':'下次完成今日三關，就能打開第 '+(index+2)+' 話。')+'</p>':'';
     return hint+row(back,forward,index+1<max?button('go-'+max,jump,'railFast'):'');
   }
-  function draw(){
+  function draw(keepHistory=false){
     if(!trial&&(!ready()||!tickets().includes(origin)))return diary();
     if(run&&!reachable(run,main(),days(),found()))return shelf();
     const bits=route(),e=lineEpisode(index,origin,bits),k=e.stage;
@@ -250,16 +262,18 @@ export function createRail({view,chime,battle,diary,album,update,sky=false,onSky
     const current=!trial&&!run&&active.id===id&&(active.stage===undefined||active.stage===k);
     const boss=current?active.won?'查看獎勵':active.open?'正式挑戰':'週末 Boss':'試玩 Boss';
     const picker=(id,label,options,value,title)=>`<label class="railTicket"><b>${label}</b><select id="${id}" aria-label="切換${label}">${options.map(c=>`<option value="${c}" ${c===value?'selected':''}>No. ${ticketNo(c)}　${title(c)}${!trial&&c===first?'（主線）':''}</option>`).join('')}</select></label>`;
-    const ticket=sky?'<div class="skyPair">'+picker('skySea','第一季結局',seaTickets(),origin.slice(0,4),ticketTitle)+
-      picker('skyRail','第二季結局',trainTickets(),origin.slice(4),train.endingName)+'</div>':
-      picker('railSource','第一季結局',tickets(),origin,ticketTitle);
+    const selectors=ids.map((id,i)=>picker(id,['第一季結局','第二季結局','第三季結局'][i],
+      [seaTickets,trainTickets,skyTickets][i](),origin.slice(i*4,i*4+4),[ticketTitle,train.endingName,clouds.endingName][i])).join('');
+    const ticket=moon?`<details class="moonHistory" ${index===0&&!open||keepHistory?'open':''}>
+        <summary>切換前三季結局 <span>${origin.match(/.{4}/g).map((part,i)=>'第'+'一二三'[i]+'季 '+ticketNo(part)).join(' · ')}</span></summary>
+        <div class="skyPair">${selectors}</div></details>`:sky?'<div class="skyPair">'+selectors+'</div>':selectors;
     const memory=selected&&(e.fork||index%7===1)?
       `<div class="routeMemory"><b>${run?'重玩':'你的選擇'} · ${selected.name}　｜　${keepers[id-base].name}</b>${selected.effect}</div>`:'';
     const label=run?'重玩分支 · 自動存書籤':prefix+' · 已解鎖 '+available+' / 28 話';
     const change=run&&selected?button('redo-'+k,'重選這一站'):
       trial&&selected&&main().length<4?button('try-'+k,'重選這一站'):
       selected&&!!e.fork?button('start-'+main()+'-'+k,'從這站重玩'):'';
-    const info=unlocked?open?`<div class="trainStory">${e.action?'<small>✦ '+e.action+(e.memory?'　·　來自'+e.memory:!sky&&index===8?'　·　來自'+ticketTitle(origin):'')+'</small>':''}<p class="voyText">${e.story}</p></div>`:''
+    const info=unlocked?open?`<div class="trainStory">${e.action?'<small>✦ '+e.action+(e.memory?'　·　來自'+e.memory:season==='rail'&&index===8?'　·　來自'+ticketTitle(origin):'')+'</small>':''}<p class="voyText">${e.story}</p></div>`:''
       :`<p class="voyNote">${book.today?'今天三關已完成！明天':'今天'}完成英文、數學和複習，就能打開這一話。${e.fork?'這次由你來選路線！':''}</p>`;
     const collectionButton=button('shelf','結局收藏冊 '+found().size+'/16','railBookLink');
     show('read',label,`<div class="voyPicture${ask?' forkScene':''}">${seascape(id,'train',e.number)}<span>${run?'重玩分支':e.line||series}　·　${e.place}</span></div>
@@ -273,7 +287,7 @@ export function createRail({view,chime,battle,diary,album,update,sky=false,onSky
       ${!ask&&selected?row(button('boss',boss+' · '+keepers[id-base].name,'voyBlue'),change||button('list','選話與信物')):''}
       ${row(collectionButton,run||ask||change||!selected?button('list','選話與信物'):button('starts-'+main(),'重玩分支'))}
       ${!ask?stations():''}
-      ${trial?'':row(button('diary','航海日誌'),button('album',sky?'第二季收藏冊':'第一季收藏冊'))}
+      ${trial?'':row(button('diary','航海日誌'),button('album',previous+'收藏冊'))}
       </div>`);
   }
   function list(){
@@ -285,27 +299,26 @@ export function createRail({view,chime,battle,diary,album,update,sky=false,onSky
       chapters+=button('go-'+i,cameo(keeperId(k,choice||0))+'<span>第 '+(i+1)+' 話　'+e.title+'<small>'+e.place+' · '+note+'</small></span>›');
     }
     show('list',prefix+' · 選話',`<div class="voyBody">
-      <h2 id="voyTitle">${series}</h2><div class="routeMemory">從「${sky?ticketTitle(origin.slice(0,4))+' × '+train.endingName(origin.slice(4)):ticketTitle(origin)}」出發<br>隨身信物 · ${lineEpisode(0,origin,'').item}</div>
-      <p>${sky?'兩季的結局會帶來不同信物和幫手。你可以分別換一張郵票或車票。每一站都有兩次用前情解謎的機會。':trial?'任選第一季的車票，試玩四次選擇。可以快轉到下一次選擇。':'第一季車票會改變信物和到站故事。主線選完路，就能在收藏冊從那一站重玩。'}</p>
+      <h2 id="voyTitle">${series}</h2><div class="routeMemory">從「${memories(origin)}」出發<br>隨身信物 · ${lineEpisode(0,origin,'').item}</div>
+      <p>${moon?'每站的第 3、4、5 天，依序用到第一、二、三季的一次選擇。換一段前情，看小休怎麼過關。你在這一季的四個決定會變成唱片的旋律。':sky?'兩季的結局會帶來不同信物和幫手。你可以分別換一張郵票或車票。每一站都有兩次用前情解謎的機會。':trial?'任選第一季的車票，試玩四次選擇。可以快轉到下一次選擇。':'第一季車票會改變信物和到站故事。主線選完路，就能在收藏冊從那一站重玩。'}</p>
       ${row(go('resume','回到第 '+(index+1)+' 話'),button('shelf',prefix+'收藏冊'))}
       <div class="voyLog">${chapters}</div></div>`);
   }
   $('voyPage').addEventListener('change',ev=>{
     const {id,value}=ev.target;
-    if(sky?!['skySea','skyRail'].includes(id):id!=='railSource')return;
-    let code=value;
-    if(id==='skySea')code=value+origin.slice(4);
-    if(id==='skyRail')code=origin.slice(0,4)+value;
+    const part=ids.indexOf(id);
+    if(part<0||!codes.includes(value))return;
+    const code=origin.slice(0,4*part)+value+origin.slice(4*part+4);
     if(!tickets().includes(code))return;
     if(run&&!persist(run,code))return;
-    origin=code;shown=false;draw();
+    origin=code;shown=false;draw(true);
   });
   $('voyPage').addEventListener('click',ev=>{
     const el=ev.target.closest('button[data-rail]');
-    if(!el||el.disabled||!!el.closest('.skyPage')!==sky)return;
+    if(!el||el.disabled||el.closest('[data-season]')?.dataset.season!==season)return;
     const [cmd,a,b,c]=el.dataset.rail.split('-');
-    if(cmd==='sky'&&!sky&&screen==='ending')return onSky(!!trial,lastOrigin+lastDraw);
-    if(cmd==='skyBook'&&!sky)return onSky(!!trial,'',0,true);
+    if(nextSeason&&['sky','moon'].includes(cmd)&&screen==='ending')return nextSeason(!!trial,lastOrigin+lastDraw);
+    if(nextSeason&&['skyBook','moonBook'].includes(cmd))return nextSeason(!!trial,'',0,true);
     if(cmd==='go')return move(+a);
     if(cmd==='reveal'&&index<days()){
       if(index===27)return arrive();

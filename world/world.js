@@ -44,6 +44,32 @@
       });
     }catch{/* Play remains available without Web Audio. */}
   }
+  // One short voice per tap, with a quieter harmony on the downbeats.
+  const voices=new Set();
+  window.addEventListener('gimmy-silence',()=>{
+    for(const tone of voices)tone.stop();
+    voices.clear();
+  });
+  window.addEventListener('gimmy-note',({detail:{hz,low,beat}})=>{
+    if(state.muted||!window.AudioContext||!hz)return;
+    try{
+      audio??=new AudioContext();
+      if(audio.state==='suspended')audio.resume().catch(()=>{});
+      const t=audio.currentTime;
+      for(const [frequency,volume] of [[hz,.08],[hz*2,.018],[low,.034]]){
+        if(!frequency)continue;
+        const tone=audio.createOscillator(),gain=audio.createGain();
+        tone.frequency.value=frequency;
+        gain.gain.setValueAtTime(.0001,t);
+        gain.gain.exponentialRampToValueAtTime(volume,t+.016);
+        gain.gain.exponentialRampToValueAtTime(.0001,t+beat*.00094);
+        tone.connect(gain).connect(audio.destination);
+        voices.add(tone);
+        tone.onended=()=>voices.delete(tone);
+        tone.start(t);tone.stop(t+beat*.001);
+      }
+    }catch{/* Beat highlighting still works on browsers without sound. */}
+  });
   function say(line){
     const host=document.querySelector('dialog[open]')||document.body;
     const notice=$('notice');
@@ -272,7 +298,8 @@
   }
   const spots=[[16,69],[81,70],[70,88],[50,90],[34,85],[20,93],[37,66],[88,92],[68,67],[58,95],[16,84],[84,85],
     [35,87],[64,70],[13,87],[75,90],[51,93],[23,72],[86,66],[68,74],[25,69],[65,87],[78,78],[41,72],
-    [26,92],[80,92],[20,68],[63,72],[45,74],[74,73],[57,91],[30,86]];
+    [26,92],[80,92],[20,68],[63,72],[45,74],[74,73],[57,91],[30,86],
+    [13,72],[69,83],[42,86],[85,75]];
   $('furniture').onclick=e=>{
     const btn=e.target.closest('button');
     if(!btn)return;

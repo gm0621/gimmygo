@@ -6,8 +6,8 @@ const signals=[
 ];
 const names={red:'紅色',blue:'藍色',green:'綠色',yellow:'黃色',pink:'粉紅色',white:'白色',purple:'紫色',orange:'橘色',
   small:'小的',big:'大的',long:'長的',short:'短的',left:'左邊',right:'右邊',top:'上方',bottom:'下方'};
-const goods=['雲朵','貝殼','月石','星星','鈴鐺','水桶','書包','時鐘','桃子','花盆','小鼓','稜鏡'];
-const phrases=['發射飛船','敲響音樂盒','升起月亮','點亮燈塔','敲響發車鈴','放下彩虹橋','打開晚霞書櫃','停住秒針','轉動花輪','澆灌森林','喚醒太陽','點亮稜鏡塔'];
+const goods=['雲朵','貝殼','月石','星星','鈴鐺','水桶','書包','時鐘','桃子','花盆','小鼓','稜鏡','鈴鐺','笛子','鼓墊','音符'];
+const phrases=['發射飛船','敲響音樂盒','升起月亮','點亮燈塔','敲響發車鈴','放下彩虹橋','打開晚霞書櫃','停住秒針','轉動花輪','澆灌森林','喚醒太陽','點亮稜鏡塔','調準貓掌鈴','吹響竹笛','解凍鼓棒','打開月光大幕'];
 function signal(grade,index){
   const row=signals[grade<3?grade-1:grade===3?2:grade===4?3:0];
   const word=row[index],other=row[(index+1)%4];
@@ -84,6 +84,32 @@ function skyMath(grade,i,u){
     case 6:return ['紅色和藍色的'+u+'共 '+(7*n)+' 個，數量比為 3：4。藍色多幾個？',n,'總共 7 份，藍色比紅色多 1 份。',(7*n)+' ÷ (3 ＋ 4) × (4 − 3) ＝ '+n];
   }
 }
+function musicClue(grade,i){
+  const instrument=['bell','flute','drum','piano'],action=['sing','dance','clap','jump'];
+  const english=grade%2===1?instrument:action;
+  const chinese=grade%2===1?['鈴鐺','笛子','鼓','鋼琴']:['唱歌','跳舞','拍手','跳起來'];
+  const x=english[i],y=english[(i+1)%4];
+  const [voice,ask,help]=[
+    ['Find the '+x+'.','找出要用的樂器。','慢慢念一次，找出 the 後面的字。'],
+    ['Let’s '+x+'!','小休邀你做什麼？','Let’s 表示邀大家一起做。'],
+    ['I can play the '+x+', but I can’t play the '+y+'.','我會演奏什麼？','can 表示會，can’t 表示不會。'],
+    ['First we '+y+', and then we '+x+'.','第二個動作是什麼？','then 表示接著要做的事。'],
+    ['The '+y+' was too loud, so I chose the '+x+'.','最後選了哪一種樂器？','chose 的意思是選了。'],
+    ['We usually '+y+' at the end, but tonight we will '+x+' instead.','今晚結尾要做什麼？','usually 說明平常的習慣，注意今晚的改變。']
+  ][grade-1];
+  return {voice,ask,help,answer:chinese[i],others:[chinese[(i+1)%4],chinese[(i+2)%4]],why:x+' 是「'+chinese[i]+'」。'+(grade>=3?help:'')};
+}
+function musicMath(grade,i,u){
+  const a=i+2,b=6+i,n=a*b,unit=u==='笛子'?'支':'個';
+  switch(grade){
+    case 1:return ['舞臺上有 '+a+' '+unit+u+'，又拿來 3 '+unit+'。共有幾'+unit+'？',a+3,'從原本的數往後數三下。',a+' ＋ 3 ＝ '+(a+3)];
+    case 2:return ['第一排放了 '+(15+a)+' '+unit+u+'，第二排比第一排少 8 '+unit+'。第二排有幾'+unit+'？',7+a,'比第一排少，要從第一排的數量減掉 8。',(15+a)+' − 8 ＝ '+(7+a)];
+    case 3:return ['每小節有 4 拍，演奏 '+b+' 小節，共有幾拍？',b*4,'每小節都一樣多。','4 × '+b+' ＝ '+b*4];
+    case 4:return ['每排有 '+b+' 個座位，坐滿 '+a+' 排後，還有 3 位觀眾站著。共來了幾位觀眾？',n+3,'先算坐著的，再加站著的。',b+' × '+a+' ＋ 3 ＝ '+(n+3)];
+    case 5:return ['一首歌有 '+(4*n)+' 拍，休息的拍數占 1/4。要演奏幾拍？',3*n,'演奏占全部的四分之三。',(4*n)+' ÷ 4 × 3 ＝ '+3*n];
+    case 6:return ['門票原價 '+(10*n)+' 元，學生票打八折。一張學生票可以省幾元？',2*n,'付八成，省下兩成。',(10*n)+' × 20% ＝ '+2*n];
+  }
+}
 function math(grade,i,kind){
   const a=i+2,b=i%3+2,u=goods[kind],n=a*b;
   switch(grade){
@@ -101,8 +127,8 @@ function rotate(q,offset){
 }
 export function trial(grade,kind,seed=0){
   const i=(seed+kind)%4;
-  const sky=kind>=8,rail=kind>=4,one=sky?skyClue(grade,i):rail?ticket(grade,i):signal(grade,i);
-  const [ask,value,help,why]=sky?skyMath(grade,i,goods[kind]):rail?railMath(grade,i,goods[kind]):math(grade,i,kind);
+  const moon=kind>=12,sky=kind>=8,rail=kind>=4,one=moon?musicClue(grade,i):sky?skyClue(grade,i):rail?ticket(grade,i):signal(grade,i);
+  const [ask,value,help,why]=moon?musicMath(grade,i,goods[kind]):sky?skyMath(grade,i,goods[kind]):rail?railMath(grade,i,goods[kind]):math(grade,i,kind);
   const two={ask,answer:value,others:[value+1,value-1],help,why};
   const subtract=grade>=3&&(i%2===1),change=grade===1?1:grade===2?2:Math.min(value-1,grade+1);
   const result=value+(subtract?-change:change);

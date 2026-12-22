@@ -1,11 +1,11 @@
 /* A punched ticket on the island and a strip of four station signs. */
-:is(#voyRail,#voySky){display:flex;align-items:center;justify-content:center;gap:9px;margin:13px auto 0;
+:is(#voyRail,#voySky,#voyMoon){display:flex;align-items:center;justify-content:center;gap:9px;margin:13px auto 0;
   border-radius:16px;background:linear-gradient(105deg,#165773,#176b76);color:#fffcdf;
   padding:3px 14px 4px 8px;box-shadow:0 3px #163a5b,0 0 0 2px #ffffff94;min-height:44px}
-:is(#voyRail,#voySky) svg{width:46px}
-:is(#voyRail,#voySky) b{color:#ffe897;font-size:14px}
-:is(#voyRail,#voySky) span{font-size:16px;font-weight:900}
-:is(#voyRail,#voySky) strong{border-left:2px dashed #a0dadb;padding-left:13px;color:#fff7b2;font-size:14px}
+:is(#voyRail,#voySky,#voyMoon) svg{width:46px}
+:is(#voyRail,#voySky,#voyMoon) b{color:#ffe897;font-size:14px}
+:is(#voyRail,#voySky,#voyMoon) span{font-size:16px;font-weight:900}
+:is(#voyRail,#voySky,#voyMoon) strong{border-left:2px dashed #a0dadb;padding-left:13px;color:#fff7b2;font-size:14px}
 .railPage .voyBody{padding-top:13px}
 .railPage .voyPicture>span{background:#12254be3;font-weight:900}
 .railTicket{overflow:hidden;display:flex;align-items:center;gap:9px;padding:0 13px;margin-bottom:15px;
@@ -32,11 +32,11 @@
 #voyDialog .railPage h2{font-size:22px}
 #voyDialog .railPage .voyText{line-height:1.62}
 @media(max-width:440px){
-  :is(#voyRail,#voySky){width:100%;gap:6px;padding:2px 6px}
-  :is(#voyRail,#voySky) span{font-size:14px}
-  :is(#voyRail,#voySky) strong,:is(#voyRail,#voySky) b{font-size:12px}
-  :is(#voyRail,#voySky) strong{padding-left:8px}
-  :is(#voyRail,#voySky) svg{width:40px}
+  :is(#voyRail,#voySky,#voyMoon){width:100%;gap:6px;padding:2px 6px}
+  :is(#voyRail,#voySky,#voyMoon) span{font-size:14px}
+  :is(#voyRail,#voySky,#voyMoon) strong,:is(#voyRail,#voySky,#voyMoon) b{font-size:12px}
+  :is(#voyRail,#voySky,#voyMoon) strong{padding-left:8px}
+  :is(#voyRail,#voySky,#voyMoon) svg{width:40px}
   #voyDialog .railPage h2{font-size:20px}
   #voyDialog .railPage .voyText{font-size:16px}
   .trainStops b{font-size:13px}
@@ -52,9 +52,9 @@
   .railTicket b{font-size:0}
   .railTicket b:after{content:'結局';font-size:12px}
   #railSource{font-size:13px}
-  :is(#voyRail,#voySky){gap:4px}
-  :is(#voyRail,#voySky) span{font-size:13px}
-  :is(#voyRail,#voySky) svg{width:31px}
+  :is(#voyRail,#voySky,#voyMoon){gap:4px}
+  :is(#voyRail,#voySky,#voyMoon) span{font-size:13px}
+  :is(#voyRail,#voySky,#voyMoon) svg{width:31px}
   .trainStops b{font-size:12px}
   .trainStops{gap:4px}
   .railPage .voyRow button{font-size:13px}
@@ -112,7 +112,7 @@
 }
 
 .tripSeasons{display:flex;justify-content:center;flex-wrap:wrap;gap:10px 14px;margin:14px auto 2px}
-.tripSeasons :is(#voyRail,#voySky){margin:0}
+.tripSeasons :is(#voyRail,#voySky,#voyMoon){margin:0}
 #voySky{background:linear-gradient(110deg,#524393,#79378c);box-shadow:0 3px #412474,0 0 0 2px #ffffff94}
 #voySky strong{border-color:#dab1f5}
 .skyPage .railCover{background:radial-gradient(ellipse at 6% 0,#36bfd488,transparent 55%),linear-gradient(125deg,#523378,#543b9a 58%,#a44885)}
@@ -137,4 +137,47 @@
 @media(max-width:360px){
   .skyPair .railTicket b{font-size:11px}
   .skyPair select{font-size:13px}
+}
+
+/* Moonlight Theatre • bright cues stay visible without audio or animation. */
+#voyMoon{background:linear-gradient(115deg,#352e70,#a12e5c);box-shadow:0 3px #412146,0 0 0 2px #ffffff94}
+#voyMoon strong{border-color:#f2bcce}
+.moonPage .railCover{background:radial-gradient(ellipse at 95% 10%,#ce4e76,transparent 70%),linear-gradient(140deg,#281d56,#4a376f)}
+.moonPage .railBookLink{background:#92315e;box-shadow:0 3px #60204e}
+.moonPage .railHome{background:#ffebd8;color:#4c2946}
+.moonPage .railHome b,.moonPage .trainStory small{color:#893564}
+.moonHistory{margin-bottom:12px;border-radius:14px;background:#f4eafa;overflow:hidden}
+.moonHistory summary{padding:12px 10px;font-size:14px;color:#563675;font-weight:900;cursor:pointer}
+.moonHistory summary span{display:block;color:#685574;font-weight:750;font-size:13px;padding:4px 0 0 18px}
+.moonHistory[open] summary span{display:none}
+.moonHistory .skyPair{margin:0 7px 10px}
+.moonHistory .railTicket:last-child{background:linear-gradient(105deg,#b7f0ed,#dcfaff);color:#185263;box-shadow:0 3px #86d1d9}
+.moonHistory .railTicket:last-child b{border-color:#86bcc7}
+.moonPage .endCard.known{background:#fff1dd;color:#67254e;border-color:#eda5ac;box-shadow:0 2px #e8a390}
+.moonDisc{display:block;width:82%;max-width:75px;filter:drop-shadow(0 3px 1px #24174940)}
+.moonDisc svg{width:100%;display:block}
+.endReveal .moonDisc{flex:none;width:24%;max-width:95px}
+.moonMusic{background:#302650;border-radius:18px;margin:12px 0;padding:12px;box-shadow:0 3px #171538}
+.moonKeys{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.moonMusic .moonKeys button{display:block;background:#fff7de;color:#302650;min-width:0;min-height:50px;
+  border-radius:6px;font:bold 13px/1.16 system-ui;box-shadow:0 4px #d4acac;opacity:1;padding:2px}
+.moonMusic .moonKeys .note0{background:#daefff;box-shadow:0 4px #9cbae8}
+.moonMusic .moonKeys .on{background:#ffda59;box-shadow:0 4px #e99b27,0 0 0 2px white;transform:translateY(-3px)}
+.moonMusic .moonKeys .done{background:#9bf5de;box-shadow:0 4px #54bfae}
+.moonActions{display:flex;gap:9px;margin-top:14px}
+.moonActions button{flex:1;border-radius:12px;min-height:41px;background:#ffd774;color:#502844;font-weight:900;font-size:15px}
+.moonActions button+button{background:#ffd7ec}
+.moonMusic small{display:block;color:#fff;line-height:1.5;margin-top:9px;font-size:14px}
+.moonPage .trainStops button[aria-current]{background:#ffecdf;color:#962c55;border-color:#ef849e;box-shadow:0 2px #d0677d}
+@media(max-width:440px){
+  .moonPage .voyPicture.forkScene{max-height:107px}
+  .moonHistory summary{padding:10px;font-size:13px}
+  .moonHistory summary span{font-size:12px}
+  .moonHistory .skyPair select{font-size:14px}
+}
+@media(max-width:350px){
+  .moonKeys{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .moonMusic .moonKeys button{min-height:35px}
+  .moonHistory .skyPair select{font-size:12px}
+  #voyMoon strong{padding-left:4px}
 }

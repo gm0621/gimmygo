@@ -15,7 +15,8 @@ const Island = (() => {
     ['兔耳朵','shop',20],['魔法帽','shop',45],['草莓帽','shop',30],
     ['霧島飛行員','boss'],['水母公爵','boss'],['月牙騎士','boss'],['星鯨使者','boss'],
     ['風鈴車長','boss'],['荷葉雨衣','boss'],['暮光學者','boss'],['時光龍騎士','boss'],
-    ['桃花魔法師','boss'],['薄荷園丁','boss'],['晨光獅王','boss'],['極光使者','boss']];
+    ['桃花魔法師','boss'],['薄荷園丁','boss'],['晨光獅王','boss'],['極光使者','boss'],
+    ['鈴尾樂手','boss'],['翠竹笛手','boss'],['冰星鼓手','boss'],['月夜指揮家','boss']];
   const scarves = [['薄荷綠','#16b18a'],['莓果紅','#f45763'],['海洋藍','#378de4'],['葡萄紫','#9c69de']];
   // name, unlock rule, width in % of the room
   const items = [
@@ -26,11 +27,12 @@ const Island = (() => {
     ['追風小船','shop',18,20],['蛋糕櫃','shop',21,30],['蘑菇燈','shop',16,15],['火箭模型','shop',17,55],
     ['雲朵飛船','boss',22],['珊瑚音樂盒','boss',18],['月牙鞦韆','boss',21],['星鯨燈塔','boss',19],
     ['明天號小火車','boss',23],['荷葉噴泉','boss',20],['晚霞書櫃','boss',21],['龍蛋座鐘','boss',18],
-    ['花瓣摩天輪','boss',24],['薄荷樹屋','boss',22],['太陽鼓','boss',19],['極光水晶球','boss',18]
+    ['花瓣摩天輪','boss',24],['薄荷樹屋','boss',22],['太陽鼓','boss',19],['極光水晶球','boss',18],
+    ['貓掌風鈴架','boss',20],['竹林小舞臺','boss',23],['冰晶爵士鼓','boss',23],['月牙唱片機','boss',19]
   ];
   function hatLock(i,s,progress){
     const need=hats[i][1];
-    if(need==='boss')return s.owned?.includes('h'+i)?'':i>=17?'第三季 Boss':i>=13?'第二季 Boss':'週末 Boss';
+    if(need==='boss')return s.owned?.includes('h'+i)?'':i>=21?'第四季 Boss':i>=17?'第三季 Boss':i>=13?'第二季 Boss':'週末 Boss';
     if(need==='shop')return s.owned?.includes('h'+i)?'':'商店';
     return need>progress.level?'Lv.'+(need+1):'';
   }
@@ -81,7 +83,7 @@ const Island = (() => {
   }
   function lock(i,s,progress){
     const requirement=items[i][1];
-    if(requirement==='boss')return s.owned?.includes('f'+i)?'':i>=28?'通過第三季 Boss':i>=24?'通過第二季 Boss':'通過週末 Boss';
+    if(requirement==='boss')return s.owned?.includes('f'+i)?'':i>=32?'通過第四季 Boss':i>=28?'通過第三季 Boss':i>=24?'通過第二季 Boss':'通過週末 Boss';
     if(requirement==='shop')return s.owned?.includes('f'+i)?'':'果幣商店';
     if(typeof requirement==='number') return progress.level<requirement?'升到 Lv.'+(requirement+1):'';
     if(requirement==='stars'&&progress.count<3)return '找到 3 顆星';
