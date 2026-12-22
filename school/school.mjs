@@ -1,11 +1,11 @@
-import {completeLink,todayHeader} from '../world/trip-links.mjs?v=48';
+import {completeLink,todayHeader} from '../world/trip-links.mjs?v=49';
 import {englishUnits} from './english.mjs?v=20';
 import {mathUnits} from './math.mjs?v=20';
 import {names,stages,journey,storylines,schoolKey,catalogue,findUnits,progress,attempt,complete,pending,matchTiles,shuffle,exampleIndex} from './course.mjs?v=20';
 import {dayNumber,dayLabel} from '../classroom/plan.mjs?v=20';
 import {model} from '../classroom/tools.mjs?v=20';
 import {bookKey,publishersFor} from './books.mjs?v=26';
-import {openReader} from './reader.mjs?v=48';
+import {openReader} from './reader.mjs?v=49';
 import {openExam} from './exam-ui.mjs?v=26';
 
 const $=id=>document.getElementById(id);

@@ -6,8 +6,8 @@ const signals=[
 ];
 const names={red:'紅色',blue:'藍色',green:'綠色',yellow:'黃色',pink:'粉紅色',white:'白色',purple:'紫色',orange:'橘色',
   small:'小的',big:'大的',long:'長的',short:'短的',left:'左邊',right:'右邊',top:'上方',bottom:'下方'};
-const goods=['雲朵','貝殼','月石','星星','鈴鐺','水桶','書包','時鐘','桃子','花盆','小鼓','稜鏡','鈴鐺','笛子','鼓墊','音符'];
-const phrases=['發射飛船','敲響音樂盒','升起月亮','點亮燈塔','敲響發車鈴','放下彩虹橋','打開晚霞書櫃','停住秒針','轉動花輪','澆灌森林','喚醒太陽','點亮稜鏡塔','調準貓掌鈴','吹響竹笛','解凍鼓棒','打開月光大幕'];
+const goods=['雲朵','貝殼','月石','星星','鈴鐺','水桶','書包','時鐘','桃子','花盆','小鼓','稜鏡','鈴鐺','笛子','鼓墊','音符','種子','蓮子','橡果','雪花貼紙'];
+const phrases=['發射飛船','敲響音樂盒','升起月亮','點亮燈塔','敲響發車鈴','放下彩虹橋','打開晚霞書櫃','停住秒針','轉動花輪','澆灌森林','喚醒太陽','點亮稜鏡塔','調準貓掌鈴','吹響竹笛','解凍鼓棒','打開月光大幕','裝滿花車','打開水閘','送出落葉信','擦亮溫室'];
 function signal(grade,index){
   const row=signals[grade<3?grade-1:grade===3?2:grade===4?3:0];
   const word=row[index],other=row[(index+1)%4];
@@ -84,6 +84,32 @@ function skyMath(grade,i,u){
     case 6:return ['紅色和藍色的'+u+'共 '+(7*n)+' 個，數量比為 3：4。藍色多幾個？',n,'總共 7 份，藍色比紅色多 1 份。',(7*n)+' ÷ (3 ＋ 4) × (4 − 3) ＝ '+n];
   }
 }
+function gardenClue(grade,i){
+  const nouns=['seed','leaf','flower','tree'],actions=['dig','plant','water','wait'];
+  const terms=grade%2?nouns:actions;
+  const names=grade%2?['種子','葉子','花','樹']:['挖土','種植','澆水','等待'];
+  const x=terms[i],y=terms[(i+1)%4];
+  const [voice,ask,help]=[
+    ['Point to the '+x+'.','要指哪一樣東西？','聽聽看最後一個字。'],
+    ['Let’s '+x+'!','點點邀你做什麼？','Let’s 是邀大家一起做一件事。'],
+    ['I see a '+y+', but I need a '+x+'.','點點需要什麼？','need 表示需要。'],
+    ['First we '+y+'. Then we '+x+'.','接著要做什麼？','注意 then 後面的動作。'],
+    ['I was looking for a '+y+' when I found a '+x+'.','實際找到的是什麼？','look for 是尋找，found 是找到了。'],
+    ['Before we '+y+', we have to '+x+'.','得先做什麼？','before 是在某件事之前，先做 have to 後面的動作。']
+  ][grade-1];
+  return {voice,ask,help,answer:names[i],others:[names[(i+1)%4],names[(i+2)%4]],why:x+' 是「'+names[i]+'」。'+(grade>=3?help:'')};
+}
+function gardenMath(grade,i,u){
+  const a=i+2,b=i+6,n=a*b,unit=u==='雪花貼紙'?'張':'顆';
+  switch(grade){
+    case 1:return ['盒裡有 '+b+' '+unit+u+'，送給點點 3 '+unit+'。還有幾'+unit+'？',b-3,'從原來的數量倒數三下。',b+' − 3 ＝ '+(b-3)];
+    case 2:return ['第一袋有 '+(19+a)+' '+unit+u+'，第二袋比它多 9 '+unit+'。第二袋有幾'+unit+'？',28+a,'從第一袋的數量往上加。',(19+a)+' ＋ 9 ＝ '+(28+a)];
+    case 3:return ['把 '+n+' '+unit+u+'平均分給 '+a+' 位花匠。每人分到幾'+unit+'？',b,'平均分，用總數除以人數。',n+' ÷ '+a+' ＝ '+b];
+    case 4:return ['長方形花圃長 '+b+' 公尺、寬 '+a+' 公尺。繞一圈圍籬，留 1 公尺當入口。圍籬要幾公尺？',2*(a+b)-1,'四邊長度加起來，再扣掉入口。','（'+b+' ＋ '+a+'）× 2 − 1 ＝ '+(2*(a+b)-1)];
+    case 5:return ['有 '+(5*n)+' 顆種子，其中 3/5 已發芽。還有幾顆沒發芽？',2*n,'每 5 份有 2 份還沒發芽。',(5*n)+' ÷ 5 × 2 ＝ '+2*n];
+    case 6:return ['花園有 '+(5*n)+' 株花，紅花與黃花的株數比為 2：3。移走幾株黃花後，兩色會一樣多？',n,'總共 5 份，黃花比紅花多 1 份。',(5*n)+' ÷ (2 ＋ 3) × (3 − 2) ＝ '+n];
+  }
+}
 function musicClue(grade,i){
   const instrument=['bell','flute','drum','piano'],action=['sing','dance','clap','jump'];
   const english=grade%2===1?instrument:action;
@@ -127,8 +153,8 @@ function rotate(q,offset){
 }
 export function trial(grade,kind,seed=0){
   const i=(seed+kind)%4;
-  const moon=kind>=12,sky=kind>=8,rail=kind>=4,one=moon?musicClue(grade,i):sky?skyClue(grade,i):rail?ticket(grade,i):signal(grade,i);
-  const [ask,value,help,why]=moon?musicMath(grade,i,goods[kind]):sky?skyMath(grade,i,goods[kind]):rail?railMath(grade,i,goods[kind]):math(grade,i,kind);
+  const garden=kind>=16,moon=kind>=12,sky=kind>=8,rail=kind>=4,one=garden?gardenClue(grade,i):moon?musicClue(grade,i):sky?skyClue(grade,i):rail?ticket(grade,i):signal(grade,i);
+  const [ask,value,help,why]=garden?gardenMath(grade,i,goods[kind]):moon?musicMath(grade,i,goods[kind]):sky?skyMath(grade,i,goods[kind]):rail?railMath(grade,i,goods[kind]):math(grade,i,kind);
   const two={ask,answer:value,others:[value+1,value-1],help,why};
   const subtract=grade>=3&&(i%2===1),change=grade===1?1:grade===2?2:Math.min(value-1,grade+1);
   const result=value+(subtract?-change:change);

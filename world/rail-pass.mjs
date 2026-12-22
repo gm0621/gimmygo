@@ -3,7 +3,7 @@ import {codes,decode,encode,reachable,completed} from './endings.mjs?v=44';
 // Each stamp keeps the first set of earlier endings used to discover it.
 // A replay bookmark includes its own origins so switching devices is safe.
 export function createPass(season='rail'){
-  const stamps=season+'Endings',bookmark=season+'Replay',width={rail:4,sky:8,moon:12}[season];
+  const stamps=season+'Endings',bookmark=season+'Replay',width={rail:4,sky:8,moon:12,garden:16}[season];
   const valid=code=>typeof code==='string'&&code.length===width&&/^[01]+$/.test(code);
   const accepts=(tickets,origin)=>valid(origin)&&tickets.includes(origin);
   function discovered(log,main,days){

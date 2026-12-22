@@ -1,11 +1,11 @@
 /* A punched ticket on the island and a strip of four station signs. */
-:is(#voyRail,#voySky,#voyMoon){display:flex;align-items:center;justify-content:center;gap:9px;margin:13px auto 0;
+:is(#voyRail,#voySky,#voyMoon,#voyGarden){display:flex;align-items:center;justify-content:center;gap:9px;margin:13px auto 0;
   border-radius:16px;background:linear-gradient(105deg,#165773,#176b76);color:#fffcdf;
   padding:3px 14px 4px 8px;box-shadow:0 3px #163a5b,0 0 0 2px #ffffff94;min-height:44px}
-:is(#voyRail,#voySky,#voyMoon) svg{width:46px}
-:is(#voyRail,#voySky,#voyMoon) b{color:#ffe897;font-size:14px}
-:is(#voyRail,#voySky,#voyMoon) span{font-size:16px;font-weight:900}
-:is(#voyRail,#voySky,#voyMoon) strong{border-left:2px dashed #a0dadb;padding-left:13px;color:#fff7b2;font-size:14px}
+:is(#voyRail,#voySky,#voyMoon,#voyGarden) svg{width:46px}
+:is(#voyRail,#voySky,#voyMoon,#voyGarden) b{color:#ffe897;font-size:14px}
+:is(#voyRail,#voySky,#voyMoon,#voyGarden) span{font-size:16px;font-weight:900}
+:is(#voyRail,#voySky,#voyMoon,#voyGarden) strong{border-left:2px dashed #a0dadb;padding-left:13px;color:#fff7b2;font-size:14px}
 .railPage .voyBody{padding-top:13px}
 .railPage .voyPicture>span{background:#12254be3;font-weight:900}
 .railTicket{overflow:hidden;display:flex;align-items:center;gap:9px;padding:0 13px;margin-bottom:15px;
@@ -32,11 +32,11 @@
 #voyDialog .railPage h2{font-size:22px}
 #voyDialog .railPage .voyText{line-height:1.62}
 @media(max-width:440px){
-  :is(#voyRail,#voySky,#voyMoon){width:100%;gap:6px;padding:2px 6px}
-  :is(#voyRail,#voySky,#voyMoon) span{font-size:14px}
-  :is(#voyRail,#voySky,#voyMoon) strong,:is(#voyRail,#voySky,#voyMoon) b{font-size:12px}
-  :is(#voyRail,#voySky,#voyMoon) strong{padding-left:8px}
-  :is(#voyRail,#voySky,#voyMoon) svg{width:40px}
+  :is(#voyRail,#voySky,#voyMoon,#voyGarden){width:100%;gap:6px;padding:2px 6px}
+  :is(#voyRail,#voySky,#voyMoon,#voyGarden) span{font-size:14px}
+  :is(#voyRail,#voySky,#voyMoon,#voyGarden) strong,:is(#voyRail,#voySky,#voyMoon,#voyGarden) b{font-size:12px}
+  :is(#voyRail,#voySky,#voyMoon,#voyGarden) strong{padding-left:8px}
+  :is(#voyRail,#voySky,#voyMoon,#voyGarden) svg{width:40px}
   #voyDialog .railPage h2{font-size:20px}
   #voyDialog .railPage .voyText{font-size:16px}
   .trainStops b{font-size:13px}
@@ -52,9 +52,9 @@
   .railTicket b{font-size:0}
   .railTicket b:after{content:'結局';font-size:12px}
   #railSource{font-size:13px}
-  :is(#voyRail,#voySky,#voyMoon){gap:4px}
-  :is(#voyRail,#voySky,#voyMoon) span{font-size:13px}
-  :is(#voyRail,#voySky,#voyMoon) svg{width:31px}
+  :is(#voyRail,#voySky,#voyMoon,#voyGarden){gap:4px}
+  :is(#voyRail,#voySky,#voyMoon,#voyGarden) span{font-size:13px}
+  :is(#voyRail,#voySky,#voyMoon,#voyGarden) svg{width:31px}
   .trainStops b{font-size:12px}
   .trainStops{gap:4px}
   .railPage .voyRow button{font-size:13px}
@@ -112,7 +112,7 @@
 }
 
 .tripSeasons{display:flex;justify-content:center;flex-wrap:wrap;gap:10px 14px;margin:14px auto 2px}
-.tripSeasons :is(#voyRail,#voySky,#voyMoon){margin:0}
+.tripSeasons :is(#voyRail,#voySky,#voyMoon,#voyGarden){margin:0}
 #voySky{background:linear-gradient(110deg,#524393,#79378c);box-shadow:0 3px #412474,0 0 0 2px #ffffff94}
 #voySky strong{border-color:#dab1f5}
 .skyPage .railCover{background:radial-gradient(ellipse at 6% 0,#36bfd488,transparent 55%),linear-gradient(125deg,#523378,#543b9a 58%,#a44885)}
@@ -180,4 +180,58 @@
   .moonMusic .moonKeys button{min-height:35px}
   .moonHistory .skyPair select{font-size:12px}
   #voyMoon strong{padding-left:4px}
+}
+
+/* Four Seasons Garden */
+#voyGarden{background:linear-gradient(115deg,#126261,#30762c);box-shadow:0 3px #134632,0 0 0 2px #fff9}
+#voyGarden strong{border-color:#cceb96}
+.gardenPage .railCover{background:radial-gradient(ellipse at 92% 10%,#82a632,transparent 62%),linear-gradient(135deg,#095456,#126743)}
+.gardenPage .railBookLink{background:#287244;box-shadow:0 3px #194234}
+.gardenPage .railHome{background:#fff3d9;color:#5c4428}
+.gardenPage .railHome b,.gardenPage .trainStory small{color:#8b4e20}
+.gardenPage .moonHistory,.gardenTune{background:#e6f5e9;border-radius:14px;margin-bottom:12px}
+.gardenPage .moonHistory summary,.gardenTune summary{color:#185d42}
+.gardenPage .moonHistory summary span{color:#395d54;padding-left:2px}
+.gardenPage .railTicket:nth-child(3){background:#ffedcb;color:#70440e;box-shadow:0 3px #e4bb7c}
+.gardenPage .railTicket:nth-child(3) b{border-color:#ceaa77}
+.gardenPage .endCard.known{background:#effbd8;color:#194e40;border-color:#84c574;box-shadow:0 2px #70b793}
+.gardenPage .trainStops button[aria-current]{background:#d9f4b9;color:#164e3b;border-color:#80c989;box-shadow:0 2px #459956}
+.bloomBadge{display:block;width:83%;max-width:80px;filter:drop-shadow(0 3px 1px #32355222)}
+.bloomBadge svg,.budView svg{width:100%;display:block}
+.endReveal .bloomBadge{flex:none;width:24%;max-width:96px}
+.nursery{display:grid;grid-template-columns:30% 1fr;align-items:center;gap:10px;padding:12px;margin:10px 0;
+  background:linear-gradient(160deg,#fff8cb,#def8e3 66%,#aeedcb);border:2px solid #93dabb;border-radius:20px;color:#204e3b}
+.budView{max-width:125px}
+.budText{font-size:16px;line-height:1.5;font-weight:700}
+.budText b{display:block;color:#176246;margin-bottom:4px;font-size:18px}
+.budTools{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;grid-column:1/-1}
+.nursery button{display:flex;align-items:center;justify-content:center;gap:5px;background:#fff;color:#205042;min-height:46px;font-size:16px;
+  font-weight:900;border-radius:12px;box-shadow:0 3px #77bc98;padding:5px}
+.budTools svg{width:24px}
+.nursery .again{grid-column:1/-1;background:#fff1ab}
+.budTools[hidden],.nursery .again[hidden]{display:none}
+.gardenTune summary{padding:14px;font-weight:900;cursor:pointer}
+.gardenTune .moonMusic{margin-top:0}
+.gardenDiary{background:#fff3d9;color:#55371f;border-radius:14px;margin-bottom:12px}
+.gardenDiary summary{padding:14px;cursor:pointer;font-weight:900}
+.gardenDiary summary,.gardenDiary b{color:#79401a}
+.gardenDiary div{line-height:1.55;padding:10px 14px;border-top:1px dashed #e6bd8b}
+.gardenDiary b{display:block}
+.gardenPage .railTrail small{font-size:12px;font-weight:850;background:#fff9;padding:3px 5px;border-radius:8px;color:#286245}
+@media(prefers-reduced-motion:no-preference){
+  .budView svg{animation:gardenRise .36s ease-out;transform-origin:50% 90%}
+  @keyframes gardenRise{from{transform:scale(.78)}65%{transform:scale(1.07)}to{transform:scale(1)}}
+}
+@media(max-width:520px){
+  .gardenPage .voyPicture.forkScene{max-height:112px}
+  .voyRow:has([data-voy$="Boss"]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .gardenPage .moonHistory summary span{font-size:11px}
+  .budTools button{font-size:14px;gap:3px}
+  .budTools svg{width:20px}
+}
+@media(max-width:370px){
+  .budTools button{flex-direction:column}
+  .budText{font-size:14px}
+  .budText b{font-size:16px}
+  #voyGarden strong{padding-left:4px}
 }
