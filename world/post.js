@@ -17,7 +17,7 @@ const Post=(()=>{
   const bonus=30;
   const balance=log=>bonus*Object.keys(log.chests||{}).length+Object.values(log.days).reduce((sum,m)=>sum+10*count(m),0)-log.owned.reduce((sum,id)=>sum+find(id).price,0);
   function read(raw){
-    const log={days:{},owned:[],grade:1,wall:null,semester:'',chests:{},boss:{},paths:{},endings:{},replay:''};
+    const log={days:{},owned:[],grade:1,wall:null,semester:'',chests:{},boss:{},rail:{},paths:{},endings:{},replay:''};
     if(!raw||typeof raw!=='object')return log;
     if(Number.isInteger(raw.grade)&&raw.grade>=1&&raw.grade<=6)log.grade=raw.grade;
     for(const [n,m] of Object.entries(raw.days||{})){
@@ -29,6 +29,9 @@ const Post=(()=>{
     }
     for(const [sat,won] of Object.entries(raw.boss||{})){
       if((won===true||typeof won==='string'&&/^g[0-3]$/.test(won))&&saturday(sat))log.boss[sat]=won;
+    }
+    for(const [sat,won] of Object.entries(raw.rail||{})){
+      if(typeof won==='string'&&/^g[4-7]$/.test(won)&&saturday(sat))log.rail[sat]=won;
     }
     // A choice and its weekend travel together in the family merge.
     for(let i=0;i<routes.length;i++){
@@ -87,10 +90,29 @@ const Post=(()=>{
     log.boss[sat]='g'+id;
     return true;
   }
+  // A separate weekly ticket keeps the ship's scheduled weekends intact.
+  // An unplayed weekend doesn't skip a station. Sunday shares Saturday's win.
+  function train(log,day,total){
+    const {sat,open}=weekend(day),receipt=log.rail[sat];
+    const past=Object.keys(log.rail).filter(n=>+n<sat).map(n=>log.rail[n]);
+    const next=[4,5,6,7].find(id=>!past.includes('g'+id))??4+past.length%4;
+    return {sat,id:receipt?+receipt[1]:next,won:!!receipt,open:open&&total>=28&&path(log).length===4};
+  }
+  function ride(log,day,sat,id,total){
+    const w=train(log,day,total);
+    if(!Number.isInteger(day)||day<0||!w.open||sat!==w.sat||id!==w.id||w.won)return false;
+    log.rail[sat]='g'+id;
+    return true;
+  }
   function inventory(log){
     const rewards=new Set(log.owned);
     for(const sat of Object.keys(log.boss)){
       const {id}=encounter(log,+sat);
+      rewards.add('h'+(9+id));
+      rewards.add('f'+(20+id));
+    }
+    for(const receipt of Object.values(log.rail)){
+      const id=+receipt[1];
       rewards.add('h'+(9+id));
       rewards.add('f'+(20+id));
     }
@@ -204,5 +226,5 @@ const Post=(()=>{
     if(tiles.every((v,i)=>i===v))tiles.reverse();
     return {cols,rows,tiles};
   }
-  return {key,day,date,weekend,routes,path,choose,departure,encounter,win,inventory,card,grades,stock,find,count,claim,bonus,balance,read,earn,has,buy,stamps,english,math,puzzle};
+  return {key,day,date,weekend,routes,path,choose,departure,encounter,win,train,ride,inventory,card,grades,stock,find,count,claim,bonus,balance,read,earn,has,buy,stamps,english,math,puzzle};
 })();

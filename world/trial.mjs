@@ -6,8 +6,8 @@ const signals=[
 ];
 const names={red:'紅色',blue:'藍色',green:'綠色',yellow:'黃色',pink:'粉紅色',white:'白色',purple:'紫色',orange:'橘色',
   small:'小的',big:'大的',long:'長的',short:'短的',left:'左邊',right:'右邊',top:'上方',bottom:'下方'};
-const goods=['雲朵','貝殼','月石','星星'];
-const phrases=['發射飛船','敲響音樂盒','升起月亮','點亮燈塔'];
+const goods=['雲朵','貝殼','月石','星星','鈴鐺','水桶','書包','時鐘'];
+const phrases=['發射飛船','敲響音樂盒','升起月亮','點亮燈塔','敲響發車鈴','放下彩虹橋','打開晚霞書櫃','停住秒針'];
 function signal(grade,index){
   const row=signals[grade<3?grade-1:grade===3?2:grade===4?3:0];
   const word=row[index],other=row[(index+1)%4];
@@ -23,6 +23,40 @@ function signal(grade,index){
     answer:names[word],others:[names[other],names[row[(index+2)%4]]],
     help:grade===5?'找找 but now 後面的顏色。':grade===6?'broken 表示壞了，看看 Use 後面怎麼說。':grade===4?'at the 後面的字說明位置。':'慢慢念一次，找出 '+word+' 這個字。',
     why:word+' 就是「'+names[word]+'」。'};
+}
+// The train carries a different puzzle at each stop. The passenger needs
+// the right luggage tag, the number of parcels, then the platform sign.
+const parcels=[
+  ['bell','boot','book','clock','鈴鐺','雨靴','書','時鐘'],
+  ['train','ticket','bag','seat','火車','車票','袋子','座位'],
+  ['under','behind','beside','on','在下面','在後面','在旁邊','在上面'],
+  ['first','second','third','fourth','第一','第二','第三','第四'],
+  ['morning','afternoon','evening','night','早上','下午','傍晚','夜晚'],
+  ['station','library','garden','lake','車站','圖書館','花園','湖邊']
+];
+function ticket(grade,i){
+  const row=parcels[grade-1],word=row[i],other=row[(i+1)%4];
+  const [voice,ask,help]=[
+    ['Find the '+word+'.','要找哪一樣東西？','聽聽 the 後面的字。'],
+    ['I see a '+word+'.','乘客看見了什麼？','I see 是「我看見」。'],
+    ['It is '+word+' the bench.','車票在長椅的哪裡？','bench 是長椅，找找看前面的位置詞。'],
+    ['Take the '+word+' train.','要搭第幾班車？','找出 train 前面表示順序的字。'],
+    ['We left in the '+other+', but arrived in the '+word+'.','我們什麼時候抵達？','arrived 才是抵達的時間。'],
+    ['Before we go to the '+other+', we must stop at the '+word+'.','我們得先去哪裡？','Before 表示在某件事之前。先找 must stop at 後面的地點。']
+  ][grade-1];
+  return {voice:voice.replace('in the night','at night'),ask,help,answer:row[4+i],
+    others:[row[4+(i+1)%4],row[4+(i+2)%4]],why:word+' 的意思是「'+row[4+i]+'」。'};
+}
+function railMath(grade,i,u){
+  const a=i+2,b=i%3+2,n=a*b;
+  switch(grade){
+    case 1:return ['車上有 '+(a+b)+' 個'+u+'，拿走 '+a+' 個。還有幾個？',b,'從原來的數量往回數。',(a+b)+' − '+a+' ＝ '+b];
+    case 2:return ['第一節車廂有 '+(18+a)+' 個'+u+'，第二節有 19 個。共有幾個？',37+a,'先把兩個個位數相加。',(18+a)+' ＋ 19 ＝ '+(37+a)];
+    case 3:return [n+' 個'+u+'平均放進 '+a+' 個箱子。每箱有幾個？',b,'找一個數乘上箱數，剛好等於總數。',n+' ÷ '+a+' ＝ '+b];
+    case 4:return ['每節放 '+a+' 箱，每箱有 '+b+' 個'+u+'。兩節共有幾個？',2*n,'先算一節，再乘 2。',a+' × '+b+' × 2 ＝ '+(2*n)];
+    case 5:return ['共有 '+(4*n)+' 個'+u+'，已送出四分之一。還剩幾個？',3*n,'剩下四分之三，先找出一份。',(4*n)+' ÷ 4 × 3 ＝ '+(3*n)];
+    case 6:return ['車上有 '+(10*n)+' 個'+u+'，已卸下 60%。還剩幾個？',4*n,'剩下百分之幾？用 100% 減掉 60%。',(10*n)+' × 40% ＝ '+4*n];
+  }
 }
 function math(grade,i,kind){
   const a=i+2,b=i%3+2,u=goods[kind],n=a*b;
@@ -41,7 +75,8 @@ function rotate(q,offset){
 }
 export function trial(grade,kind,seed=0){
   const i=(seed+kind)%4;
-  const one=signal(grade,i),[ask,value,help,why]=math(grade,i,kind);
+  const rail=kind>=4,one=rail?ticket(grade,i):signal(grade,i);
+  const [ask,value,help,why]=rail?railMath(grade,i,goods[kind]):math(grade,i,kind);
   const two={ask,answer:value,others:[value+1,value-1],help,why};
   const subtract=grade>=3&&(i%2===1),change=grade===1?1:grade===2?2:Math.min(value-1,grade+1);
   const result=value+(subtract?-change:change);

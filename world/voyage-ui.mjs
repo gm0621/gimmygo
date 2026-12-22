@@ -1,10 +1,14 @@
-import {createAlbum} from './album.mjs?v=44';
+import {createAlbum} from './album.mjs?v=45';
+import {createRail} from './rail-ui.mjs?v=45';
+import {railEpisode,keepers,length as railLength} from './railway.mjs?v=45';
 import {forks,routeEpisode,awaiting,nextPage} from './branches.mjs?v=43';
-import {guardians,journal,seasonLength} from './voyage.mjs?v=42';
-import {cameo,seascape} from './seascape.mjs?v=42';
-import {trial} from './trial.mjs?v=42';
+import {guardians as islandGuardians,journal,seasonLength} from './voyage.mjs?v=42';
+import {cameo,seascape} from './seascape.mjs?v=45';
+import {trial} from './trial.mjs?v=45';
 import {taiwanDay} from '../school/retention.mjs?v=34';
 
+const guardians=[...islandGuardians,...keepers];
+const beyond=seasonLength+railLength;
 const $=id=>document.getElementById(id);
 const chime=()=>window.dispatchEvent(new Event('gimmy-chime'));
 const button=(action,label,style='')=>`<button data-voy="${action}" class="${style}">${label}</button>`;
@@ -13,7 +17,7 @@ const main=(action,text)=>button(action,text,'voyGo');
 const symbols=['找線索','定航向','點星光'];
 const mission=slot=>symbols[['english','math','review'].indexOf(slot)];
 const gradeOptions=grade=>Post.grades.map((g,i)=>`<option value="${i+1}" ${grade===i+1?'selected':''}>${g}</option>`).join('');
-const title=e=>`第 ${e.number} 話　${e.title}`;
+const title=e=>e.extra>=0?`第 ${e.extra+1} 封　${e.title}`:`第 ${e.number} 話　${e.title}`;
 const day=()=>taiwanDay(Date.now());
 const fortune=i=>`<div class="voyGifts"><div>${WorldArt.fruit({hat:9+i,scarf:0},0)}<b>${Island.hats[9+i][0]}</b></div>
   <div>${WorldArt.furniture(20+i)}<b>${Island.items[20+i][0]}</b></div></div>`;
@@ -25,12 +29,32 @@ export function createVoyage(update){
   let demoPath=null,reading=0,replayBoss=false;
   let book,plan,week,log,first=true,preview=false,grade,duel,speech;
 
-  const album=createAlbum({view,update,home:open,chime,practice(id){
+  const railQuery=new URLSearchParams(location.search);
+  let fromTrain=false;
+  const rail=createRail({view,chime,diary,album:()=>showAlbum(),battle(id,sample){
+    fromTrain=true;
+    preview=sample||trainWeek().id!==id;
+    grade=plan.grade;
+    lobby(id);
+  }});
+  function trainWeek(ledger=log,now=day()){
+    return Post.train(ledger,now,journal({...plan,day:now},ledger.chests).total);
+  }
+  function train(demo=false,code='',i=0){
+    demoPath=null;preview=false;replayBoss=false;fromTrain=false;
+    rail.launch(demo,code,i);
+  }
+  function currentEpisode(i,path){
+    if(i>=seasonLength&&i<beyond&&path.length===4)return railEpisode(i-seasonLength,path.join(''));
+    return routeEpisode(i,path);
+  }
+  $('voyRail').onclick=()=>rail.ready()?train(false,'',Math.max(0,book.index-seasonLength)):train(true);
+  const album=createAlbum({view,update,home:open,chime,train,practice(id){
     replayBoss=true;preview=true;grade=plan.grade;lobby(id);
   }});
   function showAlbum(example=false){
     const original=demoPath?.join('');
-    preview=false;demoPath=null;replayBoss=false;
+    preview=false;demoPath=null;replayBoss=false;fromTrain=false;
     album.launch(example,original);
   }
   $('voyAlbum').onclick=()=>showAlbum();
@@ -39,18 +63,24 @@ export function createVoyage(update){
     plan=next;log=record;
     book=journal(plan,log.chests);
     week=Post.encounter(log,plan.day);
-    const {id,open,sat}=week,won=log.boss[sat];
+    rail.render(book,log,plan.day);
+    const {id,open,sat}=rail.ready()?trainWeek(log,plan.day):week;
+    const won=(id>=4?log.rail:log.boss)[sat];
     const path=Post.path(log),pending=awaiting(book.total,path);
-    const e=routeEpisode(pending??book.index,path);
+    const e=currentEpisode(pending??book.index,path);
     const teaser=pending!==null?'你來選路線，決定遇到哪一位 Boss！':book.today?'點我讀故事，看看明天的線索！':e.clue;
     $('voyArt').innerHTML=seascape(e.arc,'ribbon',e.number);
-    $('voyTeaser').innerHTML=`<small>${e.series}　·　${pending!==null?'等你選擇':book.today?'新劇情已解鎖':e.fork?'過三關選路線':'過三關解鎖'}</small>
+    $('voyTeaser').innerHTML=`<small>${e.arc>=4?'第二季 · ':''}${e.series}　·　${pending!==null?'等你選擇':book.today?'新劇情已解鎖':e.fork?'過三關選路線':'過三關解鎖'}</small>
       <b>${e.ending&&!book.today?'第 28 話　你的專屬結局':title(e)} ›</b><span>${teaser}</span>`;
     $('voyBoss').innerHTML=cameo(id)+`<span><b>週末 Boss</b><small>${won?'已過關 · 看收藏':open?'開始挑戰 ›':'週六開放 · 試玩'}</small></span>`;
     $('voyBoss').classList.toggle('voyActive',open&&!won);
     album.render(book,log);
     if(first&&demoUrl)demo();
     if(first&&albumUrl)showAlbum(true);
+    if(first&&railQuery.get('voyage')==='train'){
+      const no=Number(railQuery.get('ending'));
+      train(true,Number.isInteger(no)&&no>=1&&no<=16?(no-1).toString(2).padStart(4,'0'):'0000');
+    }
     first=false;
   }
   function stopVoice(){if(speech){window.speechSynthesis?.cancel();speech=null}}
@@ -63,7 +93,7 @@ export function createVoyage(update){
     $('voyTitle').focus({preventScroll:true});
     dialog.scrollTop=0;
   }
-  function open(){demoPath=null;preview=false;replayBoss=false;read(book.index)}
+  function open(){demoPath=null;preview=false;replayBoss=false;fromTrain=false;read(book.index)}
   function demo(){demoPath=[];preview=true;grade=plan.grade;read(0)}
   const storyPath=()=>demoPath||Post.path(log);
   const bossFor=(stage,option)=>Post.routes[stage][option];
@@ -72,8 +102,12 @@ export function createVoyage(update){
     return demoPath&&path.length?bossFor(path.length-1,path.at(-1)):week.id;
   };
   $('voyRead').onclick=open;
-  $('voyBoss').onclick=()=>{demoPath=null;preview=false;grade=plan.grade;lobby()};
-  dialog.addEventListener('close',()=>{stopVoice();duel=null;demoPath=null;preview=false;replayBoss=false});
+  function weekendLobby(second=rail.ready()){
+    preview=false;demoPath=null;replayBoss=false;fromTrain=false;grade=plan.grade;
+    lobby(second&&rail.ready()?trainWeek().id:week.id);
+  }
+  $('voyBoss').onclick=()=>weekendLobby();
+  dialog.addEventListener('close',()=>{stopVoice();duel=null;demoPath=null;preview=false;replayBoss=false;fromTrain=false});
   function trail(path,links=true){
     return `<div class="voyTrail" aria-label="四站航線">${forks.map((f,k)=>{
       const opt=f.options[path[k]];
@@ -93,8 +127,9 @@ export function createVoyage(update){
     const path=storyPath(),available=demoPath?seasonLength:book.total;
     const i=nextPage(requested,path);
     if(!Number.isInteger(i)||i<0||i>available||demoPath&&i===seasonLength)return;
+    if(!demoPath&&i>=seasonLength&&i<beyond&&rail.ready())return train(false,'',i-seasonLength);
     reading=i;
-    const unlocked=i<available, e=routeEpisode(i,path), next=routeEpisode(i+1,path);
+    const unlocked=i<available, e=currentEpisode(i,path), next=currentEpisode(i+1,path);
     const fork=e.fork&&unlocked,selected=fork&&e.fork.options[path[e.stage]];
     const choosing=fork&&!selected;
     const previous=i>0?button('read-'+(i-1),'‹ 上一話'):'';
@@ -102,7 +137,7 @@ export function createVoyage(update){
     const toDo=plan.tasks.map((t,k)=>`<span class="${t.done?'lit':''}">${t.done?'✓ ':''}${symbols[k]}</span>`).join('');
     const last=demoPath&&path.length?path.length-1:null;
     const target=demoPath&&path.length?Math.min(27,path.length*7):0;
-    const nextHint=next.ending?'最後一話 · 你的專屬結局':`下一話　${next.title}`;
+    const nextHint=next.extra>=0?'下一封信　'+next.title:next.ending?'最後一話 · 你的專屬結局':`下一話　${next.title}`;
     const gift=selected?`<div class="routeMemory"><b>你的選擇 · ${selected.name}</b>${selected.effect}
       <small>${demoPath?'試玩 Boss':Post.date(+log.paths[e.stage].slice(2)).slice(5)+' 週末'} · ${guardians[bossFor(e.stage,path[e.stage])].name}</small></div>`:'';
     const turn=demoPath&&i%7===1?forks[e.stage].options[path[e.stage]]:null;
@@ -124,9 +159,9 @@ export function createVoyage(update){
       ${demoPath?
         (choosing?`<p class="routeFoot">第 ${e.stage+1} 次選擇，共 4 次。試玩可以重選、快轉。</p>`:
         row(ending?main('demo','再走一條路'):advance,fast)+row(backToChoice,bossBtn))+
-        (i>0&&!ending?row(previous,button('demo','從頭試玩')):ending?row(button('sampleAlbum','試玩結局收藏冊 ›')):''):
+        (i>0&&!ending?row(previous,button('demo','從頭試玩')):ending?row(button('sampleAlbum','試玩結局收藏冊 ›'),button('trainDemo','接著玩第二季 ›','voyBlue')):''):
         (choosing?'':row(previous,skip))+row(button('log','航海日誌'),bossBtn)+
-        (ending?row(main('album','已收藏 · 打開結局收藏冊 ›')):selected?row(button('forkReplay-'+e.stage,'從這一站重玩'),button('album','結局收藏冊')):!unlocked?row(button('demo','試玩其他路線 · 不存檔')):'')}
+        (ending?row(main('album','已收藏 · 打開結局收藏冊 ›'),button('train','搭上明天號 ›','voyBlue')):selected?row(button('forkReplay-'+e.stage,'從這一站重玩'),button('album','結局收藏冊')):!unlocked?row(button('demo','試玩其他路線 · 不存檔')):'')}
       </div>`);
   }
   function pick(stage,option){
@@ -154,7 +189,7 @@ export function createVoyage(update){
   }
   function diary(){
     const path=Post.path(log),list=[],pending=awaiting(book.total,path);
-    for(let i=book.total-1;i>=0;i--){
+    for(let i=Math.min(book.total,seasonLength)-1;i>=0;i--){
       if(pending!==null&&i>pending)continue;
       const e=routeEpisode(i,path),picked=e.fork?.options[path[e.stage]];
       list.push(button('read-'+i,`${cameo(e.arc)}<span>${title(e)}<small>${i===pending?'等你選擇':picked?'已選 · '+picked.name:e.place}</small></span>›`));
@@ -164,33 +199,53 @@ export function createVoyage(update){
       <p>第一季已解鎖 ${Math.min(seasonLength,book.total)} / ${seasonLength} 話。${pending!==null?'先選第 '+(pending+1)+' 話的航線，就能接著讀。累積的進度都會保留。':'每天完成三關，陪米粒再往前走一步。'}</p>
       ${row(main('current',pending!==null?'決定航線':book.today?'今天的故事':'今天的線索'),button('boss','週末 Boss'))}
       ${row(button('album','結局收藏冊','voyBlue'),button('demo','試玩其他路線'))}
+      ${row(button('train',rail.ready()?'第二季 · 明天號 ›':'試玩第二季 ›','voyBlue'),book.total>seasonLength?button('letter-0','星海郵差 · 漂流信'):'')}
       <div class="voyLog">${list.join('')}</div></div>`);
   }
 
+  // Keep every old drifting letter available even on a day that also unlocks a railway chapter.
+  function letter(i){
+    const count=book.total-seasonLength;
+    if(!Number.isInteger(i)||i<0||i>=count)return;
+    const e=routeEpisode(seasonLength+i,[]);
+    view('星海郵差 · 漂流信',`<div class="voyPicture">${seascape(e.arc,'scene',e.number)}<span>${e.place}</span></div><div class="voyBody">
+      <h2 id="voyTitle">第 ${i+1} 封　${e.title}</h2><p class="voyText">${e.clue}</p><p class="voyText">${e.story}</p>
+      ${row(i?button('letter-'+(i-1),'‹ 上一封'):'',button('log','航海日誌'),i+1<count?main('letter-'+(i+1),'下一封 ›'):'')}</div>`);
+  }
   function lobby(id=bossOnRoute()){
-    const g=guardians[id],won=!!log.boss[week.sat],live=!preview&&week.open&&id===week.id;
+    const second=id>=4,w=second?trainWeek():week;
+    const g=guardians[id],won=second?w.won:!!log.boss[w.sat],live=!preview&&w.open&&id===w.id;
     const status=live?(won?'本週已通關，重玩可以再練習。':'週日 23:59 前完成三關，送你這兩件限定禮物！'):
       preview?'可以選年級和守護者。過關後可以預覽獎勵。':
         '台灣時間 '+Post.date(week.sat).slice(5)+' 週六開放，週日晚上結束。現在可以先試玩！';
     const inventory=Post.inventory(log);
     const k=demoPath?demoPath.length-1:week.stage;
     const option=storyPath()[k];
-    const planned=!replayBoss&&option!==undefined&&bossFor(k,option)===id;
+    const planned=!second&&!replayBoss&&option!==undefined&&bossFor(k,option)===id;
     const routeLine=planned?'<div class="routeEcho">「'+forks[k].options[option].name+'」帶你遇到了'+g.name+'！</div>':'';
-    const gallery=guardians.map((guard,k)=>button('sample-'+k,`${cameo(k)}${guard.name}<small>${inventory.includes('h'+(k+9))?'已收藏':k===bossOnRoute()?(demoPath?'你的路線':'本週'):'試玩'}</small>`,k===id?'picked':'')).join('');
+    const featured=second?w.id:bossOnRoute();
+    const gallery=guardians.map((guard,k)=>{
+      if((k>=4)!==second)return '';
+      const featuredLabel=demoPath?'你的路線':'本週';
+      const label=inventory.includes('h'+(k+9))?'已收藏':
+        k===featured&&(!second||rail.ready())?featuredLabel:'試玩';
+      return button('sample-'+k,cameo(k)+guard.name+'<small>'+label+'</small>',k===id?'picked':'');
+    }).join('');
     grade=preview?grade||plan.grade:plan.grade;
-    view('週末 Boss · '+Post.grades[grade-1],`<div class="voyBody">
+    const back=fromTrain?button('resumeTrain','回明天號'):replayBoss?button('resumeRun','回重玩分支'):demoPath?button('resume','繼續故事'):button('current','回今日故事');
+    view((second?'第二季':'第一季')+'週末 Boss · '+Post.grades[grade-1],`<div class="voyBody">
       <div class="voyHello">${cameo(id)}<div><h2 id="voyTitle">${g.name}</h2><p>${g.wish}</p></div></div>
       ${routeLine}${fortune(id)}<p class="voyNote">${status}</p>
       ${preview?`<label>試玩年級 <select id="voyGrade">${gradeOptions(grade)}</select></label>`:''}
       ${row(live&&won?button('prize-'+id,'看獎勵'):'',main((live?'start-':'play-')+id,live?(won?'再挑戰 ›':'出發挑戰 ›'):'開始試玩 ›'))}
       <h3>守護者圖鑑 · 點選試玩</h3>
       <div class="voyGallery">${gallery}</div>
-      ${replayBoss?row(button('resumeRun','回重玩分支')):demoPath?row(button('resume','繼續故事')):row(button('current','回今日故事'),preview?button('boss','正式挑戰資訊'):'')}
+      ${row(back,!replayBoss&&!demoPath&&preview&&!fromTrain?button('boss','正式挑戰資訊'):'')}
+      ${!preview&&rail.ready()?row(button(second?'seaBoss':'railBoss',second?'第一季 · 週末 Boss ›':'第二季 · 週末 Boss ›','voyBlue')):''}
     </div>`);
   }
   function start(id,sample){
-    const w=Post.encounter(log,day());
+    const w=id>=4?trainWeek():Post.encounter(log,day());
     if(!sample&&(!w.open||id!==w.id||week.sat!==w.sat))return expired();
     if(sample&&$('voyGrade'))grade=+$('voyGrade').value;
     preview=sample;
@@ -232,10 +287,15 @@ export function createVoyage(update){
   function finish(){
     const {id,sample,sat}=duel;
     if(!sample){
-      const today=day(),w=Post.encounter(log,today);
+      const today=day(),w=id>=4?trainWeek(log,today):Post.encounter(log,today);
       if(!w.open||w.sat!==sat||id!==w.id)return expired();
       let same;
       const saved=update(ledger=>{
+        if(id>=4){
+          const active=trainWeek(ledger,today);
+          same=active.open&&active.id===id&&active.sat===sat;
+          return same&&Post.ride(ledger,today,sat,id,journal({...plan,day:today},ledger.chests).total);
+        }
         same=Post.encounter(ledger,today).id===id;
         return same&&Post.win(ledger,today,sat,id);
       });
@@ -255,9 +315,9 @@ export function createVoyage(update){
       ${why?`<p class="voyNote">答對了！${why}</p>`:''}
       <p class="voyText">${g.gift}</p>${fortune(id)}
       <p>${preview?'正式週末挑戰通關後，造型和家具就會加入收藏。':'限定禮物已收入收藏冊！重複挑戰不會多領。'}</p>
-      ${preview?row(main('preview','試玩其他 Boss'),replayBoss?button('resumeRun','回重玩分支'):demoPath?button('resume','繼續故事'):button('demo','試玩故事')):
+      ${preview?row(main('sample-'+id,'試玩其他 Boss'),fromTrain?button('resumeTrain','回明天號'):replayBoss?button('resumeRun','回重玩分支'):demoPath?button('resume','繼續故事'):button('demo','試玩故事')):
         row(main('wear-'+id,'穿上造型'),main('place-'+id,'放進小屋'))}
-      ${row(button('close','回今日冒險'))}</div>`);
+      ${row(!preview&&fromTrain?button('resumeTrain','回明天號'):'',button('close','回今日冒險'))}</div>`);
     chime();
   }
   page.onclick=event=>{
@@ -276,7 +336,12 @@ export function createVoyage(update){
     if(cmd==='current')open();
     if(cmd==='log')diary();
     if(cmd==='close')dialog.close();
-    if(cmd==='boss'){preview=false;lobby()}
+    if(cmd==='train')train(!rail.ready());
+    if(cmd==='trainDemo'&&demoPath)train(true,demoPath.join(''));
+    if(cmd==='resumeTrain'&&fromTrain){preview=false;fromTrain=false;rail.draw()}
+    if(cmd==='letter')letter(i);
+    if(cmd==='boss'||cmd==='seaBoss')weekendLobby(false);
+    if(cmd==='railBoss')weekendLobby(true);
     if(cmd==='preview'||cmd==='sample'){preview=true;lobby(cmd==='sample'?i:bossOnRoute())}
     if(cmd==='play'||cmd==='start')start(i,cmd==='play');
     if(cmd==='answer')answer(i,b);
@@ -287,7 +352,7 @@ export function createVoyage(update){
     }
     if(cmd==='next'&&duel?.solved){duel.step++;ask()}
     if(cmd==='retry'&&duel?.solved&&duel.step===2)finish();
-    if(cmd==='prize'&&!preview&&log.boss[week.sat])awards(i);
+    if(cmd==='prize'&&!preview&&(i>=4?log.rail[week.sat]==='g'+i:log.boss[week.sat]&&week.id===i))awards(i);
     if(!preview&&(cmd==='wear'||cmd==='place')){
       dialog.close();
       window.dispatchEvent(new CustomEvent('gimmy-collectible',{detail:cmd==='wear'?'h'+(9+i):'f'+(20+i)}));

@@ -1,0 +1,67 @@
+/* A punched ticket on the island and a strip of four station signs. */
+#voyRail{display:flex;align-items:center;justify-content:center;gap:9px;margin:13px auto 0;
+  border-radius:16px;background:linear-gradient(105deg,#165773,#176b76);color:#fffcdf;
+  padding:3px 14px 4px 8px;box-shadow:0 3px #163a5b,0 0 0 2px #ffffff94;min-height:44px}
+#voyRail svg{width:46px}
+#voyRail b{color:#ffe897;font-size:14px}
+#voyRail span{font-size:16px;font-weight:900}
+#voyRail strong{border-left:2px dashed #a0dadb;padding-left:13px;color:#fff7b2;font-size:14px}
+.railPage .voyBody{padding-top:13px}
+.railPage .voyPicture>span{background:#12254be3;font-weight:900}
+.railTicket{overflow:hidden;display:flex;align-items:center;gap:9px;padding:0 13px;margin-bottom:15px;
+  background:linear-gradient(110deg,#fbdf9a,#ffefc3);color:#884012;border-radius:10px;
+  box-shadow:0 3px #eebb67;position:relative}
+.railTicket:before,.railTicket:after{content:'';position:absolute;top:50%;transform:translateY(-50%);
+  width:13px;height:13px;border-radius:50%;background:#fffdf6}
+.railTicket:before{left:0;width:6px;border-radius:0 8px 8px 0}
+.railTicket:after{right:0;width:6px;border-radius:8px 0 0 8px}
+.railTicket b{font-size:13px;padding:12px 9px 12px 0;border-right:2px dashed #d59e4f;white-space:nowrap}
+#railSource{min-width:0;flex:1;min-height:44px;font:inherit;font-size:16px;color:#623009;font-weight:900;
+  cursor:pointer;border:0;background:transparent;text-overflow:ellipsis}
+#voyDialog .railTip{font-size:14px;margin:13px 0 0;color:#386477;line-height:1.5}
+.trainStory small{display:block;font-weight:900;color:#08745d;margin:12px 0 4px;font-size:15px}
+.trainStops{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:20px 0 12px}
+.trainStops button{display:grid;place-items:center;align-content:end;color:#194866;background:#e2f2f5;
+  border-radius:16px;min-width:0;padding:3px 0 6px;position:relative;gap:2px;
+  border:2px solid transparent;box-shadow:0 2px #b7d7dc}
+.trainStops svg{max-width:67px;width:78%;filter:drop-shadow(0 2px 1px #19174f24)}
+.trainStops button[aria-current]{background:#fff0c5;border-color:#f4b12c;color:#853f16;box-shadow:0 2px #d4881d}
+.trainStops button:disabled{opacity:.6;filter:grayscale(.8)}
+.trainStops b{font-size:14px;line-height:1.4}
+.trainStops span{font-size:12px}
+#voyDialog .railPage h2{font-size:22px}
+#voyDialog .railPage .voyText{line-height:1.62}
+@media(max-width:440px){
+  #voyRail{width:100%;gap:6px;padding:2px 6px}
+  #voyRail span{font-size:14px}
+  #voyRail strong,#voyRail b{font-size:12px}
+  #voyRail strong{padding-left:8px}
+  #voyRail svg{width:40px}
+  #voyDialog .railPage h2{font-size:20px}
+  #voyDialog .railPage .voyText{font-size:16px}
+  .trainStops b{font-size:13px}
+  .trainStops svg{width:69%}
+  .railPage .voyRow button{font-size:14px}
+  .railTicket{gap:3px}
+  .railTicket b{font-size:12px;padding-right:6px}
+  #railSource{font-size:14px}
+}
+@media(max-width:365px){
+  #voyLabel{font-size:14px}
+  .railTicket{padding-inline:11px}
+  .railTicket b{font-size:0}
+  .railTicket b:after{content:'結局';font-size:12px}
+  #railSource{font-size:13px}
+  #voyRail{gap:4px}
+  #voyRail span{font-size:13px}
+  #voyRail svg{width:31px}
+  .trainStops b{font-size:12px}
+  .trainStops{gap:4px}
+  .railPage .voyRow button{font-size:13px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .railPuff{animation:puff 3.6s ease-in-out infinite;transform-origin:398px 100px}
+  .trainStory{animation:ticketOpen .25s ease-out}
+  @keyframes puff{0%,100%{opacity:.9}50%{transform:translate(2px,-4px) scale(1.12);opacity:.67}}
+  @keyframes ticketOpen{from{transform:translateY(8px);opacity:.2}}
+}

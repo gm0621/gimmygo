@@ -22,7 +22,7 @@ function routeStrip(code){
   return `<div class="voyTrail">${digits(code).map((b,k)=>`<div class="sailed">${marker(k,b)}<span>${option(k,b).name}</span></div>`).join('')}</div>`;
 }
 
-export function createAlbum({view,update,home,chime,practice}){
+export function createAlbum({view,update,home,chime,practice,train}){
   let record,book,sample=null,run=null,screen='',token='';
   const ledger=()=>sample||record;
   const main=()=>sample?sample.original:Post.path(record).join('');
@@ -107,7 +107,8 @@ export function createAlbum({view,update,home,chime,practice}){
       <p class="voyText">${e.clue}</p><p class="voyText">${e.story}</p>
       ${routeStrip(code)}
       <p class="endGuide">${code===main()?'你的主線結局':'重玩分支結局'}　·　已收集 ${total} / 16 枚</p>
-      ${row(button('shelf','回收藏冊'),go('choose-'+code,'從這條路重玩'))}
+      ${row(go('train-'+code,sample?'帶著郵票試玩第二季 ›':'帶著這枚郵票搭明天號 ›'))}
+      ${row(button('shelf','回收藏冊'),button('choose-'+code,'從這條路重玩'))}
       </div>`);
   }
   // Only the bookmark and ending set may change. A stale tab must not
@@ -191,6 +192,7 @@ export function createAlbum({view,update,home,chime,practice}){
     const el=event.target.closest('button[data-ending]');
     if(!el)return;
     const [cmd,a,b,c]=el.dataset.ending.split('-');
+    if(cmd==='train'&&found().has(a))return train(!!sample,a);
     if(cmd==='shelf')shelf();
     if(cmd==='example')launch(true);
     if(cmd==='home'){sample=null;home()}
