@@ -202,6 +202,33 @@ const WorldArt=(()=>{
     '<circle cx="51" cy="50" r="39" fill="#ff7762"/><circle cx="51" cy="50" r="30" fill="#fff6c2"/><path d="M37 69C2 38 63 3 75 42Q83 69 54 71Q34 68 43 49Q51 39 59 54" stroke="#f5835d" stroke-width="6" fill="none"/><g fill="#ffce36"><circle cx="14" cy="50" r="9"/><circle cx="86" cy="50" r="9"/><circle cx="52" cy="13" r="9"/><circle cx="52" cy="87" r="9"/></g>',
     '<path d="M5 78C-3 -12 101 -12 95 78Z" fill="#ff757a"/><path d="M16 78C9 4 90 4 84 78Z" fill="#ffd852"/><path d="M26 78C21 19 79 19 74 78Z" fill="#35c4c0"/><path d="M36 81V65C35 32 65 32 64 65V81" fill="#fffdd7"/><path d="M6 83Q-2 67 12 68Q22 47 31 68Q45 68 39 83ZM60 83Q54 72 69 66Q82 50 85 69Q101 65 95 83Z" fill="#e6faff"/>'
   );
+  // Each keepsake appears inside a snow globe and on its matching costume.
+  const charms=[
+    '<path d="M22 46Q31 15 60 28Q71 32 76 49Q87 47 95 34Q98 64 75 71Q58 91 26 76Q6 64 22 46Z" fill="#60c9fe"/><path d="M22 64Q36 78 65 65Q47 91 22 64" fill="#ecfeff"/><circle cx="33" cy="49" r="4" fill="#33305d"/><path d="M48 24Q23 1 28 21M49 25Q66 -1 66 20" fill="none" stroke="#00a2bc" stroke-width="6"/>',
+    '<path d="M50 13V3M41 64L39 97L60 91L56 64" fill="#ff777b"/><path d="M16 57Q14 12 50 13Q85 13 84 57Z" fill="#ffe15b"/><path d="M15 53H85V66H15Z" fill="#ff8561"/><circle cx="50" cy="68" r="8" fill="#73f4ec"/><path d="M32 35L41 27" stroke="white" stroke-width="7"/>',
+    '<path d="M53 12C1 12 -1 87 51 87Q72 85 61 69Q48 52 77 56Q95 58 91 39Q85 10 53 12Z" fill="#ffda82"/><circle cx="31" cy="56" r="9" fill="#77d1fc"/><circle cx="42" cy="32" r="9" fill="#fa6884"/><circle cx="68" cy="32" r="9" fill="#7bdf9b"/><path d="M67 82L94 38" stroke-width="8"/>',
+    '<path d="M44 12Q-6 57 63 80Q23 101 9 61Q-1 25 44 12Z" fill="#ffdd73"/><path d="M55 64V24L89 13V54M55 36L88 26" stroke-width="7" fill="none"/><g fill="#ff87af"><ellipse cx="46" cy="64" rx="11" ry="9"/><ellipse cx="79" cy="54" rx="11" ry="9"/></g>',
+    '<path d="M49 88L30 46M49 88L70 46M45 89Q4 94 9 65Q38 58 45 89M55 89Q95 94 91 65Q65 57 55 89" fill="#54c488"/><path d="M7 22L26 30L34 12L49 27Q44 85 7 43Z" fill="#ff82ac"/><path d="M52 31L64 12L73 24L93 15L91 40Q72 77 52 31Z" fill="#ffdf63"/>',
+    '<path d="M9 87Q46 81 77 42L54 29Q10 56 9 87Z" fill="#80d6ff"/><path d="M15 81L55 46" stroke-width="7" stroke="#fdf8fb"/><path d="M55 5L71 20L93 17L84 39L95 58L72 56L58 74L52 52L30 43L50 29Z" fill="#ffdf54"/><path d="M62 34L68 29" stroke="#fff" stroke-width="6"/>',
+    '<path d="M10 79Q-3 21 50 13Q103 21 90 79L68 68Q52 48 32 68Z" fill="#ffae41"/><path d="M28 28L39 55H61L72 28Q54 3 28 28ZM11 45L30 64M89 45L70 64" fill="#ffd968"/><path d="M39 27Q50 21 60 27" stroke="#fff4b7" stroke-width="7" fill="none"/>',
+    '<circle cx="50" cy="15" r="12" fill="none" stroke-width="6"/><circle cx="50" cy="56" r="38" fill="#ffb644"/><circle cx="50" cy="56" r="30" fill="#fff7cd"/><path d="M50 34V56L68 64" stroke-width="6" fill="none"/><circle cx="50" cy="56" r="5" fill="#ff7275"/>',
+    '<path d="M5 39L34 46L58 12L65 50L94 23L77 67L49 82L17 54Z" fill="#f4f8ff"/><path d="M36 61L5 8L72 58L50 80Z" fill="#9bdffd"/><path d="M36 61L72 58L21 26Z" fill="#fff9d8"/><path d="M17 54L5 39L26 42" fill="#ff8174"/>',
+    '<path d="M50 5V96M42 78V94M58 78V94" stroke-width="6"/><rect x="32" y="9" width="36" height="69" rx="5" fill="#ffcd4a"/><rect x="11" y="19" width="78" height="49" rx="23" fill="#f55853"/><ellipse cx="50" cy="43" rx="19" ry="25" fill="#ff8875"/><path d="M50 28L61 43L50 58L39 43Z" fill="#ffe65c"/>',
+    '<path d="M51 6V79Q45 97 29 82" stroke-width="7" fill="none"/><path d="M5 61Q8 12 51 13Q92 13 96 61Q81 48 66 60Q51 48 36 60Q20 48 5 61Z" fill="#ffd252"/><path d="M36 60Q33 24 51 13Q69 24 66 60Q51 48 36 60" fill="#6bd4ee"/><circle cx="77" cy="79" r="7" fill="#8fdffc"/>'
+  ];
+  const enamel=['#1572b7','#eb7348','#30a291','#6744ac','#e85387','#4752cb','#dc7634','#17757f','#388bcc','#d94560','#1badb4'];
+  charms.forEach((charm,i)=>{
+    const color=enamel[i];
+    const shape=[
+      'M30 54L19 18L56 35L85 5L114 35L151 18L140 54Z',
+      'M36 58Q23 28 49 21Q62 2 85 13Q109 2 123 21Q151 30 134 58Z',
+      'M30 54Q18 25 26 10Q47 12 56 28Q85 18 114 28Q127 12 144 10Q152 27 140 54Z',
+      'M25 57L41 35Q12 7 49 16L85 31L121 16Q158 7 129 35L145 57Z'
+    ][i%4];
+    gear.push('<path d="'+shape+'" fill="'+color+'"/><path d="M27 51Q85 36 143 51L140 64Q85 51 30 64Z" fill="#ffe186"/><circle cx="85" cy="32" r="31" fill="#fff8db" stroke="#b46b1a"/><g transform="translate(57 4) scale(.56)" stroke-width="5" stroke="#403162">'+charm+'</g>');
+    cloaks.push(color);
+    ornaments.push('<circle cx="50" cy="42" r="39" fill="#c1f4ff" stroke="'+color+'" stroke-width="4"/><path d="M13 50Q23 82 66 71Q41 88 23 70Z" fill="white" stroke="none"/><g transform="translate(13 5) scale(.74)" stroke-width="4">'+charm+'</g><path d="M20 30Q24 17 38 13" fill="none" stroke="white" stroke-width="6"/><path d="M22 73H78L88 92H12Z" fill="'+color+'"/><path d="M20 83H80" stroke="#ffdb61" stroke-width="5"/><path d="M50 91Q31 81 43 76Q47 74 50 79Q56 70 61 80Q63 85 50 91Z" fill="#ff88a6"/>');
+  });
   const furniture=i=>i<20?decor(i):'<svg class="sprite" style="background:none" viewBox="0 0 100 100" stroke="#483064" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><ellipse cx="50" cy="90" rx="41" ry="6" fill="#423572" opacity=".16" stroke="none"/>'+ornaments[i-20]+'</svg>';
   return {icon,fruit,furniture,decor};
 })();

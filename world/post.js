@@ -26,8 +26,11 @@ const Post=(()=>{
   }
   const balance=log=>playBonus*Object.keys(log.arcade||{}).filter(n=>playDone(log,n)).length+bonus*Object.keys(log.chests||{}).length+Object.values(log.days).reduce((sum,m)=>sum+10*count(m),0)-log.owned.reduce((sum,id)=>sum+find(id).price,0);
   function read(raw){
-    const log={visits:{},arcade:{},days:{},owned:[],grade:1,wall:null,semester:'',chests:{},boss:{},rail:{},railPaths:{},railEndings:{},railReplay:'',sky:{},skyPaths:{},skyEndings:{},skyReplay:'',skyOrigin:'',moon:{},moonPaths:{},moonEndings:{},moonReplay:'',moonOrigin:'',garden:{},gardenPaths:{},gardenEndings:{},gardenReplay:'',gardenOrigin:'',star:{},starPaths:{},starEndings:{},starReplay:'',starOrigin:'',bakery:{},bakeryPaths:{},bakeryEndings:{},bakeryReplay:'',bakeryOrigin:'',clock:{},clockPaths:{},clockEndings:{},clockReplay:'',clockOrigin:'',paper:{},paperPaths:{},paperEndings:{},paperReplay:'',paperOrigin:'',lantern:{},lanternPaths:{},lanternEndings:{},lanternReplay:'',lanternOrigin:'',rain:{},rainPaths:{},rainEndings:{},rainReplay:'',rainOrigin:'',paths:{},endings:{},replay:''};
+    const log={friends:{},visits:{},arcade:{},days:{},owned:[],grade:1,wall:null,semester:'',chests:{},boss:{},rail:{},railPaths:{},railEndings:{},railReplay:'',sky:{},skyPaths:{},skyEndings:{},skyReplay:'',skyOrigin:'',moon:{},moonPaths:{},moonEndings:{},moonReplay:'',moonOrigin:'',garden:{},gardenPaths:{},gardenEndings:{},gardenReplay:'',gardenOrigin:'',star:{},starPaths:{},starEndings:{},starReplay:'',starOrigin:'',bakery:{},bakeryPaths:{},bakeryEndings:{},bakeryReplay:'',bakeryOrigin:'',clock:{},clockPaths:{},clockEndings:{},clockReplay:'',clockOrigin:'',paper:{},paperPaths:{},paperEndings:{},paperReplay:'',paperOrigin:'',lantern:{},lanternPaths:{},lanternEndings:{},lanternReplay:'',lanternOrigin:'',rain:{},rainPaths:{},rainEndings:{},rainReplay:'',rainOrigin:'',paths:{},endings:{},replay:''};
     if(!raw||typeof raw!=='object')return log;
+    for(const [n,record] of Object.entries(raw.friends||{})){
+      if(/^([1-9]|1[01])$/.test(n)&&[1,2,3].includes(record?.step))log.friends[n]={step:record.step};
+    }
     for(const [n,answer] of Object.entries(raw.visits||{})){
       if(/^([1-9]|1[01])$/.test(n)&&[1,2].includes(answer))log.visits[n]=answer;
     }
@@ -176,8 +179,20 @@ const Post=(()=>{
     log[season][sat]='g'+id;
     return true;
   }
+  // One heart per distinct chapter. Family sync already merges 'step' by max.
+  function friendship(log,n){return log.friends?.[n]?.step||0}
+  function befriend(log,n,chapter){
+    if(!Number.isInteger(n)||!Island.souvenirs[n-1]||![1,2,3].includes(chapter)||chapter!==friendship(log,n)+1)return false;
+    log.friends[n]={step:chapter};
+    return true;
+  }
   function inventory(log){
     const rewards=new Set(log.owned);
+    Island.souvenirs.forEach((_,i)=>{
+      const hearts=friendship(log,i+1);
+      if(hearts>=2)rewards.add('f'+(Island.friendItem+i));
+      if(hearts>=3)rewards.add('h'+(Island.friendHat+i));
+    });
     for(const sat of Object.keys(log.boss)){
       const {id}=encounter(log,+sat);
       rewards.add('h'+(9+id));
@@ -298,5 +313,5 @@ const Post=(()=>{
     if(tiles.every((v,i)=>i===v))tiles.reverse();
     return {cols,rows,tiles};
   }
-  return {key,day,date,weekend,routes,path,choose,departure,encounter,win,canSky,canMoon,canGarden,canStar,canBakery,canClock,canPaper,canLantern,canRain,railPath,railBoss,chooseRail,train,ride,inventory,card,grades,stock,find,count,claim,bonus,playBonus,playDone,passRound,balance,read,earn,has,buy,stamps,english,math,puzzle};
+  return {key,day,date,weekend,routes,path,choose,departure,encounter,win,canSky,canMoon,canGarden,canStar,canBakery,canClock,canPaper,canLantern,canRain,railPath,railBoss,chooseRail,train,ride,friendship,befriend,inventory,card,grades,stock,find,count,claim,bonus,playBonus,playDone,passRound,balance,read,earn,has,buy,stamps,english,math,puzzle};
 })();

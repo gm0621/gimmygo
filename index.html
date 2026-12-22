@@ -19,17 +19,18 @@
 <link rel="stylesheet" href="world/album.css?v=45">
 <link rel="stylesheet" href="world/railway.css?v=55">
 <script type="module" src="world/recall.mjs?v=34"></script>
-<script defer src="world/state.js?v=55"></script>
-<script defer src="world/art.js?v=56"></script>
+<script defer src="world/state.js?v=57"></script>
+<script defer src="world/art.js?v=57"></script>
 <script defer src="world/letters.js?v=17"></script>
-<script defer src="world/post.js?v=56"></script>
+<script defer src="world/post.js?v=57"></script>
 <script defer src="world/office.js?v=42"></script>
 <script defer src="brand/hello.js?v=10"></script>
-<script defer src="world/world.js?v=56"></script>
-<script type="module" src="world/today.mjs?v=56"></script>
+<script defer src="world/world.js?v=57"></script>
+<script type="module" src="world/today.mjs?v=57"></script>
 <link rel="stylesheet" href="world/harbour.css?v=56">
 <link rel="preload" href="world/archipelago.webp" as="image">
 <link rel="stylesheet" href="world/arcade.css?v=56">
+<link rel="stylesheet" href="world/friends.css?v=57">
 </head>
 <body>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs><radialGradient id="orange" cx=".39" cy=".27" r=".73"><stop stop-color="#ffdc5f"/><stop offset=".63" stop-color="#ffaf22"/><stop offset="1" stop-color="#f67b0e"/></radialGradient></defs></svg>
@@ -61,7 +62,11 @@
       <div id="ports"></div>
       <button id="traveller" aria-label="和吉米果打招呼"><span id="deckKid"></span><span id="dinghy"></span></button>
     </div>
-    <div class="seaBottom"><span id="seaTip" role="status">點一座島，和朋友說說話！</span><button id="friends" disabled data-icon="heart">朋友 <b id="friendScore">0/11</b></button></div>
+    <div class="seaBottom">
+      <button id="friends" disabled data-icon="family">聊過天 <b id="friendScore">0/11</b></button>
+      <span id="seaTip" role="status">點島找朋友幫忙！</span>
+      <button id="friendBook" aria-haspopup="dialog" disabled data-icon="heart">好友任務 <b id="heartCount">0/33</b></button>
+    </div>
   </section>
   <div id="tasksColumn">
     <section id="today" aria-labelledby="todayTitle" hidden>
@@ -260,6 +265,9 @@
     <h3>探索冒險世界</h3>
     <p>在「世界」點島嶼或按方向鍵移動，和朋友說話就能收集友誼愛心。金色標籤是現在的故事。還沒解鎖的故事也能先試玩。點橘子小屋回到家園，找星星、換裝或逛商店。</p>
     <p>今日冒險下方有每日小遊戲。依年級輪流裝水果、找寶藏和裝貨，三個挑戰都完成得 10 枚果幣。每天只能領一次，和三關寶箱分開。</p>
+    <h3>好友任務 · 星光野餐會</h3>
+    <p>在地圖點「好友任務」或直接拜訪朋友。每位朋友都有三關，完成新的一關得一顆好感心。兩心送小屋水晶球，三心可穿上限定造型、讀朋友的信。集滿 33 心解鎖全島結局。</p>
+    <p>題目依「今日」的年級調整，完成一關就會存檔。可以換年級或重玩，已得到的心和禮物不會增加或消失。聊天和主線選擇也能照常進行。</p>
     <h3>今日冒險 · 每天一個寶箱</h3>
     <p>先看右上角的年級。到「自由選關」的英文或數學課本選好版本，設定「老師教到」哪一課，就會跟著班上進度出題。哪一關先玩都可以！</p>
     <p>完成英文、數學和複習，回首頁開寶箱領 30 枚果幣。用提示也算練習，還沒學會的題目會留著再練。每天台灣時間午夜換新任務。</p>

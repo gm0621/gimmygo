@@ -1,3 +1,4 @@
+import {createFriends} from './friends.mjs?v=57';
 import {seasons} from './rail-album.mjs?v=55';
 import {cameo} from './seascape.mjs?v=55';
 import {createArcade} from './arcade.mjs?v=56';
@@ -31,11 +32,13 @@ const homes=[
 ];
 const wide=[[11,18],[36,14],[60,19],[86,15],[84,47],[61,51],[37,46],[13,50],[12,82],[36,78],[61,83],[86,79]];
 const narrow=[[16,12],[49,10],[82,13],[83,37],[50,34],[17,36],[16,60],[49,58],[82,61],[83,85],[50,82],[17,84]];
-const seaTip='點一座島，和朋友說說話！';
+const seaTip='點島找朋友幫忙！';
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 const chime=()=>window.dispatchEvent(new Event('gimmy-chime'));
 export function createHarbour(voyage,update){
   const arcade=createArcade(update);
+  const friends=createFriends({homes,update,greet});
+  let friendLink;
   const sea=$('ocean'),kid=$('traveller'),talk=$('islandTalk'),box=$('conversation');
   const tabs=[...document.querySelectorAll('[data-page]')];
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
@@ -138,12 +141,14 @@ export function createHarbour(voyage,update){
   new ResizeObserver(layout).observe(sea);
 
   function greet(n,answer=0,saved=true){
+    friends.leave();
     const [name,id,friend,prompt,...choices]=homes[n],{days,length,ready}=voyage.status(n);
     const previous=log.visits[n];
     const title=n===1?'星鯨的回家路':Object.values(seasons)[n-2].series;
     $('isleName').textContent='第 '+n+' 季 · '+title;
     const line=answer?choices[answer-1][1]:prompt;
     box.innerHTML=`<div class="portScene"><div>${cameo(id)}</div><span data-mood="${answer?'happy':'curious'}">${$('deckKid').innerHTML}</span></div>
+      ${friends.teaser(n)}
       <div class="say"><b>${name} · ${friend}</b><span role="status">${line}</span></div>
       ${answer?`<div class="said">${icon('heart')}${saved?'我們是朋友了！':'還沒存好，請再試一次。'}<button data-again>再聊聊</button></div>`:
       `<div class="replies">${choices.map(([label],i)=>`<button data-say="${i+1}">${label}</button>`).join('')}</div>
@@ -153,6 +158,7 @@ export function createHarbour(voyage,update){
     box.onclick=e=>{
       const btn=e.target.closest('button');
       if(!btn)return;
+      if(btn.dataset.mission)return friends.start(n);
       if(btn.hasAttribute('data-again'))return greet(n);
       if(btn.dataset.say){
         const choice=+btn.dataset.say;
@@ -168,11 +174,12 @@ export function createHarbour(voyage,update){
     talk.scrollTop=0;
     box.querySelector('button').focus({preventScroll:true});
   }
+  $('friendBook').onclick=()=>{stop();friends.showBook()};
   $('friends').onclick=()=>{
-    stop();
+    stop();friends.leave();
     $('isleName').textContent='島上的朋友 · '+$('friendScore').textContent;
     box.innerHTML='<div class="pals">'+homes.slice(1).map(([name,id,friend],i)=>
-      `<button data-pal="${i+1}">${cameo(id)}<span>${friend}<small>${name}</small></span>${log.visits[i+1]?icon('heart'):icon('next')}</button>`).join('')+'</div>';
+      `<button data-pal="${i+1}" title="好友任務 ${Post.friendship(log,i+1)}/3">${cameo(id)}<span>${friend}<small>${name}</small></span>${log.visits[i+1]?icon('heart'):icon('next')}</button>`).join('')+'</div>';
     box.onclick=e=>{
       const btn=e.target.closest('[data-pal]');
       if(btn){talk.close();travel(+btn.dataset.pal)}
@@ -182,7 +189,10 @@ export function createHarbour(voyage,update){
   };
   function route(){
     const hash=location.hash.slice(1);
-    const key=['map','daily','shop','album'].includes(hash)?'me':hash==='school'?'learn':hash;
+    const shortcut=/^friend-([1-9]|1[01])$/.exec(hash);
+    friendLink=shortcut?+shortcut[1]:hash==='bonds'?'book':null;
+    if(talk.open){friends.leave();talk.close()}
+    const key=friendLink?'world':['map','daily','shop','album'].includes(hash)?'me':hash==='school'?'learn':hash;
     pane=tabs.find(t=>t.dataset.page===key)?.dataset.page||'today';
     stop();
     $('port').dataset.pane=pane;
@@ -198,11 +208,17 @@ export function createHarbour(voyage,update){
     if(points)move(...dock(here));
     window.scrollTo(0,0);
     playingLink=hash==='play';
-    if(playingLink&&plan)runLink();
+    if((playingLink||friendLink)&&plan)runLink();
   }
   function runLink(){
     playingLink=false;
-    if(!document.querySelector('dialog[open]'))arcade.open();
+    const target=friendLink;friendLink=null;
+    if(document.querySelector('dialog[open]'))return;
+    if(target==='book')return friends.showBook();
+    if(target){
+      here=target;move(...dock(here));friends.start(here);return;
+    }
+    arcade.open();
   }
   $('expandSea').onclick=()=>{location.hash=pane==='world'?'today':'world'};
   window.addEventListener('hashchange',route);
@@ -213,18 +229,23 @@ export function createHarbour(voyage,update){
       btn.disabled=false;
       if(!n)return;
       const {ready,active,days}=voyage.status(n);
-      btn.classList.toggle('met',!!log.visits[n]);
+      const hearts=Post.friendship(log,n);
+      btn.classList.toggle('met',!!log.visits[n]||hearts>0);
+      btn.dataset.bond=hearts;
+      btn.setAttribute('aria-label','第 '+n+' 季，'+homes[n][0]+'，拜訪'+homes[n][2]+'，好感度 '+hearts+' / 3');
       btn.classList.toggle('current',active);
       btn.title=(active?'目前的故事 · ':'')+homes[n][2]+(ready?' · 已解鎖 '+days+' 話':' · 可試玩');
       if(active)btn.setAttribute('aria-current','step');
       else btn.removeAttribute('aria-current');
     });
+    friends.render(plan,log);
+    $('friendBook').disabled=false;
     $('friends').disabled=false;
     $('friendScore').textContent=Object.keys(log.visits).length+'/11';
     document.querySelectorAll('#tripProgress i').forEach((el,i)=>el.classList.toggle('earned',i<plan.count));
     const first=voyage.status(1);
     $('voySea').innerHTML=cameo(3)+'<b>第一季</b><span>星鯨的回家路</span><strong>'+(first.ready?first.days+' / '+first.length+' 話':'試玩')+' ›</strong>';
     arcade.render(plan,log);
-    if(playingLink)runLink();
+    if(playingLink||friendLink)runLink();
   }};
 }

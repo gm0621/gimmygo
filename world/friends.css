@@ -1,0 +1,197 @@
+/* The book, island conversation and chapters share the native map dialog. */
+#friendBook{background:#fff1bb;color:#773d12;box-shadow:0 3px #ca823e;border:2px solid #fffaf0}
+#friendBook b{font-variant-numeric:tabular-nums}
+#ocean .landmark[data-bond="3"]>.ico{background:#fff19c;box-shadow:0 0 0 2px #fff,0 3px #ba6510}
+#ocean .landmark[data-bond="3"] b:after{content:'★';color:#bb6200;font-size:.82em}
+#islandTalk{max-height:94dvh}
+#islandTalk[data-friends]{width:min(518px,calc(100% - 18px))}
+#islandTalk[data-friends=book]{width:min(590px,calc(100% - 20px))}
+#islandTalk .panelHead{padding:9px 17px;background:#fffdf5;min-height:52px}
+#islandTalk h2{font-weight:950;font-size:21px;line-height:1.35;outline:none}
+#islandTalk button:focus-visible{outline-offset:1px}
+#conversation .fInvite,.fInvite small,.fCover,.fList button,.fChapters,.fChapters button,.fName,.fCue,.fFooter,.fTools,.fGifts,.fGifts button,.fFinal,.fTime,.fKeys,.fBins,.fFold,.fSent,.fBeacons,.fTrack,.fSlots{display:flex;align-items:center;justify-content:center;gap:8px}
+#conversation .fInvite{padding:6px 12px 6px 6px;text-align:left;width:100%;border-radius:18px;margin-top:13px;color:#653716;background:linear-gradient(110deg,#fff0c2,#ffdb72);box-shadow:0 3px #e89b39}
+.fInvite>.sprite{width:55px;flex:none}
+.fInvite>.ico{margin-left:auto}
+.fInvite b{font-size:17px;display:block;font-weight:950}
+.fInvite small{justify-content:start;font-size:13px;font-weight:800;color:#804011;gap:6px;flex-wrap:wrap}
+.fHearts{display:inline-flex;align-items:center;gap:3px;vertical-align:middle;letter-spacing:0}
+.fHearts i{font:900 20px/1 system-ui;color:#d2dbdc;-webkit-text-stroke:1px #fff;text-shadow:0 1px #939494}
+.fHearts .lit{color:#f04b6a;text-shadow:0 2px #ac2643}
+.fCover,.fName,.fPicture,.fParty{margin-inline:-18px}
+.fCover{padding:16px 20px;text-align:left;background:linear-gradient(135deg,#145b70,#088178);color:white}
+.fCover h2{color:#ffed96;letter-spacing:.05em}
+.fCover p{color:#fff;margin-top:6px}
+.fCover>.fruit{width:24%;max-width:100px;flex:none}
+.fFinal{background:#ffdd7e;box-shadow:0 3px #d69028;color:#64320d;width:100%;min-height:46px;border-radius:15px;margin:14px 0 12px}
+.fFinal:disabled{background:#f6eedc;color:#785736;box-shadow:none}
+.fList,.fParty{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.fTally{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff1c0;border:2px dashed #ecb951;border-radius:17px;color:#774714;font-size:15px}
+.fTally b{display:block;font-weight:950;font-size:19px}
+.fTally .sprite{width:29%;max-width:65px}
+@media(min-width:760px){
+  #islandTalk[data-friends=book]{width:min(780px,calc(100% - 38px))}
+  .fList{grid-template-columns:repeat(3,1fr)}
+  .fCover>.fruit{width:84px}
+}
+.fList button{padding:10px 6px;border:1px solid #c1e5df;border-radius:17px;background:#ebfbf5;text-align:left;box-shadow:0 3px #b6dfd4;gap:6px}
+@media(hover:hover){.fList button:hover,.fGifts button:hover,#friendBook:hover,.fInvite:hover{transform:translateY(-2px);filter:brightness(1.035)}}
+.fList button:nth-child(4n+2),.fList button:nth-child(4n+3){background:#edf4ff;border-color:#d2e7fa;box-shadow:0 3px #b6d5ea}
+.fList button>svg:first-child{width:29%;flex:none}
+.fList button>span{display:grid;gap:3px}
+.fList button>.ico{margin-left:auto;width:17px}
+.fList small{font-size:12px;color:#396771}
+.fName{padding:8px 20px;text-align:left;justify-content:start;background:linear-gradient(105deg,#b4e8ed,#d2f6cf);color:#1b495d;font-weight:950}
+.fName>svg{width:64px}
+.fName small{display:block;font-weight:700;color:#285562;font-size:13px}
+.fName .fHearts{margin-left:auto}
+.fName i,.fWon i{font-size:30px}
+.fChapters{margin:13px auto;gap:5px}
+.fChapters button{flex:1;font-size:13px;gap:3px;border-radius:15px;min-height:37px;color:#12604d;background:#dcf6ee}
+.fChapters button[aria-current]{background:#157664;color:white}
+.fChapters button:disabled{background:#efeee8;color:#707279}
+.fChapters button .ico{width:15px}
+.fStory{text-align:left;margin:0 0 12px}
+#islandTalk .fStory p,.fWon p,.fLetter p{color:#344e60;font-size:16px;line-height:1.58;margin-top:5px}
+.fActivity{padding:10px;background:#e8f6f3;border-radius:21px;border:1.5px solid #b5e1da}
+.fCue{padding:8px 10px;background:#fff;border-radius:15px;font-size:19px;font-weight:900;color:#175957;overflow-wrap:anywhere}
+.fCue button{background:#d1f2e2;border-radius:50%;padding:9px;color:#116354;flex:none}
+.fActivity p{color:#2d565b;line-height:1.4;padding:9px 0;font-size:15px}
+.fTools{gap:9px;margin:11px 0}
+.fTools button,.fFooter button{padding:7px 13px;background:#edf2f1;color:#255665;font-size:14px;border-radius:13px;min-height:40px}
+.fTools button:last-child{background:#f9ebbf;color:#795121}
+.fTools button:disabled{opacity:.48}
+#fClue,#fMessage:not(:empty){margin:6px 0 11px;padding:9px;border-radius:14px;color:#654415;background:#fff2cb;font-size:15px}
+#fMessage:not(:empty){color:#913a23;background:#ffe7d9}
+#conversation .fGo{width:100%;min-height:48px;padding:9px;background:linear-gradient(#ffdf79,#ffbd40);box-shadow:0 4px #d78427;border-radius:17px;color:#613316;font-weight:950;font-size:18px;margin:3px 0 6px}
+.fFooter{margin-top:7px}
+.fFooter button{background:none;color:#126e67;padding:5px 9px}
+.fPicture{overflow:hidden}
+.fPicture svg{margin:-2% auto}
+.fWon{padding:14px 4px}
+.fWon h2{color:#126452}
+.fWon .fHearts{margin:5px 0;animation:fCelebrate .5s ease-out}
+.fWon p{text-align:left}
+@keyframes fCelebrate{0%{transform:scale(.5)}60%{transform:scale(1.2)}}
+.fGifts{margin:10px 0 14px}
+.fGifts button{flex:1;padding:10px;background:#ecf8ee;color:#144d4e;border:1px solid #b6e3ca;box-shadow:0 3px #a6d7c0;border-radius:17px;font-size:15px}
+.fGifts svg{width:70px;flex:none}
+.fGifts small{display:block;color:#16665d;font-size:14px}
+.fLetter{padding:21px 19px 17px;margin:14px 0 18px;border:3px dashed #efd495;border-radius:20px;background:#fff6d9;transform:rotate(-1deg);text-align:left}
+.fLetter h2{color:#79431a}
+.fLetter strong{display:block;text-align:right;color:#895121;margin-top:12px}
+.fParty{background:radial-gradient(#fffbda 1px,transparent 2px) 0 0/32px 33px,linear-gradient(#2f387e,#8769bd,#ffc283);grid-template-columns:repeat(4,1fr);padding:16px;margin-bottom:4px}
+.fParty svg{width:96%;align-self:center}
+.fParty svg:last-child{width:80%}
+/* Eleven toys. Text labels accompany hue, sound, geometry and pictures. */
+#fBoard button{font-weight:900;min-height:42px;border-radius:14px;background:white;box-shadow:0 3px #86bbb8;color:#17485b;padding:5px}
+#fBoard button:active:not(:disabled),#conversation .fGo:active,.fList button:active{transform:translateY(2px)}
+#fBoard button:disabled{opacity:.36}
+#fBoard{padding:2px 0 6px}
+.fKeys{flex-wrap:wrap;gap:8px}
+.fKeys button{flex:1;max-width:102px}
+.fSlots{flex:1;font-size:17px;gap:5px;flex-wrap:wrap;margin:0 0 14px}
+.fSlots b{min-width:34px;flex:1;max-width:88px;min-height:43px;display:grid;place-items:center;color:#517774;border:2px dashed #96c6c5;border-radius:12px}
+.fSlots b.filled{background:#fff8d9;color:#72440d;border:2px solid #fac75f}
+.fBeacons,.fTrack,.fFold{font-size:34px;margin-bottom:12px}
+.fBeacons .fSlots,.fTrack .fSlots,.fFold .fSlots{margin:0}
+.fBeacons b{min-width:40px}
+.fDot{display:grid;place-items:center;background:var(--paint);box-shadow:inset 0 4px #fff8,inset 0 -3px #64321325;border-radius:18px;min-height:41px;padding:3px;font-size:15px;color:#151e39;text-shadow:0 1px #fff6}
+.fBeacons .fDot{min-height:30px;width:30px;overflow:hidden;text-indent:-999px;border-radius:50%;font-size:0}
+[data-kind=signal] .fKeys button{min-width:70px}
+.fActivity[data-kind=train]{background:#e3f1fc}
+#fBoard .fTrack{border-bottom:4px dashed #7392a7;padding-bottom:6px}
+[data-kind=train] .fKeys button{min-width:67px;border:2px solid #a86532;position:relative}
+#fBoard [data-move-friend] i{display:block;position:absolute;bottom:-5px;left:20%;right:20%;border-left:9px solid #435075;border-right:9px solid #435075;height:9px}
+.fCloud{max-width:160px;margin:0 auto 8px;filter:drop-shadow(0 4px 0 #4fa69c44)}
+#fBoard .fKeys button[aria-pressed=true]{box-shadow:0 0 0 3px #0f896d}
+[data-kind=bells] #fBoard .fKeys button{background:var(--note);text-shadow:0 1px #fff9;box-shadow:inset 0 5px #fff5,0 4px #225a7355}
+[data-kind=bells] .fKeys b{display:block;font-size:26px}
+.fGarden{display:grid;grid-template-columns:1fr 1fr;background:#a7d579;border-radius:15px;border:3px solid #75bb76;max-width:345px;margin:auto}
+.fGarden>div{display:grid;grid-template-columns:repeat(var(--across),1fr);gap:4px;padding:7px}
+.fGarden>div+div{border-left:3px dashed white;background:#8bc389;border-radius:0 10px 10px 0}
+.fGarden span,#fBoard .fGarden button{background:#ffe8a7;display:grid;place-items:center;padding:0;font-size:24px;border-radius:10px;height:42px;color:#8c622c}
+#fBoard .fGarden button{background:#fff8df;box-shadow:0 2px #4c9070}
+.fSky{display:grid;grid-template-columns:repeat(var(--across),1fr);grid-auto-rows:1fr;max-width:254px;aspect-ratio:1;margin:auto;background:linear-gradient(140deg,#212b6c,#653490);border-radius:17px;position:relative;color:#d3eaff}
+.fSky svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.fSky span,.fSky button{display:grid;place-items:center}
+#fBoard .fSky button{min-height:0;background:none;position:relative;box-shadow:none;color:#fee675;font-size:21px;padding:0}
+.fSky button b{display:grid;place-items:center;background:#ffe589;border-radius:50%;width:28px;height:28px;font-size:16px;color:#5b4110}
+.fLoaves,.fShine,.fLost{margin:0 auto 12px;color:#713710;font-size:19px}
+.fBins>div{flex:1;min-width:0}
+#fBoard .fBins button{display:block;width:100%;font-size:14px}
+.fBins span{display:flex;align-items:center;justify-content:center;overflow:hidden;min-height:40px;font-size:20px;overflow-wrap:anywhere;margin:3px}
+#fBoard .fBins button:first-child{background:#ffe0a3;box-shadow:0 3px #ca9251;color:#734417}
+#fBoard .fBins button:disabled:first-child{opacity:.85}
+#fBoard .fBins button+button{margin-top:7px}
+.fClock{width:44%;max-width:160px}
+.fTime b{display:block;font-size:24px;padding-bottom:4px}
+.fTime>div div{display:flex;gap:6px;margin:6px 0}
+.fTime>div button{min-width:59px;font-size:15px}
+[data-kind=paper] .fKeys button{font-size:22px}
+#fBoard .fKeys button[aria-pressed=false]{background:#fff}
+[data-kind=lantern] #fBoard .fKeys button{position:relative;border-radius:45%;background:#52738a;color:white;box-shadow:0 4px #254455;min-width:51px;max-width:64px;height:54px;margin:6px 2px 10px;font-size:18px}
+[data-kind=lantern] #fBoard .fKeys button[aria-pressed=true]{background:#f97a48;color:#45170f;box-shadow:0 0 0 3px #ffcf58,0 0 16px #ffa900}
+[data-kind=lantern] button b:before,[data-kind=lantern] button b:after{content:"";position:absolute;left:32%;width:36%;top:-5px;height:7px;border-radius:3px;background:#f6b32b}
+[data-kind=lantern] button b:after{top:auto;bottom:-5px;height:12px;width:5px;left:46%}
+.fLost{font-size:25px}
+[data-kind=sort] .fKeys button{min-width:70px;font-size:15px}
+[data-kind=sort] .fKeys button b{display:block;font-size:24px}
+[data-kind=sort] .fKeys button small{display:block}
+.fStory h2,.fLetter h2,.fWon h2{display:flex;align-items:center;gap:9px}
+.fWon h2{justify-content:center}
+.fReader{color:#14635f;background:#d8f2e9;display:flex;align-items:center;gap:3px;flex:none;border-radius:18px;font-size:13px;min-height:34px;padding:5px 10px;font-weight:750}
+.fReader .ico{width:16px}
+.fReader[aria-pressed=true]{color:white;background:#107562}
+#fReaderNote{display:block;text-align:center;color:#864617}
+.fSent{flex-wrap:wrap;font-size:13px;margin-top:12px;gap:6px}
+.fSent span{background:white;border-radius:12px;padding:2px 6px}
+@media(max-width:650px){
+  #seaTip{position:absolute;height:1px;width:1px;overflow:hidden;clip-path:inset(50%);padding:0}
+  .seaBottom{padding-inline:11px}
+}
+@media(max-width:490px){
+  #islandTalk .panelHead{padding:6px 12px}
+  #islandTalk #conversation{padding-inline:11px}
+  .fCover,.fPicture,.fParty,.fName,#islandTalk .portScene{margin-inline:-11px}
+  #conversation .fInvite{gap:5px;padding:6px;margin-top:9px}
+  .fInvite>.sprite{width:43px}
+  .fInvite small{font-size:12px;gap:3px}
+  .fInvite b{font-size:15px}
+  .fName i,.fWon i{font-size:24px}
+  .fName{padding:6px 12px}
+  .fName>svg{width:51px}
+  .fChapters{margin:9px 0}
+  .fStory{margin-bottom:8px}
+  #islandTalk .fStory p{font-size:15px;line-height:1.43}
+  .fCue{font-size:17px;padding:6px}
+  .fActivity{padding:7px}
+  .fTrack .fSlots{font-size:14px}
+  .fList{gap:8px}
+  .fList button{flex-direction:column;gap:2px;padding:8px 4px;text-align:center}
+  .fList button>span{justify-items:center;gap:0}
+  .fTally{flex-direction:column;gap:0}
+  .fTally .sprite{width:53px}
+  .fList button>svg:first-child{width:47px}
+  .fList button>.ico{display:none}
+  .fGifts button{flex-direction:column;gap:4px}
+  .fGifts svg{width:60px}
+  .fGarden>div{padding:4px;gap:3px}
+  .fGarden span,#fBoard .fGarden button{font-size:21px}
+  .fFooter{gap:3px}
+  .fFooter button{padding:6px;font-size:13px}
+}
+@media(max-width:365px){
+  .fChapters button{font-size:12px;gap:1px}
+  .fChapters button .ico{width:12px}
+  .fCue{font-size:15px}
+  .fTools button{padding:6px 9px}
+  .fHearts i{font-size:17px}
+  .fName i{font-size:23px}
+  .fInvite small{font-size:11px}
+  .fGarden span,#fBoard .fGarden button{font-size:19px}
+  .fBeacons .fSlots{gap:2px}
+  .fBeacons b{min-width:32px}
+  .fTime>div button{min-width:50px;font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){#conversation *{animation:none!important}}

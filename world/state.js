@@ -44,8 +44,29 @@ const Island = (() => {
     ['竹編燈架','boss',20],['孔雀琉璃窗','boss',22],['黑貓戲臺','boss',25],['麒麟煙火臺','boss',23],
     ['小鴨浴盆','boss',24],['恐龍筆筒','boss',19],['蝸牛鈴鼓','boss',22],['彩虹拱門','boss',26]
   ];
+  // Friend souvenirs are appended after all eleven seasons of Boss gear.
+  // Never renumber an existing wardrobe or room entry.
+  const souvenirs=[
+    ['星鯨王','潮汐星鯨','浪花水手'],
+    ['風鈴狐','晚風鈴鐺','晚風信使'],
+    ['薄荷熊','彩雲調色盤','雲彩畫家'],
+    ['鈴尾貓','月牙音符','月光琴師'],
+    ['春芽刺蝟','雙生花苞','花田精靈'],
+    ['星砂天馬','星軌彗星','星軌巡航員'],
+    ['麥穗小羊','金黃牛角','星夜烘焙師'],
+    ['發條柴犬','倒轉懷錶','時刻守門人'],
+    ['摺紙浣熊','摺翼紙鶴','紙翼郵差'],
+    ['竹編小熊貓','如意紅燈','流光燈使'],
+    ['雨衣小鴨','晴雨傘','晴雨特派員']
+  ];
+  const friendHat=hats.length,friendItem=items.length;
+  for(const [,gift,look] of souvenirs){
+    hats.push([look,'friend']);
+    items.push([gift+'水晶球','friend',19]);
+  }
   function hatLock(i,s,progress){
     const need=hats[i][1];
+    if(need==='friend')return s.owned?.includes('h'+i)?'':souvenirs[i-friendHat][0]+' 3 心';
     if(need==='boss')return s.owned?.includes('h'+i)?'':i>=49?'第十一季 Boss':i>=45?'第十季 Boss':i>=41?'第九季 Boss':i>=37?'第八季 Boss':i>=33?'第七季 Boss':i>=29?'第六季 Boss':i>=25?'第五季 Boss':i>=21?'第四季 Boss':i>=17?'第三季 Boss':i>=13?'第二季 Boss':'週末 Boss';
     if(need==='shop')return s.owned?.includes('h'+i)?'':'商店';
     return need>progress.level?'Lv.'+(need+1):'';
@@ -97,6 +118,7 @@ const Island = (() => {
   }
   function lock(i,s,progress){
     const requirement=items[i][1];
+    if(requirement==='friend')return s.owned?.includes('f'+i)?'':souvenirs[i-friendItem][0]+' 2 心';
     if(requirement==='boss')return s.owned?.includes('f'+i)?'':i>=60?'通過第十一季 Boss':i>=56?'通過第十季 Boss':i>=52?'通過第九季 Boss':i>=48?'通過第八季 Boss':i>=44?'通過第七季 Boss':i>=40?'通過第六季 Boss':i>=36?'通過第五季 Boss':i>=32?'通過第四季 Boss':i>=28?'通過第三季 Boss':i>=24?'通過第二季 Boss':'通過週末 Boss';
     if(requirement==='shop')return s.owned?.includes('f'+i)?'':'果幣商店';
     if(typeof requirement==='number') return progress.level<requirement?'升到 Lv.'+(requirement+1):'';
@@ -124,5 +146,5 @@ const Island = (() => {
     });
     return s;
   }
-  return {key,ranks,hats,scarves,items,name,courses,schoolXP,bookXP,stats,lock,hatLock,position,restore,between};
+  return {key,ranks,hats,scarves,items,souvenirs,friendHat,friendItem,name,courses,schoolXP,bookXP,stats,lock,hatLock,position,restore,between};
 })();
