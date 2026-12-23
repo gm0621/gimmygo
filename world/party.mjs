@@ -1,12 +1,13 @@
-import {twinBook} from './twin-ui.mjs?v=63';
-import {keeperBook} from './guard-ui.mjs?v=63';
-import {portrait} from './guard-art.mjs?v=63';
-import {guardians} from './guardians.mjs?v=63';
-import {makeHarmony} from './harmony.mjs?v=63';
-import {createDuos} from './duo-ui.mjs?v=63';
-import {duets} from './duets.mjs?v=63';
-import {team,bond,active,escort,pact,twinKey,rescue,recruited,spirit,travelling,crew,pairKey,profile,unlocked,choose,earn,milestones} from './partners.mjs?v=63';
-import {mountAid} from './aid.mjs?v=63';
+import {gateBook} from './gate-ui.mjs?v=64';
+import {twinBook} from './twin-ui.mjs?v=64';
+import {keeperBook} from './guard-ui.mjs?v=64';
+import {portrait} from './guard-art.mjs?v=64';
+import {guardians} from './guardians.mjs?v=64';
+import {makeHarmony} from './harmony.mjs?v=64';
+import {createDuos} from './duo-ui.mjs?v=64';
+import {duets} from './duets.mjs?v=64';
+import {team,bond,active,escort,pact,twinKey,rescue,recruited,spirit,travelling,crew,pairKey,profile,unlocked,choose,earn,milestones} from './partners.mjs?v=64';
+import {mountAid} from './aid.mjs?v=64';
 import {cameo} from './seascape.mjs?v=55';
 const $=id=>document.getElementById(id);
 const heart=n=>'♥'.repeat(n)+'♡'.repeat(3-n);
@@ -60,7 +61,8 @@ export function createParty({homes,update,mission,sail,getGrade}){
     $('duoBody').hidden=which!=='pair'&&which!=='album';
     $('keeperBody').hidden=which!=='keepers';
     $('twinBody').hidden=which!=='twins';
-    if(which==='twins')which='keepers';
+    $('gateBody').hidden=which!=='gate';
+    if(which==='twins'||which==='gate')which='keepers';
     $('harmonyBody').hidden=which!=='harmony';
     for(const b of tabs)b.setAttribute('aria-pressed',String(b.dataset.partyTab===which));
   }
@@ -88,7 +90,15 @@ export function createParty({homes,update,mission,sail,getGrade}){
     if(!sheet.open){sheet.showModal();$('twinBody').querySelector('h2').focus({preventScroll:true})}
     sheet.scrollTop=0;
   }
-  const twins=twinBook({getLog:()=>log,homes,getGrade,update,sheet,sail,openKeeper});
+  function openGate(key){
+    switchTo('gate');
+    gates.open(key);
+    if(!sheet.open){sheet.showModal();$('gateBody').querySelector('h2').focus({preventScroll:true})}
+    sheet.scrollTop=0;
+  }
+  const gates=gateBook({getLog:()=>log,getGrade,update,sheet,openTwins});
+  $('gateEntry').onclick=()=>openGate();
+  const twins=twinBook({getLog:()=>log,homes,getGrade,update,sheet,sail,openKeeper,openGate});
   $('twinEntry').onclick=()=>openTwins();
   const keepers=keeperBook({getLog:()=>log,homes,update,sheet,sail,openVault,openTwins,mission});
   $('keeperEntry').onclick=()=>{
@@ -207,6 +217,7 @@ export function createParty({homes,update,mission,sail,getGrade}){
     harmony.render(log);
     keepers.render();
     twins.render();
+    gates.render();
     door.disabled=false;
     door.innerHTML=who?cameo(who.art)+who.name+' '+ribbon(who):WorldArt.icon('heart')+'冒險夥伴'+(ready().length?' · '+ready().length:'');
     door.setAttribute('aria-label','冒險夥伴'+(who?' · '+who.name+' Lv.'+who.level:''));
@@ -263,5 +274,5 @@ export function createParty({homes,update,mission,sail,getGrade}){
     });
     return saved?notice:'';
   }
-  return {open,openDuo,openBond,openVault,openKeeper,openTwins,render,arrive,restingTip};
+  return {open,openDuo,openBond,openVault,openKeeper,openTwins,openGate,render,arrive,restingTip};
 }

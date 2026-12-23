@@ -1,0 +1,138 @@
+.wishShortcuts{display:flex;align-items:stretch;gap:7px;margin-bottom:13px}
+.wishShortcuts #twinEntry,#gateEntry{flex:1 1 50%;margin:0;min-width:0;line-height:1.45;font-size:13px;padding:8px 5px}
+#gateEntry,.gateBanner{border-radius:15px;background:linear-gradient(112deg,#193268,#155c87 64%,#1b757e);box-shadow:0 3px #132953;color:#fff3be;font-weight:900}
+.gateBanner{width:100%;padding:11px 5px;font-size:16px}
+#gateBody{color:#242451;padding:11px 18px 18px}
+#gateBody button,.auraShelf button{font-weight:850}
+#gateBody button:hover:enabled,.auraShelf button:hover{filter:brightness(.96)}
+#gateBody :is(h2,h3){margin:0;outline:none;font-size:20px;line-height:1.35}
+#gateBody h3{font-size:19px}
+#gateBody p{font-size:15px;font-weight:700;line-height:1.58;margin:8px auto}
+#gateBody .gateNote{text-align:center;font-size:14px;color:#54417c;font-weight:800}
+.gateSky{isolation:isolate;position:relative;overflow:hidden;border-radius:21px;color:#fff2c9;background:radial-gradient(ellipse 50% 88% at 50% 67%,var(--glow),var(--night) 62%,transparent),linear-gradient(155deg,#13224e,#3a2367 70%,#24487b);text-align:center;padding:8px 10px 10px}
+.gateSky:before,.gateSky:after{content:"";position:absolute;inset:0;z-index:-1}
+.gateSky:before{background:radial-gradient(circle,#ffedb9 1px,transparent 1.6px) 11px 4px / 37px 29px,radial-gradient(circle,#fff9 1px,transparent 1.8px) 0 6px / 67px 53px;mask-image:linear-gradient(black,transparent)}
+.gateSky:after{top:37%;background:linear-gradient(#25164542,#151440 82%);clip-path:polygon(0 35%,6% 15%,12% 31%,20% 58%,29% 28%,39% 59%,55% 65%,68% 40%,74% 45%,92% 0,100% 25%,100% 100%,0 100%)}
+.gateActors{display:flex;align-items:flex-end;justify-content:center;gap:3%;margin:0 auto 4px}
+.gateActors svg{width:32%;max-height:128px;filter:drop-shadow(0 4px 3px #1b163c88)}
+.gateActors .keeperFace{width:26%;max-height:93px}
+.gateActors .dreamBoss{filter:drop-shadow(0 0 9px #ffd7a992)}
+.gateSky b{font-weight:900;font-size:16px;letter-spacing:.035em;text-shadow:0 2px 1px #1a1a41}
+.gatePrologue{background:#fff0d4;color:#5b3418;border:1px solid #f5d8a8;border-radius:17px;margin:10px 0;padding:10px 13px}
+.gatePrologue small{display:block;color:#896122;margin:0 0 4px;font-size:13px;font-weight:850}
+#gateBody .gatePrologue p{margin:4px 0 0}
+.gatePath,.gatePrizes,.auraShelf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;text-align:center}
+.gatePath span{display:grid;justify-items:center;gap:5px;background:#efebff;color:#4f4080;padding:7px 1px;border-radius:12px;font-size:14px;font-weight:900}
+.gatePath i{font-style:normal;display:grid;place-items:center;background:#fff;border-radius:50%;width:23px;aspect-ratio:1}
+.gatePath .done{background:#d4f4ec;color:#126557}
+.gatePath .current{background:#ffdb82;color:#60380e}
+.gateMain{display:block;background:linear-gradient(105deg,#166e81,#057560);color:white;padding:11px 5px;font-size:17px;width:100%;min-height:45px;box-shadow:0 3px #114b55;border-radius:15px;margin:8px auto 2px}
+#gateBody .syncTools{margin-top:10px}
+#gateBody .syncTools label{font-size:14px;color:#504484;font-weight:850}
+#gateGrade{color:#352a6e;font:inherit;background:white;border:1px solid #cfc4ff;padding:8px;border-radius:12px}
+.gatePrizes,.auraShelf{grid-template-columns:repeat(3,minmax(0,1fr));margin:11px 0}
+.gatePrizes>div,.auraShelf button{display:grid;justify-items:center;align-content:start;border:1px solid #e6d6ba;color:#623b1e;background:linear-gradient(#fffaf3,#ffefcf);border-radius:15px;gap:2px;padding:6px 2px;font-size:14px;font-weight:900}
+.gatePrizes svg,.auraShelf svg{width:85%;height:80px}
+.gatePrizes small{font-size:12px;color:#85511f}
+.auraShelf button[aria-pressed=true]{background:#ffdd84;border-color:#de9127}
+.gateList{display:grid;gap:7px}
+.gateList button{display:flex;align-items:center;gap:12px;padding:6px 12px 6px 6px;text-align:left;font-size:16px;color:#3c2c70;background:white;border:1px solid #e1dbf3;border-radius:16px}
+.gateThumb{flex:none;display:grid;place-items:center;width:24%;max-width:87px;aspect-ratio:1.15;border-radius:12px;background:radial-gradient(ellipse at top,var(--night),#232255)}
+.gateThumb svg{width:87%;max-height:75px}
+.gateList small,.gateList em{display:block;margin-top:3px;font-size:13px;color:#62547c}
+.gateList em{font-style:normal;color:#096759}
+.gateList i{margin-left:auto;font:800 23px/1 system-ui}
+.gateLabels{display:flex;justify-content:space-between;gap:6px;margin:9px 0;font-size:14px;color:#4f3e80;font-weight:800}
+.gateLabels b{flex:none}
+.gateBoard{padding:11px 12px;border-radius:18px;background:#e9edff;text-align:center}
+#gateBody .gateBoard p{margin:0 auto 8px}
+#gateBody .gateBoard .gateWhisper{background:#fffaea;color:#643f21;padding:9px;border-radius:12px}
+.gateClue{display:block;margin:7px 0 10px;font-size:19px;line-height:1.4;color:#43216b}
+.lensKeys,.gateDials,#gateBoards,.gateCalls,.gateArrows{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.gateBoard button:not(.gateMain){color:#333268;background:white;border-radius:13px;border:1px solid #cbc8eb;box-shadow:0 3px #c5bfe9;min-height:43px;padding:7px 4px;font-size:15px}
+.gateBoard button[aria-pressed=true],.gateBoard button.right{background:#fff0a3;color:#604100;box-shadow:0 3px #d99c34;border-color:#f3c353}
+.lensKeys button[aria-pressed=true]:before{content:'✓ '}
+.lensGrid,.gateMaze{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:6px;max-width:335px;margin:11px auto 3px}
+.gateBoard .lensGrid button{font-size:18px;border:none;letter-spacing:1px;color:#202449}
+.gateBoard button:disabled{cursor:default}
+.gateBoard .lensGrid button:disabled:not(.right){opacity:.67}
+.gateBoard .lensGrid .right{outline:3px solid #255048;box-shadow:none;opacity:1}
+#gateBoards b,.gateDials b{font-size:13px;font-weight:900}
+.gateMaze{gap:3px;margin-top:5px;padding:5px;border-radius:14px;background:#352b6c;color:#575391;max-width:200px}
+.gateMaze span{display:grid;place-items:center;background:#e6ddfc;border-radius:6px;aspect-ratio:1;line-height:1;font-size:18px;font-weight:900}
+.gateMaze .rock{background:#594994;color:#9e8cde;box-shadow:inset 0 -3px #43337c}
+.gateMaze .exit{color:#8a4f07;background:#ffde6d}
+.gateMaze .keeperFace{width:100%;filter:drop-shadow(0 2px 1px #39276e66)}
+.gateArrows{grid-template-columns:repeat(4,1fr);margin:9px 0 3px}
+.gateBoard .gateArrows button{font-size:24px;line-height:1;padding:4px}
+.gateArrows small{display:block;font-size:12px;margin-top:5px}
+.gateDials>div{display:grid;gap:7px}
+.gateDials{margin:6px 0 12px}
+.gateBoard .gateDials button{font-size:17px}
+.gateCalls{grid-template-columns:repeat(3,1fr);margin-bottom:3px}
+.gateCalls svg{width:50px;max-width:80%;margin:auto auto 3px;display:block}
+.gateCalls button:last-child{color:white;background:linear-gradient(115deg,#5141a4,#813d8d)}
+.gateBeats{font-weight:900;font-size:15px;line-height:1.3}
+.gateBeats span{color:#aca6cb;font-size:22px}
+.gateBeats .lit{color:#ed9925;text-shadow:0 1px #75410c}
+#gateReply:not(:empty),.gateFinal{display:block;text-align:center;padding:9px;margin:9px 0 3px;font-size:15px;line-height:1.45;font-weight:850;color:#793f17;background:#fff0cb;border-radius:14px}
+#gateReply.good{color:#15565f;background:#dcf6f0}
+.gateError{color:#9b2843}
+.gateError:empty{display:none}
+@media(max-width:520px){
+  #gateBody{padding:10px 11px 16px}
+  #gateBody h2{font-size:18px}
+  .gateActors svg{max-height:102px}
+  .gatePath span{font-size:13px}
+  .gateBoard{padding:10px 8px}
+  .gatePrizes svg,.auraShelf svg{height:67px}
+  .gatePrizes>div,.auraShelf button{font-size:13px}
+  .gateBoard .lensKeys button{font-size:13px;line-height:1.25}
+  .gateList button{gap:7px}
+}
+@media(max-width:365px){
+  .gatePath span,.gatePrizes>div,.auraShelf button,#gateBoards b,.gateList small{font-size:12px}
+  .gatePrizes svg,.auraShelf svg{height:57px}
+  .gateBoard .lensKeys button{font-size:12px}
+  .gateSky b,.gateLabels,.gateList button{font-size:13px}
+  #gateBody h2{font-size:16px}
+  .gateMaze{gap:2px;padding:3px}
+  .gateMaze span{font-size:15px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .gateActors .dreamBoss,.gateActors .gatePortal{animation:dreamFloat 3s ease-in-out infinite}
+  .gateFlash .gateActors .keeperFace{animation:gateCharge .62s ease-out}
+  .gateFlash .gateActors .keeperFace:last-child{--dash:-44%}
+  .gateFlash .gateActors svg:nth-child(2){animation:gatePulse .65s ease-out}
+  .gateSky.free .keeperFace{animation:keeperAppear .55s ease-out}
+  @keyframes dreamFloat{50%{transform:translateY(-5px)}}
+  @keyframes gateCharge{36%{transform:translateX(var(--dash,44%)) rotate(9deg) scale(1.09)}}
+  @keyframes gatePulse{50%{transform:scale(.9);filter:drop-shadow(0 0 15px #fff) brightness(1.45)}}
+}
+
+.gatePower{width:100%;font-size:15px;padding:9px 4px;border-radius:14px;background:linear-gradient(110deg,#533288,#92397a);box-shadow:0 3px #43256d;color:#fff2c4;margin-bottom:10px}
+.gatePower:disabled{background:#ffe194;color:#654220;box-shadow:0 3px #eaa948}
+.gateMaze .gateTrace,.lensGrid button.gateTrace{outline:3px solid #ffba28;outline-offset:-2px;box-shadow:inset 0 0 0 4px #fff8b8;opacity:1}
+.gateMaze .gateTrace:not(.exit){background:#fff0ae}
+.gateDials button:disabled[aria-pressed=false]{text-decoration:line-through;opacity:.5}
+.gateClue small{display:block;font-size:14px;margin-top:3px}
+@media(prefers-reduced-motion:no-preference){
+  .gateActors [data-aura]{animation:keeperAppear .42s ease-out}
+  .gateTrace{animation:gateShimmer .85s ease-in-out alternate infinite}
+  @keyframes gateShimmer{to{outline-color:#e1790b}}
+}
+
+/* Keep the board and the outcome in view while solving a room. */
+#party:has(#gateBody[data-scene=play]:not([hidden])) #partyTabs{display:none}
+#gateBody[data-scene=play] .gateActors svg{max-height:84px}
+#gateBody[data-scene=play] .gateActors .keeperFace{max-height:72px}
+#gateBody[data-scene=play] .gateSky{padding:6px 8px 7px}
+#gateBody[data-scene=play] .gateActors{margin-bottom:1px}
+.gatePower:disabled,.lensKeys button:disabled{opacity:1}
+@media(max-height:780px){
+  #gateBody[data-scene=play] .gateActors svg{max-height:64px}
+  #gateBody[data-scene=play] .gateActors .keeperFace{max-height:56px}
+  #gateBody[data-scene=play] .gateLabels{margin:5px 0}
+  #gateBody[data-scene=play] .gateSky b{font-size:14px}
+  .gateBoard{padding-top:8px}
+}

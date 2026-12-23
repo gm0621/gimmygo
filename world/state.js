@@ -98,6 +98,22 @@ const Island = (() => {
     twins[key]={key,cast,model,look,gift,item:items.length};
     items.push([gift,'twin',26,key]);
   }
+  // Keep existing item IDs stable. Each constellation has five entrances.
+  const guardiansOfNight=[
+    ['夢燈水母','潮夢','#3853a9','#87faff'],['星鐵螃蟹','星鐵','#bf424e','#ffb66c'],
+    ['新月巨蚌','新月','#8540a6','#ffbdf4'],['風信蛾','風信','#12695f','#adf5ac'],
+    ['雪雲海豹','雪雲','#3064ae','#d6f6ff'],['暮光孔雀','暮光','#43359e','#56dbc5'],
+    ['時間蝸牛','時砂','#ab5b33','#ffdc6e'],['芽芽樹怪','森芽','#288263','#c2ec77'],
+    ['藏光狸','秘光','#573975','#ffc0ab'],['砂海魟魚','砂海','#296d8b','#96e2ea'],
+    ['雷鼓河豚','雷鼓','#994675','#ffe972']
+  ];
+  const gates={};
+  for(const [key,{zone,mark,accent}] of Object.entries(vaults)){
+    const [boss,prefix,dark,light]=guardiansOfNight[zone];
+    const gift=prefix+['許願泉','浮空燈','旋轉木馬','搖籃','水晶球'][mark];
+    gates[key]={zone,mark,accent,boss,dark,light,gift,item:items.length};
+    items.push([gift,'gate',28,key]);
+  }
   function hatLock(i,s,progress){
     const need=hats[i][1];
     if(need==='friend')return s.owned?.includes('h'+i)?'':souvenirs[i-friendHat][0]+' 3 心';
@@ -152,6 +168,7 @@ const Island = (() => {
   }
   function lock(i,s,progress){
     const requirement=items[i][1];
+    if(requirement==='gate')return s.owned?.includes('f'+i)?'':'通過'+items[i][3].split('-').map(n=>realms[n-1][1]).join('和')+'的星願副本';
     if(requirement==='twin')return s.owned?.includes('f'+i)?'':'完成'+items[i][3].split('-').map(n=>realms[n-1][1]).join('和')+'的星願故事';
     if(requirement==='vault'){
       const key=items[i][3],pair=key.split('-').map(n=>souvenirs[n-1][0]);
@@ -185,5 +202,5 @@ const Island = (() => {
     });
     return s;
   }
-  return {key,vaults,twins,vaultItem,ranks,hats,scarves,items,souvenirs,friendHat,friendItem,name,courses,schoolXP,bookXP,stats,lock,hatLock,position,restore,between};
+  return {key,vaults,twins,gates,vaultItem,ranks,hats,scarves,items,souvenirs,friendHat,friendItem,name,courses,schoolXP,bookXP,stats,lock,hatLock,position,restore,between};
 })();

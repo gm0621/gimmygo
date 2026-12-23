@@ -15,6 +15,18 @@ const roster=[
 export const guardians=[null,...roster.map(([name,second,last,skill,info,line,sample,spell],i)=>({
   id:i+1,name,forms:[name,second,last],skill,info,line,sample,spell
 }))];
+// The other guardian contributes the colour and the wing silhouette.
+const glow=['','碧海','蜜光','弦月','森花','冰晶','雲霄','焰心','夜曲','流沙','翠荷','星河'];
+const forms=['','龍皇','蜂后','夜梟','靈鹿','帝企鵝','獅王','炎熊','翼蝠','靈狐','蛙皇','玉兔'];
+export function auraMate(id,key){
+  if(!realmOf(key))return 0;
+  const [a,b]=key.split('-').map(Number);
+  return id===a?b:id===b?a:0;
+}
+export function auraName(id,key){
+  const n=auraMate(id,key);
+  return n?glow[n]+forms[id]:'';
+}
 export const thresholds=[0,3,8];
 export const validGuardian=n=>Number.isInteger(n)&&n>=1&&n<=11;
 export const realmOf=key=>{

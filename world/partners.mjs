@@ -1,4 +1,4 @@
-import {guardians,validGuardian,realmOf,thresholds,pactName} from './guardians.mjs?v=63';
+import {guardians,auraName,validGuardian,realmOf,thresholds,pactName} from './guardians.mjs?v=64';
 // Indexed by island. The second tool is unlocked at level three.
 export const team=[null,
   [3,'星鯨王','回聲探測','排除一個 Boss 或信箱的干擾選項，平時用回聲拆句。','潮汐領航員',10,'聽，海浪把你的腳步聲送回來了！'],
@@ -154,8 +154,9 @@ export function spirit(log,id=escort(log)?.id){
     if(kind==='isle')islands++;
   }
   const level=thresholds.filter(t=>xp>=t).length,goal=thresholds[level];
+  const code=log.auras?.[id],aura=code&&hasAura(log,id,code)?code:'';
   return {...guardians[id],source:log.keepers[id],xp,islands,level,goal,
-    name:guardians[id].forms[level-1],percent:goal?100*(xp-thresholds[level-1])/(goal-thresholds[level-1]):100};
+    aura,name:aura?auraName(id,aura):guardians[id].forms[level-1],percent:goal?100*(xp-thresholds[level-1])/(goal-thresholds[level-1]):100};
 }
 export function travelling(log){
   const group=crew(log).map(n=>profile(log,n)),g=spirit(log);
@@ -187,6 +188,27 @@ export function resonance(log,key=twinKey(log)){
   const step=[1,2].includes(story?.step)&&story.step<level?story.step:0;
   const skill=ids.map(n=>guardians[n].spell).join('・');
   return {key,ids,total,islands,skill,level,step,next:twinRanks[level]};
+}
+export function gateStep(log,key){
+  if(resonance(log,key)?.level!==3)return -1;
+  const step=log.twins?.[key]?.gate?.step;
+  return [1,2,3,4].includes(step)?step:0;
+}
+export function hasAura(log,id,key){
+  return validGuardian(id)&&!!realmOf(key)&&key.split('-').includes(String(id))&&gateStep(log,key)===4;
+}
+// An empty selection returns to the normal level-three form. Keep this as a
+// per-guardian preference, including after changing travel partners.
+export function changeAura(log,id,key){
+  if(!recruited(log,id)||key!==''&&!hasAura(log,id,key)||(log.auras?.[id]||'')===key)return false;
+  (log.auras??={})[id]=key;
+  return true;
+}
+export function dressPair(log,key){
+  if(gateStep(log,key)!==4)return false;
+  const ids=key.split('-').map(Number);
+  const wear=ids.every(n=>log.auras?.[n]===key)?'':key;
+  return ids.map(id=>changeAura(log,id,wear)).some(Boolean);
 }
 export function finishTwin(log,selection,key,chapter){
   const r=resonance(log,key);

@@ -26,7 +26,7 @@ const Post=(()=>{
   }
   const balance=log=>playBonus*Object.keys(log.arcade||{}).filter(n=>playDone(log,n)).length+bonus*Object.keys(log.chests||{}).length+Object.values(log.days).reduce((sum,m)=>sum+10*count(m),0)-log.owned.reduce((sum,id)=>sum+find(id).price,0);
   function read(raw){
-    const log={friends:{},keepers:{},twins:{},partner:'',outings:{},duets:{},pennant:'',suit:'',visits:{},arcade:{},days:{},owned:[],grade:1,wall:null,semester:'',chests:{},boss:{},rail:{},railPaths:{},railEndings:{},railReplay:'',sky:{},skyPaths:{},skyEndings:{},skyReplay:'',skyOrigin:'',moon:{},moonPaths:{},moonEndings:{},moonReplay:'',moonOrigin:'',garden:{},gardenPaths:{},gardenEndings:{},gardenReplay:'',gardenOrigin:'',star:{},starPaths:{},starEndings:{},starReplay:'',starOrigin:'',bakery:{},bakeryPaths:{},bakeryEndings:{},bakeryReplay:'',bakeryOrigin:'',clock:{},clockPaths:{},clockEndings:{},clockReplay:'',clockOrigin:'',paper:{},paperPaths:{},paperEndings:{},paperReplay:'',paperOrigin:'',lantern:{},lanternPaths:{},lanternEndings:{},lanternReplay:'',lanternOrigin:'',rain:{},rainPaths:{},rainEndings:{},rainReplay:'',rainOrigin:'',paths:{},endings:{},replay:''};
+    const log={friends:{},keepers:{},twins:{},auras:{},partner:'',outings:{},duets:{},pennant:'',suit:'',visits:{},arcade:{},days:{},owned:[],grade:1,wall:null,semester:'',chests:{},boss:{},rail:{},railPaths:{},railEndings:{},railReplay:'',sky:{},skyPaths:{},skyEndings:{},skyReplay:'',skyOrigin:'',moon:{},moonPaths:{},moonEndings:{},moonReplay:'',moonOrigin:'',garden:{},gardenPaths:{},gardenEndings:{},gardenReplay:'',gardenOrigin:'',star:{},starPaths:{},starEndings:{},starReplay:'',starOrigin:'',bakery:{},bakeryPaths:{},bakeryEndings:{},bakeryReplay:'',bakeryOrigin:'',clock:{},clockPaths:{},clockEndings:{},clockReplay:'',clockOrigin:'',paper:{},paperPaths:{},paperEndings:{},paperReplay:'',paperOrigin:'',lantern:{},lanternPaths:{},lanternEndings:{},lanternReplay:'',lanternOrigin:'',rain:{},rainPaths:{},rainEndings:{},rainReplay:'',rainOrigin:'',paths:{},endings:{},replay:''};
     if(!raw||typeof raw!=='object')return log;
     for(const [n,record] of Object.entries(raw.friends||{})){
       if(/^([1-9]|1[01])$/.test(n)&&[1,2,3].includes(record?.step))log.friends[n]={step:record.step};
@@ -107,7 +107,16 @@ const Post=(()=>{
         entry.step=story.step;
         if(raw.suit==='twin-'+key)log.suit=raw.suit;
       }
-      if(entry.islands||entry.step)log.twins[key]=entry;
+      // The dungeon is a separate branch: max resonance is enough, even
+      // when the player hasn't started the two-act wish story.
+      const checkpoint=story?.gate?.step;
+      if(total>=8&&[1,2,3,4].includes(checkpoint)){
+        entry.gate={step:checkpoint};
+        if(checkpoint===4){
+          for(const n of key.split('-'))if(raw.auras?.[n]===key)log.auras[n]=key;
+        }
+      }
+      if(entry.islands||entry.step||entry.gate)log.twins[key]=entry;
     }
     for(const [n,answer] of Object.entries(raw.visits||{})){
       if(/^([1-9]|1[01])$/.test(n)&&[1,2].includes(answer))log.visits[n]=answer;
@@ -267,6 +276,7 @@ const Post=(()=>{
   function inventory(log){
     const rewards=new Set(log.owned);
     for(const [key,story] of Object.entries(log.twins||{})){
+      if(story.gate?.step===4&&Island.gates[key])rewards.add('f'+Island.gates[key].item);
       if(story.step===2&&Island.twins[key])rewards.add('f'+Island.twins[key].item);
     }
     for(const [key,story] of Object.entries(log.duets||{})){

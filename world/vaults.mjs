@@ -1,5 +1,5 @@
-import {bond,pairKey,crew} from './partners.mjs?v=63';
-import {duets} from './duets.mjs?v=63';
+import {bond,pairKey,crew} from './partners.mjs?v=64';
+import {duets} from './duets.mjs?v=64';
 
 // These side stories can be played before or after the star-flag chapters.
 const journeys=[

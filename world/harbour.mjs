@@ -1,10 +1,10 @@
-import {bond,escort,twinKey,crew,pairKey} from './partners.mjs?v=63';
-import {duets} from './duets.mjs?v=63';
-import {createParty} from './party.mjs?v=63';
-import {createFriends} from './friends.mjs?v=63';
+import {bond,escort,twinKey,gateStep,crew,pairKey} from './partners.mjs?v=64';
+import {duets} from './duets.mjs?v=64';
+import {createParty} from './party.mjs?v=64';
+import {createFriends} from './friends.mjs?v=64';
 import {seasons} from './rail-album.mjs?v=55';
 import {cameo} from './seascape.mjs?v=55';
-import {createArcade} from './arcade.mjs?v=63';
+import {createArcade} from './arcade.mjs?v=64';
 
 const $=id=>document.getElementById(id);
 const {icon}=WorldArt;
@@ -166,6 +166,7 @@ export function createHarbour(voyage,update){
       ${story?'<button class="visitDuo" data-double>✦ '+story.skill+' · '+story.title+' ›</button>':''}
       ${combo&&bond(log,key)?.level===4?'<button class="visitDuo" data-vault-map>✦ 雙人副本 · 挑戰隱藏 Boss ›</button>':''}
       ${combo?'<button class="visitDuo" data-sync-map>♥ 查看默契與限定造型 ›</button>':''}
+      ${gateStep(log,twinKey(log))>=0?'<button class="visitDuo" data-wish-gate>✦ 星願副本 · 挑戰隱藏 Boss ›</button>':''}
       ${twinKey(log)?'<button class="visitDuo" data-twin-map>✦ 雙守護者 · 查看默契與星願故事 ›</button>':escort(log)?'<button class="visitDuo" data-keeper-map>✦ 查看守護者成長 ›</button>':''}
       ${friends.teaser(n)}
       <div class="say"><b>${name} · ${friend}</b><span role="status">${line}</span></div>
@@ -177,6 +178,7 @@ export function createHarbour(voyage,update){
     box.onclick=e=>{
       const btn=e.target.closest('button');
       if(!btn)return;
+      if('wishGate' in btn.dataset){talk.close();party.openGate(twinKey(log));return}
       if('twinMap' in btn.dataset){talk.close();party.openTwins();return}
       if('keeperMap' in btn.dataset){talk.close();party.openKeeper(escort(log)?.id);return}
       if('vaultMap' in btn.dataset){talk.close();party.openVault(key);return}
@@ -216,6 +218,7 @@ export function createHarbour(voyage,update){
     const shortcut=/^friend-([1-9]|1[01])$/.exec(hash);
     friendLink=shortcut?+shortcut[1]:hash==='bonds'?'book':hash==='party'?'party':null;
     if(hash==='duo'||hash==='flags'||duets.has(hash.slice(4))&&hash.startsWith('duo-'))friendLink=hash;
+    if(hash==='wishgate'||hash==='wishgates'||hash.startsWith('wishgate-')&&duets.has(hash.slice(9)))friendLink=hash;
     if(hash==='twins'||hash==='wishes'||hash.startsWith('twins-')&&duets.has(hash.slice(6)))friendLink=hash;
     if(hash==='guardians'||/^guardian-([1-9]|1[01])$/.test(hash))friendLink=hash;
     if(hash==='vault'||hash==='vaults'||hash.startsWith('vault-')&&duets.has(hash.slice(6)))friendLink=hash;
@@ -244,6 +247,8 @@ export function createHarbour(voyage,update){
     playingLink=false;
     const target=friendLink;friendLink=null;
     if(document.querySelector('dialog[open]'))return;
+    if(target==='wishgates')return party.openGate('book');
+    if(typeof target==='string'&&target.startsWith('wishgate'))return party.openGate(target.slice(9));
     if(target==='wishes')return party.openTwins('book');
     if(typeof target==='string'&&target.startsWith('twins'))return party.openTwins(target.slice(6));
     if(target==='guardians')return party.openKeeper();

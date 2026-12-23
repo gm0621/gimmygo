@@ -1,5 +1,5 @@
 import {cameo} from './seascape.mjs?v=55';
-import {guardians} from './guardians.mjs?v=63';
+import {guardians,auraMate} from './guardians.mjs?v=64';
 
 // The recruit keeps the colours of the gate where the child first met it.
 const motifs=[
@@ -33,5 +33,29 @@ export function keeperFace(id,level=1,source){
     ${max?halo:''}${level>1?wings:''}${WorldArt.keeper(v,true)}
     ${level>1?crystal:''}${max?crown:''}</svg>`;
 }
-export const portrait=who=>who.id?keeperFace(who.id,who.level,who.source):cameo(who.art);
+export const portrait=who=>who.aura?evolved(who.id,who.aura,who.source):who.id?keeperFace(who.id,who.level,who.source):cameo(who.art);
 export const preview=(id,level,source)=>({...guardians[id],level,source,name:guardians[id].forms[level-1]});
+
+export function evolved(id,key,source){
+  const other=auraMate(id,key);
+  if(!other)return keeperFace(id,3,source);
+  const me=variant(id,source),ally=variant(other),gate=Island.gates[key];
+  const echo=motifs[other-1],glow=gate.accent;
+  const plumes=`<g stroke="#302150" stroke-width="2.4" stroke-linejoin="round">
+    <g transform="translate(-22 -16) rotate(-13 32 65) scale(1.2)" fill="${ally.light}">${echo}</g>
+    <g transform="translate(-9 107) scale(.82 -.74)" fill="${me.light}">${echo}</g></g>`;
+  const stars=Array.from({length:8},(_,i)=>`<path transform="rotate(${i*45} 50 44)" d="M50 -32L55 -21L50 -12L45 -21Z" fill="${i%2?glow:ally.light}" stroke="#563570" stroke-width="1.7"/>`).join('');
+  const tiara=`<path d="M23 14L15 -13L34 -4L38 -22L50 -9L62 -22L66 -4L85 -13L77 14Q50 8 23 14Z" fill="${ally.dark}"/>
+    <path d="M18 -7L32 7L50 0L68 7L82 -7" fill="none" stroke="#ffe497" stroke-width="4"/>
+    <path d="M50 -24L62 -7L50 8L38 -7Z" fill="${glow}"/><path d="M50 -18L55 -7L50 -3L45 -7Z" fill="white" stroke="none"/>`;
+  return `<svg class="keeperFace" data-form="3" data-aura="${key}" viewBox="-33 -35 166 158" aria-hidden="true">
+    <circle cx="50" cy="44" r="63" stroke="${glow}" stroke-width="4" fill="${ally.dark}" fill-opacity=".45"/>
+    <circle cx="50" cy="44" r="57" stroke="white" stroke-dasharray="3 4" stroke-width="2.5" fill="none"/>${stars}
+    ${plumes}<g transform="translate(100) scale(-1 1)">${plumes}</g>
+    <g stroke="#37204c" stroke-width="2.6" stroke-linejoin="round">
+      <path d="M20 64L4 109L31 102L50 119L69 102L96 109L80 64Z" fill="${ally.dark}" stroke="${glow}" stroke-width="4"/>
+      ${WorldArt.keeper({...me,light:ally.light},true)}
+      <path d="M28 73L50 82L72 73L65 87L50 99L35 87Z" fill="${ally.dark}"/>
+      <path d="M50 75L59 84L50 95L41 84Z" fill="${glow}"/>${tiara}
+    </g></svg>`;
+}

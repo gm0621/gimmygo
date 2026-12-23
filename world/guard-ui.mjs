@@ -1,7 +1,7 @@
-import {guardians,thresholds,validGuardian,pactName,realmOf} from './guardians.mjs?v=63';
-import {team,escort,crew,invite,recruit,rescue,recruited,spirit,choose,unlocked} from './partners.mjs?v=63';
-import {keeperFace,variant,preview} from './guard-art.mjs?v=63';
-import {castPact} from './aid.mjs?v=63';
+import {guardians,auraName,thresholds,validGuardian,pactName,realmOf} from './guardians.mjs?v=64';
+import {team,changeAura,escort,crew,invite,recruit,rescue,recruited,spirit,choose,unlocked} from './partners.mjs?v=64';
+import {keeperFace,variant,preview,portrait,evolved} from './guard-art.mjs?v=64';
+import {castPact} from './aid.mjs?v=64';
 import {cameo} from './seascape.mjs?v=55';
 
 const $=id=>document.getElementById(id);
@@ -39,7 +39,7 @@ export function keeperBook({getLog,homes,update,sheet,sail,openVault,openTwins,m
       <div class="guardianRoster">${list.map(({p,g,saved})=>{
         const v=variant(p.id,g?.source||saved);
         return `<button data-guardian="${p.id}" style="--ink2:${v.dark};--lit:${v.light}" class="${g?'friend':''}">
-          <span>${keeperFace(p.id,g?.level||1,v.key)}</span>
+          <span>${g?portrait(g):keeperFace(p.id,1,v.key)}</span>
           <b>${p.name}</b><small>${p.skill}</small>
           <em>${g?(aboard(p.id)?'同行中':'已收服')+' · Lv.'+g.level:saved?'已解救 · 來收服':'試玩技能 ›'}</em>
         </button>`;
@@ -69,13 +69,14 @@ export function keeperBook({getLog,homes,update,sheet,sail,openVault,openTwins,m
     display('profile',base.name,action('book','守護者圖鑑 ›'),`
       <section class="keeperStage" style="--ink2:${v.dark};--lit:${v.light}">
         <span class="keeperTag">${g?aboard(id)?'同行中':'已收服':saved?'等你收服':'副本守護者'}</span>
-        <div class="keeperOrbit">${keeperFace(id,level,source)}</div>
-        <b>Lv.${level}　${base.forms[level-1]}</b>
+        <div class="keeperOrbit">${g?portrait(g):keeperFace(id,level,source)}</div>
+        <b>${g?.aura?'星願進化':'Lv.'+level}　${g?.name||base.forms[level-1]}</b>
         ${g?`<div class="keeperGauge"><i style="width:${g.percent}%"></i></div><small>${g.xp}${g.goal?' / '+g.goal:''} 經驗　·　足跡 ${g.islands} / 11</small>`:`<small>${v.name} · ${base.skill}</small>`}
       </section>
       <div class="keeperHint">${hint}</div>
       <div class="keeperSteps">${base.forms.map((name,i)=>`<button data-evo="${i+1}" class="${level===i+1?'lit':''}">
         ${keeperFace(id,i+1,source)}<b>${name}</b><small>${thresholds[i]} 點 · ${rank[i]}</small></button>`).join('')}</div>
+      ${g?auraShelf(log,g):''}
       <p class="keeperBlurb"><b>${base.skill}</b>　${base.info}</p>
       ${action('pair',active?.second&&aboard(id)?'查看雙守護者默契與故事 ›':'和另一位守護者組隊 ›','twinShortcut')}
       ${g?pairMenu():''}
@@ -88,6 +89,13 @@ export function keeperBook({getLog,homes,update,sheet,sail,openVault,openTwins,m
         <p>初訪每座島 +1，每日小遊戲每關 +1，今日冒險和每日來信每關 +2，各季週末 Boss 正式首勝 +6。換隊會保留經驗，重玩同一關不重複計分。</p>
         <p>可以單獨同行，也能和另一位守護者或一位三心好友合體。3 點學會把線索送回好友，8 點開啟進階模式。隨時可以回「雙人合體」換回兩位原夥伴。</p>
       </details>`);
+  }
+  function auraShelf(log,g){
+    const choices=Object.keys(log.twins||{}).filter(k=>log.twins[k].gate?.step===4&&auraName(id,k));
+    if(!choices.length)return '';
+    return '<details class="keeperRules"><summary>星願進化造型 · '+choices.length+' / 10</summary><div class="auraShelf">'+
+      [''].concat(choices).map(k=>'<button data-aura-choice="'+k+'" aria-pressed="'+(k===g.aura)+'">'+
+        (k?evolved(id,k,source):keeperFace(id,3,source))+(k?auraName(id,k):'原本造型')+'</button>').join('')+'</div></details>';
   }
   function pairMenu(){
     return `<div class="keeperPair">${ally?cameo(team[ally].art):keeperFace(id,1,source)}
@@ -144,6 +152,11 @@ export function keeperBook({getLog,homes,update,sheet,sail,openVault,openTwins,m
   body.onclick=e=>{
     const b=e.target.closest('button');if(!b||b.disabled)return;
     const {keeper:cmd,guardian,gate,evo}=b.dataset;
+    if('auraChoice' in b.dataset){
+      if(b.getAttribute('aria-pressed')==='true')return;
+      if(!update(log=>changeAura(log,id,b.dataset.auraChoice)))return issue();
+      sing();return;
+    }
     if(guardian)return open(+guardian);
     if(gate)return openVault(gate);
     if(evo){form=+evo;return trial()}

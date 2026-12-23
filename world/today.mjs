@@ -1,11 +1,11 @@
-import {createVoyage} from './voyage-ui.mjs?v=63';
-import {createHarbour} from './harbour.mjs?v=63';
-import {itinerary} from './itinerary.mjs?v=63';
+import {createVoyage} from './voyage-ui.mjs?v=64';
+import {createHarbour} from './harbour.mjs?v=64';
+import {itinerary} from './itinerary.mjs?v=64';
 import {readEntries} from '../school/exam-history.mjs?v=41';
 import {taiwanDay} from '../school/retention.mjs?v=34';
 
-import {earn,settle} from './partners.mjs?v=63';
-import {mountAid} from './aid.mjs?v=63';
+import {earn,settle} from './partners.mjs?v=64';
+import {mountAid} from './aid.mjs?v=64';
 // The original letter office is a classic script shared with the walkable map.
 window.GimmyTeam={earn,mountAid};
 const $=id=>document.getElementById(id);

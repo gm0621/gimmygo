@@ -316,6 +316,62 @@ const WorldArt=(()=>{
       '</g><g transform="translate(50 33) scale(.4)">'+keeper(b,true)+'</g><path d="'+shelf+'" fill="'+b.dark+
       '"/><path d="M22 75H78" stroke="'+b.light+'" stroke-width="4"/><g transform="translate(26 66) scale(.48)">'+crest({...a,mark:model})+'</g>';
   }
-  const furniture=i=>i<20?decor(i):'<svg class="sprite" style="background:none" viewBox="0 0 100 100" stroke="#483064" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><ellipse cx="50" cy="90" rx="41" ry="6" fill="#423572" opacity=".16" stroke="none"/>'+(Island.items[i][1]==='twin'?twinDecor(Island.twins[Island.items[i][3]]):i>=Island.vaultItem?souvenir(Island.vaults[Island.items[i][3]]):ornaments[i-20])+'</svg>';
-  return {icon,fruit,furniture,decor,keeper,vaultSuit,twinSuit};
+  // The boss on a souvenir is the same creature the child helped in battle.
+  // All shapes share a 100 x 100 stage with the eyes centred around y=51.
+  function dream(v,free=false){
+    const {zone,dark,light,accent}=v;
+    const pair=shape=>shape+'<g transform="translate(100) scale(-1 1)">'+shape+'</g>';
+    const base=pair('<ellipse cx="33" cy="83" rx="14" ry="10" fill="'+light+'"/>');
+    const belly='<ellipse cx="50" cy="55" rx="34" ry="35"/><ellipse cx="50" cy="62" rx="27" ry="22" fill="'+light+'"/>';
+    const shapes=[
+      pair('<path d="M23 53C5 69 41 72 17 91M41 48C22 78 56 75 36 95" fill="none" stroke="'+light+'" stroke-width="7"/>')+
+        '<path d="M6 57C6 0 94 0 94 57Q83 73 72 62Q62 76 50 65Q38 76 28 62Q17 73 6 57Z"/><path d="M16 38Q26 13 50 21Q74 13 84 38Q51 53 16 38" fill="'+light+'"/>'+
+        pair('<ellipse cx="28" cy="28" rx="7" ry="4" transform="rotate(-32 28 28)" fill="#fff" stroke="none"/>'),
+      pair('<path d="M31 63L12 51L3 67M25 68L12 74V85M35 76L23 92" stroke-width="5" fill="none"/><path d="M15 48Q-6 26 12 11L17 28L25 14Q36 37 15 48Z" fill="'+light+'"/>')+
+        '<rect x="17" y="30" width="66" height="53" rx="24"/><path d="M27 65Q50 77 73 65Q69 83 50 82Q31 83 27 65" fill="'+light+'"/>',
+      '<path d="M15 70Q-6 43 11 29Q14 12 32 15Q50 -3 68 15Q85 12 89 29Q106 43 85 70Z"/>'+
+        pair('<path d="M15 35L43 65L33 23" fill="none" stroke="'+light+'" stroke-width="5"/>')+
+        '<circle cx="50" cy="56" r="28" fill="#fff3ed"/><path d="M4 67Q50 81 96 67Q77 101 50 91Q22 100 4 67Z" fill="'+light+'"/>',
+      pair('<path d="M43 58Q2 86 4 22Q24 8 43 58M35 55Q-6 56 12 92Q38 94 35 55" fill="'+light+'"/><path d="M11 28L32 58L14 43Z"/><circle cx="19" cy="72" r="7"/><path d="M43 31Q38 8 16 6" stroke-width="4"/><circle cx="16" cy="6" r="4" fill="'+accent+'"/>')+
+        '<ellipse cx="50" cy="59" rx="26" ry="34"/><path d="M29 70Q50 79 71 70L66 87L50 80L34 87Z" fill="#fff8cf"/>',
+      base+pair('<path d="M25 51Q-7 68 10 84L31 73" fill="'+light+'"/>')+belly+
+        pair('<circle cx="26" cy="63" r="3" fill="#fff" stroke="none"/>')+'<path d="M35 20Q10 3 23 3Q39 0 50 13Q62 0 80 4Q85 13 66 21" fill="'+light+'"/>',
+      Array.from({length:7},(_,i)=>'<g transform="rotate('+((i-3)*29)+' 50 49)"><ellipse cx="50" cy="27" rx="12" ry="25"/><path d="M50 5Q30 19 50 27Q70 19 50 5" fill="'+light+'"/><circle cx="50" cy="16" r="5" fill="'+accent+'"/></g>').join('')+
+        '<ellipse cx="50" cy="59" rx="27" ry="34"/><path d="M28 64Q50 82 72 64L50 90Z" fill="'+light+'"/>',
+      '<circle cx="62" cy="42" r="36"/><path d="M61 42Q81 38 68 27C48 11 25 62 63 66Q83 67 92 48" fill="none" stroke="'+light+'" stroke-width="6"/>'+
+        pair('<path d="M39 42L20 13" stroke-width="5"/><circle cx="20" cy="13" r="7" fill="'+accent+'"/>')+
+        '<path d="M24 72Q6 46 33 35Q82 21 79 71L96 83Q64 100 9 88Z" fill="'+light+'"/>',
+      base+pair('<path d="M35 43L15 31L12 12M15 31L4 32M18 70L4 61L5 46" fill="none" stroke="#804432" stroke-width="6"/>')+
+        '<rect x="17" y="14" width="66" height="72" rx="29" fill="#9e5f46"/><rect x="23" y="30" width="54" height="45" rx="20" fill="#ffe3ad"/>'+
+        '<path d="M9 34Q-1 10 25 15Q29 -6 49 9Q75 -5 77 14Q105 14 91 35Q76 25 65 38Q50 26 41 38Q27 24 9 34Z" fill="'+light+'"/>',
+      base+'<path d="M19 70Q6 40 14 7L39 25H61L86 7Q96 40 81 70Q50 96 19 70Z"/>'+
+        pair('<path d="M21 31L19 18L32 28M20 58Q21 31 47 45L43 66Z" fill="'+light+'"/>')+
+        '<path d="M30 67Q50 56 70 67L50 83Z" fill="#ffeac1" stroke="none"/>',
+      '<path d="M52 63Q52 104 79 85Q88 73 94 91" stroke-width="5" fill="none"/>'+
+        '<path d="M2 18Q20 32 32 26Q50 9 68 26Q80 32 98 18Q99 52 80 62L50 83L20 62Q1 52 2 18Z"/>'+
+        '<path d="M12 36Q37 46 50 32Q63 46 88 36L69 64L50 75L31 64Z" fill="'+light+'"/>',
+      '<path d="M28 29L30 6L44 22L57 3L63 24L86 14L81 37L98 48L83 59L94 82L67 78L57 96L41 80L21 93L18 69L2 59L17 44L6 18Z" fill="'+accent+'"/>'+
+        '<circle cx="50" cy="54" r="35"/><ellipse cx="50" cy="65" rx="29" ry="22" fill="'+light+'"/>'+
+        pair('<path d="M21 56L6 45V65Z" fill="'+light+'"/>')
+    ];
+    const eye=free?'<path d="M29 53Q35 42 41 53" fill="none" stroke-width="4"/>':
+      '<path d="M28 44L40 47" stroke-width="4"/><ellipse cx="35" cy="53" rx="4" ry="6" fill="#201948"/><circle cx="34" cy="51" r="1.8" stroke="none" fill="#fff"/>';
+    const cheeks=pair('<path d="M29 59h7" stroke="#ff9394" stroke-width="4"/>');
+    const mouth=free?'M44 59Q50 63 56 59Q50 73 44 59Z':'M44 63Q50 57 56 63';
+    return '<g fill="'+dark+'" stroke="#281e50" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">'+shapes[zone]+
+      '<g transform="translate(25 16) scale(.5)">'+crest(v)+'</g>'+pair(eye)+cheeks+'<path d="'+mouth+'" fill="'+(free?'#ff798a':'none')+'"/></g>';
+  }
+  function gateDecor(v){
+    const frames=[
+      '<path d="M43 88V52H57V88M22 94Q50 71 78 94Z"/><path d="M9 57Q50 81 91 57Q50 105 9 57" fill="'+v.light+'"/><path d="M36 59Q23 5 9 38M64 59Q77 5 91 38" fill="none" stroke="#7cdfff" stroke-width="6"/>',
+      '<path d="M50 25V6M50 79V96" stroke-width="6"/><path d="M20 81Q-4 48 21 17H79Q105 48 80 81Z" fill="#fff3c1"/><path d="M12 19L50 5L88 19Z M14 79H86L74 89H26Z"/>',
+      '<path d="M19 81V22H81V81" stroke-width="5" fill="'+v.light+'"/><path d="M4 27L50 3L96 27Q79 39 67 26Q50 39 33 26Q17 39 4 27Z"/><path d="M9 79H91L97 93H3Z"/>',
+      '<path d="M11 78Q49 105 89 78" fill="none" stroke-width="7"/><path d="M16 63Q8 7 47 9Q29 37 54 60Z" fill="'+v.light+'"/><path d="M9 55H91Q86 101 26 78Z"/>',
+      '<circle cx="50" cy="43" r="39" fill="'+v.light+'"/><path d="M21 80L14 94H86L79 80Z"/><path d="M22 34Q27 14 43 13" stroke="white" stroke-width="6" fill="none"/>'
+    ];
+    const [x,y]=[[24,9],[24,23],[24,28],[31,9],[24,16]][v.mark];
+    return '<g fill="'+v.dark+'">'+frames[v.mark]+'</g><g transform="translate('+x+' '+y+') scale(.52)">'+dream(v,true)+'</g><g transform="translate(29 68) scale(.42)">'+crest(v)+'</g>';
+  }
+  const furniture=i=>i<20?decor(i):'<svg class="sprite" style="background:none" viewBox="0 0 100 100" stroke="#483064" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><ellipse cx="50" cy="90" rx="41" ry="6" fill="#423572" opacity=".16" stroke="none"/>'+(Island.items[i][1]==='gate'?gateDecor(Island.gates[Island.items[i][3]]):Island.items[i][1]==='twin'?twinDecor(Island.twins[Island.items[i][3]]):i>=Island.vaultItem?souvenir(Island.vaults[Island.items[i][3]]):ornaments[i-20])+'</svg>';
+  return {icon,fruit,furniture,decor,keeper,vaultSuit,twinSuit,dream};
 })();

@@ -1,8 +1,8 @@
-import {guardians} from './guardians.mjs?v=63';
-import {recruited,rescue,spirit,twinKey,teamUp,resonance,twinRanks,finishTwin,pairKey,wearSuit,choose,escort} from './partners.mjs?v=63';
-import {keeperFace,portrait,preview} from './guard-art.mjs?v=63';
-import {castTwins} from './aid.mjs?v=63';
-import {wishes,sparkPuzzle} from './wishes.mjs?v=63';
+import {guardians} from './guardians.mjs?v=64';
+import {recruited,rescue,spirit,twinKey,teamUp,resonance,twinRanks,finishTwin,pairKey,wearSuit,choose,escort} from './partners.mjs?v=64';
+import {keeperFace,portrait,preview} from './guard-art.mjs?v=64';
+import {castTwins} from './aid.mjs?v=64';
+import {wishes,sparkPuzzle} from './wishes.mjs?v=64';
 
 const $=id=>document.getElementById(id);
 const btn=(cmd,text,cls='')=>`<button data-twin="${cmd}" class="${cls}">${text}</button>`;
@@ -12,7 +12,7 @@ const outfit=v=>WorldArt.fruit({hat:0,scarf:0},0,WorldArt.twinSuit(v));
 const art=(v,act)=>act===1?outfit(v):WorldArt.furniture(v.item);
 const rankInfo=['第一位把題目或練習結果交給第二位。','可以換領隊，也能把結果交回搭檔再練一次。','讓線索來回跑一趟，再按「雙星合成」，兩位就能一起幫忙。'];
 
-export function twinBook({getLog,homes,getGrade,update,sheet,sail,openKeeper}){
+export function twinBook({getLog,homes,getGrade,update,sheet,sail,openKeeper,openGate}){
   const body=$('twinBody'),entry=$('twinEntry');
   let ids,key,tale,v,screen,run,departWhen,filter='all';
   const has=id=>recruited(getLog(),id);
@@ -84,8 +84,10 @@ export function twinBook({getLog,homes,getGrade,update,sheet,sail,openKeeper}){
       <section class="wishTicket"><h3>${tale.title}</h3><p>${tale.opening}</p>
         <div class="wishPrizes">${prize(1,step>=1)}${prize(2,step>=2)}</div></section>
       <p class="wishNext">${hint}</p>
+      ${s?.level===3?btn('gate','✦ 星願副本 · '+(log.twins[key]?.gate?.step===4?'進化造型':'挑戰隱藏 Boss')+' ›','gateBanner'):''}
       ${start}
       <div class="syncTools">${btn('cast','✦ 試放合體技')}
+        ${s?.level===3?'':btn('gate','試玩星願副本')}
         ${s&&step<2?btn('demo','試玩故事'):''}
         ${step===2&&!now?btn('replay','重溫故事'):''}
         ${!s?ids.filter(n=>!has(n)).map(n=>btn('get-'+n,(rescue(log,n)?'收服':'解救')+guardians[n].name)).join(''):''}
@@ -198,6 +200,7 @@ export function twinBook({getLog,homes,getGrade,update,sheet,sail,openKeeper}){
       ${scene(tale.title)}
       <p class="wishEnding">${first?guardians[ids[1]].name+'接住了「'+tale.word+'」。兩道星光在空中相遇，拼成一座還沒點亮的星盤。':tale.ending}</p>
       <section class="wishWon">${art(v,act)}<small>${mode==='demo'?'試玩預覽 · 不存檔':mode==='replay'?'已收藏':first?'獲得限定造型':'獲得小屋家具'}</small><b>${first?v.look:v.gift}</b></section>
+      ${first?'':btn('gate','✦ 前往星願副本 ›','gateBanner')}
       ${more?main('next','第二幕 · 去點亮星盤 ›'):first?main('back','回去把默契升到 8 點 ›'):main('book','去星願冊選下一組 ›')}
       ${mode!=='demo'?equipment(act):'<p class="wishNext">收服兩位守護者並正式闖關，就能收藏這份獎勵。</p>'}`);
     body.querySelector('.wishSky').classList.add('wishBurst');
@@ -225,6 +228,7 @@ export function twinBook({getLog,homes,getGrade,update,sheet,sail,openKeeper}){
     if(letter||spark)return solve(b);
     if(cmd?.startsWith('get-'))return openKeeper(+cmd.slice(4));
     switch(cmd){
+      case 'gate':return openGate(key);
       case 'book':return gallery();
       case 'back':return panel();
       case 'cast':return lab(3);

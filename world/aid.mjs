@@ -1,8 +1,8 @@
-import {portrait} from './guard-art.mjs?v=63';
-import {guardSkill} from './guard-skills.mjs?v=63';
-import {pactName} from './guardians.mjs?v=63';
-import {team,crew,pairKey,profile,bond,spirit,resonance,travelling} from './partners.mjs?v=63';
-import {duets} from './duets.mjs?v=63';
+import {portrait} from './guard-art.mjs?v=64';
+import {guardSkill} from './guard-skills.mjs?v=64';
+import {pactName} from './guardians.mjs?v=64';
+import {team,crew,pairKey,profile,bond,spirit,resonance,travelling} from './partners.mjs?v=64';
+import {duets} from './duets.mjs?v=64';
 import {cameo} from './seascape.mjs?v=55';
 
 const dictionary=[
