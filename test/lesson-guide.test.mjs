@@ -4,16 +4,16 @@ import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 
 const source=readFileSync(new URL('../classroom/guide.js',import.meta.url),'utf8');
-function room({tts=true,worldMuted=false,blocked=false}={}){
+function room({tts=true,worldMuted=false,blocked=false,lines}={}){
   const spoken=[],clips=[],events={},prefs={},widgets=[];
   let timeout;
   const element=()=>({isConnected:true,classList:{add(){},remove(){}},
     setAttribute(k,v){this[k]=v},removeAttribute(k){delete this[k]},
     querySelector(key){return this[key]??=element()}});
-  const document={body:element(),createElement:element,addEventListener(k,fn){events[k]=fn},
+  const document={currentScript:{src:'https://school.test/game/classroom/guide.js?v=test'},body:element(),createElement:element,addEventListener(k,fn){events[k]=fn},
     querySelectorAll(){return widgets.map(w=>w.querySelector('.goAuto'))}};
   const ctx={
-    document,addEventListener(k,fn){events[k]=fn},
+    URL,GimmyLines:lines,document,addEventListener(k,fn){events[k]=fn},
     setTimeout(fn){timeout=fn},clearTimeout(){timeout=null},
     localStorage:{
       getItem(k){if(blocked)throw Error('storage');return prefs[k]},
@@ -114,4 +114,35 @@ test('read math symbols and use distinct language cues for bilingual feedback',(
   assert.equal(spoken[1].text,'Hello!');
   tell('海面下 −2 公尺。');
   assert.match(spoken.at(-1).text,/負2/);
+});
+
+test('recorded cues keep their language, original example and response when replayed',()=>{
+  const {tell,replay,clips,spoken}=room({lines:{try:'別急。',clue:'想想看。',yes:'做到了！'}});
+  tell('想想看。',{mood:'retry',intro:'try',src:'listen/q.mp3',english:'Hello!'});
+  const root='https://school.test/game/classroom/voice/';
+  assert.equal(clips[0].url,root+'try.mp3');
+  clips[0].onerror();
+  assert.equal(spoken[0].lang,'zh-TW');
+  assert.equal(spoken[0].text,'別急。');
+  spoken[0].onend();
+  assert.equal(clips[1].url,root+'clue.mp3');
+  clips[1].onended();
+  assert.equal(clips[2].url,'listen/q.mp3');
+  replay();
+  assert.equal(clips[2].paused,true);
+  assert.equal(clips[3].url,clips[0].url);
+  tell('',{mood:'win',intro:'yes'});
+  clips[4].onerror();
+  assert.ok(spoken[1].rate>spoken[0].rate&&spoken[1].pitch>spoken[0].pitch);
+});
+
+test('island clues use recorded English, then fall back to spoken English if necessary',()=>{
+  const {tell,spoken,clips}=room({lines:{'signal-1':'Blue, please!'}});
+  tell('',{english:'Blue, please!'});
+  assert.match(clips[0].url,/voice\/signal-1\.mp3$/);
+  clips[0].onerror();
+  assert.equal(spoken[0].lang,'en-US');
+  assert.equal(spoken[0].text,'Blue, please!');
+  tell('',{english:'Blue, please!',src:'original.mp3'});
+  assert.equal(clips.at(-1).url,'original.mp3');
 });

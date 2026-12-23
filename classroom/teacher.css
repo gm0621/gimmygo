@@ -1,0 +1,85 @@
+/* Each gesture is anchored to the matching joint of the original mascot. */
+.ggTeacher{display:block;overflow:visible;flex:none;transform-origin:50% 91%;pointer-events:none}
+.ggTeacher .body{transform-origin:85px 135px}
+.ggTeacher .arm{transform-origin:129px 111px;transform:rotate(35deg);animation:none}
+.ggTeacher .leaves{transform-origin:86px 38px}
+.ggTeacher .eyes{transform-origin:87px 81px}
+.ggTeacher .ggBrows{transform-origin:86px 63px}
+.ggTeacher .ggSigns>*,.ggTeacher .ggWink,.ggTeacher .ggBrows{display:none}
+.ggTeacher .ggSigns>*{transform-box:fill-box;transform-origin:center}
+.ggTeacher[data-feeling=ask] .ggBrows,.ggTeacher[data-feeling=teach] .ggBrows,
+.ggTeacher[data-feeling=ask] .ggCurious,.ggTeacher[data-feeling=teach] .ggCurious,
+.ggTeacher[data-feeling=hint] .ggBulb,.ggTeacher[data-feeling=progress] .ggWink,
+.ggTeacher:is([data-feeling=retry],[data-feeling=proud]) .ggHeart,
+.ggTeacher:is([data-feeling=win],[data-feeling=proud]) .joyEyes,
+.ggTeacher[data-feeling=win] .ggStars{display:inline}
+.ggTeacher:is([data-feeling=win],[data-feeling=proud]) .eyes,
+.ggTeacher[data-feeling=progress] .eyes ellipse:nth-child(2),
+.ggTeacher[data-feeling=progress] .eyes circle:nth-child(2){display:none}
+.ggTeacher[data-feeling=ask] .ggBrows{transform:rotate(-6deg)}
+.ggTeacher[data-feeling=hint] .eyes{transform:translate(-3px,-3px)}
+.ggTeacher[data-feeling=hint] .arm{transform:rotate(-14deg)}
+.ggTeacher[data-feeling=retry] .body{transform:rotate(7deg)}
+.ggTeacher[data-feeling=retry] .eyes{transform:translateY(2px) scaleY(.88)}
+.ggTeacher[data-feeling=teach] .body{transform:rotate(-7deg)}
+.ggTeacher[data-feeling=win] .arm{transform:rotate(-14deg)}
+.ggTeacher[data-feeling=proud] .arm{transform:rotate(19deg)}
+.ggTeacher[data-feeling=progress] .arm{transform:rotate(-6deg)}
+.oneTask .mascot{width:clamp(94px,23vw,152px);transform:none}
+.oneTask .mascot.happy{animation:none}
+.oneTask .pupil{gap:18px}
+.storyTask :is(.seaAsk,.coachLine,.coach,.storyCue) .ggTeacher{width:clamp(72px,17vw,100px);height:auto}
+.storyTask .storyCue .ggTeacher{width:68px}
+.goVoice .ggTeacher{width:66px;height:auto;margin-right:8px}
+.train-top .ggTeacher{width:65px}
+#repairs .goVoice .ggTeacher{width:clamp(64px,19vw,86px)}
+@media(max-width:360px){#repairs .goVoice .ggTeacher{width:53px}}
+#lesson>.conversation>.guide .ggTeacher{width:93%;height:auto;max-height:92%;align-self:center;stroke:#643414;stroke-width:3;filter:drop-shadow(0 6px 2px #55210a38)}
+@media(max-width:480px){
+  .oneTask .mascot{width:clamp(75px,24vw,102px)}
+  .oneTask .pupil{gap:12px}
+  .oneTask .pupil:has(#question[data-long]) .mascot{width:70px}
+  .recording:has(.goVoice) .ggTeacher,.goVoice .ggTeacher{width:53px}
+  .storyTask .storyCue .ggTeacher{width:56px}
+  .storyTask :is(.seaAsk,.coachLine,.coach) .ggTeacher{width:64px}
+}
+@media(max-width:358px){
+  .oneTask .pupil{gap:9px}
+  .oneTask #bubble{padding:9px 10px}
+  .goVoice .ggTeacher{width:46px;margin-right:1px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .ggTeacher .eyes{animation:ggBlink 5.9s ease-in-out infinite}
+  .ggTeacher .body,.ggTeacher .arm{transition:transform .32s ease-out}
+  .ggTeacher[data-talking] .body{animation:ggPhrase 1.58s ease-in-out infinite}
+  .ggTeacher[data-talking] .leaves{animation:ggLeaf 1.4s ease-in-out infinite}
+  .ggTeacher[data-talking] .arm{animation:ggExplain 1.9s ease-out infinite}
+  .ggTeacher .ggSigns>*{animation:ggAppear .44s cubic-bezier(.17,.67,.33,1.35) both}
+  .ggTeacher:not([data-talking])[data-feeling=ask] .body{animation:ggListen 5s ease-in-out infinite}
+  .ggTeacher:is([data-feeling=ask],[data-feeling=teach]) .arm{animation:ggHello .96s ease-out both}
+  .ggTeacher[data-feeling=hint] .arm{animation:ggIdea 1s ease-out both}
+  .ggTeacher[data-feeling=retry] .body{animation:ggLean 1s ease-out both}
+  .ggTeacher[data-feeling=retry] .arm{animation:ggOffer .92s ease-out both}
+  .ggTeacher[data-feeling=progress] .body,.ggTeacher[data-feeling=proud] .body{animation:ggNod .85s ease-in-out}
+  .ggTeacher[data-feeling=win]{animation:ggHop .78s ease-out}
+  .ggTeacher[data-feeling=win] .arm{animation:ggCelebrate .84s ease-out}
+  .ggTeacher[data-feeling=win] .foot.left{animation:ggKick .7s ease-out}
+  .ggTeacher[data-feeling=win] .foot.right{animation:ggKick .7s ease-out;--kick:-28deg}
+  .ggTeacher[data-feeling=win] .ggStars{animation:ggSpark 1.1s ease-out}
+  @keyframes ggBlink{0%,36%,39%,92%,95%,100%{scale:1 1}37.5%,93.5%{scale:1 .08}}
+  @keyframes ggPhrase{0%,100%{transform:rotate(-2deg)}36%{transform:rotate(3deg) translateY(-3px)}67%{transform:rotate(0deg)}}
+  @keyframes ggLeaf{50%{transform:rotate(-6deg)}}
+  @keyframes ggExplain{0%,100%{transform:rotate(31deg)}42%{transform:rotate(-7deg)}66%{transform:rotate(6deg)}}
+  @keyframes ggListen{0%,70%,100%{transform:rotate(0)}85%{transform:rotate(5deg) translateY(-2px)}}
+  @keyframes ggAppear{0%{transform:scale(.2) rotate(-16deg);opacity:0}100%{transform:scale(1);opacity:1}}
+  @keyframes ggHello{0%,100%{transform:rotate(12deg)}25%,69%{transform:rotate(-21deg)}47%{transform:rotate(14deg)}}
+  @keyframes ggIdea{0%{transform:rotate(43deg)}45%{transform:rotate(-28deg)}76%{transform:rotate(-7deg)}100%{transform:rotate(-14deg)}}
+  @keyframes ggLean{0%{transform:rotate(0)}55%{transform:rotate(10deg) translateY(2px)}100%{transform:rotate(6deg)}}
+  @keyframes ggOffer{0%,100%{transform:rotate(34deg)}48%{transform:rotate(10deg)}}
+  @keyframes ggNod{25%,70%{transform:translateY(5px) rotate(5deg)}45%,100%{transform:translateY(0) rotate(0)}}
+  @keyframes ggHop{0%,100%{transform:none}14%{transform:translateY(3%) scale(1.03,.94)}40%{transform:translateY(-12%) rotate(-6deg)}66%{transform:translateY(0) scale(1.04,.94)}84%{transform:translateY(-3%)}}
+  @keyframes ggCelebrate{35%,78%{transform:rotate(-26deg)}55%{transform:rotate(13deg)}}
+  @keyframes ggKick{40%{transform:rotate(var(--kick,28deg))}}
+  @keyframes ggSpark{0%{opacity:0;transform:scale(.45)}50%{opacity:1;transform:scale(1.12) rotate(8deg)}100%{transform:none}}
+}
+@media(prefers-reduced-motion:reduce){.ggTeacher,.ggTeacher *{animation:none!important;transition:none!important}}

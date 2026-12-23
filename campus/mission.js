@@ -50,6 +50,7 @@ function play(src,b,slow=false){
   b.classList.add('playing');
   voice.onended=stopVoice;
   voice.onerror=error;
+  if(src!=='mine')GimmyGuide.watch(voice);
   voice.play().catch(error);
 }
 function clearMic(){
@@ -82,11 +83,15 @@ function page(name,body){
   window.scrollTo(0,0);
   document.title=(name==='map'?'時間膠囊之謎':name==='agent'?'我的偵探':name==='quiz'?'先修小考':name==='lock'?'開啟時間膠囊':info.title)+'｜國一先修 · GimmyGo English';
 }
-function notify(head,sub='',kind=''){
+function notify(head,sub='',kind='',hint=false){
   const box=$('feedback');
   box.className='feedback '+kind;
   box.innerHTML=ico(kind==='ok'?'check':'hint')+'<div><b>'+head+'</b>'+(sub?'<p>'+sub+'</p>':'')+'</div>';
-  if(tellCase&&!recordToken)tellCase(box.innerText);
+  if(tellCase&&!recordToken){
+    const mood=kind==='ok'?(failed?'proud':'win'):kind==='help'?
+      (hint||/提示|參考|想一想|還缺/.test(head)?'hint':'retry'):'progress';
+    tellCase(box.innerText,{mood,intro:{win:'cheer',proud:'brave2',hint:'tip',retry:'retry2'}[mood]});
+  }
 }
 function focusNext(){
   const el=stage.querySelector('[data-act=next]');
@@ -344,7 +349,7 @@ function hint(){
   }
   if(idx===1){
     const i=chosen?+chosen.dataset.pair:round*5+Array.from({length:5},(_,n)=>n).find(n=>!matched.includes(round*5+n));
-    if(info.words[i])notify(info.words[i][0]+' · '+info.words[i][1],info.words[i][2],'help');
+    if(info.words[i])notify(info.words[i][0]+' · '+info.words[i][1],info.words[i][2],'help',true);
     return
   }
   if(idx===3&&!stage.querySelector('.grammarGuide'))$('challenge').insertAdjacentHTML('beforeend','<div class="grammarGuide">'+grammarCard()+'</div>');

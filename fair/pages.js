@@ -54,7 +54,7 @@ function answerDialogue(b,i){
   if(i!==r.a){
     $('feedback').className='hintBox';
     $('feedback').textContent=r.tip+' 再選一次。';
-    tellStory($('feedback').textContent);
+    tellStory($('feedback').textContent,{mood:'retry',intro:'retry2'});
     b.classList.add('miss');
     return;
   }
@@ -65,7 +65,7 @@ function answerDialogue(b,i){
   $('feedback').className='successBox';
   $('feedback').textContent='聽懂了！'+(progress.earned?'這段選擇已放進你的紀念冊。':'這一章結束時，你會得到「'+r.reward+'」。');
   stage.querySelector('.turnPage').innerHTML=btn('chapter','‹ 換個選擇','bare')+btn('skip',progress.step===4?'看故事結尾 ›':'接著讀 ›','next');
-  tellStory($('feedback').textContent+'。'+stage.querySelector('.turnPage .next').textContent);
+  tellStory($('feedback').textContent+'。'+stage.querySelector('.turnPage .next').textContent,{mood:'win',intro:'great'});
   stage.querySelector('.turnPage .next').focus({preventScroll:true});
   if(stage.querySelector('.turnPage').getBoundingClientRect().bottom>innerHeight)$('feedback').scrollIntoView({block:'center'});
 }

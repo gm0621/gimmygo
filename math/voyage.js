@@ -147,7 +147,9 @@ function message(kind,title,detail){
   box.innerHTML='<b>'+title+'</b><p>'+detail+'</p>';
   const next=$('actions').querySelector('[data-action=next]');
   if(next)$('lab').hidden=true;
-  tellMath?.(title.split('　')[0]+'。'+box.querySelector('p').textContent+(next?'。按「'+next.textContent+'」。':''));
+  const mood=kind==='ok'?(helped?'proud':'win'):kind==='wrong'?'retry':'hint';
+  tellMath?.(box.querySelector('p').textContent+(next?'。按「'+next.textContent+'」。':''),
+    {mood,intro:kind==='ok'?(helped?'brave':'calc'):kind==='wrong'?'retry2':'tip'});
   $('actions').scrollIntoView({block:'nearest'});
 }
 function submit(){

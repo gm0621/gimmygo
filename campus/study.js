@@ -36,6 +36,7 @@ function speak(src,btn,slow=false){
   };
   player.onended=stopSound;
   player.onerror=failed;
+  if(!src.startsWith('blob:'))GimmyGuide.watch(player);
   player.play().catch(failed);
 }
 const playClip=(num,btn,slow)=>speak('audio/'+stationId+'-'+num+'.mp3',btn,slow);
@@ -180,9 +181,13 @@ function renderTask(){
     iconButton('hint','給我提示','hint','link')+(idx<3?'<span class="tip">選答案後立即核對</span>':iconButton('check','檢查答案',null,'cta'));
 }
 function stationIdLabel(){return '第 '+(stationId+1)+' 站 · '+current.title}
-function explain(msg,kind=''){
+function explain(msg,kind='',hint=false){
   $('explain').textContent=msg;
-  if(!micSession)tellBasic?.(msg);
+  if(!micSession){
+    const mood=kind==='success'?(firstTry?'win':'proud'):kind==='help'?(hint?'hint':'retry'):'ask';
+    const intro={win:'cheer',proud:'brave',hint:'tip',retry:'retry2'}[mood];
+    tellBasic?.(msg.replace(/^(答對了！|做到了！|再試一次！)/,''),{mood,intro});
+  }
   $('explain').parentElement.className='coach '+kind;
 }
 function countAssist(){
@@ -197,7 +202,7 @@ function clue(){
   usedHint++;
   const base=idx===4?data[3]+'　'+data[1]:data[3];
   const solution=idx===3?data[1].join(' ')+data[2]:idx===4?data[2][0]:data[1][data[2]];
-  explain(usedHint===1?base:'參考答案　'+solution,'help');
+  explain(usedHint===1?base:'參考答案　'+solution,'help',true);
   const button=document.querySelector('[data-action=hint]');
   button.innerHTML=ico('hint')+(usedHint===1?'看參考答案':'已顯示答案');
   if(usedHint>1)button.disabled=true;

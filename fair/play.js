@@ -26,6 +26,7 @@ function play(part,b,rate=1){
   a.playbackRate=rate;
   b?.classList.add('sounding');
   a.onended=()=>{if(player===a)stop()};
+  GimmyGuide.watch(a);
   a.play().catch(()=>{
     if(player!==a)return;
     stop();
@@ -41,6 +42,7 @@ function readAloud(text){
   utter.onerror=e=>{
     if(!['interrupted','canceled'].includes(e.error)&&$('audioNote'))$('audioNote').textContent='這台裝置暫時無法朗讀中文。';
   };
+  window.GimmyGuide?.watch(utter);
   speechSynthesis.speak(utter);
 }
 function guide(text){
@@ -136,7 +138,9 @@ function help(wrong){
   $('feedback').className='hintBox';
   $('feedback').textContent=(wrong?'再試一次！ ':'小提示　')+lesson.tasks[idx].hint;
   if(wrong&&lesson.tasks[idx].order)$('feedback').textContent+=' 點上方的詞可退回。';
-  tellStory($('feedback').textContent);
+  tellStory($('feedback').textContent.replace(/^(再試一次！ |小提示　)/,''),{
+    mood:wrong?'retry':'hint',intro:wrong?GimmyGuide.pick('retry','retry2'):'tip'
+  });
 }
 function pass(b){
   solved=true;
@@ -169,7 +173,8 @@ function pass(b){
   if($('help').getBoundingClientRect().bottom>innerHeight)$('help').scrollIntoView({block:'nearest'});
   const next=$('help').querySelector('.next');
   stage.querySelector('.taskPage').classList.add('storyWon');
-  tellStory('答對了！'+q.why,{
+  tellStory(q.why,{
+    mood:tried?'proud':'win',intro:tried?'brave':GimmyGuide.pick('great','cheer','smart'),
     src:q.order?clip('say'):n<=2&&q.audio?clip(idx+1):null,
     english:q.order?lesson.line:n<=2?q.audio:null,after:'按「'+next.textContent+'」。'
   });
@@ -253,7 +258,7 @@ stage.onclick=e=>{
     if(act==='remove')order.splice(j,1);
     if(act==='add'&&!order.includes(j))order.push(j);
     drawOrder();
-    if(order.length===q.order.length)tellStory('排好了！按確認句子。');
+    if(order.length===q.order.length)tellStory('排好了！按確認句子。',{mood:'progress'});
   }
   if(act==='check'){
     if(order.length===q.order.length&&order.every((id,i)=>i===id))pass(b);

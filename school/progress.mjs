@@ -1,8 +1,8 @@
-import {home,todayHeader,mostMissed} from '../world/trip-links.mjs?v=72';
+import {home,todayHeader,mostMissed} from '../world/trip-links.mjs?v=73';
 import {needsGuide} from './guidance.mjs?v=40';
 import {reviewDate,taiwanDay,dueNow,scheduled,reviewQuestion,reviewEntry} from './retention.mjs?v=34';
 import {similarPool} from './similar.mjs?v=34';
-import {openTraining,openCheck,reviewMiss} from './training.mjs?v=72';
+import {openTraining,openCheck,reviewMiss} from './training.mjs?v=73';
 import {publishersFor} from './books.mjs?v=26';
 import {names,shuffle} from './course.mjs?v=20';
 import {newID,summarize,trainingEntry,readEntries,correction,saveEntry,recoverSessions,readable} from './exam-history.mjs?v=41';
@@ -406,7 +406,7 @@ function drill(index){
     $('checked').innerHTML=`<b>${entry.success?'答對了！':'再看看這個線索。'}${saved?'':'這次無法儲存，請稍後再試。'}</b>${explain(item,choice)}
       <button class="go" id="doneDrill">${back} ›</button>`;
     $('doneDrill').onclick=()=>dialog.close();
-    tell($('checked').querySelector('b').textContent+item.reason+'。'+back);
+    tell(item.reason+'。'+back,{mood:entry.success?'win':'retry',intro:entry.success?'smart':'retry'});
     $('doneDrill').focus();
   });
   dialog.showModal();
@@ -424,11 +424,13 @@ function play(button){
   if(!item.src&&item.voice&&'speechSynthesis' in window){
     const speech=new SpeechSynthesisUtterance(item.voice);
     speech.lang='en-US';speech.rate=+button.dataset.play;
+    window.GimmyGuide?.watch(speech);
     speechSynthesis.speak(speech);return;
   }
   if(!/^(audio|listen)\/[a-z0-9-]+\.mp3$/i.test(item.src))return;
   const a=player=new Audio(item.src);
   a.playbackRate=+button.dataset.play;
+  GimmyGuide.watch(a);
   a.play().catch(()=>{if(a===player)button.textContent='暫時無法播放'});
 }
 function top(){

@@ -70,7 +70,7 @@
 .oneTask .choices.explain button{font-size:17px}
 .oneTask .choices.compact button{font-size:22px;text-align:center}
 .oneTask .choices:has(.try) .try{opacity:.72}
-.oneTask #desk.answered :is(.choices,.action,#work h3,.tileEnd,.recording,.mateSlot){display:none}
+.oneTask #desk.answered :is(.choices,.action,.instruction,#work h3,.tileEnd,.recording,.mateSlot){display:none}
 .oneTask #desk.answered #feedback{margin:0}
 .oneTask #desk.answered .cueBar{justify-content:center;margin-bottom:10px}
 .oneTask #advance{flex-wrap:wrap;justify-content:center}
@@ -130,10 +130,6 @@ dialog.training .goVoice,dialog.practice .goVoice{margin:6px auto}
   .oneTask .recording,.oneTask .recording .sounds{gap:5px}
   .oneTask .mascot{width:66px}
   .oneTask #bubble #question{font-size:18px}
-}
-@media(prefers-reduced-motion:no-preference){
-  body[data-speaking] :is(.mascot,.coachLine img,.seaAsk img,.guidePortrait){animation:guideNod 1.2s ease-in-out infinite}
-  @keyframes guideNod{0%,100%{transform:rotate(-4deg)}50%{transform:translateY(-4px) rotate(4deg)}}
 }
 @media(hover:hover){
   .oneTask .choices button:enabled:hover{background:var(--mint);border-color:var(--accent)}

@@ -1,6 +1,6 @@
-import {request,siteId,project,cargo,signal,ready,restored,recordRepair,islandState} from './repairs.mjs?v=72';
-import {paintIsland,crate,supply,panorama,helper} from './repair-art.mjs?v=72';
-import {home} from './trip-links.mjs?v=72';
+import {request,siteId,project,cargo,signal,ready,restored,recordRepair,islandState} from './repairs.mjs?v=73';
+import {paintIsland,crate,supply,panorama,helper} from './repair-art.mjs?v=73';
+import {home} from './trip-links.mjs?v=73';
 
 const subjects=['english','math'];
 const $=id=>document.getElementById(id);
@@ -9,18 +9,12 @@ const receipt=(p,entry)=>restored(entry)?p.ending:
   ready(entry,'english')?p.item+'的信號旗升起來了！再算算該送幾份。':
   ready(entry,'math')?'材料已裝好！讀懂英文信號，就知道該開哪個箱子。':p.problem;
 export const assignment=(p,slot)=>slot==='math'?'送'+p.item:'找'+p.item;
-let voice;
-function stop(){
-  window.GimmyGuide?.stop();
-  if(voice){voice.onerror=null;window.speechSynthesis.cancel();voice=null}
-}
+function stop(){window.GimmyGuide?.stop()}
 function speak(line){
-  stop();
   const fail=()=>{if($('repairTip'))$('repairTip').textContent='語音暫時無法播放，讀上面的英文或按提示也可以。'};
-  if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)return fail();
-  voice=new SpeechSynthesisUtterance(line);
-  voice.lang='en-US';voice.rate=.78;voice.onerror=fail;
-  window.speechSynthesis.speak(voice);
+  const host=$('repairs').querySelector('.goVoice');
+  if(host&&window.GimmyGuide?.listen)GimmyGuide.listen(host,line,fail);
+  else fail();
 }
 function panel(title,html){
   stop();
@@ -49,7 +43,7 @@ function guidePanel(dialog){
   return window.GimmyGuide?.mount(row,stop)||(()=>{});
 }
 const fresh=()=>Post.read(JSON.parse(GimmyStore.getItem(Post.key))).repairs;
-function mission(p,slot,grade,entry,{trial=false,school=false,answer='',back,follow=false}={}){
+function mission(p,slot,grade,entry,{trial=false,school=false,assisted=false,answer='',back,follow=false}={}){
   const english=slot==='english',other=english?'math':'english';
   const job=english?signal(p,grade):cargo(p,grade,entry.math?.stock);
   const mark=ready(entry,'english')?signal(p,entry.english.grade).target:null;
@@ -72,9 +66,16 @@ function mission(p,slot,grade,entry,{trial=false,school=false,answer='',back,fol
   $('earnedCode').textContent=earned;
   const tip=$('repairTip');
   const tell=guidePanel(dialog);
-  if(english)tell('聽英文，幫'+p.friend+'找出正確的箱子。',{english:job.line});
-  else tell(job.question+'。點格子裝貨，再按送出。');
-  $('repairHelp').onclick=()=>{tip.textContent=job.hint;tell(job.hint)};
+  let helped=false;
+  const welcome=assisted?{mood:'proud',intro:'brave2'}:school?{mood:'win',intro:'fix'}:{mood:'ask'};
+  if(english)tell('聽英文，幫'+p.friend+'找出正確的箱子。',{...welcome,english:job.line});
+  else tell(job.question,{...welcome,after:'點格子裝貨，再按送出。'});
+  $('repairHelp').onclick=()=>{
+    helped=true;
+    tip.textContent=job.hint;
+    if(english&&grade===1)tell('',{mood:'hint',intro:'tip',english:job.line,after:job.target.zh+'色。'});
+    else tell(job.hint,{mood:'hint',intro:'tip'});
+  };
   function finish(){
     let saved;
     if(trial)saved={...entry,[slot]:{grade,step:2}};
@@ -92,7 +93,12 @@ function mission(p,slot,grade,entry,{trial=false,school=false,answer='',back,fol
       <button class="shipLoad" id="repairNext">${next} ›</button>
       ${trial?'<small>試玩不會改變存檔。</small>':school?'<button id="seeLesson">看剛才的解答</button>':''}
     </div>`);
-    guidePanel(summary)(summary.querySelector('h2').textContent+'。'+receipt(p,saved)+'。按「'+next+'」。');
+    const outro=trial&&done?'trial-end':trial&&other==='math'&&p.id==='1-1'?'load-next':
+      !trial&&(school||follow)?'back':undefined;
+    guidePanel(summary)(receipt(p,saved),{
+      mood:helped?'proud':'win',intro:helped?(english?'brave':'brave2'):'gift',
+      after:outro?'':'按「'+next+'」。',outro
+    });
     if($('seeLesson'))$('seeLesson').onclick=()=>summary.close();
     $('repairNext').onclick=()=>{
       if(trial&&!done)return mission(p,other,grade,saved,{trial,back});
@@ -109,7 +115,8 @@ function mission(p,slot,grade,entry,{trial=false,school=false,answer='',back,fol
       if(i===job.answer)return finish();
       b.classList.add('wrongBox');
       tip.textContent='這箱是'+job.choices[i].label+'。'+job.hint;
-      tell(tip.textContent,{english:job.line});
+      helped=true;
+      tell(grade===1?'':tip.textContent,{mood:'retry',intro:'retry-box',english:job.line});
     });
   }else{
     const cells=dialog.querySelectorAll('[data-unit]');
@@ -120,12 +127,14 @@ function mission(p,slot,grade,entry,{trial=false,school=false,answer='',back,fol
       amount+=loaded?-1:1;
       $('sendCargo').querySelector('b').textContent=amount;
       tip.textContent=order+'已裝 '+amount+' 份。確定後按送出。';
-      tell('已裝 '+amount+' 份。');
+      tell('已裝 '+amount+' 份。',{mood:'progress'});
     });
     $('sendCargo').onclick=()=>{
       if(amount===job.need)return finish();
-      tip.textContent=(amount>job.need?'多裝了，點一下取回。':'還不夠，再裝一點。')+job.hint;
-      tell(tip.textContent);
+      const clue=amount>job.need?'多裝了，點一下取回。':'還不夠，再裝一點。';
+      tip.textContent=clue+job.hint;
+      helped=true;
+      tell(clue,{mood:'retry',intro:'retry2',after:job.hint});
     };
   }
 }
@@ -140,11 +149,11 @@ export function classroomRepair(params,subject,grade,part=1,total=1,index){
   const step=total>1?' · '+part+'/'+total:'';
   brief.innerHTML=`${helper(p.season)}<div><b>${p.island} · ${p.friend}的委託${step}</b><p>${part===1?p.problem:''}${request(p,subject,index)}</p></div>`;
   $('desk').querySelector('.board').before(brief);
-  return answer=>{
+  return (answer,assisted=false)=>{
     let entry;
     try{entry=recordRepair(GimmyStore,p.id,subject,grade,1,answer)}
     catch{$('warning').hidden=false;return}
-    const play=()=>mission(p,subject,grade,entry,{school:true,answer});
+    const play=()=>mission(p,subject,grade,entry,{school:true,answer,assisted});
     const action=document.createElement('button');
     action.className='repairReplay';
     action.textContent='繼續島上任務 ›';

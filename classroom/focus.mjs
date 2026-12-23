@@ -34,7 +34,8 @@ function reveal(){
   if(t)t.open=true;
 }
 const words=el=>el?.innerText.trim().replace(/\s*\n\s*/g,'。')||'';
-let tell,repeat;
+let tell,repeat,turn,streak=0;
+const {pick,recorded}=GimmyGuide;
 export function focusTask({label,step,stop,teaching,order,src,english,tip}){
   const desk=$('desk'),board=desk.querySelector('.board');
   desk.classList.remove('answered');
@@ -111,7 +112,12 @@ export function focusTask({label,step,stop,teaching,order,src,english,tip}){
   const task=teaching?words(bubble).slice(name.textContent.length):order?'點卡片排順序。排好了，按確認順序。':
     words(board.querySelector('.instruction'))||'選一個答案。';
   const table=words(board.querySelector('.schedule'));
-  repeat=silent=>tell(question+(table?'。'+table:''),{src,english,after:task,fallback:reveal,silent});
+  turn={english,src,teaching,wrong:0,hints:0,pair:!!board.querySelector('.model.pair')};
+  const prompt=question==='吉米果在做什麼？'?GimmyLines.listen:question+(table?'。'+table:'');
+  const after=task==='選一個答案。'?GimmyLines[pick('pick-you','pick-try','invite')]:task;
+  const intro=teaching&&step.endsWith('1/3')?'job-35':
+    !recorded(prompt)&&!recorded(after)?pick('team','now-try'):undefined;
+  repeat=silent=>tell(prompt,{src,english,after,intro,mood:teaching?'teach':'ask',fallback:reveal,silent});
   repeat(false);
 }
 // Board manipulatives do not count as hints or attempts.
@@ -127,24 +133,51 @@ export function markDot(button){
     top!==bottom?'再點'+(top>bottom?'下面':'上面')+'一顆，配成一對。':
     top===count?'配好了！數數沒配到的有幾顆。':top?'配成一對了！再找下一對。':'點上下兩排，配成一對。';
   line.textContent=prompt;
-  tell(prompt);
+  tell(prompt,{mood:top>count?'retry':top===bottom&&top>0?'progress':'hint'});
 }
-export function coachHint(){
-  tell(words($('feedback'))+'。再試一次。');
+function pronunciation(text){
+  return /^5\s*−\s*3\s*=\s*2\s*顆$/.test(text)?GimmyLines.minus:text;
+}
+export function coachHint(wrong=false){
+  streak=0;
+  const tip=pronunciation(words($('feedback')).replace(/^(?:再想一想。|小提示\s*)/,''));
+  const intro=wrong?(++turn.wrong===1?pick('retry','retry2'):pick('retry3','retry4')):
+    (++turn.hints>1&&/等於|=/.test(tip)?'worked':pick('tip','tip2'));
+  const mood=wrong?'retry':'hint';
+  if(/^(Hello|Goodbye)!$/.test(turn.english)&&/打招呼/.test(tip)&&!turn.teaching){
+    const clue=turn.wrong>1||turn.hints>1?(turn.english==='Hello!'?'say-hi':'bye'):'letter';
+    tell('',{mood,intro,src:turn.src,english:turn.english,outro:clue,fallback:reveal});
+  }else tell(tip,{mood,intro,outro:recorded(tip)?undefined:'again'});
 }
 export function coachOrder(ready){
-  if(ready)tell('排好了！按「確認順序」試試看。');
+  if(ready)tell('排好了！按「確認順序」試試看。',{mood:'progress'});
   else{GimmyGuide.stop();repeat(true)}
 }
-export function coachWin(next=$('next')){
+export function coachWin(next=$('next'),assisted=false){
   $('desk').classList.add('answered');
-  const feedback=$('feedback');
-  const line=words(feedback.querySelector('b')).split('成長點數')[0].trim();
-  const explanation=words(feedback.querySelector('p'));
   const action=words(next).replace(/[›✓]/g,'').trim();
-  const say=line+(explanation?'。'+explanation:'')+'。按「'+action+'」。';
+  if(action==='教我原因'||action==='批改新題'){
+    tell('',{mood:'progress',intro:action==='教我原因'?'teach-why':'teach-test'});
+    return;
+  }
+  const help=turn.wrong||turn.hints||assisted;
+  streak=help||turn.teaching?0:streak+1;
+  const explanation=pronunciation(words($('feedback').querySelector('p')));
+  const intro=turn.teaching?'teach':help?(turn.wrong?pick('brave','brave2'):pick('progress','brave2')):
+    streak===2?'praise-two':streak===3?'praise-three':
+    turn.pair?pick('count','calc'):pick('great','smart','cheer','yes');
   // The island dialog takes over immediately on daily deliveries.
-  tell(say,{silent:!!$('repairs')?.open});
+  const options={mood:help||turn.teaching?'proud':'win',intro,silent:!!$('repairs')?.open};
+  const greeting={'Hello!':'say-hi','Goodbye!':'bye','Good morning!':'morning','Good night!':'night'}[turn.english];
+  if(greeting&&!turn.teaching&&explanation.startsWith(turn.english)&&!explanation.includes('·')){
+    return tell('',{...options,src:turn.src,english:turn.english,outro:greeting,fallback:reveal});
+  }
+  const outro=action==='下一題'?'next':/成果/.test(action)?'report':undefined;
+  const after=outro?'':action?'按「'+action+'」。':'';
+  // Preserve the original pronunciation instead of reading English twice.
+  if(turn.english&&explanation.startsWith(turn.english)){
+    tell('',{...options,src:turn.src,english:turn.english,after:explanation.slice(turn.english.length)+'。'+after,outro,fallback:reveal});
+  }else tell(explanation,{...options,after,outro});
 }
 export function recapVoice(stop){
   $('desk').classList.remove('answered');
@@ -153,5 +186,5 @@ export function recapVoice(stop){
   const controls=document.createElement('div');
   recap.querySelector('.go').before(controls);
   const say=GimmyGuide.mount(controls,stop);
-  say(words(recap.querySelector('h2'))+'。'+words(recap.querySelector('.go')));
+  say(words(recap.querySelector('h2'))+'。'+words(recap.querySelector('.go')),{mood:'proud',intro:'done'});
 }
