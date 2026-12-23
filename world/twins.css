@@ -39,8 +39,9 @@
 .wishMain{font-size:17px;padding:10px 6px;background:linear-gradient(100deg,#007370,#167265);box-shadow:0 3px #0f4e4b;margin:10px auto 0}
 .wishCards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 .wishCards button{background:white;border-radius:16px;border:1px solid #d8d2ed;display:grid;justify-items:center;gap:4px;padding:0 0 9px;overflow:hidden;color:#302960}
-.wishCards span{background:linear-gradient(120deg,#ddd6ff,#ffe1d2);width:100%;padding:5px}
-.wishCards svg{width:41%;max-width:77px}
+.wishCards span{display:flex;align-items:center;justify-content:center;gap:5%;position:relative;background:radial-gradient(ellipse at 50% 100%,#fff6d4,transparent 72%),linear-gradient(120deg,#d9d3ff,#ffdacc);width:100%;padding:7px 4px}
+.wishCards span:after{content:"✦";position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);color:#975229;font-size:17px;text-shadow:0 1px 1px white}
+.wishCards svg{width:41%;max-width:77px;filter:drop-shadow(0 3px 2px #52377f30)}
 .wishCards b{font-size:15px}
 .wishCards small{font-size:12px;color:#5e5780}
 .wishCards em{font-size:13px;padding:4px 9px;text-align:center;background:#efebff;color:#48378c;font-style:normal;border-radius:20px}
