@@ -10,6 +10,8 @@
   const dialogs=[...document.querySelectorAll('dialog:not(#hello)')];
   document.querySelectorAll('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon)));
 
+  let suit;
+  window.addEventListener('gimmy-suit',e=>{suit=e.detail;if(state)refresh()});
   let state,lessons,progress,timer,audio,frame,travel=0;
   let selected=null,drag=null,history=[];
   const read=key=>{
@@ -93,7 +95,7 @@
     $('sound').innerHTML=icon(state.muted?'mute':'sound');
     starButtons.forEach((el,i)=>el.hidden=state.stars[i]);
     const walkMate=$('walkMate'),walkSecond=$('walkSecond');
-    for(const el of [walker,$('deckKid'),$('miniFace'),$('portrait'),$('preview'),$('roomPet')])el.innerHTML=fruit(state,level);
+    for(const el of [walker,$('deckKid'),$('miniFace'),$('portrait'),$('preview'),$('roomPet')])el.innerHTML=fruit(state,level,suit);
     walker.append(walkMate,walkSecond);
     $('tip').textContent=count<3?'點小路散步，找出島上的 '+(3-count)+' 顆星星！':
       !state.nest?'小澄想回家了，去小屋擺上牠的玩偶吧！':

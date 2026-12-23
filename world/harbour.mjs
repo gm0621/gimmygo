@@ -1,10 +1,10 @@
-import {crew,pairKey} from './partners.mjs?v=59';
-import {duets} from './duets.mjs?v=59';
-import {createParty} from './party.mjs?v=59';
-import {createFriends} from './friends.mjs?v=59';
+import {crew,pairKey} from './partners.mjs?v=60';
+import {duets} from './duets.mjs?v=60';
+import {createParty} from './party.mjs?v=60';
+import {createFriends} from './friends.mjs?v=60';
 import {seasons} from './rail-album.mjs?v=55';
 import {cameo} from './seascape.mjs?v=55';
-import {createArcade} from './arcade.mjs?v=59';
+import {createArcade} from './arcade.mjs?v=60';
 
 const $=id=>document.getElementById(id);
 const {icon}=WorldArt;
@@ -39,7 +39,11 @@ const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 const chime=()=>window.dispatchEvent(new Event('gimmy-chime'));
 export function createHarbour(voyage,update){
   const arcade=createArcade(update);
-  const party=createParty({homes,update,mission:n=>friends.start(n),sail:n=>travel(n)});
+  const party=createParty({homes,update,mission:n=>friends.start(n),sail:n=>{
+    if(!$('atlas').hidden)return travel(n);
+    window.addEventListener('hashchange',()=>{if(pane==='world')travel(n)},{once:true});
+    location.hash='world';
+  }});
   const friends=createFriends({homes,update,greet,invite:n=>{talk.close();party.open(n)}});
   $('partyDoor').addEventListener('click',stop);
   let friendLink;
@@ -160,6 +164,7 @@ export function createHarbour(voyage,update){
     box.innerHTML=`<div class="portScene"><div>${cameo(id)}</div><span data-mood="${answer?'happy':'curious'}">${$('deckKid').innerHTML}</span></div>
       ${notice?'<div class="mateGain" role="status">✦ '+notice+' · 初次同行到這座島</div>':''}
       ${story?'<button class="visitDuo" data-double>✦ '+story.skill+' · '+story.title+' ›</button>':''}
+      ${combo?'<button class="visitDuo" data-sync-map>♥ 查看默契與限定造型 ›</button>':''}
       ${friends.teaser(n)}
       <div class="say"><b>${name} · ${friend}</b><span role="status">${line}</span></div>
       ${answer?`<div class="said">${icon('heart')}${saved?'我們是朋友了！':'還沒存好，請再試一次。'}<button data-again>再聊聊</button></div>`:
@@ -170,6 +175,7 @@ export function createHarbour(voyage,update){
     box.onclick=e=>{
       const btn=e.target.closest('button');
       if(!btn)return;
+      if('syncMap' in btn.dataset){talk.close();party.openBond(key);return}
       if('double' in btn.dataset){talk.close();party.openDuo(key);return}
       if(btn.dataset.mission)return friends.start(n);
       if(btn.hasAttribute('data-again'))return greet(n);
@@ -205,6 +211,7 @@ export function createHarbour(voyage,update){
     const shortcut=/^friend-([1-9]|1[01])$/.exec(hash);
     friendLink=shortcut?+shortcut[1]:hash==='bonds'?'book':hash==='party'?'party':null;
     if(hash==='duo'||hash==='flags'||duets.has(hash.slice(4))&&hash.startsWith('duo-'))friendLink=hash;
+    if(hash==='harmony'||hash==='styles'||hash.startsWith('harmony-')&&duets.has(hash.slice(8)))friendLink=hash;
     if($('party').open)$('party').close();
     if(talk.open){friends.leave();talk.close()}
     const key=friendLink?'world':['map','daily','shop','album'].includes(hash)?'me':hash==='school'?'learn':hash;
@@ -229,6 +236,8 @@ export function createHarbour(voyage,update){
     playingLink=false;
     const target=friendLink;friendLink=null;
     if(document.querySelector('dialog[open]'))return;
+    if(target==='styles')return party.openBond(null,true);
+    if(typeof target==='string'&&target.startsWith('harmony'))return party.openBond(target.slice(8));
     if(target==='party')return party.open();
     if(target==='flags')return party.openDuo(null,true);
     if(typeof target==='string'&&target.startsWith('duo'))return party.openDuo(target.slice(4));
@@ -249,7 +258,8 @@ export function createHarbour(voyage,update){
       if(!n)return;
       const {ready,active,days}=voyage.status(n);
       const hearts=Post.friendship(log,n);
-      const stamp=partners.length&&partners.every(partner=>log.outings['isle-'+partner+'-'+n]===partner);
+      const stamp=partners.length===2?!!log.duets[pairKey(partners)]?.islands?.[n]:
+        partners.length&&log.outings['isle-'+partners[0]+'-'+n]===partners[0];
       btn.classList.toggle('together',!!stamp);
       btn.classList.toggle('met',!!log.visits[n]||hearts>0);
       btn.dataset.bond=hearts;

@@ -1,5 +1,5 @@
-import {team,crew,pairKey,profile} from './partners.mjs?v=59';
-import {duets} from './duets.mjs?v=59';
+import {team,crew,pairKey,profile,bond} from './partners.mjs?v=60';
+import {duets} from './duets.mjs?v=60';
 import {cameo} from './seascape.mjs?v=55';
 
 const dictionary=[
@@ -143,9 +143,76 @@ function play(host,id,line,context){
 // the second tool, so changing a cue changes the linked exercise too.
 const methods=['','分段讀題','挑字慢讀','上色標記','逐拍拍手','分三步想','畫圖找線索','數麵包','限時回想','摺起線索','找出關鍵字','中英對照'];
 export const relay=tale=>tale.ids.map(id=>methods[id]).join(' ＋ ');
-export function fuse(host,tale,line){
-  const [a,b]=tale.ids;
+// Each direction keeps its own working area. Pinned clues live only for
+// the current question and are never part of a child's activity log.
+export function fuse(host,tale,line,level=1){
   host.classList.add('mateAid','fusion');
+  let direction=0,swap;
+  const controls=element(host,'div');
+  controls.className='mateTools relayPowers';
+  const panels=[],last=[],notes=[],senders=[];
+  const activate=()=>{
+    if(!panels[direction]){
+      const panel=element(host,'div');
+      panels[direction]=panel;
+      const ids=direction?[...tale.ids].reverse():tale.ids;
+      const index=direction;
+      senders[index]=transfer(panel,{...tale,ids},line,text=>{last[index]=text});
+    }
+    panels.forEach((panel,i)=>panel.hidden=i!==direction);
+    swap?.setAttribute('aria-pressed',String(!!direction));
+  };
+  if(level>=2){
+    swap=button(controls,'⇄ 交換領隊',()=>{
+      direction=1-direction;activate();
+    });
+    swap.className='swapLead';swap.setAttribute('aria-pressed','false');
+  }
+  if(level>=3){
+    const book=element(host,'div');book.className='duoMemo';book.hidden=true;
+    const msg=element(book,'output');msg.setAttribute('aria-live','polite');
+    const slots=element(book,'div');slots.className='mateTools';
+    const repaint=()=>{
+      slots.replaceChildren();
+      msg.textContent='雙星筆記 · 點卡片遮住線索，再點一次揭開。';
+      for(const {text,from} of notes){
+        const row=level>=4?element(slots,'div'):slots;
+        if(level>=4)row.className='memoLine';
+        let pass;
+        const card=button(row,text,b=>{
+          const hide=b.getAttribute('aria-pressed')!=='true';
+          b.setAttribute('aria-pressed',String(hide));b.textContent=hide?'✦ 回想一下':text;
+          if(pass)pass.disabled=hide;
+        });
+        card.setAttribute('aria-pressed','false');
+        if(level>=4){
+          const name=team[tale.ids[from]].name;
+          pass=button(row,'傳給'+name,()=>{
+            // The original sender now gets to use their tool on the same clue.
+            direction=1-from;activate();
+            senders[direction](text);
+            msg.textContent=name+' 接棒了！往下看看同一條線索能怎麼用。';
+            panels[direction].querySelector('.relayTarget').scrollIntoView({block:'nearest'});
+          });
+        }
+      }
+      if(notes.length)button(slots,'清空',()=>{notes.length=0;book.hidden=true;repaint()});
+    };
+    button(controls,'★ 留住線索',()=>{
+      const cue=last[direction];
+      book.hidden=false;
+      if(!cue){msg.textContent='先選一條線索，再把它留在筆記裡。';return}
+      if(!notes.some(item=>item.text===cue)){
+        notes.push({text:cue,from:direction});
+        if(notes.length>2)notes.shift();
+      }
+      repaint();
+    }).className='pinClue';
+  }
+  activate();
+}
+function transfer(host,tale,line,remember){
+  const [a,b]=tale.ids;
   const tokens=chunks(line).filter(s=>/[\p{L}\p{N}]/u.test(s));
   const bits=line.split(/[，,。！？、!?；;]|\.(?=\s|$)/).map(s=>s.trim()).filter(Boolean);
   const quotation=line.match(/「([^」]+)」/u)?.[1];
@@ -163,6 +230,7 @@ export function fuse(host,tale,line){
   const garden=new Set();
   let k=0;
   function send(text){
+    remember(text);
     cue.textContent=team[b].name+' 接到「'+text+'」';
     if(b===6&&linked.childElementCount)return; // Preserve the drawing between clues.
     if(b===9&&linked.childElementCount){
@@ -186,9 +254,15 @@ export function fuse(host,tale,line){
   }
   if(a===6)draw(top);
   if(a===7)abacus(top,0,send);
-  const instructions=['','點一句傳送回聲','點字慢讀並傳送','點字上色並傳送','點下一拍傳送','點一個步驟試試','畫完再選一句','按「送出數量」或選字','看 5 秒，再憑記憶說一次','翻開紙條傳送','點亮一條線索'];
+  const instructions=['','點一句傳送回聲','點字慢讀並傳送','點字上色並傳送','點下一拍傳送','點一個步驟試試','畫完再選一句','按「送出數量」或選字','看 5 秒，再憑記憶說一次','翻開紙條傳送','點亮一條線索','點選中英卡，把單字傳給搭檔'];
   element(top,'span',instructions[a]);
-  if(a===4){
+  if(a===11){
+    const cards=dictionary.flatMap(row=>row.slice(1));
+    const found=cards.filter(item=>tokens.some(word=>word.toLowerCase()===item.split(' ')[0]||word.includes(item.split(' ').at(-1))));
+    const options=found.length?found:list.slice(0,12);
+    for(const item of options)button(top,item,()=>send(item));
+    list[0]=options[0];
+  }else if(a===4){
     button(top,'♫ 下一拍',()=>{
       const notes=[523,659,784,880];
       window.dispatchEvent(new CustomEvent('gimmy-note',{detail:{hz:notes[k%4],beat:260}}));
@@ -225,6 +299,7 @@ export function fuse(host,tale,line){
     const word=b===11&&list.find(s=>dictionary.some(row=>row.slice(1).some(pair=>s.toLowerCase().split(/[^a-z]+/).includes(pair.split(' ')[0]))));
     send(a===7?'0':word||list[0]);
   }
+  return send;
 }
 export function mountAid(host,context){
   const who=context.preview||profile(context.log);
@@ -255,7 +330,8 @@ export function mountAid(host,context){
   const skills=new Set(ids);
   for(const id of ids)if((context.preview||profile(context.log,id)).level>=3)skills.add(team[id].bonus);
   if(tale){
-    toggle(bar,'✦ 合體 · '+tale.skill,line=>fuse(element(tools,'div'),tale,line)).className='duoCast';
+    const level=bond(context.log,tale.key)?.level||1;
+    toggle(bar,'✦ 合體 · '+tale.skill+' Lv.'+level,line=>fuse(element(tools,'div'),tale,line,level)).className='duoCast';
     const more=document.createElement('details');
     host.insertBefore(more,tools);
     more.className='soloTools';

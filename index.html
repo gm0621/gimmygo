@@ -20,19 +20,20 @@
 <link rel="stylesheet" href="world/railway.css?v=55">
 <script type="module" src="world/recall.mjs?v=34"></script>
 <script defer src="world/state.js?v=57"></script>
-<script defer src="world/art.js?v=57"></script>
+<script defer src="world/art.js?v=60"></script>
 <script defer src="world/letters.js?v=17"></script>
-<script defer src="world/post.js?v=59"></script>
-<script defer src="world/office.js?v=59"></script>
+<script defer src="world/post.js?v=60"></script>
+<script defer src="world/office.js?v=60"></script>
 <script defer src="brand/hello.js?v=10"></script>
-<script defer src="world/world.js?v=59"></script>
-<script type="module" src="world/today.mjs?v=59"></script>
+<script defer src="world/world.js?v=60"></script>
+<script type="module" src="world/today.mjs?v=60"></script>
 <link rel="stylesheet" href="world/harbour.css?v=56">
 <link rel="preload" href="world/archipelago.webp" as="image">
 <link rel="stylesheet" href="world/arcade.css?v=56">
 <link rel="stylesheet" href="world/friends.css?v=57">
-<link rel="stylesheet" href="world/partners.css?v=59">
-<link rel="stylesheet" href="world/duo.css?v=59">
+<link rel="stylesheet" href="world/partners.css?v=60">
+<link rel="stylesheet" href="world/duo.css?v=60">
+<link rel="stylesheet" href="world/harmony.css?v=60">
 </head>
 <body>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs><radialGradient id="orange" cx=".39" cy=".27" r=".73"><stop stop-color="#ffdc5f"/><stop offset=".63" stop-color="#ffaf22"/><stop offset="1" stop-color="#f67b0e"/></radialGradient></defs></svg>
@@ -210,10 +211,12 @@
   <div id="partyTabs" role="group" aria-label="選擇手冊">
     <button data-party-tab="solo">夥伴</button>
     <button data-party-tab="pair">雙人合體</button>
+    <button data-party-tab="harmony">默契</button>
     <button data-party-tab="album">星旗 <span id="flagCount">0/55</span></button>
   </div>
   <div id="partyBody"></div>
   <div id="duoBody" hidden></div>
+  <div id="harmonyBody" hidden></div>
 </dialog>
 <dialog id="islandTalk" aria-labelledby="isleName">
   <div class="panelHead"><strong id="isleName"></strong><button class="close" aria-label="關閉島上對話">×</button></div>
@@ -252,8 +255,11 @@
       <form id="rename"><input id="petName" aria-label="幫夥伴取暱稱，最多八個字" placeholder="取個暱稱" maxlength="16" autocomplete="off"><button>取名</button></form>
       <small>最多 8 個字，別用真名喔！</small></div>
     </div>
+    <div id="duoWardrobe"></div>
+    <div id="personalGear">
     <h3>頭飾</h3><div id="hats" class="choices"></div>
     <h3>領巾</h3><div id="scarves" class="choices"></div>
+    </div>
     <details id="growth"><summary>成長路線與禮物</summary><ol id="ranks"></ol></details>
   </div>
   <div class="bottom"><button class="plain" data-open="guide">怎麼升級？</button><button class="primary" data-close>回到島上</button></div>

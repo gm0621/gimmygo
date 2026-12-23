@@ -1,6 +1,6 @@
-import {team,crew,profile,unlocked,pairKey,assemble,finishDuo,displayFlag} from './partners.mjs?v=59';
-import {duets} from './duets.mjs?v=59';
-import {relay,fuse} from './aid.mjs?v=59';
+import {team,crew,bond,profile,unlocked,pairKey,assemble,finishDuo,displayFlag} from './partners.mjs?v=60';
+import {duets} from './duets.mjs?v=60';
+import {relay,fuse} from './aid.mjs?v=60';
 import {cameo} from './seascape.mjs?v=55';
 const $=id=>document.getElementById(id);
 const portrait=n=>cameo(team[n].art);
@@ -14,7 +14,7 @@ function pennant(t){
 }
 const status=(log,t)=>log.duets[t.key]?.step||0;
 const prize=(log,t)=>`<button class="flagWear" data-flag="${t.key}">${log.pennant===t.key?'收起星旗':'掛在地圖和小屋'}</button>`;
-export function createDuos({sheet,update,mission,sail,switchTo}){
+export function createDuos({sheet,update,mission,sail,switchTo,openBond}){
   const body=$('duoBody');
   let log,picks,seat=1,screen,run,filter=0,owned=false;
   const paired=()=>pairKey(crew(log));
@@ -51,12 +51,14 @@ export function createDuos({sheet,update,mission,sail,switchTo}){
   function setup(focus=false){
     screen='pair';run=null;
     const key=pairKey(picks),t=duets.get(key),step=status(log,t),current=key===paired();
+    const stats=bond(log,key);
     const locked=picks.filter(n=>!unlocked(log,n));
     const action=locked.length?'先試玩合體故事':!current?'兩位一起出發':step===0?'一起登島找故事 ›':step===1?'開啟合體故事 ›':'重溫合體故事 ›';
     const tip=locked.length?'各集滿三顆心就能正式組隊。試玩不會存進度。':!current?'組隊後，兩位夥伴都能獲得任務經驗。':
       step===0?'一起登上任一故事島，或完成一項新任務。':step===1?'線索找到了！解開謎題就能拿到限定星旗。':'星旗已收藏。重玩不會重複領獎。';
     show(`<div class="duoCaption"><h2 tabindex="-1">${t.title}</h2><span>${current?'同行中':'故事 '+number(t)}</span></div>
       ${stage(t,true)}
+      <button class="bondStrip" data-harmony="${key}">♥ 默契 Lv.${stats?.level||1} · ${stats?.total||0} 點 <span>${stats?.won?'限定造型':stats?.ready?'開啟續篇':'看續篇與造型'} ›</span></button>
       <div class="duoHint">${tip}</div>
       <button class="duoMain" id="duoGo">${action}</button>
       <div class="duoActions">
@@ -107,7 +109,7 @@ export function createDuos({sheet,update,mission,sail,switchTo}){
       <div class="duoAnswers">${t.choices.map((choice,i)=>`<button data-pair-answer="${i}">${choice}</button>`).join('')}</div>
       <div id="duoResponse" role="status">選一個答案，或用下面的合體技能找線索。</div>
       <div id="duoPower"></div><div class="duoActions"><button data-team>回到組隊</button></div>`,true);
-    fuse($('duoPower'),t,t.ask);
+    fuse($('duoPower'),t,t.ask,demo?1:bond(log,t.key)?.level);
   }
   function answer(btn){
     const {t,demo,replay,selection}=run;
@@ -119,13 +121,13 @@ export function createDuos({sheet,update,mission,sail,switchTo}){
     if(!demo&&!replay){
       const saved=update(record=>finishDuo(record,selection,t.key));
       if(!saved)return issue();
-      log.duets[t.key]={step:2};
     }
     screen='end';sound();
     show(`<div class="duoCaption"><h2 tabindex="-1">${demo?'試玩成功！':replay?'故事重溫完成':'得到限定星旗！'}</h2><span>故事 ${number(t)}</span></div>
       <div class="duoTreasure" style="${colors(t.ids)}">${pennant(t)}<strong>${t.skill}星旗</strong><small>${names(t.ids)}</small></div>
       <p class="duoText">答對了，答案是「${t.answer}」！${t.ending}</p>
       ${demo?'<p>試玩不存檔。正式組隊、一起登島再解謎，就能帶回星旗。</p>':prize(log,t)}
+      <button class="bondStrip" data-harmony="${t.key}">♥ 查看搭檔默契與續篇 ›</button>
       <div class="duoActions"><button data-team>回到組隊</button><button data-gallery>查看星旗收藏</button></div>`,true);
   }
   function change(ids){
@@ -140,6 +142,7 @@ export function createDuos({sheet,update,mission,sail,switchTo}){
   body.onclick=e=>{
     const b=e.target.closest('button');if(!b||b.disabled)return;
     const d=b.dataset;
+    if(d.harmony)return openBond(d.harmony);
     if('seat' in d){seat=+d.seat;setup();body.querySelector('[data-seat="'+seat+'"]').focus({preventScroll:true})}
     if('crew' in d){
       const n=+d.crew,index=picks.indexOf(n);
@@ -188,10 +191,11 @@ export function createDuos({sheet,update,mission,sail,switchTo}){
     }
     if(!sheet.open||body.hidden||!old)return;
     const changed=old.partner!==log.partner||JSON.stringify(old.friends)!==JSON.stringify(log.friends)||
+      JSON.stringify(old.outings)!==JSON.stringify(log.outings)||
       JSON.stringify(old.duets)!==JSON.stringify(log.duets)||old.pennant!==log.pennant;
     if(!changed)return;
     if(screen==='pair')setup();
     if(screen==='album')collection();
   }
-  return {open,render};
+  return {open,render,current:()=>pairKey(picks)};
 }

@@ -1,7 +1,8 @@
-import {createDuos} from './duo-ui.mjs?v=59';
-import {duets} from './duets.mjs?v=59';
-import {team,active,crew,pairKey,profile,unlocked,choose,earn,milestones} from './partners.mjs?v=59';
-import {mountAid} from './aid.mjs?v=59';
+import {makeHarmony} from './harmony.mjs?v=60';
+import {createDuos} from './duo-ui.mjs?v=60';
+import {duets} from './duets.mjs?v=60';
+import {team,bond,active,crew,pairKey,profile,unlocked,choose,earn,milestones} from './partners.mjs?v=60';
+import {mountAid} from './aid.mjs?v=60';
 import {cameo} from './seascape.mjs?v=55';
 const $=id=>document.getElementById(id);
 const heart=n=>'♥'.repeat(n)+'♡'.repeat(3-n);
@@ -47,11 +48,13 @@ function trySkill(host,t,who){
 export function createParty({homes,update,mission,sail}){
   const sheet=$('party'),body=$('partyBody'),door=$('partyDoor'),trip=$('tripMate');
   let log,pick;
-  const duos=createDuos({sheet,update,mission,sail,switchTo});
+  const duos=createDuos({sheet,update,mission,sail,switchTo,openBond});
+  const harmony=makeHarmony({sheet,homes,openDuo,openBond,update,sail});
   const tabs=[...document.querySelectorAll('[data-party-tab]')];
   function switchTo(which){
     body.hidden=which!=='solo';
-    $('duoBody').hidden=which==='solo';
+    $('duoBody').hidden=which==='solo'||which==='harmony';
+    $('harmonyBody').hidden=which!=='harmony';
     for(const b of tabs)b.setAttribute('aria-pressed',String(b.dataset.partyTab===which));
   }
   function openDuo(key,album=false){
@@ -60,18 +63,25 @@ export function createParty({homes,update,mission,sail}){
     if(!sheet.open)sheet.showModal();
     sheet.scrollTop=0;
   }
+  function openBond(code,book=false){
+    switchTo('harmony');
+    harmony.open(code,book);
+    if(!sheet.open){sheet.showModal();$('harmonyBody').querySelector('h2').focus({preventScroll:true})}
+    sheet.scrollTop=0;
+  }
   for(const b of tabs)b.onclick=()=>{
     const which=b.dataset.partyTab;
     if(which==='solo')open(active(log)||pick||1);
+    else if(which==='harmony')openBond($('duoBody').hidden?null:duos.current());
     else openDuo(null,which==='album');
   };
-  $('duoEntry').onclick=()=>openDuo();
+  $('duoEntry').onclick=()=>crew(log).length===2?openBond():openDuo();
   const ready=()=>team.slice(1).filter(t=>unlocked(log,t.n));
   const visited=(id,n)=>log.outings['isle-'+id+'-'+n]===id;
   const nextIsland=id=>team.slice(1).find(t=>!visited(id,t.n))?.n;
   const restingTip=()=>{
     const p=profile(log);
-    if(crew(log).length===2)return duets.get(pairKey(crew(log))).skill+' · 雙人同行';
+    if(crew(log).length===2)return duets.get(pairKey(crew(log))).skill+' · 默契 Lv.'+bond(log).level;
     return p?p.name+'同行 · '+p.islands+'/11 島':'點島找朋友幫忙！';
   };
   function paint(){
@@ -159,6 +169,7 @@ export function createParty({homes,update,mission,sail}){
     const party=ids.map(n=>profile(log,n));
     $('partyCount').textContent=ready().length+' / 11';
     duos.render(log);
+    harmony.render(log);
     door.disabled=false;
     door.innerHTML=who?cameo(who.art)+who.name+' '+ribbon(who):WorldArt.icon('heart')+'冒險夥伴'+(ready().length?' · '+ready().length:'');
     door.setAttribute('aria-label','冒險夥伴'+(who?' · '+who.name+' Lv.'+who.level:''));
@@ -173,14 +184,15 @@ export function createParty({homes,update,mission,sail}){
         el.innerHTML=member?cameo(member.art)+(member.level>=2?'<i>★</i>':''):'';
       }
     }
-    const visit=$('duoEntry'),step=log.duets[key]?.step;
+    const visit=$('duoEntry');
     visit.hidden=false;
     if(tale){
       door.innerHTML=party.map(p=>cameo(p.art)).join('')+'合體';
       door.setAttribute('aria-label','雙人同行 · '+party.map(p=>p.name).join('和'));
       trip.innerHTML=party.map(p=>'<span class="tripTeam">'+cameo(p.art)+'<span>'+p.name+' Lv.'+p.level+
         '<small>'+p.xp+(p.goal?' / '+p.goal:'')+' 經驗</small>'+xp(p)+'</span></span>').join('');
-      visit.textContent='✦ '+tale.skill+' · '+(!step?'一起登島解鎖故事':step===1?'故事解鎖，來拿星旗':'重溫故事')+' ›';
+      const s=bond(log);
+      visit.textContent='♥ 默契 Lv.'+s.level+' · '+s.total+' 點 · '+(s.won?'限定造型':s.ready?'開啟續篇':s.next?'再 '+(s.next[0]-s.total)+' 點升級':'去拿星旗')+' ›';
     }else visit.textContent='✦ 雙人合體 · '+(ready().length>=2?'挑選搭檔':'試玩 55 組故事')+' ›';
     if(who&&!tale){
       trip.innerHTML=`${cameo(who.art)}<span>${who.level===5?who.title+' · ':''}${who.name} Lv.${who.level}
@@ -197,7 +209,7 @@ export function createParty({homes,update,mission,sail}){
     const id=active(log),key=`isle-${id}-${n}`;
     const ids=crew(log);
     if(!n||!id||!selection)return '';
-    if(log.outings[key]&&(!ids[1]||visited(ids[1],n)&&log.duets[pairKey(ids)]))return '';
+    if(log.outings[key]&&(!ids[1]||visited(ids[1],n)&&log.duets[pairKey(ids)]?.islands?.[n]))return '';
     let notice='';
     const saved=update(record=>{
       notice=earn(record,selection,key);
@@ -205,5 +217,5 @@ export function createParty({homes,update,mission,sail}){
     });
     return saved?notice:'';
   }
-  return {open,openDuo,render,arrive,restingTip};
+  return {open,openDuo,openBond,render,arrive,restingTip};
 }

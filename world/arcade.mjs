@@ -1,5 +1,5 @@
-import {earn} from './partners.mjs?v=59';
-import {mountAid} from './aid.mjs?v=59';
+import {earn} from './partners.mjs?v=60';
+import {mountAid} from './aid.mjs?v=60';
 import {dailyGames,equal,sum,compass} from './play-plan.mjs?v=56';
 import {taiwanDay} from '../school/retention.mjs?v=34';
 const $=id=>document.getElementById(id);

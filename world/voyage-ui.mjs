@@ -1,6 +1,6 @@
-import {duets} from './duets.mjs?v=59';
-import {earn,profile,crew,pairKey} from './partners.mjs?v=59';
-import {mountAid} from './aid.mjs?v=59';
+import {duets} from './duets.mjs?v=60';
+import {earn,profile,crew,pairKey} from './partners.mjs?v=60';
+import {mountAid} from './aid.mjs?v=60';
 import {createAlbum} from './album.mjs?v=55';
 import * as rainStory from './rain.mjs?v=55';
 import {bindRain} from './rain-play.mjs?v=55';

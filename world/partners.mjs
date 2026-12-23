@@ -38,7 +38,7 @@ export function assemble(log,ids,now=Date.now()){
 export const choose=(log,n,now)=>assemble(log,n===0?[]:[n],now);
 export function finishDuo(log,selection,key){
   if(!key||log.partner!==selection||pairKey(crew(log))!==key||log.duets?.[key]?.step!==1)return false;
-  log.duets[key]={step:2};
+  log.duets[key].step=2;
   return true;
 }
 export function displayFlag(log,key){
@@ -50,6 +50,39 @@ export function displayFlag(log,key){
   return true;
 }
 const points={isle:1,trip:2,mail:2,play:1,boss:6};
+export const bondStages=[
+  [0,'相識','合體接力'],[3,'合拍','交換領隊'],[6,'同心','雙星筆記'],[10,'閃耀','線索互傳']
+];
+// Derive progress from independently merged receipts, never from cached totals.
+// v59 recorded the pair for tasks and Boss wins, but only individuals for islands.
+export function bond(log,key=pairKey(crew(log))){
+  const valid=typeof key==='string'&&/^([1-9]|10)-([2-9]|1[01])$/.exec(key);
+  if(!valid||+valid[1]>=+valid[2]||!unlocked(log,+valid[1])||!unlocked(log,+valid[2]))return null;
+  const story=log.duets?.[key];
+  const islands=team.slice(1).filter(t=>story?.islands?.[t.n]===true).map(t=>t.n);
+  let tasks=0,boss=0;
+  for(const [receipt,owner] of Object.entries(log.outings||{})){
+    if(owner!==key)continue;
+    if(/^boss-\d{1,6}-(?:[1-9]|1[01])$/.test(receipt))boss+=points.boss;
+    else if(/^(?:trip-\d{1,6}-(?:english|math|review)|mail-\d{1,6}-[012]|play-\d{1,6}-[123])$/.test(receipt))tasks+=points[receipt.split('-')[0]];
+  }
+  const total=islands.length+tasks+boss;
+  const level=bondStages.filter(([goal])=>goal<=total).length;
+  const next=bondStages[level];
+  const ready=!next&&story?.step===2;
+  return {key,total,islands,tasks,boss,level,next,ready,won:ready&&story.encore===true};
+}
+export function finishEncore(log,selection,key){
+  const stats=bond(log,key);
+  if(!stats?.ready||stats.won||selection!==log.partner||pairKey(crew(log))!==key)return false;
+  log.duets[key].encore=true;
+  return true;
+}
+export function wearSuit(log,key){
+  if(typeof key!=='string'||log.suit===key||key!==''&&!bond(log,key)?.won)return false;
+  log.suit=key;
+  return true;
+}
 export function profile(log,n=active(log)){
   if(!unlocked(log,n))return null;
   let xp=0,islands=0;
@@ -75,6 +108,7 @@ export function earn(log,selection,key){
   if(kind==='isle'){
     if(+leader!==ids[0]||!team[+island])return '';
   }else if(!shares.length)return '';
+  const progress=pair&&bond(log,pair);
   const before=shares.map(([n])=>profile(log,n));
   for(const [n,receipt] of shares)log.outings[receipt]=kind==='isle'?n:pair||n;
   const lines=before.map(p=>{
@@ -86,6 +120,11 @@ export function earn(log,selection,key){
   if(pair&&!log.duets[pair]){
     log.duets[pair]={step:1};
     lines.push('合體故事解鎖！');
+  }
+  if(pair){
+    if(kind==='isle')(log.duets[pair].islands??={})[island]=true;
+    const after=bond(log,pair),value=after.total-progress.total;
+    if(value)lines.push('默契 +'+value+(after.level>progress.level?'　解鎖「'+bondStages[after.level-1][2]+'」':''));
   }
   return lines.join(' · ');
 }

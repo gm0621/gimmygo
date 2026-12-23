@@ -110,16 +110,16 @@ const WorldArt=(()=>{
   );
   const cloaks=['#018881','#ad55ca','#3f53ab','#0b80c4','#137985','#ffd743','#794aaf','#37cabc','#d84582','#1a9380','#e05122','#6556d5','#cb3966','#1f9c88','#375ac6','#402e75','#ef7794','#1785bc','#af4938','#7764ce','#6651b9','#1880bb','#d55736','#5d3c9b','#ee884b','#db8a27','#8c4354','#db423a','#c06636','#16879c','#7564c7','#554897','#ef6b43','#384386','#168975','#bd3950','#bd363f','#168991','#5a457a','#ed7359','#17a4b4','#30b68d','#ee7757','#555bce'];
   // The feet, arms and leaves rotate about individual joints while walking.
-  function fruit(s,level){
+  function fruit(s,level,suit){
     const cloak=cloaks[s.hat-9];
-    const scarf=Island.scarves[s.scarf][1], outline='#643414';
+    const scarf=suit?.scarf||Island.scarves[s.scarf][1], outline='#643414';
     const shoe=(x,side)=>'<g class="foot '+side+'" style="transform-origin:'+x+'px 130px"><path d="M'+x+' 128v20" stroke="#ed7b17" stroke-width="13"/><path d="m'+(x-12)+' 150q1-13 13-12 18 2 15 16-18 4-28 0Z" fill="#007966"/><path d="M'+(x-11)+' 152h25" stroke="#fff6d9" stroke-width="6"/></g>';
     const wing='<path d="M56 136Q0 140 3 78q24 3 39 28M12 105q8 8 19 10M18 121l12 4" stroke="#4088ab" fill="#e3ffff"/>';
     return '<svg class="fruit" viewBox="0 0 170 166" aria-hidden="true" stroke="'+outline+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">'+
       (level>=6?'<path d="M12 111a73 73 0 1 1 146 0" stroke="#ff78a3" stroke-width="10" fill="none"/><path d="M17 111a68 68 0 1 1 136 0" stroke="#ffe47b" stroke-width="7" fill="none"/>':'')+
       '<rect x="17" y="81" width="59" height="57" rx="15" fill="#238985" stroke="#164b4c"/><path d="M17 100h20m-13-3v9" stroke="#ffd765" stroke-width="6"/>'+
       (level>=4?wing+'<g transform="translate(170) scale(-1 1)">'+wing+'</g>':'')+
-      (cloak?'<path d="M46 91L17 147Q66 124 87 159Q115 124 154 147L125 91Z" fill="'+cloak+'" stroke="#ffd05a" stroke-width="5"/>':'')+
+      (suit?.cape||(cloak?'<path d="M46 91L17 147Q66 124 87 159Q115 124 154 147L125 91Z" fill="'+cloak+'" stroke="#ffd05a" stroke-width="5"/>':''))+
       shoe(64,'left')+shoe(105,'right')+
       '<g class="body"><path d="M46 113q-12 0-22 15" stroke="#fa9020" stroke-width="15"/><circle cx="21" cy="130" r="10" fill="#fff5db"/>'+
       '<g class="arm"><path d="M129 111q14-1 22-16" stroke="#ff9d18" stroke-width="14"/><path d="M143 95q-8-14 1-13l4 4q-4-17 4-13l3 9q6-13 9-6l-3 10q10-5 6 3-7 18-24 6Z" fill="#fff7e7"/></g>'+
@@ -130,7 +130,7 @@ const WorldArt=(()=>{
       '<path d="M49 96h8m60 0h8" stroke="#ff7156" stroke-width="9"/><g class="smile"><path d="M76 92q11 4 22 0c1 22-24 20-22 0Z" fill="#522012"/><path d="M80 102q7-7 14 0-7 9-14 0" fill="#ff8f83" stroke="none"/></g><path class="joyEyes" display="none" d="M55 84q9-15 18 0m28 0q9-15 18 0" fill="none" stroke-width="6"/><ellipse class="wonder" display="none" cx="87" cy="99" rx="6" ry="8" fill="#522012"/>'+
       '<path d="M36 108q47 27 97 1l-9 17q-14 9-32 10-10 14-35 14l14-16-26-8Z" fill="'+scarf+'" stroke="#185051"/><path d="M49 119q16 7 30 7" stroke="white" opacity=".52"/>'+
       '<circle cx="92" cy="130" r="10" fill="#ffdc54" stroke="#986326"/><path d="m91 126 4 4-4 4" stroke="#005a52" fill="none"/>'+
-      gear[s.hat]+'</g></svg>';
+      (suit?suit.brooch+suit.crown:gear[s.hat])+'</g></svg>';
   }
   const decor=i=>'<span class="sprite'+(i>=12?' market':'')+'" style="background-position:'+((i%4)*100/3)+'% '+(Math.floor((i%12)/4)*50)+'%" aria-hidden="true"></span>';
   const ornaments=[

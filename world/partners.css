@@ -156,3 +156,16 @@ button.echoMiss{opacity:.38;text-decoration:line-through}
   .relayTitle{gap:6px}
   .relayTitle svg{width:34px}
 }
+
+/* Unlocked relay tools are also available inside school lessons. */
+.fusion .relayPowers:empty,.fusion [hidden]{display:none!important}
+.fusion .relayPowers{margin:0 0 9px}
+.mateAid .relayPowers button{background:#5944a9;color:white;border:1px solid #e5e1ff;box-shadow:0 2px #383570}
+.mateAid .relayPowers button.pinClue{background:#ffdf83;color:#623110;border-color:#fff0aa;box-shadow:0 2px #dab152}
+.duoMemo{background:#fffcec;border:1px dashed #d29e3a;padding:8px;border-radius:14px;margin-bottom:12px;text-align:center}
+.duoMemo output{color:#713b19;font-size:13px}
+.duoMemo .mateTools button{white-space:normal;overflow-wrap:anywhere;max-width:100%}
+.duoMemo .mateTools button[aria-pressed=true]{color:#532991;background:#f1e4ff}
+.duoMemo .memoLine{display:flex;width:100%;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap}
+.duoMemo .memoLine button:last-child{background:#5944a9;color:white;font-size:13px}
+.duoMemo .memoLine button:disabled{opacity:.5}
