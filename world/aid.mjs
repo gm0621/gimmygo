@@ -1,12 +1,12 @@
-import {portrait} from './guard-art.mjs?v=62';
-import {guardSkill} from './guard-skills.mjs?v=62';
-import {pactName} from './guardians.mjs?v=62';
-import {team,crew,pairKey,profile,bond,spirit} from './partners.mjs?v=62';
-import {duets} from './duets.mjs?v=62';
+import {portrait} from './guard-art.mjs?v=63';
+import {guardSkill} from './guard-skills.mjs?v=63';
+import {pactName} from './guardians.mjs?v=63';
+import {team,crew,pairKey,profile,bond,spirit,resonance,travelling} from './partners.mjs?v=63';
+import {duets} from './duets.mjs?v=63';
 import {cameo} from './seascape.mjs?v=55';
 
 const dictionary=[
-  ['數字','zero 零','one 一','two 二','three 三','four 四','five 五','six 六','seven 七','eight 八','nine 九','ten 十'],
+  ['數字','zero 零','one 一','two 二','three 三','four 四','five 五','six 六','seven 七','eight 八','nine 九','ten 十','eleven 十一','twelve 十二'],
   ['符文','bell 鈴鐺','moon 月亮','leaf 葉子','star 星星','heart 愛心','key 鑰匙','sun 太陽','fish 魚','cloud 雲','apple 蘋果','flower 花'],
   ['方向','up 上','down 下','left 左','right 右','north 北','south 南','east 東','west 西'],
   ['顏色','red 紅','yellow 黃','blue 藍','green 綠','white 白','black 黑','pink 粉紅','orange 橘'],
@@ -324,16 +324,70 @@ export function castPact(host,guard,ally,line){
   host.classList.add('mateAid','fusion','pactRelay');
   transfer(host,{ids:[ally,0],guard,skill:pactName(ally,guard.id)},line,()=>{});
 }
+// Both guardians act on this prompt only. Transfer the child's latest result,
+// or the original clue if no tool has been used yet.
+export function castTwins(host,members,level,line){
+  const wrap=element(host,'div');wrap.className='twinRelay';
+  const bar=element(wrap,'div');bar.className='relayLeads';
+  const cue=element(wrap,'div');cue.className='relayText';cue.setAttribute('aria-live','polite');
+  const bench=element(wrap,'div');bench.className='mateTools';
+  const seals=[];
+  function send(i,text,received=false){
+    bar.replaceChildren();bench.replaceChildren();
+    cue.textContent=members[i].name+'接到「'+text+'」';
+    members.forEach((member,n)=>{
+      const b=button(bar,null,()=>{seals.length=0;send(n,line)});
+      b.innerHTML=portrait(member)+'<span>'+member.skill+'</span>';
+      b.setAttribute('aria-pressed',String(n===i));
+      b.disabled=n===i||level===1&&n===1;
+    });
+    if(received||seals.length)button(bar,'重來',()=>{seals.length=0;send(0,line)});
+    if(level===3&&seals[0]&&seals[1]){
+      const clues=seals.map(s=>s.slice(0,80));
+      button(bar,'✦ 雙星合成',()=>{
+        bench.replaceChildren();
+        cue.textContent='雙星合成！一起練習「'+[...new Set(clues)].join('」和「')+'」。';
+        for(const g of members){
+          // Keep arithmetic out of spelling drills, and include both numbers
+          // when comparing, grouping or sorting the two clues.
+          const words=clues.find(s=>/[a-z]/i.test(s)&&!/[÷＝＞＜]/.test(s));
+          const woven=[...new Set(clues)].join(' ・ ');
+          guardSkill(bench,g,[1,3,6,8].includes(g.id)&&words?words:woven);
+        }
+        bench.scrollIntoView({block:'nearest'});
+      }).className='relayBurst';
+    }
+    if([2,4,5,7,9,10].includes(members[i].id)&&/^[a-z]+[!?.]?$/i.test(text)){
+      const letters=text.match(/[a-z]/ig);
+      if(!dictionary[0].some(s=>s.split(' ')[0]===letters.join('').toLowerCase()))
+        cue.textContent+='。用這 '+letters.length+' 個字母的數量來練習。';
+    }
+    const next=members[1-i];
+    const relay=level===1&&received?null:{
+      relay:'傳給'+next.name+' ›',
+      play:(_,result)=>{
+        seals[i]=String(result).slice(0,200);
+        send(1-i,seals[i],true);
+        cue.scrollIntoView({block:'nearest'});
+      }
+    };
+    guardSkill(bench,members[i],text,relay);
+    element(bench,'small',level===1?(received?'接力成功！再試試另一個題目。':'操作技能後，把結果交給搭檔。'):
+      level===2?'點頭像換領隊，也能將結果來回傳遞。':'來回傳一次，就能合成兩道線索，讓兩位同時施展技能。');
+  }
+  send(0,line);
+}
 export function mountAid(host,context){
   const guard=context.preview?null:spirit(context.log);
+  const pair=guard&&resonance(context.log),twins=pair&&travelling(context.log);
   const who=context.preview||profile(context.log)||guard;
   if(!who||!host)return;
   const ids=context.preview?[who.n]:crew(context.log),tale=duets.get(pairKey(ids));
   host.classList.add('mateAid');
   const bar=element(host,'div');
   bar.className='mateBar';
-  bar.innerHTML=ids.map(n=>cameo(team[n].art)).join('')+(guard?portrait(guard):'');
-  element(bar,'strong',context.preview?'試用技能':guard&&ids.length?team[ids[0]].name+' ＋ '+guard.name:tale?ids.map(n=>team[n].name).join(' ＋ '):who.name+' Lv.'+who.level);
+  bar.innerHTML=twins?twins.map(portrait).join(''):ids.map(n=>cameo(team[n].art)).join('')+(guard?portrait(guard):'');
+  element(bar,'strong',context.preview?'試用技能':twins?twins.map(p=>p.name).join(' ＋ '):guard&&ids.length?team[ids[0]].name+' ＋ '+guard.name:tale?ids.map(n=>team[n].name).join(' ＋ '):who.name+' Lv.'+who.level);
   const tools=element(host,'div');
   tools.className='mateTools';tools.hidden=true;
   let selected;
@@ -368,8 +422,11 @@ export function mountAid(host,context){
   let shelf=bar;
   const skills=new Set(ids);
   for(const id of ids)if((context.preview||profile(context.log,id)).level>=3)skills.add(team[id].bonus);
-  if(tale||guard&&ids.length){
-    if(guard){
+  if(tale||twins||guard&&ids.length){
+    if(twins){
+      toggle(bar,'✦ 合體 · '+pair.skill+' Lv.'+pair.level,line=>
+        castTwins(tools,twins,pair.level,line)).className='duoCast pactCast';
+    }else if(guard){
       toggle(bar,'✦ 合體 · '+pactName(ids[0],guard.id)+' Lv.'+guard.level,line=>
         castPact(element(tools,'div'),guard,ids[0],line)).className='duoCast pactCast';
     }else{
@@ -382,6 +439,6 @@ export function mountAid(host,context){
     element(more,'summary','個人技能');
     shelf=element(more,'div');shelf.className='mateBar';
   }
-  if(guard)toggle(shelf,guard.skill,line=>castPact(tools,guard,0,line)).className='keeperCast';
+  for(const member of twins||(guard?[guard]:[]))toggle(shelf,member.skill,line=>castPact(tools,member,0,line)).className='keeperCast';
   for(const id of skills)toggle(shelf,team[id].skill,line=>play(tools,id,line,context));
 }

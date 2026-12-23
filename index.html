@@ -19,23 +19,24 @@
 <link rel="stylesheet" href="world/album.css?v=45">
 <link rel="stylesheet" href="world/railway.css?v=55">
 <script type="module" src="world/recall.mjs?v=34"></script>
-<script defer src="world/state.js?v=62"></script>
-<script defer src="world/art.js?v=62"></script>
+<script defer src="world/state.js?v=63"></script>
+<script defer src="world/art.js?v=63"></script>
 <script defer src="world/letters.js?v=17"></script>
-<script defer src="world/post.js?v=62"></script>
-<script defer src="world/office.js?v=62"></script>
+<script defer src="world/post.js?v=63"></script>
+<script defer src="world/office.js?v=63"></script>
 <script defer src="brand/hello.js?v=10"></script>
-<script defer src="world/world.js?v=62"></script>
-<script type="module" src="world/today.mjs?v=62"></script>
+<script defer src="world/world.js?v=63"></script>
+<script type="module" src="world/today.mjs?v=63"></script>
 <link rel="stylesheet" href="world/harbour.css?v=56">
 <link rel="preload" href="world/archipelago.webp" as="image">
 <link rel="stylesheet" href="world/arcade.css?v=56">
 <link rel="stylesheet" href="world/friends.css?v=57">
-<link rel="stylesheet" href="world/partners.css?v=62">
-<link rel="stylesheet" href="world/duo.css?v=62">
-<link rel="stylesheet" href="world/harmony.css?v=62">
-<link rel="stylesheet" href="world/vault.css?v=62">
-<link rel="stylesheet" href="world/guardians.css?v=62">
+<link rel="stylesheet" href="world/partners.css?v=63">
+<link rel="stylesheet" href="world/duo.css?v=63">
+<link rel="stylesheet" href="world/harmony.css?v=63">
+<link rel="stylesheet" href="world/vault.css?v=63">
+<link rel="stylesheet" href="world/guardians.css?v=63">
+<link rel="stylesheet" href="world/twins.css?v=63">
 </head>
 <body>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs><radialGradient id="orange" cx=".39" cy=".27" r=".73"><stop stop-color="#ffdc5f"/><stop offset=".63" stop-color="#ffaf22"/><stop offset="1" stop-color="#f67b0e"/></radialGradient></defs></svg>
@@ -88,6 +89,7 @@
         <button id="vaultEntry" hidden aria-haspopup="dialog"></button>
         <button id="keeperEntry" hidden aria-haspopup="dialog"></button>
       </div>
+      <button id="twinEntry" hidden aria-haspopup="dialog"></button>
       <div id="tripGain" role="status"></div>
       <div id="tripTasks"></div>
       <div class="tripActions">
@@ -225,6 +227,7 @@
   <div id="duoBody" hidden></div>
   <div id="harmonyBody" hidden></div>
   <div id="keeperBody" hidden></div>
+  <div id="twinBody" hidden></div>
 </dialog>
 <dialog id="islandTalk" aria-labelledby="isleName">
   <div class="panelHead"><strong id="isleName"></strong><button class="close" aria-label="關閉島上對話">×</button></div>

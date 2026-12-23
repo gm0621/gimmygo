@@ -290,7 +290,7 @@
     $('saveHint').textContent=$('storageNote').hidden?'布置會自動儲存':'僅限本次遊玩';
     $('furniture').innerHTML=items.map(([label],i)=>{
       const why=Island.lock(i,state,progress);
-      if(why&&['shop','vault'].includes(items[i][1]))return '';
+      if(why&&['shop','vault','twin'].includes(items[i][1]))return '';
       return '<button data-pick="'+i+'" aria-pressed="'+(i===selected)+'" class="'+(why?'locked':'')+'">'+furniture(i)+
         '<span>'+label+'</span>'+(why?'<small>'+icon('lock')+why+'</small>':has(i)?icon('check'):'')+'</button>';
     }).join('');

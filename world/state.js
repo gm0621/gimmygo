@@ -87,6 +87,17 @@ const Island = (() => {
     vaults[key]={key,zone,mark,name,boss,dark,light,accent,look:prefix+look,gift:prefix+gift,item:items.length};
     items.push([prefix+gift,'vault',23,key]);
   }
+  // Guardian stories have their own collection, after all legacy room IDs.
+  const twins={};
+  const marks=['海泡','金蜜','弦月','繁花','霜雪','浮雲','焰心','夜曲','流沙','翠荷','星河'];
+  const roles=['航海家','蜜使','夜巡者','花仙子','冰舞者','馴風師','鍛造師','樂師','時旅人','水騎士','觀星師'];
+  for(let a=1;a<=10;a++)for(let b=a+1;b<=11;b++){
+    const key=a+'-'+b,model=(a+b)%5;
+    const look=marks[a-1]+roles[b-1],gift=marks[a-1]+marks[b-1]+['劇場','吊燈','音樂盒','飛船','鞦韆'][model];
+    const cast=[a,b].map(n=>({zone:n-1,mark:(n-1)%5,dark:realms[n-1][4],light:realms[n-1][5],accent:'#ffdf78'}));
+    twins[key]={key,cast,model,look,gift,item:items.length};
+    items.push([gift,'twin',26,key]);
+  }
   function hatLock(i,s,progress){
     const need=hats[i][1];
     if(need==='friend')return s.owned?.includes('h'+i)?'':souvenirs[i-friendHat][0]+' 3 心';
@@ -141,6 +152,7 @@ const Island = (() => {
   }
   function lock(i,s,progress){
     const requirement=items[i][1];
+    if(requirement==='twin')return s.owned?.includes('f'+i)?'':'完成'+items[i][3].split('-').map(n=>realms[n-1][1]).join('和')+'的星願故事';
     if(requirement==='vault'){
       const key=items[i][3],pair=key.split('-').map(n=>souvenirs[n-1][0]);
       return s.owned?.includes('f'+i)?'':pair.join('和')+'通過'+vaults[key].name;
@@ -173,5 +185,5 @@ const Island = (() => {
     });
     return s;
   }
-  return {key,vaults,vaultItem,ranks,hats,scarves,items,souvenirs,friendHat,friendItem,name,courses,schoolXP,bookXP,stats,lock,hatLock,position,restore,between};
+  return {key,vaults,twins,vaultItem,ranks,hats,scarves,items,souvenirs,friendHat,friendItem,name,courses,schoolXP,bookXP,stats,lock,hatLock,position,restore,between};
 })();

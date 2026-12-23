@@ -45,7 +45,7 @@ export function guardSkill(host,g,clue,returnTo){
     const back=el(area,'div',null,'mateTools');
     let result=clue;
     tap(value,'重來',paint);
-    if(returnTo&&g.level>=2)tap(value,'把線索傳回'+returnTo.name+' ›',()=>{
+    if(returnTo&&(returnTo.relay||g.level>=2))tap(value,returnTo.relay||'把線索傳回'+returnTo.name+' ›',()=>{
       back.replaceChildren();returnTo.play(back,result);
       back.scrollIntoView({block:'nearest'});
     }).className='keeperReturn';

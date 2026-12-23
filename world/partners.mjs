@@ -1,4 +1,4 @@
-import {guardians,validGuardian,realmOf,thresholds,pactName} from './guardians.mjs?v=62';
+import {guardians,validGuardian,realmOf,thresholds,pactName} from './guardians.mjs?v=63';
 // Indexed by island. The second tool is unlocked at level three.
 export const team=[null,
   [3,'星鯨王','回聲探測','排除一個 Boss 或信箱的干擾選項，平時用回聲拆句。','潮汐領航員',10,'聽，海浪把你的腳步聲送回來了！'],
@@ -33,13 +33,16 @@ export function recruit(log,key){
   return true;
 }
 export function escort(log){
+  const two=typeof log?.partner==='string'&&/^g([1-9]|1[01])\+g([1-9]|1[01]):[1-9]\d{0,14}$/.exec(log.partner);
+  if(two&&two[1]!==two[2]&&recruited(log,+two[1])&&recruited(log,+two[2]))
+    return {id:+two[1],second:+two[2],ally:0};
   const m=typeof log?.partner==='string'&&/^(?:([1-9]|1[01])\+)?g([1-9]|1[01]):[1-9]\d{0,14}$/.exec(log.partner);
   return m&&(!m[1]||unlocked(log,+m[1]))&&recruited(log,+m[2])?{id:+m[2],ally:+m[1]||0}:null;
 }
 export function invite(log,id,ally=0,now=Date.now()){
   if(!recruited(log,id)||(ally!==0&&!unlocked(log,ally))||!Number.isSafeInteger(now)||now<=0||now>=1e15)return false;
   const current=escort(log);
-  if(current?.id===id&&current.ally===ally)return false;
+  if(!current?.second&&current?.id===id&&current.ally===ally)return false;
   log.partner=(ally?ally+'+':'')+'g'+id+':'+now;
   return true;
 }
@@ -55,6 +58,16 @@ export const active=log=>crew(log)[0]||0;
 // Keep the order of the portraits, but store a single story and XP receipt
 // for the unordered pair, even if two devices picked it in opposite orders.
 export const pairKey=ids=>ids.length===2?[...ids].sort((a,b)=>a-b).join('-'):'';
+export function twinKey(log){
+  const g=escort(log);
+  return g?.second?pairKey([g.id,g.second]):'';
+}
+export function teamUp(log,a,b,now=Date.now()){
+  if(a===b||!recruited(log,a)||!recruited(log,b)||twinKey(log)===pairKey([a,b])||
+     !Number.isSafeInteger(now)||now<=0||now>=1e15)return false;
+  log.partner='g'+a+'+g'+b+':'+now;
+  return true;
+}
 export function assemble(log,ids,now=Date.now()){
   if(!Array.isArray(ids)||ids.length>2||new Set(ids).size!==ids.length||
     !ids.every(n=>unlocked(log,n))||!Number.isSafeInteger(now)||now<=0||now>=1e15)return false;
@@ -109,6 +122,7 @@ export function clearedVault(log,key){
   return bond(log,key)?.level===4&&log.duets?.[key]?.vault?.step===4;
 }
 export function hasSuit(log,code){
+  if(typeof code==='string'&&code.startsWith('twin-'))return !!resonance(log,code.slice(5))?.step;
   return typeof code==='string'&&(code.startsWith('vault-')?clearedVault(log,code.slice(6)):!!bond(log,code)?.won);
 }
 export function wearSuit(log,key){
@@ -134,7 +148,7 @@ export function spirit(log,id=escort(log)?.id){
   const tag='g'+id;
   let xp=0,islands=0;
   for(const [key,owner] of Object.entries(log.outings||{})){
-    if(owner!==tag&&!(typeof owner==='string'&&owner.endsWith('-'+tag)))continue;
+    if(owner!==tag&&!(typeof owner==='string'&&owner.split('-').includes(tag)))continue;
     const kind=key.split('-')[0];
     xp+=points[kind]||0;
     if(kind==='isle')islands++;
@@ -146,11 +160,56 @@ export function spirit(log,id=escort(log)?.id){
 export function travelling(log){
   const group=crew(log).map(n=>profile(log,n)),g=spirit(log);
   if(g)group.push(g);
+  const second=escort(log)?.second;
+  if(second)group.push(spirit(log,second));
   return group;
 }
 export function pact(log){
   const current=escort(log);
+  if(current?.second)return resonance(log);
   return current?.ally?{ally:current.ally,guard:spirit(log,current.id),skill:pactName(current.ally,current.id)}:null;
+}
+// Pair stamps track first visits together, even if both guardians visited solo.
+// Daily tasks share one receipt across all teams. Each member gains XP once.
+export const twinRanks=[[0,'星光接力'],[3,'雙向傳送'],[8,'雙星合成']];
+const twinOwner=key=>'g'+key.replace('-','-g');
+export function resonance(log,key=twinKey(log)){
+  if(!realmOf(key))return null;
+  const ids=key.split('-').map(Number);
+  if(!ids.every(id=>recruited(log,id)))return null;
+  const story=log.twins?.[key],owner=twinOwner(key);
+  const islands=team.slice(1).filter(t=>story?.islands?.[t.n]===true).map(t=>t.n);
+  let total=islands.length;
+  for(const [receipt,who] of Object.entries(log.outings||{})){
+    if(who===owner)total+=points[receipt.split('-')[0]]||0;
+  }
+  const level=twinRanks.filter(([goal])=>goal<=total).length;
+  const step=[1,2].includes(story?.step)&&story.step<level?story.step:0;
+  const skill=ids.map(n=>guardians[n].spell).join('・');
+  return {key,ids,total,islands,skill,level,step,next:twinRanks[level]};
+}
+export function finishTwin(log,selection,key,chapter){
+  const r=resonance(log,key);
+  if(!r||log.partner!==selection||key!==twinKey(log)||chapter!==r.step+1||chapter>=r.level)return false;
+  ((log.twins??={})[key]??={}).step=chapter;
+  return true;
+}
+function earnTwins(log,guard,key,kind,leader,island,gain){
+  const r=resonance(log),visit=kind==='isle';
+  if(visit?leader!=='g'+guard.id||r.islands.includes(+island):log.outings[key])return '';
+  const before=travelling(log).filter(p=>!visit||!log.outings['isle-g'+p.id+'-'+island]);
+  if(visit){
+    const story=((log.twins??={})[r.key]??={});
+    (story.islands??={})[island]=true;
+    for(const {id} of before)log.outings['isle-g'+id+'-'+island]='g'+id;
+  }else log.outings[key]=twinOwner(r.key);
+  const lines=before.map(p=>{
+    const after=spirit(log,p.id);
+    return p.name+' 經驗 +'+gain+(after.level>p.level?'　進化成「'+after.name+'」！':'');
+  });
+  const after=resonance(log);
+  lines.push('雙守護者默契 +'+gain+(after.level>r.level?'　解鎖「'+twinRanks[after.level-1][1]+'」和新劇情！':''));
+  return lines.join(' · ');
 }
 function earnWithGuardian(log,guard,key,kind,leader,island,gain){
   const {id,ally}=guard,tag='g'+id;
@@ -180,6 +239,7 @@ export function earn(log,selection,key){
   if(!/^(?:isle-g?(?:[1-9]|1[01])-(?:[1-9]|1[01])|trip-\d{1,6}-(?:english|math|review)|mail-\d{1,6}-[012]|play-\d{1,6}-[123]|boss-\d{1,6}-(?:[1-9]|1[01]))$/.test(key))return '';
   const [kind,leader,island]=key.split('-'),gain=points[kind];
   if(!gain)return '';
+  if(guard?.second)return earnTwins(log,guard,key,kind,leader,island,gain);
   if(guard)return earnWithGuardian(log,guard,key,kind,leader,island,gain);
   const shares=ids.map(n=>[n,kind==='isle'?'isle-'+n+'-'+island:key])
     .filter(([,receipt])=>!log.outings[receipt]);

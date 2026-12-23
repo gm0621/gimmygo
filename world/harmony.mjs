@@ -1,11 +1,11 @@
-import {makeVault} from './vault-ui.mjs?v=62';
-import {stageOf,stories} from './vaults.mjs?v=62';
-import {team,hasSuit,crew,unlocked,pairKey,bond,bondStages,finishEncore,wearSuit} from './partners.mjs?v=62';
-import {duets} from './duets.mjs?v=62';
-import {encores} from './encores.mjs?v=62';
-import {costume,model} from './regalia.mjs?v=62';
+import {makeVault} from './vault-ui.mjs?v=63';
+import {stageOf,stories} from './vaults.mjs?v=63';
+import {team,hasSuit,crew,unlocked,pairKey,bond,bondStages,finishEncore,wearSuit} from './partners.mjs?v=63';
+import {duets} from './duets.mjs?v=63';
+import {encores} from './encores.mjs?v=63';
+import {costume,model} from './regalia.mjs?v=63';
 import {cameo} from './seascape.mjs?v=55';
-import {fuse} from './aid.mjs?v=62';
+import {fuse} from './aid.mjs?v=63';
 
 const $=id=>document.getElementById(id);
 const name=ids=>ids.map(n=>team[n].name).join(' × ');
@@ -14,7 +14,7 @@ const avatar=n=>cameo(team[n].art);
 const button=(cmd,label,cls='')=>`<button class="${cls}" data-sync="${cmd}">${label}</button>`;
 const pairPortrait=ids=>`<div class="syncFaces">${avatar(ids[0])}<i>♥</i>${avatar(ids[1])}</div>`;
 const empty={level:1,total:0,islands:[],tasks:0,boss:0,next:bondStages[1]};
-export function makeHarmony({sheet,homes,openDuo,openBond,openKeeper,update,sail,getGrade}){
+export function makeHarmony({sheet,homes,openDuo,openBond,openKeeper,openTwins,update,sail,getGrade}){
   const body=$('harmonyBody'),closet=$('duoWardrobe');
   let log,key,screen,run,filter='all',equipped,earned=[];
   const vault=makeVault({getLog:()=>log,getGrade,show,openDuo,openKeeper,back:open,update,change,issue,sheet});
@@ -153,6 +153,9 @@ export function makeHarmony({sheet,homes,openDuo,openBond,openKeeper,update,sail
   };
   closet.onclick=e=>{
     const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.sync==='twins'){
+      $('closet').close();openTwins('book');return;
+    }
     if(b.dataset.sync==='vaults'){
       $('closet').close();openBond(null,'vaults');return;
     }
@@ -164,10 +167,11 @@ export function makeHarmony({sheet,homes,openDuo,openBond,openKeeper,update,sail
     const previous=log;
     log=record;
     const changed=!previous||previous.partner!==log.partner||previous.suit!==log.suit||
-      ['outings','duets','friends'].some(k=>JSON.stringify(previous[k])!==JSON.stringify(log[k]));
+      ['outings','duets','friends','twins','keepers'].some(k=>JSON.stringify(previous[k])!==JSON.stringify(log[k]));
     if(!changed)return;
     earned=Object.keys(log.duets).filter(canWear);
     const active=hasSuit(log,log.suit)?log.suit:'';
+    const twin=active.startsWith('twin-')?Island.twins[active.slice(5)]:null;
     const special=active.startsWith('vault-')?Island.vaults[active.slice(6)]:null;
     const collected=Object.values(log.duets).filter(s=>s.vault?.step===4).length;
     const current=selected()||'1-2',step=stageOf(log,current);
@@ -176,11 +180,11 @@ export function makeHarmony({sheet,homes,openDuo,openBond,openKeeper,update,sail
     entry.textContent='✦ 雙人副本 · '+(step<0?'試玩隱藏 Boss':step===4?'已通關 · 查看獎勵':step?'接著玩第 '+(step+1)+' 關':stories.get(current).title)+' ›';
     if(equipped!==active){
       equipped=active;
-      window.dispatchEvent(new CustomEvent('gimmy-suit',{detail:special?WorldArt.vaultSuit(special):active?costume(active):null}));
+      window.dispatchEvent(new CustomEvent('gimmy-suit',{detail:twin?WorldArt.twinSuit(twin):special?WorldArt.vaultSuit(special):active?costume(active):null}));
     }
     $('personalGear').hidden=!!active;
-    closet.innerHTML=`<div><b>${special?special.look:active?encores.get(active).suit:'雙星限定造型'}</b><small>續篇 ${earned.length} / 55　副本 ${collected} / 55</small></div>
-      ${active?button('reset','換回日常穿搭'):''}${button('book','造型冊 ›')}${button('vaults','副本圖鑑 ›')}`;
+    closet.innerHTML=`<div><b>${twin?twin.look:special?special.look:active?encores.get(active).suit:'雙星限定造型'}</b><small>續篇 ${earned.length} / 55　副本 ${collected} / 55</small></div>
+      ${active?button('reset','換回日常穿搭'):''}${button('book','造型冊 ›')}${button('vaults','副本圖鑑 ›')}${button('twins','星願冊 ›')}`;
     if(sheet.open&&!body.hidden){
       if(screen==='panel')panel();
       if(screen==='gallery')gallery();

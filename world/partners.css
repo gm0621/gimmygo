@@ -188,3 +188,12 @@ button.echoMiss{opacity:.38;text-decoration:line-through}
 .mateAid .keeperTool .mateTools{display:flex}
 .mateAid .mateTools button.keeperPhrase{background:#ffe189;border-color:#e3b542;color:#593513}
 #tripMate .tripTeam svg.keeperFace{max-width:38px}
+
+.twinRelay{min-width:0;width:100%;text-align:center;overflow-wrap:anywhere}
+.twinRelay .relayLeads{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap}
+.mateAid .twinRelay .relayLeads button{gap:4px;padding:4px 7px;font-size:13px}
+.twinRelay .relayLeads svg{width:36px;height:35px}
+.mateAid .twinRelay button[aria-pressed=true]{background:#fce7a2;color:#533300;border-color:#f5bd5d}
+.mateAid .twinRelay .relayBurst{background:#533596;color:white;border-color:#44388b}
+.twinRelay .relayText{font-size:14px;font-weight:800;color:#493571;background:#f2edff;padding:8px;border-radius:12px;margin:9px 0}
+.twinRelay .mateTools small{font-size:13px;line-height:1.5;font-weight:700;color:#344974}

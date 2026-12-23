@@ -1,7 +1,7 @@
-import {guardians,thresholds,validGuardian,pactName,realmOf} from './guardians.mjs?v=62';
-import {team,escort,crew,invite,recruit,rescue,recruited,spirit,choose,unlocked} from './partners.mjs?v=62';
-import {keeperFace,variant,preview} from './guard-art.mjs?v=62';
-import {castPact} from './aid.mjs?v=62';
+import {guardians,thresholds,validGuardian,pactName,realmOf} from './guardians.mjs?v=63';
+import {team,escort,crew,invite,recruit,rescue,recruited,spirit,choose,unlocked} from './partners.mjs?v=63';
+import {keeperFace,variant,preview} from './guard-art.mjs?v=63';
+import {castPact} from './aid.mjs?v=63';
 import {cameo} from './seascape.mjs?v=55';
 
 const $=id=>document.getElementById(id);
@@ -11,7 +11,7 @@ const paths=id=>Object.keys(Island.vaults).filter(key=>realmOf(key)===id);
 const clue=key=>key.split('-').map(n=>team[n].name).join(' × ');
 const rank=['初遇','覺醒','星耀'];
 
-export function keeperBook({getLog,homes,update,sheet,sail,openVault,mission}){
+export function keeperBook({getLog,homes,update,sheet,sail,openVault,openTwins,mission}){
   let id,source,ally,form,screen;
   const body=$('keeperBody');
   const has=n=>recruited(getLog(),n);
@@ -28,18 +28,20 @@ export function keeperBook({getLog,homes,update,sheet,sail,openVault,mission}){
     msg.textContent='隊伍或紀錄有變動，請回圖鑑再試一次。';
     msg.scrollIntoView({block:'nearest'});
   }
+  const aboard=n=>current()?.id===n||current()?.second===n;
   function book(){
-    const log=getLog(),active=current()?.id;
+    const log=getLog();
     const list=guardians.slice(1).map(p=>({p,g:spirit(log,p.id),saved:rescue(log,p.id)}));
     const count=list.filter(row=>row.g).length;
     display('book','守護者圖鑑',`<strong>收服 ${count} / 11</strong>`,`
+      ${action('twins','✦ 雙守護者 · 55 組星願故事 ›','twinShortcut')}
       <p class="guardGuide">解救副本裡的隱藏 Boss，就能邀牠同行。點選任一位，看看牠的進化和合體技能。</p>
       <div class="guardianRoster">${list.map(({p,g,saved})=>{
         const v=variant(p.id,g?.source||saved);
         return `<button data-guardian="${p.id}" style="--ink2:${v.dark};--lit:${v.light}" class="${g?'friend':''}">
           <span>${keeperFace(p.id,g?.level||1,v.key)}</span>
           <b>${p.name}</b><small>${p.skill}</small>
-          <em>${g?(active===p.id?'同行中':'已收服')+' · Lv.'+g.level:saved?'已解救 · 來收服':'試玩技能 ›'}</em>
+          <em>${g?(aboard(p.id)?'同行中':'已收服')+' · Lv.'+g.level:saved?'已解救 · 來收服':'試玩技能 ›'}</em>
         </button>`;
       }).join('')}</div>`);
   }
@@ -56,7 +58,7 @@ export function keeperBook({getLog,homes,update,sheet,sail,openVault,mission}){
   const ready=()=>!ally||unlocked(getLog(),ally);
   function panel(){
     const log=getLog(),g=spirit(log,id),base=guardians[id],v=variant(id,source);
-    const active=current(),paired=active?.id===id&&active.ally===ally;
+    const active=current(),paired=!active?.second&&active?.id===id&&active.ally===ally;
     const saved=rescue(log,id);
     const dest=target(),level=g?.level||1;
     const hint=g?g.goal?'再 '+(g.goal-g.xp)+' 點進化成「'+g.forms[level]+'」':'星耀滿級 · 進階技能已解鎖':saved?'封印解除了！我想和你一起旅行。':'正式通關「'+v.name+'」的任一條路線就能收服。';
@@ -66,7 +68,7 @@ export function keeperBook({getLog,homes,update,sheet,sail,openVault,mission}){
       action('invite',ally?'和'+team[ally].name+'一起出發 ›':'只帶'+g.name+'出發 ›','keeperMain');
     display('profile',base.name,action('book','守護者圖鑑 ›'),`
       <section class="keeperStage" style="--ink2:${v.dark};--lit:${v.light}">
-        <span class="keeperTag">${g?active?.id===id?'同行中':'已收服':saved?'等你收服':'副本守護者'}</span>
+        <span class="keeperTag">${g?aboard(id)?'同行中':'已收服':saved?'等你收服':'副本守護者'}</span>
         <div class="keeperOrbit">${keeperFace(id,level,source)}</div>
         <b>Lv.${level}　${base.forms[level-1]}</b>
         ${g?`<div class="keeperGauge"><i style="width:${g.percent}%"></i></div><small>${g.xp}${g.goal?' / '+g.goal:''} 經驗　·　足跡 ${g.islands} / 11</small>`:`<small>${v.name} · ${base.skill}</small>`}
@@ -75,15 +77,16 @@ export function keeperBook({getLog,homes,update,sheet,sail,openVault,mission}){
       <div class="keeperSteps">${base.forms.map((name,i)=>`<button data-evo="${i+1}" class="${level===i+1?'lit':''}">
         ${keeperFace(id,i+1,source)}<b>${name}</b><small>${thresholds[i]} 點 · ${rank[i]}</small></button>`).join('')}</div>
       <p class="keeperBlurb"><b>${base.skill}</b>　${base.info}</p>
+      ${action('pair',active?.second&&aboard(id)?'查看雙守護者默契與故事 ›':'和另一位守護者組隊 ›','twinShortcut')}
       ${g?pairMenu():''}
       ${start}
       <div class="syncTools">
         ${g||saved?action('trial','試玩技能'):action('route','去解救牠 ›')}
-        ${g&&active?.id===id?action('rest','讓守護者休息'):''}
+        ${g&&aboard(id)?action('rest','讓守護者休息'):''}
         ${action('gates','看五條路線')}</div>
       <details class="keeperRules"><summary>怎麼進化和組隊？</summary>
         <p>初訪每座島 +1，每日小遊戲每關 +1，今日冒險和每日來信每關 +2，各季週末 Boss 正式首勝 +6。換隊會保留經驗，重玩同一關不重複計分。</p>
-        <p>可以單獨同行，也能和一位三心好友合體。3 點學會把線索送回好友，8 點開啟進階模式。隨時可以回「雙人合體」換回兩位原夥伴。</p>
+        <p>可以單獨同行，也能和另一位守護者或一位三心好友合體。3 點學會把線索送回好友，8 點開啟進階模式。隨時可以回「雙人合體」換回兩位原夥伴。</p>
       </details>`);
   }
   function pairMenu(){
@@ -145,6 +148,8 @@ export function keeperBook({getLog,homes,update,sheet,sail,openVault,mission}){
     if(gate)return openVault(gate);
     if(evo){form=+evo;return trial()}
     switch(cmd){
+      case 'twins':return openTwins();
+      case 'pair':return openTwins(null,id);
       case 'book':return book();
       case 'profile':return panel();
       case 'trial':form=3;return trial();
@@ -159,6 +164,7 @@ export function keeperBook({getLog,homes,update,sheet,sail,openVault,mission}){
       case 'rest':
         if(!update(data=>{
           const active=escort(data);
+          if(active?.second&&(active.id===id||active.second===id))return invite(data,active.id===id?active.second:active.id);
           return active?.id===id&&choose(data,active.ally);
         }))return issue();
         sing();return depart();
@@ -169,7 +175,7 @@ export function keeperBook({getLog,homes,update,sheet,sail,openVault,mission}){
     const active=current();
     const fresh=guardians.slice(1).find(p=>!has(p.id)&&rescue(getLog(),p.id));
     $('keeperEntry').hidden=false;
-    $('keeperEntry').textContent=active?'守護者 · '+spirit(getLog(),active.id).name+' ›':fresh?'可收服 · '+fresh.name+' ›':'守護者圖鑑 '+count+'/11 ›';
+    $('keeperEntry').textContent=active?.second?'守護者圖鑑 '+count+'/11 ›':active?'守護者 · '+spirit(getLog(),active.id).name+' ›':fresh?'可收服 · '+fresh.name+' ›':'守護者圖鑑 '+count+'/11 ›';
     if(!sheet.open||body.hidden)return;
     if(screen==='profile')panel();
     if(screen==='book')book();

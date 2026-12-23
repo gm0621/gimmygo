@@ -289,6 +289,33 @@ const WorldArt=(()=>{
     const [x,y]=[[42,32],[30,22],[29,29],[29,22],[30,14],[29,17],[29,1],[4,23],[29,0],[29,22],[30,19]][v.zone];
     return '<g fill="'+v.light+'">'+keepsakes[v.zone]+'</g><g transform="translate('+x+' '+y+') scale(.42)">'+keeper(v,true)+'</g>';
   }
-  const furniture=i=>i<20?decor(i):'<svg class="sprite" style="background:none" viewBox="0 0 100 100" stroke="#483064" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><ellipse cx="50" cy="90" rx="41" ry="6" fill="#423572" opacity=".16" stroke="none"/>'+(i>=Island.vaultItem?souvenir(Island.vaults[Island.items[i][3]]):ornaments[i-20])+'</svg>';
-  return {icon,fruit,furniture,decor,keeper,vaultSuit};
+  function twinSuit({cast:[a,b],model}){
+    const mantle=v=>'<path d="M78 104Q42 92 8 109L22 122L5 154L30 149L40 162L79 134" fill="'+v.dark+'"/>'+
+      '<path d="M15 146L35 139L42 150L59 132" stroke="'+v.light+'" stroke-width="6" fill="none"/>';
+    const cape='<g stroke="#35224f">'+mantle(a)+'<g transform="translate(170) scale(-1 1)">'+mantle(b)+'</g></g>';
+    const crown='<g stroke="#39204c"><path d="M24 54Q35 9 85 24Q136 9 146 54Z" fill="'+a.dark+'"/>'+
+      '<path d="M85 24Q136 9 146 54H85Z" fill="'+b.dark+'"/>'+
+      '<path d="M19 60Q85 33 151 60" stroke="#52244c" stroke-width="12" fill="none"/>'+
+      '<path d="M19 60Q85 33 151 60" stroke="#ffde72" stroke-width="7" fill="none"/>'+
+      '<g transform="translate(18 3) rotate(-12 25 25) scale(.5)">'+keeper(a,true)+'</g>'+
+      '<g transform="translate(102 3) rotate(12 25 25) scale(.5)">'+keeper(b,true)+'</g>'+
+      '<circle cx="85" cy="40" r="16" fill="#fff7f3"/><g transform="translate(45 24) scale(.8)">'+crest({...a,mark:model})+'</g></g>';
+    const brooch='<g transform="translate(59 117) scale(.66)">'+crest({...b,mark:model})+'</g>';
+    return {scarf:b.light,crown,cape,brooch};
+  }
+  function twinDecor({cast:[a,b],model}){
+    const frame=[
+      '<path d="M8 78V11H92V78L76 56Q88 37 50 26Q12 37 24 56Z"/><path d="M3 14L50 3L97 14Q84 34 50 19Q16 34 3 14" fill="#ff9779"/>',
+      '<path d="M50 3V28M13 46L50 22L87 46" stroke-width="5"/><path d="M7 46Q17 6 50 10Q83 6 93 46Z" fill="#ffe292"/><path d="M49 74V96M18 74V89M82 74V89" stroke="#c88728" stroke-width="4"/>',
+      '<rect x="10" y="12" width="80" height="68" rx="24"/><rect x="18" y="20" width="64" height="50" rx="16" fill="#fff1c8"/><path d="M49 36V9L65 5V15L49 18"/><ellipse cx="43" cy="36" rx="7" ry="5" fill="#fc979e"/>',
+      '<path d="M17 69L28 22H72L83 69" fill="none"/><ellipse cx="50" cy="22" rx="45" ry="18"/><ellipse cx="50" cy="22" rx="22" ry="18" fill="#ffda72"/><path d="M21 69L3 53V77H21M79 69L97 53V77H79" fill="#ffd777"/>',
+      '<path d="M5 92L19 10H81L95 92" fill="none" stroke-width="6"/><path d="M18 74L26 14M82 74L74 14" fill="none"/><path d="M7 12Q50 -3 93 12L85 28Q73 18 63 27Q50 17 37 27Q23 18 15 28Z"/>'
+    ][model];
+    const shelf=model===3?'M9 68H91Q86 95 50 94Q14 95 9 68Z':model===4?'M10 70H90V80H10Z':'M8 69H92L86 89H14Z';
+    return '<g fill="'+a.light+'">'+frame+'</g><g transform="translate(10 33) scale(.4)">'+keeper(a,true)+
+      '</g><g transform="translate(50 33) scale(.4)">'+keeper(b,true)+'</g><path d="'+shelf+'" fill="'+b.dark+
+      '"/><path d="M22 75H78" stroke="'+b.light+'" stroke-width="4"/><g transform="translate(26 66) scale(.48)">'+crest({...a,mark:model})+'</g>';
+  }
+  const furniture=i=>i<20?decor(i):'<svg class="sprite" style="background:none" viewBox="0 0 100 100" stroke="#483064" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><ellipse cx="50" cy="90" rx="41" ry="6" fill="#423572" opacity=".16" stroke="none"/>'+(Island.items[i][1]==='twin'?twinDecor(Island.twins[Island.items[i][3]]):i>=Island.vaultItem?souvenir(Island.vaults[Island.items[i][3]]):ornaments[i-20])+'</svg>';
+  return {icon,fruit,furniture,decor,keeper,vaultSuit,twinSuit};
 })();

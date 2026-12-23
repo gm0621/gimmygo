@@ -26,7 +26,7 @@ const Post=(()=>{
   }
   const balance=log=>playBonus*Object.keys(log.arcade||{}).filter(n=>playDone(log,n)).length+bonus*Object.keys(log.chests||{}).length+Object.values(log.days).reduce((sum,m)=>sum+10*count(m),0)-log.owned.reduce((sum,id)=>sum+find(id).price,0);
   function read(raw){
-    const log={friends:{},keepers:{},partner:'',outings:{},duets:{},pennant:'',suit:'',visits:{},arcade:{},days:{},owned:[],grade:1,wall:null,semester:'',chests:{},boss:{},rail:{},railPaths:{},railEndings:{},railReplay:'',sky:{},skyPaths:{},skyEndings:{},skyReplay:'',skyOrigin:'',moon:{},moonPaths:{},moonEndings:{},moonReplay:'',moonOrigin:'',garden:{},gardenPaths:{},gardenEndings:{},gardenReplay:'',gardenOrigin:'',star:{},starPaths:{},starEndings:{},starReplay:'',starOrigin:'',bakery:{},bakeryPaths:{},bakeryEndings:{},bakeryReplay:'',bakeryOrigin:'',clock:{},clockPaths:{},clockEndings:{},clockReplay:'',clockOrigin:'',paper:{},paperPaths:{},paperEndings:{},paperReplay:'',paperOrigin:'',lantern:{},lanternPaths:{},lanternEndings:{},lanternReplay:'',lanternOrigin:'',rain:{},rainPaths:{},rainEndings:{},rainReplay:'',rainOrigin:'',paths:{},endings:{},replay:''};
+    const log={friends:{},keepers:{},twins:{},partner:'',outings:{},duets:{},pennant:'',suit:'',visits:{},arcade:{},days:{},owned:[],grade:1,wall:null,semester:'',chests:{},boss:{},rail:{},railPaths:{},railEndings:{},railReplay:'',sky:{},skyPaths:{},skyEndings:{},skyReplay:'',skyOrigin:'',moon:{},moonPaths:{},moonEndings:{},moonReplay:'',moonOrigin:'',garden:{},gardenPaths:{},gardenEndings:{},gardenReplay:'',gardenOrigin:'',star:{},starPaths:{},starEndings:{},starReplay:'',starOrigin:'',bakery:{},bakeryPaths:{},bakeryEndings:{},bakeryReplay:'',bakeryOrigin:'',clock:{},clockPaths:{},clockEndings:{},clockReplay:'',clockOrigin:'',paper:{},paperPaths:{},paperEndings:{},paperReplay:'',paperOrigin:'',lantern:{},lanternPaths:{},lanternEndings:{},lanternReplay:'',lanternOrigin:'',rain:{},rainPaths:{},rainEndings:{},rainReplay:'',rainOrigin:'',paths:{},endings:{},replay:''};
     if(!raw||typeof raw!=='object')return log;
     for(const [n,record] of Object.entries(raw.friends||{})){
       if(/^([1-9]|1[01])$/.test(n)&&[1,2,3].includes(record?.step))log.friends[n]={step:record.step};
@@ -78,10 +78,36 @@ const Post=(()=>{
     }
     const escort=typeof raw.partner==='string'&&/^(?:([1-9]|1[01])\+)?g([1-9]|1[01]):[1-9]\d{0,14}$/.exec(raw.partner);
     if(escort&&log.keepers[escort[2]]&&(!escort[1]||ready(escort[1])))log.partner=raw.partner;
+    // Confirm both rescues before accepting a guardian pair or its rewards.
+    const paired=typeof raw.partner==='string'&&/^g([1-9]|1[01])\+g([1-9]|1[01]):[1-9]\d{0,14}$/.exec(raw.partner);
+    if(paired&&paired[1]!==paired[2]&&log.keepers[paired[1]]&&log.keepers[paired[2]])log.partner=raw.partner;
+    const together=(a,b)=>+a<+b&&log.keepers[a]&&log.keepers[b];
+    const shared={};
     for(const [key,owner] of Object.entries(raw.outings||{})){
+      const duo=typeof owner==='string'&&/^g([1-9]|10)-g([2-9]|1[01])$/.exec(owner);
+      if(duo&&together(duo[1],duo[2])&&taskKey.test(key)){
+        const pair=duo[1]+'-'+duo[2];
+        log.outings[key]=owner;
+        shared[pair]=(shared[pair]||0)+{boss:6,play:1,trip:2,mail:2}[key.split('-')[0]];
+        continue;
+      }
       const g=typeof owner==='string'&&/^(?:([1-9]|1[01])-)?g([1-9]|1[01])$/.exec(owner);
       if(!g||!log.keepers[g[2]]||g[1]&&!ready(g[1]))continue;
       if(taskKey.test(key)||!g[1]&&key.startsWith('isle-'+owner+'-')&&/^isle-g(?:[1-9]|1[01])-(?:[1-9]|1[01])$/.test(key))log.outings[key]=owner;
+    }
+    for(const [key,story] of Object.entries(raw.twins||{})){
+      if(!Object.hasOwn(Island.twins,key)||!together(...key.split('-')))continue;
+      const entry={};
+      for(const [n,seen] of Object.entries(story?.islands||{})){
+        if(seen===true&&/^([1-9]|1[01])$/.test(n)&&key.split('-').every(id=>log.outings['isle-g'+id+'-'+n]))
+          (entry.islands??={})[n]=true;
+      }
+      const total=(shared[key]||0)+Object.keys(entry.islands||{}).length;
+      if(story?.step===1&&total>=3||story?.step===2&&total>=8){
+        entry.step=story.step;
+        if(raw.suit==='twin-'+key)log.suit=raw.suit;
+      }
+      if(entry.islands||entry.step)log.twins[key]=entry;
     }
     for(const [n,answer] of Object.entries(raw.visits||{})){
       if(/^([1-9]|1[01])$/.test(n)&&[1,2].includes(answer))log.visits[n]=answer;
@@ -240,6 +266,9 @@ const Post=(()=>{
   }
   function inventory(log){
     const rewards=new Set(log.owned);
+    for(const [key,story] of Object.entries(log.twins||{})){
+      if(story.step===2&&Island.twins[key])rewards.add('f'+Island.twins[key].item);
+    }
     for(const [key,story] of Object.entries(log.duets||{})){
       if(story.vault?.step===4&&Island.vaults[key])rewards.add('f'+Island.vaults[key].item);
     }

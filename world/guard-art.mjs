@@ -1,5 +1,5 @@
 import {cameo} from './seascape.mjs?v=55';
-import {guardians} from './guardians.mjs?v=62';
+import {guardians} from './guardians.mjs?v=63';
 
 // The recruit keeps the colours of the gate where the child first met it.
 const motifs=[

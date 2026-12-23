@@ -1,11 +1,12 @@
-import {keeperBook} from './guard-ui.mjs?v=62';
-import {portrait} from './guard-art.mjs?v=62';
-import {guardians} from './guardians.mjs?v=62';
-import {makeHarmony} from './harmony.mjs?v=62';
-import {createDuos} from './duo-ui.mjs?v=62';
-import {duets} from './duets.mjs?v=62';
-import {team,bond,active,escort,pact,rescue,recruited,spirit,travelling,crew,pairKey,profile,unlocked,choose,earn,milestones} from './partners.mjs?v=62';
-import {mountAid} from './aid.mjs?v=62';
+import {twinBook} from './twin-ui.mjs?v=63';
+import {keeperBook} from './guard-ui.mjs?v=63';
+import {portrait} from './guard-art.mjs?v=63';
+import {guardians} from './guardians.mjs?v=63';
+import {makeHarmony} from './harmony.mjs?v=63';
+import {createDuos} from './duo-ui.mjs?v=63';
+import {duets} from './duets.mjs?v=63';
+import {team,bond,active,escort,pact,twinKey,rescue,recruited,spirit,travelling,crew,pairKey,profile,unlocked,choose,earn,milestones} from './partners.mjs?v=63';
+import {mountAid} from './aid.mjs?v=63';
 import {cameo} from './seascape.mjs?v=55';
 const $=id=>document.getElementById(id);
 const heart=n=>'♥'.repeat(n)+'♡'.repeat(3-n);
@@ -52,12 +53,14 @@ export function createParty({homes,update,mission,sail,getGrade}){
   const sheet=$('party'),body=$('partyBody'),door=$('partyDoor'),trip=$('tripMate');
   let log,pick;
   const duos=createDuos({sheet,update,mission,sail,switchTo,openBond});
-  const harmony=makeHarmony({sheet,homes,openDuo,openBond,openKeeper,update,sail,getGrade});
+  const harmony=makeHarmony({sheet,homes,openDuo,openBond,openKeeper,openTwins,update,sail,getGrade});
   const tabs=[...document.querySelectorAll('[data-party-tab]')];
   function switchTo(which){
     body.hidden=which!=='solo';
     $('duoBody').hidden=which!=='pair'&&which!=='album';
     $('keeperBody').hidden=which!=='keepers';
+    $('twinBody').hidden=which!=='twins';
+    if(which==='twins')which='keepers';
     $('harmonyBody').hidden=which!=='harmony';
     for(const b of tabs)b.setAttribute('aria-pressed',String(b.dataset.partyTab===which));
   }
@@ -79,7 +82,15 @@ export function createParty({homes,update,mission,sail,getGrade}){
     if(!sheet.open){sheet.showModal();$('keeperBody').querySelector('h2').focus({preventScroll:true})}
     sheet.scrollTop=0;
   }
-  const keepers=keeperBook({getLog:()=>log,homes,update,sheet,sail,openVault,mission});
+  function openTwins(key,first){
+    switchTo('twins');
+    twins.open(key,first);
+    if(!sheet.open){sheet.showModal();$('twinBody').querySelector('h2').focus({preventScroll:true})}
+    sheet.scrollTop=0;
+  }
+  const twins=twinBook({getLog:()=>log,homes,getGrade,update,sheet,sail,openKeeper});
+  $('twinEntry').onclick=()=>openTwins();
+  const keepers=keeperBook({getLog:()=>log,homes,update,sheet,sail,openVault,openTwins,mission});
   $('keeperEntry').onclick=()=>{
     const waiting=guardians.slice(1).find(p=>!recruited(log,p.id)&&rescue(log,p.id));
     openKeeper(escort(log)?.id||waiting?.id);
@@ -99,7 +110,10 @@ export function createParty({homes,update,mission,sail,getGrade}){
   const nextIsland=id=>team.slice(1).find(t=>!visited(id,t.n))?.n;
   const restingTip=()=>{
     const p=profile(log),g=spirit(log);
-    if(g)return (pact(log)?.skill||g.name)+' · Lv.'+g.level;
+    if(g){
+      const skill=pact(log);
+      return skill?.ids?skill.skill+' · 默契 Lv.'+skill.level:(skill?.skill||g.name)+' · Lv.'+g.level;
+    }
     if(crew(log).length===2)return duets.get(pairKey(crew(log))).skill+' · 默契 Lv.'+bond(log).level;
     return p?p.name+'同行 · '+p.islands+'/11 島':'點島找朋友幫忙！';
   };
@@ -142,6 +156,7 @@ export function createParty({homes,update,mission,sail,getGrade}){
     trySkill($('partyTry'),t,who);
   }
   function open(n){
+    if(!n&&twinKey(log))return openTwins();
     if(!n&&escort(log))return openKeeper(escort(log).id);
     if(!n&&crew(log).length===2)return openDuo();
     switchTo('solo');
@@ -191,6 +206,7 @@ export function createParty({homes,update,mission,sail,getGrade}){
     duos.render(log);
     harmony.render(log);
     keepers.render();
+    twins.render();
     door.disabled=false;
     door.innerHTML=who?cameo(who.art)+who.name+' '+ribbon(who):WorldArt.icon('heart')+'冒險夥伴'+(ready().length?' · '+ready().length:'');
     door.setAttribute('aria-label','冒險夥伴'+(who?' · '+who.name+' Lv.'+who.level:''));
@@ -208,12 +224,13 @@ export function createParty({homes,update,mission,sail,getGrade}){
     const visit=$('duoEntry');
     visit.hidden=false;
     if(tale||mixed){
+      trip.hidden=false;
       door.innerHTML=party.map(p=>portrait(p)).join('')+'合體';
       door.setAttribute('aria-label','雙人同行 · '+party.map(p=>p.name).join('和'));
       trip.innerHTML=party.map(p=>'<span class="tripTeam">'+portrait(p)+'<span>'+p.name+' Lv.'+p.level+
         '<small>'+p.xp+(p.goal?' / '+p.goal:'')+' 經驗</small>'+xp(p)+'</span></span>').join('');
       const s=bond(log);
-      visit.textContent=mixed?'✦ '+mixed.skill+' · 換回雙人合體 ›':'♥ 默契 Lv.'+s.level+' · '+s.total+' 點 · '+(s.won?'限定造型':s.ready?'開啟續篇':s.next?'再 '+(s.next[0]-s.total)+' 點升級':'去拿星旗')+' ›';
+      visit.textContent=mixed?.ids?'✦ 切換到三心好友組隊 ›':mixed?'✦ '+mixed.skill+' · 換回雙人合體 ›':'♥ 默契 Lv.'+s.level+' · '+s.total+' 點 · '+(s.won?'限定造型':s.ready?'開啟續篇':s.next?'再 '+(s.next[0]-s.total)+' 點升級':'去拿星旗')+' ›';
     }else visit.textContent='✦ 雙人合體 · '+(ready().length>=2?'挑選搭檔':'試玩 55 組故事')+' ›';
     if(g&&!mixed){
       trip.hidden=false;
@@ -236,7 +253,9 @@ export function createParty({homes,update,mission,sail,getGrade}){
     const guard=escort(log),id=active(log)||(guard?'g'+guard.id:0),key=`isle-${id}-${n}`;
     const ids=crew(log);
     if(!n||!id||!selection)return '';
-    if(log.outings[key]&&(guard?visited('g'+guard.id,n):!ids[1]||visited(ids[1],n)&&log.duets[pairKey(ids)]?.islands?.[n]))return '';
+    if(guard?.second){
+      if(log.twins?.[twinKey(log)]?.islands?.[n])return '';
+    }else if(log.outings[key]&&(guard?visited('g'+guard.id,n):!ids[1]||visited(ids[1],n)&&log.duets[pairKey(ids)]?.islands?.[n]))return '';
     let notice='';
     const saved=update(record=>{
       notice=earn(record,selection,key);
@@ -244,5 +263,5 @@ export function createParty({homes,update,mission,sail,getGrade}){
     });
     return saved?notice:'';
   }
-  return {open,openDuo,openBond,openVault,openKeeper,render,arrive,restingTip};
+  return {open,openDuo,openBond,openVault,openKeeper,openTwins,render,arrive,restingTip};
 }
