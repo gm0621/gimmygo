@@ -244,3 +244,36 @@ button.echoMiss{opacity:.38;text-decoration:line-through}
 .relayPrize summary{cursor:pointer;font-weight:800}
 .starRelay.fired .relayPrize{background:linear-gradient(135deg,#fff2b9,#ffdcc9);box-shadow:0 0 0 3px #e3ab42}
 @media(prefers-reduced-motion:no-preference){.starRelay.fired .dreamPair svg{animation:dreamJump .8s ease-in-out}.starRelay.fired .dreamPair svg:last-of-type{--travel:-18px}}
+
+/* Cosmic skills also appear in classrooms, which load this stylesheet alone. */
+.cosmicColors,.cosmicPattern,.cosmicPilots{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px}
+.cosmicColors i{display:block;width:27px;height:27px;border-radius:50%;border:2px solid white;box-shadow:0 0 0 1px #443875;margin-top:6px}
+.mateAid .keeperField button{display:block;margin:6px auto 1px;min-height:37px}
+.cosmicRelay .relayTitle{font-size:15px}
+.cosmicRelay .relayTitle button{flex-shrink:0}
+.cosmicRelay :is(.keeperField,.dreamSteps span,.keeperTool b,.cosmicClue){overflow-wrap:anywhere}
+.cosmicBridge{position:relative;width:100%;min-width:0;overflow:hidden;border-radius:17px;isolation:isolate;text-align:center;color:#fff7c1;background:radial-gradient(circle,#fff9 1px,transparent 1.5px) 0 0/41px 47px,radial-gradient(ellipse at 30% 100%,#235d91,transparent 60%),linear-gradient(120deg,#211b62,#572577);font-size:15px;line-height:1.4;padding:9px 6px;margin-top:6px}
+.cosmicPilots{gap:15%;position:relative}
+.cosmicPilots:before{content:"✦";font-size:25px;position:absolute;color:#ffe79d}
+.cosmicPilots svg{height:60px;width:30%;filter:drop-shadow(0 0 8px #fff6a633)}
+.cosmicPattern{margin-top:6px}
+.cosmicPattern span{display:inline-block;max-width:100%;padding:4px 8px;border-radius:12px;font-size:15px;font-weight:900;overflow-wrap:anywhere}
+.cosmicNodes{margin:auto;position:relative;height:184px;max-width:380px}
+.cosmicNodes svg{width:100%;height:100%;position:absolute;inset:0;pointer-events:none}
+.cosmicNodes polyline{stroke:#fffa9e;stroke-width:4;fill:none;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px #ffb218)}
+.mateAid .cosmicNodes button{position:absolute;left:25%;transform:translate(-50%,-50%);width:43%;max-width:144px;min-height:42px;font-size:16px;line-height:1.15;font-weight:900;padding:4px;overflow-wrap:anywhere;border-radius:22px;box-shadow:0 4px #251752}
+.mateAid .cosmicNodes button.side1{left:75%}
+.mateAid .cosmicNodes .side0,.cosmicPattern .side0{background:#a8f3ff;color:#063d6d;border:2px solid #6cdcf6}
+.mateAid .cosmicNodes .side1,.cosmicPattern .side1{background:#ffe496;color:#623408;border:2px solid #ffbc52}
+.cosmicPattern .current:not(.done){outline:2px solid white;outline-offset:1px}
+.cosmicPattern .done{opacity:.6;text-decoration:line-through}
+.mateAid .cosmicNodes button.charged{box-shadow:0 0 0 3px #69efa0,0 0 10px 4px #86f7be77}
+.mateAid .cosmicNodes button.guiding{outline:3px dashed white;outline-offset:3px}
+.mateAid .cosmicBridge output{display:block;font-size:15px;color:white;margin:6px 0;font-weight:800;overflow-wrap:anywhere}
+.mateAid .cosmicBridge button.dreamBurst{min-height:42px;color:#6d2b0a;background:#ffe28c;border:1px solid #fff6c4;box-shadow:0 3px #dd923e;margin-bottom:4px;max-width:100%}
+.cosmicClue{font-size:15px;font-weight:800;margin:7px 4px;padding:8px 6px;border-radius:10px;color:#25235b;background:#e3f4ff}
+@media(prefers-reduced-motion:no-preference){
+  .cosmicBridge.launched .cosmicPilots svg{animation:dreamJump .6s ease-in-out}
+  .cosmicBridge.launched .cosmicPilots svg+svg{--travel:-18px}
+  .cosmicPattern span.current:not(.done){animation:dreamBeat .5s ease-out}
+}

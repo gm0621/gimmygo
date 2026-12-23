@@ -1,7 +1,9 @@
-import {portrait} from './guard-art.mjs?v=67';
-import {guardSkill} from './guard-skills.mjs?v=67';
-import {wishSpell,starSpell,starRanks} from './wishkeepers.mjs?v=67';
-import {quest} from './wish-quests.mjs?v=67';
+import {portrait} from './guard-art.mjs?v=68';
+import {guardSkill} from './guard-skills.mjs?v=68';
+import {wishSpell,starSpell,starRanks} from './wishkeepers.mjs?v=68';
+import {cosmicSpell} from './cosmos.mjs?v=68';
+import {cosmicQuest,weave} from './cosmic-quests.mjs?v=68';
+import {quest} from './wish-quests.mjs?v=68';
 
 function add(parent,tag,cls,text){
   const node=document.createElement(tag);
@@ -40,22 +42,37 @@ const beats=['咚','嗒','叮','啪'];
 // Only the optional, earned Boss/mail assist uses the normal hint callback.
 export function castWish(host,p,ally,line,{assist,challenge,link}={}){
   const stage=add(host,'div','dreamSpell');
-  let round=0;
+  let round=link?.round||0;
   const level=link?.level||p.level;
   function play(clue){
     const buddy=link?.partner||ally;
     stage.replaceChildren();
-    const q=quest(p,clue,round);
+    // A veteran wish partner should keep pace with a newly recruited companion.
+    const player=link?.cosmic&&p.level>level?{...p,level}:p;
+    const q=p.cosmic?cosmicQuest(player,clue,round):quest(player,clue,round);
     let at=0,charged=false;
     const bar=add(stage,'div','dreamPair');
     if(buddy){
       bar.innerHTML=portrait(p)+'<span>✦</span>'+portrait(buddy);
-      add(bar,'b','',link?p.skill+' · '+starRanks[level-1][1]:wishSpell(p.wish,ally.id)+' · Lv.'+level);
+      add(bar,'b','',link?p.skill+' · '+(link.label||starRanks[level-1][1]):wishSpell(p.wish,ally.id)+' · Lv.'+level);
     }else add(bar,'b','',p.skill+' · Lv.'+level);
     const turn=add(stage,'div','keeperTool');
     add(turn,'b','',q.prompt);
     const grid=add(turn,'div','keeperField',q.board);
     diagram(grid,q.visual);
+    if(q.colors){
+      const colors=add(grid,'div','cosmicColors');
+      for(const color of q.colors)add(colors,'i','').style.background=color;
+    }
+    if(q.voice){
+      if(window.speechSynthesis&&window.SpeechSynthesisUtterance){
+        press(grid,'▶ 聽英文',()=>{
+          const speech=new SpeechSynthesisUtterance(q.voice);speech.lang='en-US';speech.rate=.72;
+          speech.onerror=()=>{if(stage.isConnected)feedback.textContent=q.hint};
+          speechSynthesis.cancel();speechSynthesis.speak(speech);
+        });
+      }else if(p.cosmic===1)add(grid,'small','','　對照單字 '+q.voice);
+    }
     const path=add(turn,'div','dreamSteps');
     const slots=q.path.map(()=>add(path,'span','','☆'));
     const keys=add(turn,'div','keeperKeys');
@@ -72,11 +89,12 @@ export function castWish(host,p,ally,line,{assist,challenge,link}={}){
     press(ops,'想一想',()=>{feedback.textContent=q.hint});
     function focus(){
       const wrong=tiles.filter(b=>b.textContent!==q.path[at]);
-      const remove=level===1?1:Math.max(1,wrong.length-1);
+      const strength=link?.cosmic?Math.min(3,level+1):level;
+      const remove=strength===1?1:Math.max(0,wrong.length-1);
       tiles.forEach(b=>{
         // Only shade distractors for this step. They may be needed next.
-        b.disabled=wrong.slice(-remove).includes(b);
-        b.classList.toggle('dreamGuide',level===3&&b.textContent===q.path[at]);
+        b.disabled=remove>0&&wrong.slice(-remove).includes(b);
+        b.classList.toggle('dreamGuide',strength===3&&b.textContent===q.path[at]);
       });
     }
     function relay(text,second){
@@ -101,7 +119,7 @@ export function castWish(host,p,ally,line,{assist,challenge,link}={}){
     if(buddy){
       const charge=press(ops,'✦ 發動合體技',()=>{
         charged=true;charge.disabled=true;
-        charge.textContent=['','已排除干擾','已縮小範圍','星願引路中'][level];
+        charge.textContent=link?.cosmic?(level===1?'縮小到兩張':'星河引路中'):['','已排除干擾','已縮小範圍','星願引路中'][level];
         bar.classList.add('lit');
         feedback.textContent=buddy.name+'幫你了！'+q.hint;
         note(698);focus();
@@ -238,4 +256,95 @@ export function castStarPair(host,members,level,line,{assist}={}){
   }
   function reveal(){stage.scrollIntoView({block:'nearest'})}
   begin(0,line||members[0].sample);
+}
+
+// Mixed cosmic + wish parties share the same lesson surface as other teams.
+// Answers and coordinates in this rehearsal never leave the active card.
+export function castCosmic(host,sky,star,line,{assist}={}){
+  const stage=add(host,'section','starRelay cosmicRelay');
+  const level=sky.level,spell=cosmicSpell(sky.cosmic,star.wish),members=[sky,star];
+  const results=[];
+  let round=0,lead=0,spent=false;
+  function restart(){
+    results.length=0;round++;
+    begin(lead);stage.scrollIntoView({block:'nearest'});
+  }
+  function begin(i,signal){
+    const p=members[i],buddy=members[1-i];
+    stage.replaceChildren();
+    const header=add(stage,'div','relayTitle');
+    add(header,'strong','',spell+' · '+(1+results.length)+' / 3');
+    if(results.length)press(header,'重來',restart);
+    else press(header,'交換領隊',()=>{lead=1-i;begin(lead)});
+    const label=['','星河接力','極光引路','超新星'][level];
+    castWish(stage,p,null,signal||line||p.sample,{link:{cosmic:true,level,partner:buddy,label,round,solved(q,ops){
+      results.push({...q,p});
+      if(results.length===2){
+        press(ops,'✦ 合體 · 點亮星橋',bridge,'dreamBurst bridgeStart');
+      }else{
+        press(ops,'接力 · '+buddy.skill+' ›',()=>{begin(1-i);stage.scrollIntoView({block:'nearest'})},'dreamBurst relayGo');
+        if(level>=2)press(ops,'把線索傳給'+buddy.name,()=>{begin(1-i,q.clue);stage.scrollIntoView({block:'nearest'})},'sendLight');
+      }
+    }}});
+  }
+  function bridge(){
+    const {route,columns}=weave(results,level);
+    stage.replaceChildren();
+    add(stage,'b','',spell+' · 3 / 3');
+    const box=add(stage,'div','cosmicBridge');
+    const faces=add(box,'div','cosmicPilots');
+    faces.innerHTML=results.map(r=>portrait(r.p)).join('');
+    add(box,'b','','照順序連星星，左藍、右金');
+    const pattern=add(box,'div','cosmicPattern');
+    const chips=route.map(({side,value})=>{
+      const chip=add(pattern,'span','side'+side,value);
+      chip.setAttribute('aria-label',(side?'右邊金色 ':'左邊藍色 ')+value);
+      return chip;
+    });
+    const board=add(box,'div','cosmicNodes');
+    board.innerHTML='<svg viewBox="0 0 200 180" preserveAspectRatio="none" aria-hidden="true"><polyline points=""/></svg>';
+    const ray=board.querySelector('polyline'),path=[],tiles=[];
+    const status=add(box,'output','',results[0].p.name+'先出發！');
+    status.setAttribute('aria-live','polite');
+    const help=press(box,'照亮下一顆',()=>{next().classList.add('guiding')},'cosmicHint');
+    const next=()=>tiles.find(t=>t.side===route[path.length].side&&t.value===route[path.length].value).button;
+    for(const [side,row] of columns.entries())for(const [i,value] of row.entries()){
+      const y=(i+.5)*180/row.length;
+      const button=press(board,value,()=>{
+        if(path.length>=route.length)return;
+        if(button!==next()){
+          note(196);status.textContent='看第 '+(path.length+1)+' 顆！找'+(route[path.length].side?'右邊金色':'左邊藍色')+'的「'+route[path.length].value+'」。';return;
+        }
+        button.classList.remove('guiding');button.classList.add('charged');
+        chips[path.length].classList.replace('current','done');
+        path.push((50+100*side)+','+y);
+        ray.setAttribute('points',path.join(' '));note(440+path.length*75);
+        if(path.length===route.length){
+          tiles.forEach(t=>t.button.disabled=true);help.remove();
+          box.classList.add('launched');
+          status.textContent='星橋接通了！';
+          press(box,'✦ 發動'+(level===3?'超新星':'合體技')+' · '+spell,finish,'dreamBurst cosmicLaunch');
+        }else{
+          status.textContent='成功！再點第 '+(path.length+1)+' 顆。';
+          chips[path.length].classList.add('current');
+        }
+      },'side'+side);
+      button.style.top=y/1.8+'%';button.setAttribute('aria-label',(side?'金色 ':'藍色 ')+value);
+      tiles.push({button,value,side});
+    }
+    chips[0].classList.add('current');
+    function finish(){
+      const count=spent?0:assist?.(level);
+      if(count)spent=true;
+      box.replaceChildren(faces);
+      add(box,'b','','★ '+spell+' 合體成功！');
+      for(const r of results)add(box,'div','cosmicClue',r.p.skill+'　'+r.clue);
+      add(box,'output','',count?'幫你排除了 '+count+' 項干擾，回原題試試看！':'把剛才的兩條線索說給吉米果聽吧！');
+      press(box,'再來一回',restart,'dreamBurst cosmicReplay');
+      window.dispatchEvent(new Event('gimmy-chime'));
+      box.scrollIntoView({block:'nearest'});
+    }
+    stage.scrollIntoView({block:'nearest'});
+  }
+  begin(0);
 }

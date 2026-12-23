@@ -1,5 +1,6 @@
-import {guardians,auraName,validGuardian,realmOf,thresholds,pactName} from './guardians.mjs?v=67';
-import {previewWish,wishLevels,wishSpell,starSpell,starForm,novaForm,starRanks} from './wishkeepers.mjs?v=67';
+import {cosmicStages,cosmicPreview,cosmicSpell} from './cosmos.mjs?v=68';
+import {guardians,auraName,validGuardian,realmOf,thresholds,pactName} from './guardians.mjs?v=68';
+import {previewWish,wishLevels,wishSpell,starSpell,starForm,novaForm,starRanks} from './wishkeepers.mjs?v=68';
 // Indexed by island. The second tool is unlocked at level three.
 export const team=[null,
   [3,'星鯨王','回聲探測','排除一個 Boss 或信箱的干擾選項，平時用回聲拆句。','潮汐領航員',10,'聽，海浪把你的腳步聲送回來了！'],
@@ -72,7 +73,7 @@ export function teamUp(log,a,b,now=Date.now()){
 export function assemble(log,ids,now=Date.now()){
   if(!Array.isArray(ids)||ids.length>2||new Set(ids).size!==ids.length||
     !ids.every(n=>unlocked(log,n))||!Number.isSafeInteger(now)||now<=0||now>=1e15)return false;
-  if(!escort(log)&&!wishCrew(log)&&(ids.join('+')===crew(log).join('+')||pairKey(ids)&&pairKey(ids)===pairKey(crew(log))))return false;
+  if(!escort(log)&&!wishCrew(log)&&!cosmicCrew(log)&&(ids.join('+')===crew(log).join('+')||pairKey(ids)&&pairKey(ids)===pairKey(crew(log))))return false;
   log.partner=ids.length?ids.join('+')+':'+now:'';
   return true;
 }
@@ -199,10 +200,11 @@ export function wishProfile(log,wish=wishCrew(log)?.wish){
   const nova=look.startsWith('nova-');
   return {...p,starMate:mate,nova,name:nova?novaForm(wish,mate):starForm(wish,mate)};
 }
-function earnWish(log,current,key,kind,leader,island,gain){
-  const {wish,guard}=current,tag='w'+wish,visit=kind==='isle';
+function earnMixed(log,current,key,kind,leader,island,gain){
+  const {wish,guard,cosmic}=current,tag=cosmic?'c'+cosmic:'w'+wish,visit=kind==='isle';
   if(visit?leader!==tag:log.outings[key])return '';
-  const stamps=[[tag,wishProfile(log,wish)]];
+  const stamps=[[tag,cosmic?cosmicProfile(log,cosmic):wishProfile(log,wish)]];
+  if(cosmic&&wish)stamps.push(['w'+wish,wishProfile(log,wish)]);
   if(guard)stamps.push(['g'+guard,spirit(log,guard)]);
   // New companions can still earn an island stamp when their escort has one.
   const fresh=stamps.filter(([name])=>!visit||!log.outings['isle-'+name+'-'+island]);
@@ -210,11 +212,47 @@ function earnWish(log,current,key,kind,leader,island,gain){
     for(const [name] of fresh)log.outings['isle-'+name+'-'+island]=name;
   }else log.outings[key]=stamps.map(([name])=>name).join('-');
   return fresh.map(([,p])=>{
-    const after=p.wish?wishProfile(log,wish):spirit(log,guard);
+    const after=p.cosmic?cosmicProfile(log,cosmic):p.wish?wishProfile(log,wish):spirit(log,guard);
     return p.name+' 經驗 +'+gain+(after.level>p.level?'　進化成「'+after.forms[after.level-1]+'」！':'');
   }).join(' · ');
 }
+// 'c' and 'w' distinguish a galaxy boss from a wish boss with the same
+// number. They may travel together, but never gain each other's island XP.
+const cosmicLevels=cosmicStages.map(([n])=>n);
+export const tamed=(log,id)=>validGuardian(id)&&realmOf(log?.cosmos?.[id])===id&&galaxyStep(log,log.cosmos[id])===4;
+export function rescuedCosmic(log,id){
+  if(!validGuardian(id))return '';
+  return Object.keys(log.starPairs||{}).find(k=>realmOf(k)===id&&galaxyStep(log,k)===4)||'';
+}
+export function tame(log,key){
+  const id=realmOf(key);
+  if(!id||galaxyStep(log,key)!==4||tamed(log,id))return false;
+  (log.cosmos??={})[id]=key;
+  return true;
+}
+export function cosmicCrew(log){
+  const m=typeof log?.partner==='string'&&/^c([1-9]|1[01])(?:\+w([1-9]|1[01]))?:[1-9]\d{0,14}$/.exec(log.partner);
+  return m&&tamed(log,+m[1])&&(!m[2]||adopted(log,+m[2]))?{cosmic:+m[1],wish:+m[2]||0}:null;
+}
+export function followCosmic(log,id,wish=0,now=Date.now()){
+  if(!tamed(log,id)||wish!==0&&!adopted(log,wish)||!Number.isSafeInteger(now)||now<=0||now>=1e15)return false;
+  const current=cosmicCrew(log);
+  if(current?.cosmic===id&&current.wish===wish)return false;
+  log.partner='c'+id+(wish?'+w'+wish:'')+':'+now;
+  return true;
+}
+export function cosmicProfile(log,id=cosmicCrew(log)?.cosmic){
+  if(!tamed(log,id))return null;
+  const progress=growth(log,'c'+id,cosmicLevels);
+  return {...cosmicPreview(id,progress.level,log.cosmos[id]),...progress};
+}
 export function travelling(log){
+  const sky=cosmicCrew(log);
+  if(sky){
+    const members=[cosmicProfile(log,sky.cosmic)];
+    if(sky.wish)members.push(wishProfile(log,sky.wish));
+    return members;
+  }
   const stars=wishCrew(log);
   if(stars){
     const members=[wishProfile(log,stars.wish)];
@@ -229,6 +267,8 @@ export function travelling(log){
   return group;
 }
 export function pact(log){
+  const sky=cosmicCrew(log);
+  if(sky?.wish)return {...sky,skill:cosmicSpell(sky.cosmic,sky.wish),level:cosmicProfile(log,sky.cosmic).level};
   const stars=wishCrew(log);
   if(stars?.second)return starBond(log);
   if(stars?.guard)return {...stars,skill:wishSpell(stars.wish,stars.guard),level:wishProfile(log,stars.wish).level};
@@ -371,14 +411,14 @@ function earnWithGuardian(log,guard,key,kind,leader,island,gain){
 // Capture the selection at launch. A stale tab can't give the next partner credit.
 export function earn(log,selection,key){
   const ids=crew(log),pair=pairKey(ids);
-  const guard=escort(log),stars=wishCrew(log);
-  if(!ids.length&&!guard&&!stars||selection!==log.partner||typeof key!=='string')return '';
-  if(!/^(?:isle-[gw]?(?:[1-9]|1[01])-(?:[1-9]|1[01])|trip-\d{1,6}-(?:english|math|review)|mail-\d{1,6}-[012]|play-\d{1,6}-[123]|boss-\d{1,6}-(?:[1-9]|1[01]))$/.test(key))return '';
+  const guard=escort(log),stars=wishCrew(log),sky=cosmicCrew(log);
+  if(!ids.length&&!guard&&!stars&&!sky||selection!==log.partner||typeof key!=='string')return '';
+  if(!/^(?:isle-[gwc]?(?:[1-9]|1[01])-(?:[1-9]|1[01])|trip-\d{1,6}-(?:english|math|review)|mail-\d{1,6}-[012]|play-\d{1,6}-[123]|boss-\d{1,6}-(?:[1-9]|1[01]))$/.test(key))return '';
   const [kind,leader,island]=key.split('-'),gain=points[kind];
   if(!gain)return '';
   if(stars?.second)return earnTwins(log,stars,key,kind,leader,island,gain);
-  if(stars)return earnWish(log,stars,key,kind,leader,island,gain);
-  if(kind==='isle'&&leader.startsWith('w'))return '';
+  if(stars||sky)return earnMixed(log,stars||sky,key,kind,leader,island,gain);
+  if(kind==='isle'&&/^[wc]/.test(leader))return '';
   if(guard?.second)return earnTwins(log,guard,key,kind,leader,island,gain);
   if(guard)return earnWithGuardian(log,guard,key,kind,leader,island,gain);
   const shares=ids.map(n=>[n,kind==='isle'?'isle-'+n+'-'+island:key])
@@ -407,7 +447,7 @@ export function earn(log,selection,key){
   return lines.join(' · ');
 }
 export function settle(log,plan,now=Date.now()){
-  if(!active(log)&&!escort(log)&&!wishCrew(log))return [];
+  if(!active(log)&&!escort(log)&&!wishCrew(log)&&!cosmicCrew(log))return [];
   const since=Number(log.partner.split(':')[1]),notices=[];
   for(const {slot,done} of plan.tasks){
     const at=done?.answeredAt??done?.mailQuiz?.answeredAt??done?.time;

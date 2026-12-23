@@ -1,4 +1,4 @@
-import {guardians} from './guardians.mjs?v=67';
+import {guardians} from './guardians.mjs?v=68';
 
 // Zone order matches the bosses in Island.gates. Each creature gets its own
 // exercise, including when no English or numbers occur in the lesson.

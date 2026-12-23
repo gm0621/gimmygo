@@ -1,4 +1,4 @@
-import {starStories} from './star-stories.mjs?v=67';
+import {starStories} from './star-stories.mjs?v=68';
 
 // Each signal follows a keepsake from the pair's original story. The episode
 // works on its own as well, without requiring the earlier ending.

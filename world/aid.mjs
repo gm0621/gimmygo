@@ -1,10 +1,11 @@
-import {portrait} from './guard-art.mjs?v=67';
-import {castWish,castStarPair} from './wish-skill.mjs?v=67';
-import {wishSpell} from './wishkeepers.mjs?v=67';
-import {guardSkill} from './guard-skills.mjs?v=67';
-import {pactName} from './guardians.mjs?v=67';
-import {team,crew,pairKey,profile,bond,spirit,resonance,travelling,wishCrew,starBond} from './partners.mjs?v=67';
-import {duets} from './duets.mjs?v=67';
+import {portrait} from './guard-art.mjs?v=68';
+import {cosmicSpell} from './cosmos.mjs?v=68';
+import {castWish,castStarPair,castCosmic} from './wish-skill.mjs?v=68';
+import {wishSpell} from './wishkeepers.mjs?v=68';
+import {guardSkill} from './guard-skills.mjs?v=68';
+import {pactName} from './guardians.mjs?v=68';
+import {team,crew,pairKey,profile,bond,spirit,resonance,travelling,wishCrew,starBond,cosmicCrew} from './partners.mjs?v=68';
+import {duets} from './duets.mjs?v=68';
 import {cameo} from './seascape.mjs?v=55';
 
 const dictionary=[
@@ -382,7 +383,7 @@ export function castTwins(host,members,level,line){
 export function mountAid(host,context){
   const guard=context.preview?null:spirit(context.log);
   const pair=guard&&resonance(context.log),twins=pair&&travelling(context.log);
-  const stars=!context.preview&&wishCrew(context.log)?travelling(context.log):null;
+  const stars=!context.preview&&(wishCrew(context.log)||cosmicCrew(context.log))?travelling(context.log):null;
   const who=context.preview||profile(context.log)||guard||stars?.[0];
   if(!who||!host)return;
   const ids=context.preview?[who.n]:crew(context.log),tale=duets.get(pairKey(ids));
@@ -440,7 +441,10 @@ export function mountAid(host,context){
         }
         context.onHelp?.();return count;
       }:null;
-      if(ally.wish){
+      if(star.cosmic){
+        toggle(bar,'✦ 星河合體 · '+cosmicSpell(star.cosmic,ally.wish)+' Lv.'+star.level,line=>
+          castCosmic(tools,star,ally,line,{assist})).className='duoCast pactCast';
+      }else if(ally.wish){
         const bond=starBond(context.log);
         toggle(bar,'✦ 雙星合體 · '+bond.skill+' Lv.'+bond.level,line=>
           castStarPair(tools,stars,bond.level,line,{assist})).className='duoCast pactCast';

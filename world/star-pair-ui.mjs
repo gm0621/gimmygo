@@ -1,9 +1,9 @@
-import {wishkeepers,previewWish,starSpell,starForm,starRanks} from './wishkeepers.mjs?v=67';
-import {galaxyStep,adopted,released,wishProfile,wishCrew,starKey,starBond,pairKey,linkStars,finishStar,choose,dressStars} from './partners.mjs?v=67';
-import {starStories} from './star-stories.mjs?v=67';
-import {chart,trace} from './star-chart.mjs?v=67';
-import {portrait} from './guard-art.mjs?v=67';
-import {castStarPair} from './wish-skill.mjs?v=67';
+import {wishkeepers,previewWish,starSpell,starForm,starRanks} from './wishkeepers.mjs?v=68';
+import {galaxyStep,adopted,released,wishProfile,wishCrew,starKey,starBond,pairKey,linkStars,finishStar,choose,dressStars} from './partners.mjs?v=68';
+import {starStories} from './star-stories.mjs?v=68';
+import {chart,trace} from './star-chart.mjs?v=68';
+import {portrait} from './guard-art.mjs?v=68';
+import {castStarPair} from './wish-skill.mjs?v=68';
 
 const $=id=>document.getElementById(id);
 const btn=(cmd,label,cls='')=>`<button data-stars="${cmd}" class="${cls}">${label}</button>`;

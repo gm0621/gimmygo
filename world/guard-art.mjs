@@ -1,5 +1,5 @@
 import {cameo} from './seascape.mjs?v=55';
-import {guardians,auraMate} from './guardians.mjs?v=67';
+import {guardians,auraMate} from './guardians.mjs?v=68';
 
 // The recruit keeps the colours of the gate where the child first met it.
 const motifs=[
@@ -33,7 +33,7 @@ export function keeperFace(id,level=1,source){
     ${max?halo:''}${level>1?wings:''}${WorldArt.keeper(v,true)}
     ${level>1?crystal:''}${max?crown:''}</svg>`;
 }
-export const portrait=who=>who.wish?wishFace(who):who.aura?evolved(who.id,who.aura,who.source):who.id?keeperFace(who.id,who.level,who.source):cameo(who.art);
+export const portrait=who=>who.cosmic?cosmicFace(who):who.wish?wishFace(who):who.aura?evolved(who.id,who.aura,who.source):who.id?keeperFace(who.id,who.level,who.source):cameo(who.art);
 export const preview=(id,level,source)=>({...guardians[id],level,source,name:guardians[id].forms[level-1]});
 
 export function evolved(id,key,source){
@@ -142,5 +142,43 @@ function novaFace(wish,source,mate){
       <path d="M50 72L64 87L50 108L36 87Z" fill="${gem}"/>
       <path d="M50 -39L57 -19L77 -12L57 -5L50 14L43 -5L23 -12L43 -19Z" fill="${v.accent}"/>
       <g transform="translate(74 78) scale(.59)">${WorldArt.nova(v,true)}</g>
+    </g></svg>`;
+}
+
+// Use the freed Boss as the core, with species-specific sails. The route's
+// original jewel remains visible on the collar and the orbiting crown.
+const sails=[
+  'M20 74Q-20 60-22 6Q4 35 26 19Q5 43 31 47Z',
+  'M25 70Q-13 54-8 3Q0-18 11 12L30 51Z',
+  'M26 67L-13 62L-2 51L-26 32L-7 34L-29 0L33 36Z',
+  'M31 68Q-15 88-11 59Q-43 47-16 26Q-9 4 19 26L32 37Z',
+  'M22 78Q-38 58-17 16Q-9 44 1 25Q14 6 12-9L37 41Z',
+  'M24 68Q-29 37-12-10Q6 3 23 5L36 54Z',
+  'M35 72L-13 78L-6 55L-25 18Q5 14 27 39Z',
+  'M25 52C-45 107-35 26-6 48C-55-29 10-17 25 52Z',
+  'M19 67L-15 31L-24 7L-6 20L-4-16L14 26L22 3L37 40Z',
+  'M30 75L-14 65L-29 24L-5 5L37 45Z',
+  'M31 75L-3 49L-25 63L-13 29L-31 20L-3 6L32 43Z'
+];
+function cosmicFace({source,cosmic,level}){
+  const v=Island.galaxies[source],gold='#ffde78',max=level===3;
+  const wing=`<path d="${sails[cosmic-1]}" fill="${v.light}"/>
+    <path d="M25 66L-8 34L30 50Z" fill="${v.accent}"/>
+    <path d="M-10 15L-5 25L4 28L-5 32L-9 41L-14 32L-23 28L-14 25Z" fill="${max?gold:v.dark}" stroke-width="2"/>`;
+  const mantle=`<path d="M17 63L-2 109L28 100L50 126L72 100L102 109L83 63Z" fill="${v.dark}" stroke="${gold}" stroke-width="4"/>
+    ${wing}<g transform="translate(100 0) scale(-1 1)">${wing}</g>`;
+  const medallion=`<path d="M23 77Q50 88 77 77L50 107Z" fill="${v.dark}" stroke="${gold}"/>
+    <path d="M50 75L61 88L50 103L39 88Z" fill="${v.accent}"/><circle cx="48" cy="85" r="3" fill="white" stroke="none"/>`;
+  const orbit=`<circle cx="50" cy="46" r="72" fill="${v.dark}" stroke="${gold}" stroke-width="5"/>
+    <circle cx="50" cy="46" r="64" stroke="${v.light}" stroke-dasharray="2 9" fill="none" stroke-width="5"/>
+    <ellipse cx="50" cy="47" rx="99" ry="32" fill="none" stroke="${v.accent}" stroke-width="6" transform="rotate(-25 50 47)"/>
+    <path d="M-20 93L-29 114L-36 93L-52 86L-34 80L-27 59L-19 80L-4 85Z" fill="${gold}"/>`;
+  const crown=`<path d="M28 5L12-28L35-20L50-48L65-20L88-28L72 5Q50-4 28 5Z" fill="${gold}"/>
+    <path d="M50-37L56-21L70-15L56-10L50 3L44-10L30-15L44-21Z" fill="${v.dark}"/>
+    <circle cx="50" cy="-16" r="5" fill="${v.accent}"/>`;
+  const frame=['','-10 -12 120 119','-39 -23 178 162','-55 -54 210 188'][level];
+  return `<svg class="keeperFace cosmicFace" data-cosmic="${cosmic}" data-form="${level}" viewBox="${frame}" aria-hidden="true">
+    <g stroke="#302049" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+      ${max?orbit:''}${level>1?mantle:''}${WorldArt.nova(v,true)}${level>1?medallion:''}${max?crown:''}
     </g></svg>`;
 }

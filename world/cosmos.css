@@ -1,0 +1,57 @@
+.cosmicShortcuts{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:11px}
+.cosmicShortcuts #galaxyEntry,#cosmicEntry{width:100%;margin:0;min-height:40px;padding:7px 4px;font-size:13px;font-weight:900;line-height:1.42;border-radius:15px;color:#fff9d5}
+#cosmicEntry,.cosmicMeet{background:linear-gradient(116deg,#14276d,#136d8c 68%,#146854);box-shadow:0 3px #183760}
+.cosmicMeet{display:block;width:100%;color:white;font-size:16px;line-height:1.4;border-radius:14px;margin:10px auto;padding:10px 7px}
+#cosmicBody{color:#233862;padding:12px 17px 20px}
+#cosmicBody h2{font-size:21px;line-height:1.3;margin:0;outline:none}
+#cosmicBody :is(button,select){font-weight:850}
+#cosmicBody button:enabled:hover,.cosmicMeet:hover{filter:brightness(1.07)}
+#cosmicBody p{font-size:15px;line-height:1.55;margin:9px 1px;font-weight:700}
+#cosmicBody .keeperStage,#cosmicBody .guardianRoster span{background:radial-gradient(ellipse at 50% 70%,var(--lit),var(--ink2) 45%,#151544 95%)}
+#cosmicBody .keeperStage:after{clip-path:none;inset:12% -10% 22%;border-radius:50%;transform:rotate(-12deg);border:1px solid #d0faff90;background:none;box-shadow:inset 0 0 13px #b2fff857,0 0 0 13px #fffffb10}
+#cosmicBody .keeperOrbit{width:138px}
+#cosmicBody .joined .keeperOrbit{width:194px}
+#cosmicBody .keeperSteps button{min-width:0}
+#cosmicBody .keeperSteps b{font-size:13px}
+#cosmicBody .keeperBlurb{background:#eee9ff;border-radius:12px;padding:8px 11px}
+#cosmicBody .keeperPair>div{min-width:0}
+#cosmicPick{background:white;padding:7px 6px 7px 4px;width:100%;font-size:15px;min-height:40px;border-radius:12px;border:1px solid #82b6bc;color:#214b63}
+#cosmicBody .mateAid{margin:8px 0;padding:6px;background:linear-gradient(120deg,#e0f3ff,#eae6ff)}
+#cosmicBody .mateTools{margin:0}
+#cosmicBody .keeperPaths b{flex-shrink:0;font-size:13px}
+#cosmicBody .keeperSteps button{align-content:start}
+#cosmicBody .dreamTrial{gap:10px}
+#cosmicBody .keeperQuote{font-size:17px;background:#fff1c9;border-radius:15px}
+.cosmicWelcome{border-radius:20px;padding:12px;display:grid;grid-template-columns:40% 1fr;align-items:center;gap:5px;text-align:left;background:radial-gradient(circle,#ffdb9980 1px,transparent 1.5px) 0 0/47px 42px,radial-gradient(ellipse at 14% 99%,#228793,transparent 65%),linear-gradient(135deg,#131948,#462a8e);color:white}
+.cosmicWelcome>div{grid-row:1/4;display:flex;justify-content:center}
+.cosmicWelcome svg{width:54%;max-width:106px;filter:drop-shadow(0 3px 7px #ffe7944a)}
+.cosmicWelcome b{color:#ffe9a4;font-size:19px}
+#cosmicBody .cosmicWelcome small{font-size:14px;color:white;line-height:1.45;font-weight:750}
+.cosmicWelcome button{background:#ffe190;color:#67310a;box-shadow:0 3px #e99448;justify-self:start;border-radius:14px;font-size:15px;padding:8px 15px;margin-bottom:4px}
+@media(max-width:520px){
+  #cosmicBody{padding:9px 11px 16px}
+  #cosmicBody h2{font-size:18px}
+  #cosmicBody .keeperOrbit{width:109px}
+  #cosmicBody .keeperSteps b{font-size:12px}
+  #cosmicBody .keeperSteps svg{height:44px}
+  #cosmicBody .keeperPaths svg{width:49px}
+  #cosmicBody .keeperPair{padding:6px 9px}
+  #cosmicBody .keeperPaths small{font-size:12px}
+}
+@media(max-width:360px){
+  #cosmicBody .keeperSteps{gap:4px}
+  #cosmicBody .keeperSteps b{font-size:11px}
+  #cosmicBody .keeperTag{padding:4px}
+  #cosmicBody .guardianRoster b{font-size:14px}
+  #cosmicBody .keeperPair{gap:8px}
+  #cosmicBody .keeperPaths svg{width:36px}
+  .cosmicWelcome{grid-template-columns:34% 1fr;padding:10px}
+  .cosmicWelcome b{font-size:17px}
+  .cosmicWelcome button{padding:7px 10px}
+  .cosmicShortcuts #galaxyEntry,#cosmicEntry{font-size:12px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .cosmicWelcome svg{animation:novaFloat 2.8s ease-in-out infinite}
+  .cosmicWelcome svg+svg{animation-delay:-1.4s}
+  .joined .cosmicFace{animation:keeperAppear .55s ease-out,novaFloat 3s ease-in-out .55s infinite}
+}

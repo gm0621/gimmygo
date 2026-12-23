@@ -1,8 +1,8 @@
-import {galaxies} from './galaxy-stories.mjs?v=67';
-import {floors,mission,shine,solved,recordFloor,shades,shapes} from './galaxy.mjs?v=67';
-import {starBond,starKey,galaxyStep,dressStars,linkStars} from './partners.mjs?v=67';
-import {wishkeepers,previewWish,novaForm,starSpell} from './wishkeepers.mjs?v=67';
-import {portrait} from './guard-art.mjs?v=67';
+import {galaxies} from './galaxy-stories.mjs?v=68';
+import {floors,mission,shine,solved,recordFloor,shades,shapes} from './galaxy.mjs?v=68';
+import {tamed,starBond,starKey,galaxyStep,dressStars,linkStars} from './partners.mjs?v=68';
+import {wishkeepers,previewWish,novaForm,starSpell} from './wishkeepers.mjs?v=68';
+import {portrait} from './guard-art.mjs?v=68';
 
 const $=id=>document.getElementById(id);
 const btn=(act,text,cls='')=>`<button data-gal="${act}" class="${cls}">${text}</button>`;
@@ -23,7 +23,7 @@ const planet=`<svg class="novaPlanet" viewBox="0 0 160 118" aria-hidden="true">
 const icons=['M20 2L26 14L39 16L29 25L32 38L20 32L8 38L11 25L1 16L14 14Z',
   'M20 36Q-5 19 4 8Q12 1 20 10Q28 1 36 8Q45 19 20 36Z','M23 2A18 18 0 1 0 38 26Q13 30 23 2Z'];
 
-export function galaxyBook({getLog,getGrade,sheet,update,openStars}){
+export function galaxyBook({getLog,getGrade,sheet,update,openStars,openCosmic}){
   const body=$('galaxyBody'),entry=$('galaxyEntry');
   let key,tale,v,page,run,q,filter='all';
   const step=k=>galaxyStep(getLog(),k);
@@ -61,6 +61,11 @@ export function galaxyBook({getLog,getGrade,sheet,update,openStars}){
     return `<div class="gatePrizes">${tale.ids.map((id,i)=>`<div>${face(i,true)}<small>星河進化</small>${novaForm(id,tale.ids[1-i])}</div>`).join('')}
       <div>${WorldArt.furniture(v.item)}<small>小屋家具</small>${v.gift}</div></div>`;
   }
+  function meet(trial=false){
+    const owned=tamed(getLog(),v.zone+1);
+    const caption=trial?'試玩'+v.boss+'的合體技':owned?'查看'+v.boss+'的成長':'♥ 收服'+v.boss+'成為星河守護者';
+    return btn(trial?'sample':owned?'profile':'rescue',caption+' ›','cosmicMeet');
+  }
   function gear(){
     return `<div class="syncTools">${btn('equip',dressed()?'換回成長造型':'穿上兩款星河進化')+btn('house','家具放進小屋')}</div>`;
   }
@@ -88,7 +93,7 @@ export function galaxyBook({getLog,getGrade,sheet,update,openStars}){
       <div class="novaSteps">${floors.map((f,i)=>`<span class="${i<n?'done':i===Math.max(n,0)?'on':''}">${i<n?'✓':i+1}<br>${f}</span>`).join('')}</div>
       <div class="novaInfo">${status}</div>
       ${!ready?gradePick():''}${call}
-      ${won?gear():''}
+      ${won?meet()+gear():''}
       <div class="syncTools">${btn('pair',ready?'回雙星組隊':'去培養默契')+btn('book','換一條航線')+(won?btn('ending','看結局'):'')}</div>
       ${ready?gradePick()+btn('trial','試玩四關 · 不存檔','novaAlt'):''}
       ${won?rewards():'<p class="novaInfo">通關寶箱 · 星河進化 2 款 ＋ 限定家具 1 件</p>'}`);
@@ -246,7 +251,7 @@ export function galaxyBook({getLog,getGrade,sheet,update,openStars}){
       ${scene('解救了'+v.boss+'！','free')}
       <p class="novaLine"><b>${tale.title} · 尾聲</b><br>${tale.ending}</p>
       <div class="novaInfo">${trial?'試玩預覽 · 正式通關後才能收藏':run?.mode==='play'?'兩款星河進化和家具已收藏！':'已收藏 · 重玩不會重複領獎'}</div>
-      ${rewards()}${trial?'':gear()}
+      ${meet(trial)}${rewards()}${trial?'':gear()}
       ${main('book','探索其他星河航線 ›')}
       <div class="syncTools">${btn('pair','回雙星組隊')+btn('back','重遊副本')}</div>`);
   }
@@ -296,6 +301,9 @@ export function galaxyBook({getLog,getGrade,sheet,update,openStars}){
     switch(gal){
       case 'back':return portal();
       case 'pair':return openStars(key);
+      case 'sample':return openCosmic(v.zone+1,key,tale.ids[0]);
+      case 'profile':return openCosmic(v.zone+1,key);
+      case 'rescue':return openCosmic(v.zone+1,key,null,true);
       case 'book':return gallery();
       case 'join':
         if(!update(log=>galaxyStep(log,key)>=0&&linkStars(log,...tale.ids)))return issue();

@@ -1,9 +1,9 @@
-import {wishkeepers,previewWish,wishLevels,wishSpell,starForm,novaForm} from './wishkeepers.mjs?v=67';
-import {guardians,realmOf,validGuardian} from './guardians.mjs?v=67';
-import {changeStar,adopted,adopt,released,wishProfile,wishCrew,befriend,spirit,recruited,choose,invite,gateStep} from './partners.mjs?v=67';
-import {portrait,preview} from './guard-art.mjs?v=67';
-import {castWish} from './wish-skill.mjs?v=67';
-import {gates} from './gate-stories.mjs?v=67';
+import {wishkeepers,previewWish,wishLevels,wishSpell,starForm,novaForm} from './wishkeepers.mjs?v=68';
+import {guardians,realmOf,validGuardian} from './guardians.mjs?v=68';
+import {cosmicCrew,followCosmic,changeStar,adopted,adopt,released,wishProfile,wishCrew,befriend,spirit,recruited,choose,invite,gateStep} from './partners.mjs?v=68';
+import {portrait,preview} from './guard-art.mjs?v=68';
+import {castWish} from './wish-skill.mjs?v=68';
+import {gates} from './gate-stories.mjs?v=68';
 
 const $=id=>document.getElementById(id);
 const sound=()=>window.dispatchEvent(new Event('gimmy-chime'));
@@ -15,12 +15,12 @@ const hues=v=>'--ink2:'+v.dark+';--lit:'+v.light;
 const effects=['','排除一張干擾卡','保留兩張候選卡','逐步引路、雙線索連擊'];
 const stages=['初遇','覺醒','星冕'];
 
-export function wishBook({getLog,homes,update,sheet,sail,openGate,openKeeper,openWish,openStars}){
+export function wishBook({getLog,homes,update,sheet,sail,openGate,openKeeper,openWish,openStars,openCosmic}){
   const body=$('wishBody'),entry=$('wishEntry');
   let wish,base,key,level,mate,screen;
   const current=()=>wishCrew(getLog());
   const known=n=>adopted(getLog(),n);
-  const aboard=n=>current()?.wish===n||current()?.second===n;
+  const aboard=n=>current()?.wish===n||current()?.second===n||cosmicCrew(getLog())?.wish===n;
   const here=()=>aboard(wish);
   const dest=()=>homes.findIndex((_,i)=>i>0&&!getLog().outings['isle-w'+wish+'-'+i]);
   const face=form=>portrait(previewWish(wish,form,key));
@@ -59,7 +59,7 @@ export function wishBook({getLog,homes,update,sheet,sail,openGate,openKeeper,ope
     key=me?.source||(realmOf(source)===n&&gateStep(log,source)===4?source:cleared)||
       (realmOf(source)===n?source:paths.find(g=>gateStep(log,g.key)>=0)?.key||paths[0].key);
     level=me?.level||1;
-    mate=here()&&!current().second?current().guard:gates.get(key).ids[0];
+    mate=current()?.wish===wish&&!current().second?current().guard:gates.get(key).ids[0];
     if(validGuardian(trialMate)){level=3;mate=trialMate;return trial()}
     profile();
   }
@@ -74,7 +74,7 @@ export function wishBook({getLog,homes,update,sheet,sail,openGate,openKeeper,ope
   }
   function profile(){
     const log=getLog(),me=wishProfile(log,wish),saved=released(log,wish);
-    const now=here()&&!current().second&&current().guard===mate,ready=!mate||recruited(log,mate);
+    const now=current()?.wish===wish&&!current().second&&current().guard===mate,ready=!mate||recruited(log,mate);
     const destId=dest(),form=me?.level||1;
     const progress=me?me.goal?'再 '+(me.goal-me.xp)+' 經驗進化成「'+me.forms[form]+'」':'星冕滿級 · 合體技最強形態':
       saved?'你解開了我的心結！我可以跟你一起走嗎？':'正式通關下方任一條解救路線，就能收服我。';
@@ -93,7 +93,8 @@ export function wishBook({getLog,homes,update,sheet,sail,openGate,openKeeper,ope
         ${face(i+1)}<b>${name}</b><small>${wishLevels[i]} 點 · ${stages[i]}</small></button>`).join('')}</div>
       ${me?wardrobe(log,me):''}
       <p class="keeperBlurb"><b>${base.skill}</b>　${base.info}</p>
-      ${button('pair',here()&&current().second?'查看雙星默契與故事 ›':'和另一位星願守護者組隊 ›','dreamShortcut')}
+      ${cosmicCrew(log)?.wish===wish?button('sky','查看同行的星河守護者 ›','dreamShortcut'):''}
+      ${button('pair',here()&&current()?.second?'查看雙星默契與故事 ›':'和另一位星願守護者組隊 ›','dreamShortcut')}
       ${me?select():''}
       ${go}
       <div class="syncTools">
@@ -178,6 +179,7 @@ export function wishBook({getLog,homes,update,sheet,sail,openGate,openKeeper,ope
     if(d.formPick){level=+d.formPick;return trial()}
     if(d.dreamGate)return openGate(d.dreamGate);
     switch(d.dream){
+      case 'sky':return openCosmic(cosmicCrew(getLog())?.cosmic);
       case 'pair':return openStars(null,wish);
       case 'stars':return openStars();
       case 'profile':return open(wish,key);
@@ -197,6 +199,8 @@ export function wishBook({getLog,homes,update,sheet,sail,openGate,openKeeper,ope
       case 'go':return leave(dest());
       case 'rest':
         if(!update(data=>{
+          const sky=cosmicCrew(data);
+          if(sky?.wish===wish)return followCosmic(data,sky.cosmic);
           const team=wishCrew(data);
           if(team?.second&&(team.wish===wish||team.second===wish))
             return befriend(data,team.wish===wish?team.second:team.wish);

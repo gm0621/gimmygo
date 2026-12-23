@@ -26,7 +26,7 @@ const Post=(()=>{
   }
   const balance=log=>playBonus*Object.keys(log.arcade||{}).filter(n=>playDone(log,n)).length+bonus*Object.keys(log.chests||{}).length+Object.values(log.days).reduce((sum,m)=>sum+10*count(m),0)-log.owned.reduce((sum,id)=>sum+find(id).price,0);
   function read(raw){
-    const log={friends:{},keepers:{},wishkeepers:{},starPairs:{},starLooks:{},twins:{},auras:{},partner:'',outings:{},duets:{},pennant:'',suit:'',visits:{},arcade:{},days:{},owned:[],grade:1,wall:null,semester:'',chests:{},boss:{},rail:{},railPaths:{},railEndings:{},railReplay:'',sky:{},skyPaths:{},skyEndings:{},skyReplay:'',skyOrigin:'',moon:{},moonPaths:{},moonEndings:{},moonReplay:'',moonOrigin:'',garden:{},gardenPaths:{},gardenEndings:{},gardenReplay:'',gardenOrigin:'',star:{},starPaths:{},starEndings:{},starReplay:'',starOrigin:'',bakery:{},bakeryPaths:{},bakeryEndings:{},bakeryReplay:'',bakeryOrigin:'',clock:{},clockPaths:{},clockEndings:{},clockReplay:'',clockOrigin:'',paper:{},paperPaths:{},paperEndings:{},paperReplay:'',paperOrigin:'',lantern:{},lanternPaths:{},lanternEndings:{},lanternReplay:'',lanternOrigin:'',rain:{},rainPaths:{},rainEndings:{},rainReplay:'',rainOrigin:'',paths:{},endings:{},replay:''};
+    const log={friends:{},keepers:{},wishkeepers:{},cosmos:{},starPairs:{},starLooks:{},twins:{},auras:{},partner:'',outings:{},duets:{},pennant:'',suit:'',visits:{},arcade:{},days:{},owned:[],grade:1,wall:null,semester:'',chests:{},boss:{},rail:{},railPaths:{},railEndings:{},railReplay:'',sky:{},skyPaths:{},skyEndings:{},skyReplay:'',skyOrigin:'',moon:{},moonPaths:{},moonEndings:{},moonReplay:'',moonOrigin:'',garden:{},gardenPaths:{},gardenEndings:{},gardenReplay:'',gardenOrigin:'',star:{},starPaths:{},starEndings:{},starReplay:'',starOrigin:'',bakery:{},bakeryPaths:{},bakeryEndings:{},bakeryReplay:'',bakeryOrigin:'',clock:{},clockPaths:{},clockEndings:{},clockReplay:'',clockOrigin:'',paper:{},paperPaths:{},paperEndings:{},paperReplay:'',paperOrigin:'',lantern:{},lanternPaths:{},lanternEndings:{},lanternReplay:'',lanternOrigin:'',rain:{},rainPaths:{},rainEndings:{},rainReplay:'',rainOrigin:'',paths:{},endings:{},replay:''};
     if(!raw||typeof raw!=='object')return log;
     for(const [n,record] of Object.entries(raw.friends||{})){
       if(/^([1-9]|1[01])$/.test(n)&&[1,2,3].includes(record?.step))log.friends[n]={step:record.step};
@@ -162,6 +162,18 @@ const Post=(()=>{
         }
       }
       if(entry.islands||entry.step||entry.galaxy)log.starPairs[key]=entry;
+    }
+    // Restore only companions tied to an actual four-floor galaxy clear.
+    for(const [id,k] of Object.entries(raw.cosmos||{})){
+      if(/^(?:[1-9]|1[01])$/.test(id)&&typeof k==='string'&&
+         log.starPairs[k]?.galaxy?.step===4&&Island.galaxies[k]?.zone===+id-1)log.cosmos[id]=k;
+    }
+    const sky=typeof raw.partner==='string'&&/^c([1-9]|1[01])(?:\+w([1-9]|1[01]))?:[1-9]\d{0,14}$/.exec(raw.partner);
+    if(sky&&log.cosmos[sky[1]]&&(!sky[2]||log.wishkeepers[sky[2]]))log.partner=raw.partner;
+    for(const [key,owner] of Object.entries(raw.outings||{})){
+      const c=typeof owner==='string'&&/^c([1-9]|1[01])(?:-w([1-9]|1[01]))?$/.exec(owner);
+      if(!c||!log.cosmos[c[1]]||c[2]&&!log.wishkeepers[c[2]])continue;
+      if(taskKey.test(key)||!c[2]&&key.startsWith('isle-'+owner+'-')&&/^isle-c(?:[1-9]|1[01])-(?:[1-9]|1[01])$/.test(key))log.outings[key]=owner;
     }
     for(const [n,answer] of Object.entries(raw.visits||{})){
       if(/^([1-9]|1[01])$/.test(n)&&[1,2].includes(answer))log.visits[n]=answer;

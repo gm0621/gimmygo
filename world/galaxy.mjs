@@ -1,5 +1,5 @@
-import {galaxies} from './galaxy-stories.mjs?v=67';
-import {starKey,galaxyStep} from './partners.mjs?v=67';
+import {galaxies} from './galaxy-stories.mjs?v=68';
+import {starKey,galaxyStep} from './partners.mjs?v=68';
 
 export const floors=['星語雷達','雙環引擎','折光護盾','星心密語'];
 export const shades=[['red','紅','#ff667d'],['blue','藍','#55bfff'],['yellow','黃','#ffda55']];
