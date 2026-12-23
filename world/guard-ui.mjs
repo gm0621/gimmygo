@@ -1,7 +1,7 @@
-import {guardians,auraName,thresholds,validGuardian,pactName,realmOf} from './guardians.mjs?v=64';
-import {team,changeAura,escort,crew,invite,recruit,rescue,recruited,spirit,choose,unlocked} from './partners.mjs?v=64';
-import {keeperFace,variant,preview,portrait,evolved} from './guard-art.mjs?v=64';
-import {castPact} from './aid.mjs?v=64';
+import {guardians,auraName,thresholds,validGuardian,pactName,realmOf} from './guardians.mjs?v=65';
+import {team,changeAura,escort,crew,invite,recruit,rescue,recruited,spirit,choose,unlocked} from './partners.mjs?v=65';
+import {keeperFace,variant,preview,portrait,evolved} from './guard-art.mjs?v=65';
+import {castPact} from './aid.mjs?v=65';
 import {cameo} from './seascape.mjs?v=55';
 
 const $=id=>document.getElementById(id);
@@ -11,7 +11,7 @@ const paths=id=>Object.keys(Island.vaults).filter(key=>realmOf(key)===id);
 const clue=key=>key.split('-').map(n=>team[n].name).join(' × ');
 const rank=['初遇','覺醒','星耀'];
 
-export function keeperBook({getLog,homes,update,sheet,sail,openVault,openTwins,mission}){
+export function keeperBook({getLog,homes,update,sheet,sail,openVault,openTwins,openWish,mission}){
   let id,source,ally,form,screen;
   const body=$('keeperBody');
   const has=n=>recruited(getLog(),n);
@@ -35,6 +35,7 @@ export function keeperBook({getLog,homes,update,sheet,sail,openVault,openTwins,m
     const count=list.filter(row=>row.g).length;
     display('book','守護者圖鑑',`<strong>收服 ${count} / 11</strong>`,`
       ${action('twins','✦ 雙守護者 · 55 組星願故事 ›','twinShortcut')}
+      ${action('stars','✦ 星願守護者 · 圖鑑與合體技 ›','dreamShortcut')}
       <p class="guardGuide">解救副本裡的隱藏 Boss，就能邀牠同行。點選任一位，看看牠的進化和合體技能。</p>
       <div class="guardianRoster">${list.map(({p,g,saved})=>{
         const v=variant(p.id,g?.source||saved);
@@ -161,6 +162,7 @@ export function keeperBook({getLog,homes,update,sheet,sail,openVault,openTwins,m
     if(gate)return openVault(gate);
     if(evo){form=+evo;return trial()}
     switch(cmd){
+      case 'stars':return openWish();
       case 'twins':return openTwins();
       case 'pair':return openTwins(null,id);
       case 'book':return book();

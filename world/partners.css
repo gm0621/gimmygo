@@ -197,3 +197,35 @@ button.echoMiss{opacity:.38;text-decoration:line-through}
 .mateAid .twinRelay .relayBurst{background:#533596;color:white;border-color:#44388b}
 .twinRelay .relayText{font-size:14px;font-weight:800;color:#493571;background:#f2edff;padding:8px;border-radius:12px;margin:9px 0}
 .twinRelay .mateTools small{font-size:13px;line-height:1.5;font-weight:700;color:#344974}
+
+/* Star spells also appear in lesson pages, where the party sheet is absent. */
+.dreamSpell{width:100%;max-width:100%;min-width:0;overflow-wrap:anywhere}
+.dreamPair{display:flex;gap:6px;align-items:center;justify-content:center;color:#44348a;font-weight:850;margin-bottom:5px;flex-wrap:wrap}
+.dreamPair svg{width:48px;height:45px;filter:drop-shadow(0 3px 2px #2b256633)}
+.dreamPair span{color:#ab6400;font-size:18px}
+.dreamPair b{font-size:14px}
+.dreamSpell>.keeperTool>.keeperField{margin:7px auto;font-size:17px}
+.dreamSteps{display:flex;justify-content:center;gap:5px;flex-wrap:wrap}
+.dreamSteps span{display:grid;place-items:center;min-width:30px;font-size:17px;color:#855e17;background:#fff4cb;border:1px dashed #daa832;font-weight:900;border-radius:10px;padding:3px 6px;max-width:100%;min-height:34px}
+.dreamSteps .done{background:#c6f4dc;border:1px solid #5db69a;color:#09594d}
+.mateAid .dreamSpell .keeperKeys button{min-height:41px;min-width:41px}
+.mateAid .dreamSpell .dreamBurst{color:white;background:linear-gradient(120deg,#423798,#853885);border-color:#673798;box-shadow:0 3px #483176}
+.mateAid .dreamSpell .dreamBurst:disabled{opacity:1;background:#ffe990;color:#633809;border-color:#edc151;box-shadow:0 2px #dbac3f}
+.mateAid .dreamSpell .dreamGuide{background:#fff1a3;box-shadow:0 0 0 2px #ffb52b,0 3px 0 2px #d98011;border-color:white}
+.dreamSpell .dreamSuccess{color:#145641;background:#dff7e2;padding:6px;border-radius:10px}
+.dreamGrid{display:grid;grid-template-columns:repeat(var(--across),1fr);gap:3px;max-width:144px;margin:5px auto}
+.dreamGrid i{aspect-ratio:1;border:1px solid #a096c8;background:#fff;border-radius:5px}
+.dreamGrid .filled{background:linear-gradient(130deg,#51e0f9,#2662bb);border:1px solid #135db2}
+.dreamSpell .mateTools:empty{display:none}
+@media(prefers-reduced-motion:no-preference){
+  .dreamPair.lit svg:first-child{animation:dreamJump .65s ease-in-out}
+  .dreamPair.lit svg:nth-of-type(2){--travel:-18px;animation:dreamJump .65s ease-in-out}
+  .dreamPair.lit span{animation:dreamLight .7s ease-in-out}
+  .dreamSteps .done{animation:dreamBeat .34s ease-out}
+  @keyframes dreamJump{46%{transform:translate(var(--travel,18px),-6px) scale(1.12)}}
+  @keyframes dreamLight{55%{transform:rotate(135deg) scale(2.6);color:#ffe057;filter:drop-shadow(0 0 3px #b44200)}}
+  @keyframes dreamBeat{50%{transform:scale(1.15) rotate(-5deg)}}
+}
+.dreamSpell .dreamClue{width:100%;min-width:0}
+.dreamSpell .keeperKeys:empty{display:none}
+.mateAid .dreamSpell .keeperKeys button[aria-pressed=true]{background:#f7dfa1;color:#533300;border-color:#d69828}

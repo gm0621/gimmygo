@@ -1,0 +1,44 @@
+#wishEntry,.dreamShortcut{display:block;width:100%;color:#fff6cb;background:linear-gradient(108deg,#343275,#774392 60%,#993f61);font-weight:900;font-size:15px;line-height:1.45;border-radius:15px;padding:9px;box-shadow:0 3px #43295f;margin:0 0 12px}
+#wishEntry[hidden]{display:none}
+#gateBody .dreamShortcut{margin:9px 0 12px}
+#wishBody{color:#282858;padding:12px 18px 20px}
+#wishBody h2{font-size:21px;line-height:1.3;outline:none;margin:0}
+#wishBody :is(button,select){font-weight:850}
+#wishBody button:enabled:hover{filter:brightness(.95)}
+#wishBody p{font-size:15px;font-weight:700;line-height:1.56;margin:9px auto}
+#wishBody .guardianRoster span{background:radial-gradient(ellipse at 50% 114%,#fcf1c8,var(--lit) 52%,var(--ink2) 135%)}
+#wishBody .keeperStage{background:radial-gradient(ellipse at 50% 38%,var(--lit),var(--ink2) 39%,#242258 83%)}
+#wishBody .keeperOrbit{width:135px}
+#wishBody .joined .keeperOrbit{width:197px}
+#wishBody .keeperSteps button{align-content:start;min-width:0}
+#wishBody .keeperPair>div{min-width:0}
+#wishBody .keeperSteps small{margin-top:auto}
+#wishPartner{width:100%;background:white;border:1px solid #95c8c9;color:#214f68;font:inherit;font-size:15px;padding:7px 5px;border-radius:11px;min-height:39px}
+.dreamTrial{display:flex;align-items:center;justify-content:center;gap:20px;border-radius:18px;margin-bottom:10px;padding:9px 6px;color:white;background:radial-gradient(ellipse at 25% 72%,var(--ink2),#202154 70%)}
+.dreamTrial>div{display:grid;gap:2px;font-weight:800;font-size:14px}
+.dreamTrial small{color:#ede9ff;font-size:13px}
+.dreamTrial b{font-size:19px;color:#ffeaa7}
+.dreamTrial svg{width:29%;max-width:108px;filter:drop-shadow(0 3px 4px #0e164866)}
+#wishBody .mateAid{margin:5px 0 0;padding:6px;background:linear-gradient(120deg,#e3f3ff,#eee4ff)}
+#wishBody .mateTools{margin:0}
+#wishBody .keeperPaths button{padding:6px}
+#wishBody .keeperPaths b{flex:none;font-size:13px}
+@media(max-width:520px){
+  #wishBody{padding:10px 11px 16px}
+  #wishBody h2{font-size:19px}
+  #wishBody .keeperOrbit{width:112px}
+  #wishBody .keeperPaths svg{width:50px}
+  #wishBody .keeperSteps b{font-size:12px}
+  #wishEntry{font-size:14px}
+}
+@media(max-width:360px){
+  #wishBody .keeperSteps{gap:4px}
+  #wishBody .keeperSteps b{font-size:11px}
+  #wishBody .keeperTag{padding:3px}
+  #wishBody .guardianRoster b{font-size:15px}
+  #wishBody .keeperSteps svg{width:49px}
+  #wishBody .keeperPaths svg{width:34px}
+}
+.mateAid .dreamSpell .dreamBonus{background:#ffe391;border-color:#e8b532;color:#582c0b;box-shadow:0 2px #d9a92c}
+.dreamExam .keeperField{margin-top:6px}
+.dreamExam .echoMiss{text-decoration:line-through}

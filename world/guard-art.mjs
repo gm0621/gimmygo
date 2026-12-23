@@ -1,5 +1,5 @@
 import {cameo} from './seascape.mjs?v=55';
-import {guardians,auraMate} from './guardians.mjs?v=64';
+import {guardians,auraMate} from './guardians.mjs?v=65';
 
 // The recruit keeps the colours of the gate where the child first met it.
 const motifs=[
@@ -33,7 +33,7 @@ export function keeperFace(id,level=1,source){
     ${max?halo:''}${level>1?wings:''}${WorldArt.keeper(v,true)}
     ${level>1?crystal:''}${max?crown:''}</svg>`;
 }
-export const portrait=who=>who.aura?evolved(who.id,who.aura,who.source):who.id?keeperFace(who.id,who.level,who.source):cameo(who.art);
+export const portrait=who=>who.wish?wishFace(who):who.aura?evolved(who.id,who.aura,who.source):who.id?keeperFace(who.id,who.level,who.source):cameo(who.art);
 export const preview=(id,level,source)=>({...guardians[id],level,source,name:guardians[id].forms[level-1]});
 
 export function evolved(id,key,source){
@@ -57,5 +57,41 @@ export function evolved(id,key,source){
       ${WorldArt.keeper({...me,light:ally.light},true)}
       <path d="M28 73L50 82L72 73L65 87L50 99L35 87Z" fill="${ally.dark}"/>
       <path d="M50 75L59 84L50 95L41 84Z" fill="${glow}"/>${tiara}
+    </g></svg>`;
+}
+
+// Route crest and face survive each evolution. The first change adds a pair
+// of species-specific fins, then the fins double around a celestial mantle.
+const fins=[
+  'M20 62Q-26 41-15 11Q11 10 21 38Q0 29-2 47Q3 61 20 62',
+  'M24 62L-17 49L-13 10L-3 28L10 6L9 38Z',
+  'M26 57Q-13 62-19 32Q-19 19-8 25Q-15 4-1 10Q8-6 18 32Z',
+  'M27 62Q-5 15-20 5Q-20 45-2 48Q-22 53-11 80Q4 65 27 62',
+  'M22 71L-18 27L-4 31L-1 2L10 26L21 15Z',
+  'M22 66Q-21 46-15 9Q19 1 12 33Q-4 42 22 66',
+  'M22 61Q-18 58-18 28A16 16 0 0 1 13 27A10 10 0 0 1-6 27L19 44Z',
+  'M28 68Q-26 57-12 8Q3 15 9 28L13 12Q28 24 28 68',
+  'M26 63C-23 82-20 26-7 7Q-8 27 8 28Q-3 43 26 63',
+  'M20 55Q-23 32-18 5Q-4 21 25 15L31 28Z',
+  'M25 66L-18 37L-4 36L-17 8L14 25L1 27Z'
+];
+export function wishFace({wish,source,level}){
+  const v=Island.gates[source],max=level===3;
+  const duo=svg=>svg+'<g transform="translate(100) scale(-1 1)">'+svg+'</g>';
+  const fin=`<path d="${fins[wish-1]}" fill="${v.light}"/><path d="M-8 27L-2 35L-5 42L-13 34Z" fill="${v.accent}"/>`;
+  const plumes=duo(fin+(max?`<g transform="translate(-3 106) scale(.85 -.82)">${fin}</g>`:''));
+  const arc=`<circle cx="50" cy="44" r="61" fill="${v.dark}" stroke="#ffdd72" stroke-width="5"/>
+    <circle cx="50" cy="44" r="54" fill="none" stroke="${v.light}" stroke-dasharray="2 8" stroke-width="4"/>
+    <path d="M25 55L0 103L32 98L50 119L68 98L100 103L75 55Z" fill="${v.dark}" stroke="#ffe79e" stroke-width="4"/>`;
+  const collar=`<path d="M26 74Q50 85 74 74L67 87L50 93L33 87Z" fill="#ffba42"/>
+    <path d="M50 74L60 85L50 97L40 85Z" fill="${v.light}"/>`;
+  const coronet=`<path d="M28 13L14-15L36-3L50-26L64-3L86-15L72 13Q50 6 28 13Z" fill="#ffd359"/>
+    <path d="M50-18L55-6L68-3L56 1L50 14L44 1L32-3L45-6Z" fill="${v.light}"/>
+    <path d="M50-9L54-3L50 3L46-3Z" fill="white" stroke="none"/>`;
+  return `<svg class="keeperFace wishFace" data-wish="${wish}" data-form="${level}" aria-hidden="true"
+    viewBox="${max?'-30 -30 160 153':level===2?'-22 -9 144 118':'-6 -6 112 110'}">
+    <g stroke="#322152" stroke-width="2.7" stroke-linejoin="round">
+      ${max?arc:''}${level>1?plumes:''}${WorldArt.dream(v,true)}
+      ${level>1?collar:''}${max?coronet:''}
     </g></svg>`;
 }

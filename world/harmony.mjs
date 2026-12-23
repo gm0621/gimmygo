@@ -1,11 +1,11 @@
-import {makeVault} from './vault-ui.mjs?v=64';
-import {stageOf,stories} from './vaults.mjs?v=64';
-import {team,hasSuit,crew,unlocked,pairKey,bond,bondStages,finishEncore,wearSuit} from './partners.mjs?v=64';
-import {duets} from './duets.mjs?v=64';
-import {encores} from './encores.mjs?v=64';
-import {costume,model} from './regalia.mjs?v=64';
+import {makeVault} from './vault-ui.mjs?v=65';
+import {stageOf,stories} from './vaults.mjs?v=65';
+import {team,hasSuit,crew,unlocked,pairKey,bond,bondStages,finishEncore,wearSuit} from './partners.mjs?v=65';
+import {duets} from './duets.mjs?v=65';
+import {encores} from './encores.mjs?v=65';
+import {costume,model} from './regalia.mjs?v=65';
 import {cameo} from './seascape.mjs?v=55';
-import {fuse} from './aid.mjs?v=64';
+import {fuse} from './aid.mjs?v=65';
 
 const $=id=>document.getElementById(id);
 const name=ids=>ids.map(n=>team[n].name).join(' × ');

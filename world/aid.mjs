@@ -1,8 +1,10 @@
-import {portrait} from './guard-art.mjs?v=64';
-import {guardSkill} from './guard-skills.mjs?v=64';
-import {pactName} from './guardians.mjs?v=64';
-import {team,crew,pairKey,profile,bond,spirit,resonance,travelling} from './partners.mjs?v=64';
-import {duets} from './duets.mjs?v=64';
+import {portrait} from './guard-art.mjs?v=65';
+import {castWish} from './wish-skill.mjs?v=65';
+import {wishSpell} from './wishkeepers.mjs?v=65';
+import {guardSkill} from './guard-skills.mjs?v=65';
+import {pactName} from './guardians.mjs?v=65';
+import {team,crew,pairKey,profile,bond,spirit,resonance,travelling,wishCrew} from './partners.mjs?v=65';
+import {duets} from './duets.mjs?v=65';
 import {cameo} from './seascape.mjs?v=55';
 
 const dictionary=[
@@ -380,14 +382,16 @@ export function castTwins(host,members,level,line){
 export function mountAid(host,context){
   const guard=context.preview?null:spirit(context.log);
   const pair=guard&&resonance(context.log),twins=pair&&travelling(context.log);
-  const who=context.preview||profile(context.log)||guard;
+  const stars=!context.preview&&wishCrew(context.log)?travelling(context.log):null;
+  const who=context.preview||profile(context.log)||guard||stars?.[0];
   if(!who||!host)return;
   const ids=context.preview?[who.n]:crew(context.log),tale=duets.get(pairKey(ids));
   host.classList.add('mateAid');
   const bar=element(host,'div');
   bar.className='mateBar';
-  bar.innerHTML=twins?twins.map(portrait).join(''):ids.map(n=>cameo(team[n].art)).join('')+(guard?portrait(guard):'');
-  element(bar,'strong',context.preview?'試用技能':twins?twins.map(p=>p.name).join(' ＋ '):guard&&ids.length?team[ids[0]].name+' ＋ '+guard.name:tale?ids.map(n=>team[n].name).join(' ＋ '):who.name+' Lv.'+who.level);
+  const partners=twins||stars;
+  bar.innerHTML=partners?partners.map(portrait).join(''):ids.map(n=>cameo(team[n].art)).join('')+(guard?portrait(guard):'');
+  element(bar,'strong',context.preview?'試用技能':partners?partners.map(p=>p.name+' Lv.'+p.level).join(' ＋ '):guard&&ids.length?team[ids[0]].name+' ＋ '+guard.name:tale?ids.map(n=>team[n].name).join(' ＋ '):who.name+' Lv.'+who.level);
   const tools=element(host,'div');
   tools.className='mateTools';tools.hidden=true;
   let selected;
@@ -400,7 +404,7 @@ export function mountAid(host,context){
       if(hide)return;
       const line=(typeof context.line==='function'?context.line():context.line)||'找出題目中的線索';
       const text=line.trim().slice(0,280);
-      if(guard&&context.spoken&&(btn.classList.contains('keeperCast')||btn.classList.contains('pactCast'))){
+      if((guard||stars)&&context.spoken&&(btn.classList.contains('keeperCast')||btn.classList.contains('pactCast'))){
         const phrase=context.spoken.textContent.trim().slice(0,280);
         const transcript=context.spoken.closest('details');
         if(phrase&&transcript&&!transcript.open){
@@ -422,6 +426,29 @@ export function mountAid(host,context){
   let shelf=bar;
   const skills=new Set(ids);
   for(const id of ids)if((context.preview||profile(context.log,id)).level>=3)skills.add(team[id].bonus);
+  if(stars){
+    const [star,ally]=stars;
+    if(ally){
+      const {choices,correct}=context;
+      const assist=choices?.length>=3&&choices[correct]?()=>{
+        if(choices.some(b=>b.disabled||!b.isConnected))return false;
+        const wrong=choices.filter((_,i)=>i!==correct);
+        const b=wrong[Math.floor(Math.random()*wrong.length)];
+        b.disabled=true;b.classList.add('echoMiss');
+        context.onHelp?.();return true;
+      }:null;
+      toggle(bar,'✦ 星願合體 · '+wishSpell(star.wish,ally.id),line=>
+        castWish(tools,star,ally,line,{assist})).className='duoCast pactCast';
+      const more=document.createElement('details');
+      host.insertBefore(more,tools);
+      more.className='soloTools';
+      element(more,'summary','個人技能');
+      shelf=element(more,'div');shelf.className='mateBar';
+    }
+    toggle(shelf,star.skill,line=>castWish(tools,star,null,line)).className='keeperCast';
+    if(ally)toggle(shelf,ally.skill,line=>castPact(tools,ally,0,line)).className='keeperCast';
+    return;
+  }
   if(tale||twins||guard&&ids.length){
     if(twins){
       toggle(bar,'✦ 合體 · '+pair.skill+' Lv.'+pair.level,line=>

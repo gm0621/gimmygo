@@ -1,8 +1,8 @@
-import {guardians,auraName} from './guardians.mjs?v=64';
-import {gateStep,resonance,teamUp,twinKey,dressPair} from './partners.mjs?v=64';
-import {gates} from './gate-stories.mjs?v=64';
-import {keeperFace,evolved} from './guard-art.mjs?v=64';
-import {colors,symbols,moves,stages,mirror,moveTo,nextMove,enterGate,solved,saveGate,balanced} from './wishgate.mjs?v=64';
+import {guardians,auraName} from './guardians.mjs?v=65';
+import {gateStep,resonance,teamUp,twinKey,dressPair} from './partners.mjs?v=65';
+import {gates} from './gate-stories.mjs?v=65';
+import {keeperFace,evolved} from './guard-art.mjs?v=65';
+import {colors,symbols,moves,stages,mirror,moveTo,nextMove,enterGate,solved,saveGate,balanced} from './wishgate.mjs?v=65';
 
 const $=id=>document.getElementById(id);
 const btn=(id,text,cls='')=>`<button data-gate-act="${id}" class="${cls}">${text}</button>`;
@@ -22,7 +22,7 @@ const portal=`<svg viewBox="0 0 160 140" class="gatePortal" aria-hidden="true">
 </svg>`;
 const gradeOptions=n=>Post.grades.map((g,i)=>`<option value="${i+1}" ${i+1===n?'selected':''}>${g}</option>`).join('');
 
-export function gateBook({getLog,getGrade,sheet,update,openTwins}){
+export function gateBook({getLog,getGrade,sheet,update,openTwins,openWish}){
   const body=$('gateBody');
   let key,story,v,page,filter='all',run,action,joining=false;
   const count=()=>Object.values(getLog().twins||{}).filter(x=>x.gate?.step===4).length;
@@ -80,6 +80,7 @@ export function gateBook({getLog,getGrade,sheet,update,openTwins}){
       <div class="gatePrologue"><small>《${story.origin}》 · ${story.skill}</small><h3>${story.title}</h3><p>${story.opening}</p></div>
       <div class="gatePath">${stages.map((s,i)=>`<span class="${step>i?'done':step===i?'current':''}"><i>${step>i?'✓':i+1}</i>${s}</span>`).join('')}</div>
       <p class="gateNote">${tip}</p>
+      ${step===4?inviteBoss(false):''}
       ${can}
       <div class="syncTools">
         ${!ready?`<label>試玩年級 <select id="gateGrade">${gradeOptions(getGrade())}</select></label>`:step===4?btn('replay','重玩副本'):btn('trial','試玩四關')}
@@ -291,6 +292,10 @@ export function gateBook({getLog,getGrade,sheet,update,openTwins}){
     }
     return feedback(q.waves[action.answers.length].clue[1],true);
   }
+  function inviteBoss(trial){
+    const joined=getLog().wishkeepers?.[v.zone+1];
+    return btn(trial?'testBoss':'meetBoss',trial?'✦ 試玩'+v.boss+'的合體技 ›':joined?'查看'+v.boss+'的成長 ›':'♥ 收服星願守護者 · '+v.boss+' ›','dreamShortcut');
+  }
   function ending(mode){
     const demo=mode==='trial';
     const text=demo?'試玩預覽 · 不存檔，正式通關才能收藏。':mode==='replay'?'已收藏 · 重玩不會重複領獎。':'已解鎖兩款限定進化和一件小屋家具！';
@@ -298,6 +303,7 @@ export function gateBook({getLog,getGrade,sheet,update,openTwins}){
       ${stage(story.title,'free')}
       <p class="gateFinal">${story.ending}</p><p class="gateNote">${text}</p>
       ${prizes()}
+      ${inviteBoss(demo)}
       ${demo?main('pair','去雙守護者組隊 ›'):main('equip',equipped()?'兩位換回原本造型':'✦ 兩位一起進化')}
       <div class="syncTools">${demo?'':btn('house','家具放進小屋')+btn('map','回地圖看造型')}
         ${btn('gallery','副本圖鑑 ›')}</div>
@@ -333,6 +339,8 @@ export function gateBook({getLog,getGrade,sheet,update,openTwins}){
       }
     }
     switch(cmd){
+      case 'meetBoss':return openWish(v.zone+1,key);
+      case 'testBoss':return openWish(v.zone+1,key,story.ids[0]);
       case 'pair':return openTwins(key);
       case 'gallery':return gallery();
       case 'back':return panel();
