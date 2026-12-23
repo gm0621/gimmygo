@@ -1,4 +1,4 @@
-import {lesson,messages,route,tidy,transcript} from './lesson.mjs?v=75';
+import {lesson,messages,route,tidy,transcript} from './lesson.mjs?v=75.1';
 import {device,record} from './device.mjs?v=75';
 import {checked} from './numbers.mjs?v=75';
 import {cached} from './models.mjs?v=75';

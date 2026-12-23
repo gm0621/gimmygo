@@ -214,7 +214,7 @@
       stopLesson?.();stop();
       btn.disabled=true;
       try{
-        const {openTutor}=await import(new URL('../tutor/room.mjs?v=75',base).href);
+        const {openTutor}=await import(new URL('../tutor/room.mjs?v=75.1',base).href);
         if(valid())openTutor(btn,context);
       }catch{btn.textContent='重新開啟問答'}
       finally{btn.disabled=false}

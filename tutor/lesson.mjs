@@ -160,6 +160,11 @@ export function route(c,turns,input){
   if(!q)return {text:'我還沒聽清楚。請再說一次，或點下面的問題。',kind:'retry',omit:true};
   if((again.test(q)||/^(?:請|可以)?(?:講慢一點|再講一遍|慢點講|再說一遍)(?:嗎)?$/.test(q))&&last)return {...last,slow:true,repeat:true};
   if(/^(?:謝謝|謝謝你|我懂了|我會了|好我懂了|原來如此|懂了|知道了|明白了|thankyou|thanks)$/.test(q))return {text:'太好了！用自己的話再說一次，然後回題目挑戰看看吧。',kind:'win'};
+  const follow=next.test(q)||why.test(q)||/^(?:我)?(?:還是|還|真的)?(?:聽不懂|不懂|看不懂|不明白)$/.test(q);
+  // Example requests about a generated answer belong to that exchange.
+  // Handle them before the unit's stock "life application" explanations.
+  const another=exampleQ.test(q)||/例子|舉例|換個說法|再說明|簡單一點|再解釋/.test(q);
+  if(last?.kind==='ai'&&(another||follow)&&!simpleStart.test(q))return {kind:'ai'};
   const answer=(c.math&&arithmetic(raw))||direct(c,q,last);
   if(answer)return {text:answer,kind:'concept'};
   const steps=cards(c);
@@ -169,12 +174,10 @@ export function route(c,turns,input){
   }
   const step=turns.filter(t=>t.step!=null).at(-1)?.step??-1;
   const start=simpleStart.test(q)||q==='這題怎麼開始'||q==='一步一步教我';
-  const follow=next.test(q)||why.test(q)||/^(?:我)?(?:還是|還|真的)?(?:聽不懂|不懂|看不懂|不明白)$/.test(q);
   if(start||(!last||last.kind==='step'||last.kind==='concept'&&pair(c)&&/牽手|配對|多出來/.test(last.text))&&follow&&step<steps.length-1){
     const i=start?0:step+1;
     return {text:steps[i],step:i,kind:'step'};
   }
-  if(last?.kind==='ai'&&(exampleQ.test(q)||follow||q==='換個例子'))return {kind:'ai'};
   if(exampleQ.test(q)||q==='換個例子'||q==='舉例'||q==='舉個例子'||q==='example'||exampleWord.test(q)&&/例子/.test(q)){
     const text=exampleFor(c,q,turns);
     if(text&&text!==last?.text)return {text,kind:'example'};
@@ -192,7 +195,9 @@ export function messages(c,turns,question){
   for(const turn of turns.slice(-3)){
     list.push({role:'user',content:clean(turn.ask,84)},{role:'assistant',content:clean(turn.text,100)});
   }
-  const ask=clean(question,140);
+  const last=turns.at(-1);
+  const ask=(last?.kind==='ai'&&/例子|舉例|為什麼|聽不懂|再說明|再解釋/.test(question)?
+    '請繼續解釋「'+clean(last.ask,45)+'」。':'')+clean(question,140);
   list.push({role:'user',content:c.math?'請用一句簡單的中文說明：'+ask:'我想學英文，'+ask+'。請用一句中文解說，附上英文例句。'});
   return list;
 }

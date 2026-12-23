@@ -100,6 +100,8 @@ test('follow-up examples stay with the last generated subject',()=>{
   const turns=[{ask:'生活中什麼時候會用到？',text:'搭車時可以算還要坐幾站。',kind:'ai'}];
   const follow=route(pair,turns,'換個例子');
   assert.equal(follow.kind,'ai');
+  assert.equal(route(pair,turns,'你可以說一個生活中的例子嗎？').kind,'ai');
+  assert.match(messages(pair,turns,'換個例子').at(-1).content,/生活中/);
   assert.match(messages(pair,turns,'換個例子').at(-2).content,/幾站/);
 });
 test('comparison pictures and speech corrections follow the numbers on the board',()=>{
