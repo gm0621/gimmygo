@@ -1,8 +1,8 @@
-import {makeHarmony} from './harmony.mjs?v=60';
-import {createDuos} from './duo-ui.mjs?v=60';
-import {duets} from './duets.mjs?v=60';
-import {team,bond,active,crew,pairKey,profile,unlocked,choose,earn,milestones} from './partners.mjs?v=60';
-import {mountAid} from './aid.mjs?v=60';
+import {makeHarmony} from './harmony.mjs?v=61';
+import {createDuos} from './duo-ui.mjs?v=61';
+import {duets} from './duets.mjs?v=61';
+import {team,bond,active,crew,pairKey,profile,unlocked,choose,earn,milestones} from './partners.mjs?v=61';
+import {mountAid} from './aid.mjs?v=61';
 import {cameo} from './seascape.mjs?v=55';
 const $=id=>document.getElementById(id);
 const heart=n=>'♥'.repeat(n)+'♡'.repeat(3-n);
@@ -45,11 +45,11 @@ function trySkill(host,t,who){
     reply.textContent=ok?'答對了！'+t.name+'和你擊掌！':hint;
   });
 }
-export function createParty({homes,update,mission,sail}){
+export function createParty({homes,update,mission,sail,getGrade}){
   const sheet=$('party'),body=$('partyBody'),door=$('partyDoor'),trip=$('tripMate');
   let log,pick;
   const duos=createDuos({sheet,update,mission,sail,switchTo,openBond});
-  const harmony=makeHarmony({sheet,homes,openDuo,openBond,update,sail});
+  const harmony=makeHarmony({sheet,homes,openDuo,openBond,update,sail,getGrade});
   const tabs=[...document.querySelectorAll('[data-party-tab]')];
   function switchTo(which){
     body.hidden=which!=='solo';
@@ -69,6 +69,8 @@ export function createParty({homes,update,mission,sail}){
     if(!sheet.open){sheet.showModal();$('harmonyBody').querySelector('h2').focus({preventScroll:true})}
     sheet.scrollTop=0;
   }
+  const openVault=(key,album=false)=>openBond(key,album?'vaults':'vault');
+  $('vaultEntry').onclick=()=>openVault();
   for(const b of tabs)b.onclick=()=>{
     const which=b.dataset.partyTab;
     if(which==='solo')open(active(log)||pick||1);
@@ -217,5 +219,5 @@ export function createParty({homes,update,mission,sail}){
     });
     return saved?notice:'';
   }
-  return {open,openDuo,openBond,render,arrive,restingTip};
+  return {open,openDuo,openBond,openVault,render,arrive,restingTip};
 }

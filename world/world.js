@@ -290,7 +290,7 @@
     $('saveHint').textContent=$('storageNote').hidden?'布置會自動儲存':'僅限本次遊玩';
     $('furniture').innerHTML=items.map(([label],i)=>{
       const why=Island.lock(i,state,progress);
-      if(why&&items[i][1]==='shop')return '';
+      if(why&&['shop','vault'].includes(items[i][1]))return '';
       return '<button data-pick="'+i+'" aria-pressed="'+(i===selected)+'" class="'+(why?'locked':'')+'">'+furniture(i)+
         '<span>'+label+'</span>'+(why?'<small>'+icon('lock')+why+'</small>':has(i)?icon('check'):'')+'</button>';
     }).join('');
@@ -324,7 +324,8 @@
     selected=i;
     if(!(i in state.room)){
       remember();
-      state.room[i]=Island.position(i,...spots[i]);
+      const home=spots[i]||[19+((i-Island.vaultItem)%4)*20,72+(Math.floor((i-Island.vaultItem)/4)%2)*18];
+      state.room[i]=Island.position(i,...home);
       const first=!state.nest;
       state.nest=true;
       earn(first?'第一次布置 +5 點！收到水母夜燈。':'');

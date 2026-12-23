@@ -64,6 +64,29 @@ const Island = (() => {
     hats.push([look,'friend']);
     items.push([gift+'水晶球','friend',19]);
   }
+  // Append stable furniture IDs. Each guardian keeps five different gates.
+  const realms=[
+    ['潮聲洞窟','泡泡海龍','龍騎士','潮汐水族箱','#157dbe','#71edf2'],
+    ['琥珀山谷','蜜糖蜂后','蜜羽使','蜂蜜搖椅','#bd631e','#ffcc56'],
+    ['月眠古塔','月牙貓頭鷹','月影騎士','彎月吊床','#744bcb','#c0afff'],
+    ['花語迷宮','花冠鹿','森語使','鹿角花架','#22846c','#a2efba'],
+    ['極光冰原','冰晶企鵝','霜翼衛士','冰晶琴','#297da8','#aadfff'],
+    ['雲上王城','雲朵獅','雲騎士','雲朵沙發','#8c60bd','#ffc1ff'],
+    ['熔岩工坊','火花小熊','焰心匠','熔岩壁爐','#c44140','#ff9565'],
+    ['迴音峽谷','音符蝙蝠','夜歌使','星音留聲機','#5146ae','#bbabff'],
+    ['晨曦沙丘','沙漏耳狐','流沙行者','黃金沙漏','#b75430','#ffc57e'],
+    ['翡翠沼澤','荷葉蛙王','翠湖衛士','青蛙噴泉','#267960','#9ee073'],
+    ['星塵天台','星軌兔','星河旅人','行星儀','#4352b4','#ffb1e2']
+  ];
+  const vaults={},vaultItem=items.length,counts=realms.map(()=>0);
+  for(let a=1;a<=10;a++)for(let b=a+1;b<=11;b++){
+    const key=a+'-'+b,zone=(a+b-3)%11,mark=counts[zone]++;
+    const [name,boss,look,gift,dark,light]=realms[zone];
+    const prefix=['金星','玫瑰','青羽','紫晶','雪光'][mark];
+    const accent=['#ffde67','#ff8caa','#65f1db','#c693ff','#e7faff'][mark];
+    vaults[key]={key,zone,mark,name,boss,dark,light,accent,look:prefix+look,gift:prefix+gift,item:items.length};
+    items.push([prefix+gift,'vault',23,key]);
+  }
   function hatLock(i,s,progress){
     const need=hats[i][1];
     if(need==='friend')return s.owned?.includes('h'+i)?'':souvenirs[i-friendHat][0]+' 3 心';
@@ -118,6 +141,10 @@ const Island = (() => {
   }
   function lock(i,s,progress){
     const requirement=items[i][1];
+    if(requirement==='vault'){
+      const key=items[i][3],pair=key.split('-').map(n=>souvenirs[n-1][0]);
+      return s.owned?.includes('f'+i)?'':pair.join('和')+'通過'+vaults[key].name;
+    }
     if(requirement==='friend')return s.owned?.includes('f'+i)?'':souvenirs[i-friendItem][0]+' 2 心';
     if(requirement==='boss')return s.owned?.includes('f'+i)?'':i>=60?'通過第十一季 Boss':i>=56?'通過第十季 Boss':i>=52?'通過第九季 Boss':i>=48?'通過第八季 Boss':i>=44?'通過第七季 Boss':i>=40?'通過第六季 Boss':i>=36?'通過第五季 Boss':i>=32?'通過第四季 Boss':i>=28?'通過第三季 Boss':i>=24?'通過第二季 Boss':'通過週末 Boss';
     if(requirement==='shop')return s.owned?.includes('f'+i)?'':'果幣商店';
@@ -146,5 +173,5 @@ const Island = (() => {
     });
     return s;
   }
-  return {key,ranks,hats,scarves,items,souvenirs,friendHat,friendItem,name,courses,schoolXP,bookXP,stats,lock,hatLock,position,restore,between};
+  return {key,vaults,vaultItem,ranks,hats,scarves,items,souvenirs,friendHat,friendItem,name,courses,schoolXP,bookXP,stats,lock,hatLock,position,restore,between};
 })();

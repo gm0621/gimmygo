@@ -1,10 +1,10 @@
-import {crew,pairKey} from './partners.mjs?v=60';
-import {duets} from './duets.mjs?v=60';
-import {createParty} from './party.mjs?v=60';
-import {createFriends} from './friends.mjs?v=60';
+import {bond,crew,pairKey} from './partners.mjs?v=61';
+import {duets} from './duets.mjs?v=61';
+import {createParty} from './party.mjs?v=61';
+import {createFriends} from './friends.mjs?v=61';
 import {seasons} from './rail-album.mjs?v=55';
 import {cameo} from './seascape.mjs?v=55';
-import {createArcade} from './arcade.mjs?v=60';
+import {createArcade} from './arcade.mjs?v=61';
 
 const $=id=>document.getElementById(id);
 const {icon}=WorldArt;
@@ -39,7 +39,7 @@ const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 const chime=()=>window.dispatchEvent(new Event('gimmy-chime'));
 export function createHarbour(voyage,update){
   const arcade=createArcade(update);
-  const party=createParty({homes,update,mission:n=>friends.start(n),sail:n=>{
+  const party=createParty({homes,update,getGrade:()=>plan?.grade||1,mission:n=>friends.start(n),sail:n=>{
     if(!$('atlas').hidden)return travel(n);
     window.addEventListener('hashchange',()=>{if(pane==='world')travel(n)},{once:true});
     location.hash='world';
@@ -164,6 +164,7 @@ export function createHarbour(voyage,update){
     box.innerHTML=`<div class="portScene"><div>${cameo(id)}</div><span data-mood="${answer?'happy':'curious'}">${$('deckKid').innerHTML}</span></div>
       ${notice?'<div class="mateGain" role="status">✦ '+notice+' · 初次同行到這座島</div>':''}
       ${story?'<button class="visitDuo" data-double>✦ '+story.skill+' · '+story.title+' ›</button>':''}
+      ${combo&&bond(log,key)?.level===4?'<button class="visitDuo" data-vault-map>✦ 雙人副本 · 挑戰隱藏 Boss ›</button>':''}
       ${combo?'<button class="visitDuo" data-sync-map>♥ 查看默契與限定造型 ›</button>':''}
       ${friends.teaser(n)}
       <div class="say"><b>${name} · ${friend}</b><span role="status">${line}</span></div>
@@ -175,6 +176,7 @@ export function createHarbour(voyage,update){
     box.onclick=e=>{
       const btn=e.target.closest('button');
       if(!btn)return;
+      if('vaultMap' in btn.dataset){talk.close();party.openVault(key);return}
       if('syncMap' in btn.dataset){talk.close();party.openBond(key);return}
       if('double' in btn.dataset){talk.close();party.openDuo(key);return}
       if(btn.dataset.mission)return friends.start(n);
@@ -211,6 +213,7 @@ export function createHarbour(voyage,update){
     const shortcut=/^friend-([1-9]|1[01])$/.exec(hash);
     friendLink=shortcut?+shortcut[1]:hash==='bonds'?'book':hash==='party'?'party':null;
     if(hash==='duo'||hash==='flags'||duets.has(hash.slice(4))&&hash.startsWith('duo-'))friendLink=hash;
+    if(hash==='vault'||hash==='vaults'||hash.startsWith('vault-')&&duets.has(hash.slice(6)))friendLink=hash;
     if(hash==='harmony'||hash==='styles'||hash.startsWith('harmony-')&&duets.has(hash.slice(8)))friendLink=hash;
     if($('party').open)$('party').close();
     if(talk.open){friends.leave();talk.close()}
@@ -236,6 +239,8 @@ export function createHarbour(voyage,update){
     playingLink=false;
     const target=friendLink;friendLink=null;
     if(document.querySelector('dialog[open]'))return;
+    if(target==='vaults')return party.openVault(null,true);
+    if(typeof target==='string'&&target.startsWith('vault'))return party.openVault(target.slice(6));
     if(target==='styles')return party.openBond(null,true);
     if(typeof target==='string'&&target.startsWith('harmony'))return party.openBond(target.slice(8));
     if(target==='party')return party.open();

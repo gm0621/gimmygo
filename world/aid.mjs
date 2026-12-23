@@ -1,9 +1,10 @@
-import {team,crew,pairKey,profile,bond} from './partners.mjs?v=60';
-import {duets} from './duets.mjs?v=60';
+import {team,crew,pairKey,profile,bond} from './partners.mjs?v=61';
+import {duets} from './duets.mjs?v=61';
 import {cameo} from './seascape.mjs?v=55';
 
 const dictionary=[
   ['數字','zero 零','one 一','two 二','three 三','four 四','five 五','six 六','seven 七','eight 八','nine 九','ten 十'],
+  ['符文','bell 鈴鐺','moon 月亮','leaf 葉子','star 星星','heart 愛心','key 鑰匙','sun 太陽','fish 魚','cloud 雲','apple 蘋果','flower 花'],
   ['方向','up 上','down 下','left 左','right 右','north 北','south 南','east 東','west 西'],
   ['顏色','red 紅','yellow 黃','blue 藍','green 綠','white 白','black 黑','pink 粉紅','orange 橘'],
   ['運算','plus 加','minus 減','times 乘','divided by 除以','total 總數','more 更多','less 更少','equal 相等']
@@ -210,6 +211,12 @@ export function fuse(host,tale,line,level=1){
     }).className='pinClue';
   }
   activate();
+  // Dungeon cards and the open-ended notebook use the same two receiving tools.
+  return {pass(from,text){
+    if(level<4||![0,1].includes(from)||!text)return;
+    direction=from;activate();senders[direction](text);
+    return last[direction];
+  }};
 }
 function transfer(host,tale,line,remember){
   const [a,b]=tale.ids;

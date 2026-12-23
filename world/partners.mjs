@@ -78,8 +78,14 @@ export function finishEncore(log,selection,key){
   log.duets[key].encore=true;
   return true;
 }
+export function clearedVault(log,key){
+  return bond(log,key)?.level===4&&log.duets?.[key]?.vault?.step===4;
+}
+export function hasSuit(log,code){
+  return typeof code==='string'&&(code.startsWith('vault-')?clearedVault(log,code.slice(6)):!!bond(log,code)?.won);
+}
 export function wearSuit(log,key){
-  if(typeof key!=='string'||log.suit===key||key!==''&&!bond(log,key)?.won)return false;
+  if(typeof key!=='string'||log.suit===key||key!==''&&!hasSuit(log,key))return false;
   log.suit=key;
   return true;
 }

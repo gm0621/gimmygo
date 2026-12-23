@@ -57,6 +57,19 @@ const Post=(()=>{
       if(/^(?:trip-\d{1,6}-(?:english|math|review)|mail-\d{1,6}-[012]|play-\d{1,6}-[123]|boss-\d{1,6}-(?:[1-9]|1[01]))$/.test(key)||
         solo&&key.startsWith('isle-'+owner+'-')&&/^isle-(?:[1-9]|1[01])-(?:[1-9]|1[01])$/.test(key))log.outings[key]=owner;
     }
+    // Only restore checkpoints backed by a max-level shared journey.
+    const totals={};
+    for(const [receipt,owner] of Object.entries(log.outings)){
+      if(typeof owner!=='string')continue;
+      const gain={boss:6,play:1,trip:2,mail:2}[receipt.split('-')[0]];
+      totals[owner]=(totals[owner]||0)+gain;
+    }
+    for(const [key,story] of Object.entries(log.duets)){
+      const step=raw.duets[key].vault?.step;
+      if(![1,2,3,4].includes(step)||(totals[key]||0)+Object.keys(story.islands||{}).length<10)continue;
+      story.vault={step};
+      if(step===4&&raw.suit==='vault-'+key)log.suit=raw.suit;
+    }
     for(const [n,answer] of Object.entries(raw.visits||{})){
       if(/^([1-9]|1[01])$/.test(n)&&[1,2].includes(answer))log.visits[n]=answer;
     }
@@ -214,6 +227,9 @@ const Post=(()=>{
   }
   function inventory(log){
     const rewards=new Set(log.owned);
+    for(const [key,story] of Object.entries(log.duets||{})){
+      if(story.vault?.step===4&&Island.vaults[key])rewards.add('f'+Island.vaults[key].item);
+    }
     Island.souvenirs.forEach((_,i)=>{
       const hearts=friendship(log,i+1);
       if(hearts>=2)rewards.add('f'+(Island.friendItem+i));

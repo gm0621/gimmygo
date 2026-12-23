@@ -1,9 +1,11 @@
-import {team,crew,unlocked,pairKey,bond,bondStages,finishEncore,wearSuit} from './partners.mjs?v=60';
-import {duets} from './duets.mjs?v=60';
-import {encores} from './encores.mjs?v=60';
-import {costume,model} from './regalia.mjs?v=60';
+import {makeVault} from './vault-ui.mjs?v=61';
+import {stageOf,stories} from './vaults.mjs?v=61';
+import {team,hasSuit,crew,unlocked,pairKey,bond,bondStages,finishEncore,wearSuit} from './partners.mjs?v=61';
+import {duets} from './duets.mjs?v=61';
+import {encores} from './encores.mjs?v=61';
+import {costume,model} from './regalia.mjs?v=61';
 import {cameo} from './seascape.mjs?v=55';
-import {fuse} from './aid.mjs?v=60';
+import {fuse} from './aid.mjs?v=61';
 
 const $=id=>document.getElementById(id);
 const name=ids=>ids.map(n=>team[n].name).join(' × ');
@@ -12,9 +14,10 @@ const avatar=n=>cameo(team[n].art);
 const button=(cmd,label,cls='')=>`<button class="${cls}" data-sync="${cmd}">${label}</button>`;
 const pairPortrait=ids=>`<div class="syncFaces">${avatar(ids[0])}<i>♥</i>${avatar(ids[1])}</div>`;
 const empty={level:1,total:0,islands:[],tasks:0,boss:0,next:bondStages[1]};
-export function makeHarmony({sheet,homes,openDuo,openBond,update,sail}){
+export function makeHarmony({sheet,homes,openDuo,openBond,update,sail,getGrade}){
   const body=$('harmonyBody'),closet=$('duoWardrobe');
   let log,key,screen,run,filter='all',equipped,earned=[];
+  const vault=makeVault({getLog:()=>log,getGrade,show,openDuo,back:open,update,change,issue,sheet});
   const selected=()=>pairKey(crew(log));
   const inspect=code=>bond(log,code)||empty;
   const canWear=code=>!!bond(log,code)?.won;
@@ -53,6 +56,7 @@ export function makeHarmony({sheet,homes,openDuo,openBond,update,sail}){
         ${!locked?button('pair',active&&story===1?'去拿星旗':active?'調整組隊':'查看組合'):''}
         ${button('book','換一組看看')}
       </div>
+      ${button('vault','✦ 雙人副本 · '+(s.level===4?stories.get(key).title:'試玩隱藏 Boss')+' ›','vaultBanner')}
       <details class="syncSources"><summary>一起累積默契　·　足跡 ${s.islands.length} / 11</summary>
         <p>「${t.skill}」可以交換領隊，把兩條線索留在雙星筆記。滿級後還能把卡片傳回去，換另一位夥伴幫忙。</p>
         <p>每組搭檔分開計算。兩人一起初訪每座島 +1，島上每人原本的足跡都保留。</p>
@@ -78,6 +82,7 @@ export function makeHarmony({sheet,homes,openDuo,openBond,update,sail}){
   function open(code,book=false){
     key=duets.has(code)?code:selected()||'1-2';
     filter='all';run=null;
+    if(book==='vault'||book==='vaults')return vault.open(key,book==='vaults');
     if(book)gallery();else panel();
   }
   function start(demo){
@@ -123,6 +128,8 @@ export function makeHarmony({sheet,homes,openDuo,openBond,update,sail}){
   body.onclick=e=>{
     const b=e.target.closest('button');if(!b||b.disabled)return;
     const d=b.dataset;
+    if(screen==='vault')return vault.click(b);
+    if(d.sync==='vault')return vault.open(key);
     if(d.suit){key=d.suit;panel();return}
     if('answerSync' in d&&screen==='story')return solve(b);
     switch(d.sync){
@@ -146,6 +153,9 @@ export function makeHarmony({sheet,homes,openDuo,openBond,update,sail}){
   };
   closet.onclick=e=>{
     const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.sync==='vaults'){
+      $('closet').close();openBond(null,'vaults');return;
+    }
     if(b.dataset.sync==='book'){
       $('closet').close();openBond(null,true);
     }else if(b.dataset.sync==='reset'&&!change(''))$('storageNote').hidden=false;
@@ -157,14 +167,20 @@ export function makeHarmony({sheet,homes,openDuo,openBond,update,sail}){
       ['outings','duets','friends'].some(k=>JSON.stringify(previous[k])!==JSON.stringify(log[k]));
     if(!changed)return;
     earned=Object.keys(log.duets).filter(canWear);
-    const active=earned.includes(log.suit)?log.suit:'';
+    const active=hasSuit(log,log.suit)?log.suit:'';
+    const special=active.startsWith('vault-')?Island.vaults[active.slice(6)]:null;
+    const collected=Object.values(log.duets).filter(s=>s.vault?.step===4).length;
+    const current=selected()||'1-2',step=stageOf(log,current);
+    const entry=$('vaultEntry');
+    entry.hidden=false;
+    entry.textContent='✦ 雙人副本 · '+(step<0?'試玩隱藏 Boss':step===4?'已通關 · 查看獎勵':step?'接著玩第 '+(step+1)+' 關':stories.get(current).title)+' ›';
     if(equipped!==active){
       equipped=active;
-      window.dispatchEvent(new CustomEvent('gimmy-suit',{detail:active?costume(active):null}));
+      window.dispatchEvent(new CustomEvent('gimmy-suit',{detail:special?WorldArt.vaultSuit(special):active?costume(active):null}));
     }
     $('personalGear').hidden=!!active;
-    closet.innerHTML=`<div><b>${active?encores.get(active).suit:'雙星限定造型'}</b><small>已收藏 ${earned.length} / 55</small></div>
-      ${active?button('reset','換回日常穿搭'):''}${button('book','造型冊 ›')}`;
+    closet.innerHTML=`<div><b>${special?special.look:active?encores.get(active).suit:'雙星限定造型'}</b><small>續篇 ${earned.length} / 55　副本 ${collected} / 55</small></div>
+      ${active?button('reset','換回日常穿搭'):''}${button('book','造型冊 ›')}${button('vaults','副本圖鑑 ›')}`;
     if(sheet.open&&!body.hidden){
       if(screen==='panel')panel();
       if(screen==='gallery')gallery();

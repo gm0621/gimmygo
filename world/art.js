@@ -229,6 +229,66 @@ const WorldArt=(()=>{
     cloaks.push(color);
     ornaments.push('<circle cx="50" cy="42" r="39" fill="#c1f4ff" stroke="'+color+'" stroke-width="4"/><path d="M13 50Q23 82 66 71Q41 88 23 70Z" fill="white" stroke="none"/><g transform="translate(13 5) scale(.74)" stroke-width="4">'+charm+'</g><path d="M20 30Q24 17 38 13" fill="none" stroke="white" stroke-width="6"/><path d="M22 73H78L88 92H12Z" fill="'+color+'"/><path d="M20 83H80" stroke="#ffdb61" stroke-width="5"/><path d="M50 91Q31 81 43 76Q47 74 50 79Q56 70 61 80Q63 85 50 91Z" fill="#ff88a6"/>');
   });
-  const furniture=i=>i<20?decor(i):'<svg class="sprite" style="background:none" viewBox="0 0 100 100" stroke="#483064" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><ellipse cx="50" cy="90" rx="41" ry="6" fill="#423572" opacity=".16" stroke="none"/>'+ornaments[i-20]+'</svg>';
-  return {icon,fruit,furniture,decor};
+  // The same companion insignia appears on the guardian, helm and souvenir.
+  const crests=[
+    'M50 1L56 12L69 15L59 25L62 39L50 32L38 39L41 25L31 15L44 12Z',
+    'M50 39Q21 18 36 9Q44 4 50 13Q59 1 67 10Q78 20 50 39Z',
+    'M34 35Q25 12 69 3Q63 41 34 35L53 18Z',
+    'M50 2L66 17L50 39L34 17Z',
+    'M31 21H69M40 5L60 37M60 5L40 37M42 10L58 10L66 21L58 32H42L34 21Z'
+  ];
+  const features=[
+    '<path d="M20 51L1 27L20 29L9 9L40 33M80 51L99 27L80 29L91 9L60 33"/><path d="M18 29Q23 3 31 4L38 32M62 32L69 4Q80 7 82 29" fill="#ffda84"/>',
+    '<g fill="#ecfcff"><ellipse cx="19" cy="35" rx="17" ry="27"/><ellipse cx="81" cy="35" rx="17" ry="27"/></g><path d="M28 38L21 8M72 38L79 8"/><circle cx="21" cy="8" r="6"/><circle cx="79" cy="8" r="6"/>',
+    '<path d="M16 48L6 11L42 29H58L94 11L84 48Z"/><path d="M14 21L28 32L17 36M86 21L72 32L83 36" fill="#fff1cc"/>',
+    '<path d="M28 33Q11 22 19 5M16 19L4 14M72 33Q89 22 81 5M84 19L96 14" fill="none" stroke-width="7"/><path d="M31 46Q7 47 4 24Q25 22 31 46M69 46Q93 47 96 24Q75 22 69 46"/>',
+    '<path d="M12 50L1 20L27 31L32 6L51 30L71 6L73 31L99 20L88 50Z" fill="#c9fcff"/>',
+    '<path d="M16 62Q-8 56 9 33Q3 10 30 15Q50 -7 70 15Q97 10 91 33Q108 56 84 62Z" fill="#fff5e5"/><circle cx="26" cy="28" r="16"/><circle cx="74" cy="28" r="16"/>',
+    '<circle cx="22" cy="28" r="18"/><circle cx="78" cy="28" r="18"/><path d="M36 30Q25 16 45 3Q45 14 60 13L65 6Q76 21 61 32Z" fill="#ffb34d"/>',
+    '<path d="M34 37L11 8L15 39Q3 34 1 39L2 69Q17 48 30 66H70Q83 48 98 69L99 39Q97 34 85 39L89 8L66 37Z"/>',
+    '<path d="M17 54Q1 29 10 1L46 32H54L90 1Q99 29 83 54Z"/><path d="M15 14L33 36L18 37M85 14L67 36L82 37" fill="#ffa7a3"/>',
+    '<circle cx="23" cy="32" r="19"/><circle cx="77" cy="32" r="19"/><path d="M29 27L26 8L43 15L50 2L57 15L74 8L71 27Z" fill="#ffda62"/>',
+    '<path d="M24 45Q-2 6 19 3Q31 1 43 33M76 45Q102 6 81 3Q69 1 57 33Z"/><path d="M18 14L29 31M82 14L71 31" stroke="#ffbec8" stroke-width="6"/>'
+  ];
+  const crest=v=>'<path d="'+crests[v.mark]+'" fill="'+v.accent+'" stroke="#53345d" stroke-width="2.6"/>';
+  const ears=v=>'<g fill="'+v.light+'">'+features[v.zone]+'</g>';
+  function keeper(v,happy=false){
+    const eyes=happy?'<path d="M24 54Q32 42 39 54M61 54Q68 42 76 54" stroke-width="4" fill="none"/>':
+      '<g fill="#28204d"><ellipse cx="32" cy="52" rx="5.8" ry="8"/><ellipse cx="68" cy="52" rx="5.8" ry="8"/></g><path d="M29 49h1M65 49h1" stroke="white" stroke-width="4"/>';
+    return '<g fill="'+v.dark+'" stroke="#35234b" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round">'+ears(v)+
+      '<ellipse cx="50" cy="76" rx="31" ry="21"/><ellipse cx="50" cy="79" rx="18" ry="16" fill="'+v.light+'"/>'+
+      '<path d="M15 59Q-3 65 9 81Q21 91 35 70M85 59Q103 65 91 81Q79 91 65 70" fill="'+v.light+'"/>'+
+      '<rect x="10" y="19" width="80" height="58" rx="29"/><path d="M16 54Q18 27 50 43Q82 27 84 54Q84 73 50 73Q16 73 16 54" fill="#fff3d7" stroke="none"/>'+
+      eyes+'<path d="M19 61h7M74 61h7" stroke="#ff9795" stroke-width="5"/><path d="M43 58Q50 60 57 58Q50 74 43 58Z" fill="#e57783"/>'+
+      '<g transform="translate(13 9) scale(.74)">'+crest(v)+'</g><path d="M32 76Q50 84 68 76" fill="none" stroke="'+v.accent+'" stroke-width="4"/>'+
+      '<circle cx="50" cy="82" r="5" fill="'+v.accent+'"/><ellipse cx="32" cy="91" rx="10" ry="6"/><ellipse cx="68" cy="91" rx="10" ry="6"/></g>';
+  }
+  function vaultSuit(v){
+    const crown='<g stroke="#48284d" stroke-width="3" transform="translate(21 -3) scale(1.28)">'+ears(v)+
+      '<path d="M1 51Q1 9 50 14Q99 9 99 51Q50 35 1 51" fill="'+v.dark+'"/>'+
+      '<path d="M4 45L19 38L25 39L42 28H58L75 39L81 38L96 45" fill="none" stroke="'+v.light+'" stroke-width="4"/>'+
+      '<circle cx="50" cy="26" r="17" fill="#fff5cc"/><g transform="translate(14 11) scale(.72)">'+crest(v)+'</g></g>';
+    const cape='<g fill="'+v.dark+'" stroke="#50284c"><path d="M57 96Q10 98 2 153L24 144L25 160L62 138H108L145 160L146 144L168 153Q160 98 113 96Z"/>'+
+      '<path d="M13 140L36 130L35 146L58 130M157 140L134 130L135 146L112 130" fill="none" stroke="'+v.accent+'" stroke-width="6"/></g>';
+    return {scarf:v.light,crown,cape,brooch:'<g transform="translate(65 118) scale(.54)">'+crest(v)+'</g>'};
+  }
+  const keepsakes=[
+    '<rect x="9" y="23" width="82" height="61" rx="13" fill="#94edff"/><path d="M16 63L2 50V73Z M16 63Q32 43 45 63Q32 81 16 63Z" fill="#ff9f58"/><circle cx="35" cy="60" r="2"/><path d="M24 38H63" stroke="white" stroke-width="6"/><rect x="5" y="16" width="90" height="11" rx="5"/>',
+    '<path d="M20 62L12 25Q20 -3 43 20L68 62Z"/><path d="M40 69L31 88M66 69L76 88M7 81Q50 106 93 81" fill="none" stroke-width="7"/><rect x="15" y="55" width="72" height="19" rx="9" fill="#ffdf9b"/>',
+    '<path d="M12 90L17 20M88 90L83 20" stroke-width="8"/><path d="M17 29Q50 73 83 29Q72 125 17 29Z"/><path d="M33 5Q23 22 46 24Q17 36 33 5" fill="#ffe382"/>',
+    '<path d="M50 85V23M50 45L16 23L14 8M50 45L84 23L86 8M22 28L3 25M78 28L97 25" stroke-width="7" fill="none"/><circle cx="19" cy="15" r="10" fill="#fb8293"/><circle cx="81" cy="15" r="10" fill="#ffdf64"/><path d="M23 64H77L69 89H31Z"/>',
+    '<path d="M16 70V90M84 70V90" stroke-width="7"/><path d="M5 67L13 14L37 31L47 5L71 30L90 12L95 71Z"/><rect x="5" y="56" width="90" height="20" fill="white"/><path d="M20 57V75M35 57V75M50 57V75M65 57V75M80 57V75"/>',
+    '<path d="M22 79V90M78 79V90" stroke-width="7"/><path d="M14 69Q-5 33 24 29Q50 -8 74 29Q103 33 86 69"/><rect x="8" y="53" width="84" height="28" rx="13" fill="#ffefd5"/><circle cx="14" cy="59" r="12"/><circle cx="86" cy="59" r="12"/>',
+    '<path d="M8 88V32H92V88Z"/><rect x="3" y="21" width="94" height="15" rx="7"/><path d="M25 88V66A25 24 0 0 1 75 66V88Z" fill="#55334c"/><path d="M40 86Q29 75 47 57L53 69L60 59Q79 81 56 86Z" fill="#ffb344"/>',
+    '<path d="M43 67Q69 51 56 29L83 5Q112 72 43 67Z"/><ellipse cx="62" cy="20" rx="26" ry="12" transform="rotate(-36 62 20)" fill="#ffe185"/><rect x="10" y="61" width="80" height="27" rx="7"/><ellipse cx="40" cy="61" rx="31" ry="7" fill="#3d254e"/>',
+    '<path d="M18 16H82L57 50L82 83H18L43 50Z" fill="#e4f8ff"/><path d="M31 76L51 59L69 76Z M37 30H63L50 49Z" fill="#ffc657"/><rect x="9" y="9" width="82" height="12" rx="4"/><rect x="9" y="80" width="82" height="12" rx="4"/>',
+    '<path d="M9 64Q51 86 91 64Q87 91 50 91Q13 91 9 64Z"/><ellipse cx="50" cy="64" rx="42" ry="10" fill="#77defb"/><path d="M50 73Q22 0 8 48M50 73Q78 0 92 48" fill="none" stroke="#48adff" stroke-width="6"/>',
+    '<path d="M50 54V85M21 87H79" stroke-width="8"/><circle cx="50" cy="44" r="32"/><ellipse cx="50" cy="44" rx="50" ry="13" transform="rotate(-28 50 44)" fill="none" stroke="#efac43" stroke-width="6"/><circle cx="82" cy="16" r="9" fill="#ffe581"/>'
+  ];
+  function souvenir(v){
+    const [x,y]=[[42,32],[30,22],[29,29],[29,22],[30,14],[29,17],[29,1],[4,23],[29,0],[29,22],[30,19]][v.zone];
+    return '<g fill="'+v.light+'">'+keepsakes[v.zone]+'</g><g transform="translate('+x+' '+y+') scale(.42)">'+keeper(v,true)+'</g>';
+  }
+  const furniture=i=>i<20?decor(i):'<svg class="sprite" style="background:none" viewBox="0 0 100 100" stroke="#483064" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><ellipse cx="50" cy="90" rx="41" ry="6" fill="#423572" opacity=".16" stroke="none"/>'+(i>=Island.vaultItem?souvenir(Island.vaults[Island.items[i][3]]):ornaments[i-20])+'</svg>';
+  return {icon,fruit,furniture,decor,keeper,vaultSuit};
 })();
