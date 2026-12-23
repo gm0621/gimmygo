@@ -126,6 +126,22 @@ const Island = (() => {
     starPairs[key]={key,cast,model,gift,item:items.length};
     items.push([gift,'starPair',29,key]);
   }
+  // New rooms append to the catalogue so existing placements keep their IDs.
+  const galaxies={};
+  const nebulae=[
+    ['巡夜星鯨','星潮','#3347a6','#64f1ff'],['彎月玉兔','月珀','#a2438f','#ffb8e9'],
+    ['羽信獅鷲','天羽','#944315','#ffc55b'],['雲朵綿羊','絨雲','#3166a2','#a2e3ff'],
+    ['焰尾靈狐','赤焰','#af384e','#ff9762'],['流光獨角獸','流彩','#6c31ae','#f4a9ff'],
+    ['星頁貓頭鷹','墨星','#325241','#a9ef75'],['夜燈飛蛾','螢光','#45579c','#ffe785'],
+    ['綠洲靈鹿','碧泉','#18696d','#8affdd'],['鼓點海龜','鼓浪','#31725b','#fbdb64'],
+    ['風鈴幼龍','風鈴','#6730a2','#b3a5ff']
+  ];
+  for(const [key,{zone,mark,accent}] of Object.entries(vaults)){
+    const [boss,prefix,dark,light]=nebulae[zone];
+    const gift=prefix+['觀星台','月牙船','星座鐘','小劇院','望遠鏡'][mark];
+    galaxies[key]={key,zone,mark,accent,boss,dark,light,gift,item:items.length};
+    items.push([gift,'galaxy',31,key]);
+  }
   function hatLock(i,s,progress){
     const need=hats[i][1];
     if(need==='friend')return s.owned?.includes('h'+i)?'':souvenirs[i-friendHat][0]+' 3 心';
@@ -180,6 +196,7 @@ const Island = (() => {
   }
   function lock(i,s,progress){
     const requirement=items[i][1];
+    if(requirement==='galaxy')return s.owned?.includes('f'+i)?'':'通過星河副本，解救'+galaxies[items[i][3]].boss;
     if(requirement==='starPair')return s.owned?.includes('f'+i)?'':'完成'+starPairs[items[i][3]].cast.map(p=>p.boss).join('和')+'的雙星故事';
     if(requirement==='gate')return s.owned?.includes('f'+i)?'':'通過'+items[i][3].split('-').map(n=>realms[n-1][1]).join('和')+'的星願副本';
     if(requirement==='twin')return s.owned?.includes('f'+i)?'':'完成'+items[i][3].split('-').map(n=>realms[n-1][1]).join('和')+'的星願故事';
@@ -215,5 +232,5 @@ const Island = (() => {
     });
     return s;
   }
-  return {key,vaults,twins,gates,starPairs,vaultItem,ranks,hats,scarves,items,souvenirs,friendHat,friendItem,name,courses,schoolXP,bookXP,stats,lock,hatLock,position,restore,between};
+  return {key,vaults,twins,gates,starPairs,galaxies,vaultItem,ranks,hats,scarves,items,souvenirs,friendHat,friendItem,name,courses,schoolXP,bookXP,stats,lock,hatLock,position,restore,between};
 })();

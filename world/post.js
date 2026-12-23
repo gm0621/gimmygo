@@ -153,7 +153,15 @@ const Post=(()=>{
         entry.step=story.step;
         for(const n of ids)if(raw.starLooks?.[n]===key)log.starLooks[n]=key;
       }
-      if(entry.islands||entry.step)log.starPairs[key]=entry;
+      // The new branch can be cleared before either of the two story acts.
+      const floor=story?.galaxy?.step;
+      if(total>=8&&[1,2,3,4].includes(floor)){
+        entry.galaxy={step:floor};
+        if(floor===4)for(const n of ids){
+          if(raw.starLooks?.[n]==='nova-'+key)log.starLooks[n]='nova-'+key;
+        }
+      }
+      if(entry.islands||entry.step||entry.galaxy)log.starPairs[key]=entry;
     }
     for(const [n,answer] of Object.entries(raw.visits||{})){
       if(/^([1-9]|1[01])$/.test(n)&&[1,2].includes(answer))log.visits[n]=answer;
@@ -313,6 +321,7 @@ const Post=(()=>{
   function inventory(log){
     const rewards=new Set(log.owned);
     for(const [key,story] of Object.entries(log.starPairs||{})){
+      if(story.galaxy?.step===4&&Island.galaxies[key])rewards.add('f'+Island.galaxies[key].item);
       if(story.step===2&&Island.starPairs[key])rewards.add('f'+Island.starPairs[key].item);
     }
     for(const [key,story] of Object.entries(log.twins||{})){

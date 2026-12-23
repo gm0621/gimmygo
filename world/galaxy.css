@@ -1,0 +1,116 @@
+#galaxyEntry,#starBody .novaLink,.novaMain,.novaAlt{display:block;width:100%;border-radius:15px;min-height:44px;margin:9px 0;padding:8px;color:#fff9dc;background:linear-gradient(115deg,#24398c,#64349c 58%,#ac3472);box-shadow:0 3px #312158;font-weight:900;line-height:1.4}
+#galaxyEntry{min-height:37px;font-size:15px;margin:-2px 0 11px}
+#galaxyEntry[hidden]{display:none}
+#galaxyBody{padding:11px 16px 19px;color:#272f59;line-height:1.45;font-weight:750}
+#galaxyBody h2{font-size:20px;line-height:1.3;outline:none}
+#galaxyBody button{font-weight:850}
+#galaxyBody button:enabled:hover{filter:brightness(1.09)}
+#galaxyBody button:focus-visible{outline:3px solid #ef7a20;outline-offset:2px}
+#galaxyBody .novaMain{font-size:17px;background:linear-gradient(105deg,#115584,#3e3294 55%,#862f80)}
+#galaxyBody .novaAlt{background:#e4dcff;color:#3d327a;box-shadow:0 3px #b7a2f7}
+#galaxyBody [data-gal=fire]{background:linear-gradient(120deg,#ffe880,#ffbc65);color:#532510;box-shadow:0 3px #bf6923}
+.novaSky,.novaMachine,#galaxyBody .wishCards span{
+  background:radial-gradient(circle at 34% 15%,#fff7c9 1px,transparent 1.6px) 0 0/53px 61px,
+    radial-gradient(circle at 18% 80%,#fff9 1px,transparent 1.5px) 0 0/37px 41px,
+    radial-gradient(ellipse at 49% 116%,var(--deep),transparent 75%),
+    linear-gradient(148deg,#111948,#422d7e 57%,#192953);
+  isolation:isolate;position:relative;overflow:hidden;color:#fff;text-align:center
+}
+.novaSky,.novaMachine{border-radius:21px;padding:9px 12px 12px;box-shadow:inset 0 0 0 1px #312b76}
+.novaSky:before,.novaSky:after{content:"";position:absolute;z-index:-1;inset:13% -12% 30%;border:1px solid #fff6;transform:rotate(-11deg);border-radius:50%;box-shadow:0 0 20px #bea9ff61,inset 0 0 16px #77ebff65}
+.novaSky:after{transform:rotate(15deg);border-color:#ffcb8190}
+.novaSky strong{color:#fff3b2;font-size:19px;text-shadow:0 2px 4px #110851}
+.novaActors,.novaTeam{display:flex;align-items:center;justify-content:space-around}
+.novaActors{min-height:95px;margin-bottom:4px}
+.novaActors .keeperFace{width:25%;max-width:115px;filter:drop-shadow(0 0 8px #cdeaff50)}
+.novaActors :is(.novaBoss,.novaPlanet){width:38%;max-height:132px;filter:drop-shadow(0 1px 12px #ffdd7766)}
+.novaActors .novaBoss{width:34%}
+.novaLine{font-size:16px;padding:10px 12px;color:#423263;background:#f0eaff;line-height:1.6;border-radius:15px;margin:8px 0}
+.novaBy,.novaInfo,.novaGrade{font-size:14px;text-align:center;color:#533997;margin-top:8px}
+.novaBy{font-size:15px}
+.novaInfo{color:#166c62}
+.novaSteps{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.novaSteps span{text-align:center;color:#68617a;font-size:14px;border-radius:13px;background:#efedf3;padding:5px 0;box-shadow:inset 0 0 0 1px #e0dde8}
+.novaSteps .on{color:#7c420b;box-shadow:inset 0 0 0 2px #ffcb5a;background:#fff1bb}
+.novaSteps .done{color:#126552;background:#c1f6e3}
+.novaGrade{display:flex;align-items:center;justify-content:center;gap:8px}
+.novaGrade select{border:1px solid #d9ccf5;font:inherit;color:#39286d;border-radius:11px;padding:6px;background:white}
+#galaxyBody .wishCards span:after{display:none}
+#galaxyBody .wishCards span{height:81px;gap:0;align-items:flex-end;padding:2px}
+#galaxyBody .wishCards svg{width:42%;height:68px;max-width:86px;align-self:flex-start}
+#galaxyBody .wishCards .keeperFace{width:34%;height:53px;max-width:68px;align-self:flex-end;z-index:1;margin:0 -4%}
+#galaxyBody .wishCards .novaBoss{width:39%;height:54px}
+#novaError:not(:empty){color:#a91d36;padding:9px;background:#ffebd7}
+.novaContext{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:0 1px 7px;color:#54348e;font-size:15px}
+.novaContext small{white-space:nowrap}
+.novaTeam{border-bottom:1px solid #fff4;padding-bottom:5px;color:#fff1b5;font-size:15px;gap:4px}
+.novaTeam>.keeperFace{width:22%;max-width:76px;filter:drop-shadow(0 0 4px #b4fffa80)}
+.novaTeam .novaBoss{display:block;width:83px;margin:auto}
+.novaTeam strong{display:block;max-width:50%}
+.novaTeam.powered>svg{filter:drop-shadow(0 0 5px #fff784)}
+#novaGoal,.novaMachine p{font-size:15px;text-align:center;line-height:1.45;margin:6px 0}
+.novaMachine p{color:#ffe689}
+.novaSignal{font-size:18px;display:block;margin:7px 0;color:#ffe588;text-wrap:balance}
+#novaTip{display:block;border-radius:12px;background:#10173eab;color:#fff3aa;line-height:1.45;padding:8px 6px;font-size:15px;margin-top:8px}
+.novaRadar{display:grid;grid-template-columns:repeat(3,1fr);max-width:326px;margin:auto;gap:6px}
+.novaRadar button{position:relative;display:flex;align-items:center;justify-content:center;gap:5px;background:linear-gradient(#5758ad,#363782);padding:6px 2px;color:white;border:2px solid #adaaf0;box-shadow:0 2px #24204e;border-radius:17px;min-height:52px}
+#galaxyBody .novaRadar small,#galaxyBody .novaWheel>small{color:white;font-size:14px}
+#galaxyBody .novaWheel.aligned>small{color:#8affde}
+.novaRadar svg{width:39px;height:39px;filter:drop-shadow(0 3px 1px #15183c7a)}
+.novaRadar button.picked{opacity:1;background:#056562;border-color:#71fce8}
+.novaRadar .picked:after{content:"✓";position:absolute;top:-4px;right:-3px;background:#50ebbf;color:#223261;border-radius:100%;width:21px}
+#novaBoard button.dim{opacity:.45}
+.novaRings{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:8px auto;max-width:375px}
+.novaWheel{display:flex;align-items:center;flex-direction:column;gap:4px;padding:6px;border-radius:18px;background:linear-gradient(#48367d,#222852);border:2px solid #af9cf4}
+.novaWheel b{font-size:16px;line-height:1.4;flex:auto;color:#ffeda1}
+.novaWheel button{width:78%;min-height:40px;border-radius:14px;font-size:18px;background:#dedfff;color:#292873;box-shadow:0 2px #8480c7}
+.novaWheel.aligned{border-color:#59ffdb;box-shadow:0 0 9px #88ffce}
+.novaValue{display:grid;align-content:center;justify-items:center;width:95%;background:#141744;border-radius:17px;margin:3px auto}
+.novaValue strong{color:#292155;font-size:24px;background:linear-gradient(100deg,#ffc458,#ffedad,#ffc458);border-radius:18px;width:100%;padding:2px 6px}
+.novaValue small{font-size:15px;color:#b5b5d8}
+.novaWheel.aligned strong{background:#75f5c9}
+.novaLight{position:relative;border-radius:16px;margin:auto;background:#1219428f;max-width:362px}
+.novaPowerMeter{display:flex;justify-content:space-around;align-items:center;gap:5px;font-size:13px;margin-top:5px;color:white}
+.novaPowerMeter b:first-child{color:#a1ffff}
+.novaPowerMeter b:last-child{color:#ffe49f}
+.novaLight svg{width:100%;display:block}
+.novaLight polyline{stroke-linejoin:round;stroke-linecap:round;fill:none}
+.novaLight button{position:absolute;width:16%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:13px;background:#5b4a9e77;border:2px solid #aeabff}
+.novaLight i{position:absolute;left:1%;top:44%;width:98%;height:12%;background:#e3fbff;border-radius:8px;box-shadow:0 3px #3d6691,0 0 7px #79baff}
+.novaLight small{position:absolute;top:-7px;left:-7px;display:grid;place-items:center;width:18px;height:18px;border-radius:10px;background:#34306d;color:#fff;font-size:12px}
+.novaLight .hit{background:#4fd9dd40;border-color:#65f4fa}
+.novaLight .turnNext{border-color:#fff0ab;box-shadow:0 0 0 3px #ffb628,0 0 16px #ffc858}
+.novaSentence,.novaWords{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}
+.novaSentence{border-radius:13px;padding:10px 5px;background:#1d1852a3;margin-bottom:12px;min-height:58px}
+.novaSentence b{font-size:17px;min-width:30px;border-bottom:2px solid #8ba0f1;color:#aefdec}
+.novaWords button{min-width:49px;min-height:44px;background:white;padding:7px 11px;color:#343073;border-radius:12px;box-shadow:0 3px #9983d8;font-size:17px}
+.novaWords button:disabled{opacity:.27}
+@media(max-width:520px){
+  #galaxyBody{padding:9px 11px 15px}
+  #galaxyBody h2{font-size:18px}
+  .novaMachine{padding:8px}
+  .novaRadar svg{width:34px;height:34px}
+  .novaTeam .novaBoss{width:68px}
+  .novaTeam>.keeperFace{max-width:59px}
+  .novaWheel button{min-height:42px}
+}
+@media(max-width:360px){
+  #galaxyBody h2,.novaSignal,.novaSky strong{font-size:16px}
+  #galaxyBody .syncTools button,.novaSteps span,.novaContext small,#galaxyBody .wishCards small{font-size:12px}
+  .novaLine,.novaContext,.novaBy,.novaWheel b,.novaTeam,#novaGoal,#novaTip{font-size:14px}
+  #galaxyBody .wishCards b{font-size:13px}
+  .novaLight button{width:17%}
+  .novaRadar button{gap:2px}
+  .novaRadar svg{width:29px;height:29px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .novaActors svg,.novaTeam .novaBoss{animation:novaFloat 3s ease-in-out infinite}
+  .novaActors svg:last-child{animation-delay:-1.5s}
+  .novaActors .novaPlanet{animation-duration:5s}
+  .novaTeam.powered>svg,.free .novaActors>.keeperFace{animation:novaRush .6s ease-out}
+  .novaTeam.powered>svg:last-child,.free .novaActors>.keeperFace:last-child{--shift:-38px}
+  .novaLight polyline[stroke-width="4"]{stroke-dasharray:7 10;animation:novaPulse .7s linear infinite}
+  @keyframes novaFloat{50%{transform:translateY(-4px) rotate(3deg)}}
+  @keyframes novaRush{50%{transform:translateX(var(--shift,38px)) scale(1.2)}}
+  @keyframes novaPulse{to{stroke-dashoffset:-34}}
+}

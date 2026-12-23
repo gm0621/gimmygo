@@ -1,15 +1,16 @@
-import {starBook} from './star-pair-ui.mjs?v=66';
-import {wishBook} from './wishkeeper-ui.mjs?v=66';
-import {gateBook} from './gate-ui.mjs?v=66';
-import {twinBook} from './twin-ui.mjs?v=66';
-import {keeperBook} from './guard-ui.mjs?v=66';
-import {portrait} from './guard-art.mjs?v=66';
-import {guardians} from './guardians.mjs?v=66';
-import {makeHarmony} from './harmony.mjs?v=66';
-import {createDuos} from './duo-ui.mjs?v=66';
-import {duets} from './duets.mjs?v=66';
-import {starKey,wishCrew,wishProfile,team,bond,active,escort,pact,twinKey,rescue,recruited,spirit,travelling,crew,pairKey,profile,unlocked,choose,earn,milestones} from './partners.mjs?v=66';
-import {mountAid} from './aid.mjs?v=66';
+import {galaxyBook} from './galaxy-ui.mjs?v=67';
+import {starBook} from './star-pair-ui.mjs?v=67';
+import {wishBook} from './wishkeeper-ui.mjs?v=67';
+import {gateBook} from './gate-ui.mjs?v=67';
+import {twinBook} from './twin-ui.mjs?v=67';
+import {keeperBook} from './guard-ui.mjs?v=67';
+import {portrait} from './guard-art.mjs?v=67';
+import {guardians} from './guardians.mjs?v=67';
+import {makeHarmony} from './harmony.mjs?v=67';
+import {createDuos} from './duo-ui.mjs?v=67';
+import {duets} from './duets.mjs?v=67';
+import {starKey,wishCrew,wishProfile,team,bond,active,escort,pact,twinKey,rescue,recruited,spirit,travelling,crew,pairKey,profile,unlocked,choose,earn,milestones} from './partners.mjs?v=67';
+import {mountAid} from './aid.mjs?v=67';
 import {cameo} from './seascape.mjs?v=55';
 const $=id=>document.getElementById(id);
 const heart=n=>'♥'.repeat(n)+'♡'.repeat(3-n);
@@ -66,7 +67,8 @@ export function createParty({homes,update,mission,sail,getGrade}){
     $('gateBody').hidden=which!=='gate';
     $('wishBody').hidden=which!=='wish';
     $('starBody').hidden=which!=='starPair';
-    if(['twins','gate','wish','starPair'].includes(which))which='keepers';
+    $('galaxyBody').hidden=which!=='galaxy';
+    if(['twins','gate','wish','starPair','galaxy'].includes(which))which='keepers';
     $('harmonyBody').hidden=which!=='harmony';
     for(const b of tabs)b.setAttribute('aria-pressed',String(b.dataset.partyTab===which));
   }
@@ -112,7 +114,15 @@ export function createParty({homes,update,mission,sail,getGrade}){
     if(!sheet.open){sheet.showModal();$('starBody').querySelector('h2').focus({preventScroll:true})}
     sheet.scrollTop=0;
   }
-  const links=starBook({getLog:()=>log,getGrade,update,sheet,homes,sail,openWish});
+  function openGalaxy(key){
+    switchTo('galaxy');
+    nova.open(key);
+    if(!sheet.open){sheet.showModal();$('galaxyBody').querySelector('h2').focus({preventScroll:true})}
+    sheet.scrollTop=0;
+  }
+  const nova=galaxyBook({getLog:()=>log,getGrade,update,sheet,openStars});
+  $('galaxyEntry').onclick=()=>openGalaxy();
+  const links=starBook({getLog:()=>log,getGrade,update,sheet,homes,sail,openWish,openGalaxy});
   $('starEntry').onclick=()=>openStars();
   const stars=wishBook({getLog:()=>log,update,sheet,homes,sail,openGate,openKeeper,openWish,openStars});
   const gates=gateBook({getLog:()=>log,getGrade,update,sheet,openTwins,openWish});
@@ -246,6 +256,7 @@ export function createParty({homes,update,mission,sail,getGrade}){
     gates.render();
     stars.render();
     links.render();
+    nova.render();
     door.disabled=false;
     door.innerHTML=who?cameo(who.art)+who.name+' '+ribbon(who):WorldArt.icon('heart')+'冒險夥伴'+(ready().length?' · '+ready().length:'');
     door.setAttribute('aria-label','冒險夥伴'+(who?' · '+who.name+' Lv.'+who.level:''));
@@ -307,5 +318,5 @@ export function createParty({homes,update,mission,sail,getGrade}){
     });
     return saved?notice:'';
   }
-  return {open,openDuo,openBond,openVault,openKeeper,openTwins,openGate,openWish,openStars,render,arrive,restingTip};
+  return {open,openDuo,openBond,openVault,openKeeper,openTwins,openGate,openWish,openStars,openGalaxy,render,arrive,restingTip};
 }

@@ -1,4 +1,4 @@
-import {starStories} from './star-stories.mjs?v=66';
+import {starStories} from './star-stories.mjs?v=67';
 
 // Trace one word, then plot four stops on a star chart. A repeated letter
 // can be taken from either matching star. Each star can only be used once.

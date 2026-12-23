@@ -1,10 +1,10 @@
-import {starKey,wishCrew,bond,escort,twinKey,gateStep,crew,pairKey} from './partners.mjs?v=66';
-import {duets} from './duets.mjs?v=66';
-import {createParty} from './party.mjs?v=66';
-import {createFriends} from './friends.mjs?v=66';
+import {galaxyStep,starKey,wishCrew,bond,escort,twinKey,gateStep,crew,pairKey} from './partners.mjs?v=67';
+import {duets} from './duets.mjs?v=67';
+import {createParty} from './party.mjs?v=67';
+import {createFriends} from './friends.mjs?v=67';
 import {seasons} from './rail-album.mjs?v=55';
 import {cameo} from './seascape.mjs?v=55';
-import {createArcade} from './arcade.mjs?v=66';
+import {createArcade} from './arcade.mjs?v=67';
 
 const $=id=>document.getElementById(id);
 const {icon}=WorldArt;
@@ -167,6 +167,7 @@ export function createHarbour(voyage,update){
       ${combo&&bond(log,key)?.level===4?'<button class="visitDuo" data-vault-map>✦ 雙人副本 · 挑戰隱藏 Boss ›</button>':''}
       ${combo?'<button class="visitDuo" data-sync-map>♥ 查看默契與限定造型 ›</button>':''}
       ${gateStep(log,twinKey(log))>=0?'<button class="visitDuo" data-wish-gate>✦ 星願副本 · 挑戰隱藏 Boss ›</button>':''}
+      ${galaxyStep(log)>=0?'<button class="visitDuo" data-galaxy-map>✦ 默契滿級 · 挑戰星河副本 ›</button>':''}
       ${starKey(log)?'<button class="visitDuo" data-linked-map>✦ 查看雙星默契與故事 ›</button>':wishCrew(log)?'<button class="visitDuo" data-star-map>✦ 查看星願守護者成長 ›</button>':''}
       ${twinKey(log)?'<button class="visitDuo" data-twin-map>✦ 雙守護者 · 查看默契與星願故事 ›</button>':escort(log)?'<button class="visitDuo" data-keeper-map>✦ 查看守護者成長 ›</button>':''}
       ${friends.teaser(n)}
@@ -179,6 +180,7 @@ export function createHarbour(voyage,update){
     box.onclick=e=>{
       const btn=e.target.closest('button');
       if(!btn)return;
+      if('galaxyMap' in btn.dataset){talk.close();party.openGalaxy();return}
       if('linkedMap' in btn.dataset){talk.close();party.openStars();return}
       if('starMap' in btn.dataset){talk.close();party.openWish(wishCrew(log)?.wish);return}
       if('wishGate' in btn.dataset){talk.close();party.openGate(twinKey(log));return}
@@ -221,6 +223,7 @@ export function createHarbour(voyage,update){
     const shortcut=/^friend-([1-9]|1[01])$/.exec(hash);
     friendLink=shortcut?+shortcut[1]:hash==='bonds'?'book':hash==='party'?'party':null;
     if(hash==='duo'||hash==='flags'||duets.has(hash.slice(4))&&hash.startsWith('duo-'))friendLink=hash;
+    if(hash==='galaxy'||hash==='galaxies'||hash.startsWith('galaxy-')&&duets.has(hash.slice(7)))friendLink=hash;
     if(hash==='starpairs'||hash==='starbook'||hash.startsWith('starpair-')&&duets.has(hash.slice(9)))friendLink=hash;
     if(hash==='wishkeepers'||/^wishkeeper-([1-9]|1[01])$/.test(hash)||/^wishpower-([1-9]|1[01])-([1-9]|1[01])$/.test(hash))friendLink=hash;
     if(hash==='wishgate'||hash==='wishgates'||hash.startsWith('wishgate-')&&duets.has(hash.slice(9)))friendLink=hash;
@@ -252,6 +255,8 @@ export function createHarbour(voyage,update){
     playingLink=false;
     const target=friendLink;friendLink=null;
     if(document.querySelector('dialog[open]'))return;
+    if(target==='galaxies')return party.openGalaxy('book');
+    if(typeof target==='string'&&target.startsWith('galaxy'))return party.openGalaxy(target.slice(7));
     if(target==='starbook')return party.openStars('book');
     if(typeof target==='string'&&target.startsWith('starpair'))return party.openStars(target.slice(9));
     if(target==='wishkeepers')return party.openWish();

@@ -1,5 +1,5 @@
 import {cameo} from './seascape.mjs?v=55';
-import {guardians,auraMate} from './guardians.mjs?v=66';
+import {guardians,auraMate} from './guardians.mjs?v=67';
 
 // The recruit keeps the colours of the gate where the child first met it.
 const motifs=[
@@ -75,7 +75,8 @@ const fins=[
   'M20 55Q-23 32-18 5Q-4 21 25 15L31 28Z',
   'M25 66L-18 37L-4 36L-17 8L14 25L1 27Z'
 ];
-export function wishFace({wish,source,level,starMate}){
+export function wishFace({wish,source,level,starMate,nova}){
+  if(starMate&&nova)return novaFace(wish,source,starMate);
   if(starMate)return linkedFace(wish,source,starMate);
   const v=Island.gates[source],max=level===3;
   const duo=svg=>svg+'<g transform="translate(100) scale(-1 1)">'+svg+'</g>';
@@ -119,5 +120,27 @@ function linkedFace(wish,source,mate){
       <path d="M50 69L63 83L50 100L37 83Z" fill="${me.light}"/><path d="M50 74L54 82L50 87L45 81Z" fill="white" stroke="none"/>
       <path d="M29 14L13-14L35-6L38-24L50-13L62-24L65-6L87-14L71 14Q50 6 29 14Z" fill="${other.dark}" stroke="${gold}" stroke-width="4"/>
       <path d="M50-24L55-10L68-6L56-2L50 12L44-2L32-6L45-10Z" fill="${gem}"/>
+    </g></svg>`;
+}
+
+// A stellar mantle with comet wings, a partner gem and a satellite carrying
+// the rescued Boss. Retain the creature and original rescue crest underneath.
+function novaFace(wish,source,mate){
+  const me=Island.gates[source],key=[wish,mate].sort((a,b)=>a-b).join('-');
+  const v=Island.galaxies[key],gem=Island.starPairs[key].cast.find(p=>p.zone===mate-1).light;
+  const wing=`<path d="M34 52Q-15 27 -40 -14Q-40 39 -11 50L-36 48Q-21 83 13 73L-3 98L32 86Z" fill="${gem}"/>
+    <path d="M19 47Q-15 33 -29 15Q-19 52 6 57L-17 60L18 69Z" fill="${v.dark}" stroke="${v.light}"/>
+    <path d="M20 74L-2 121L30 108L50 145L51 70Z" fill="${v.dark}"/>`;
+  return `<svg class="keeperFace wishFace novaFace" data-wish="${wish}" data-nova="${key}" viewBox="-48 -49 196 200" aria-hidden="true">
+    <g stroke="#302049" stroke-width="3" stroke-linejoin="round">
+      <circle cx="50" cy="40" r="72" fill="${v.dark}" stroke="#ffdc63" stroke-width="6"/>
+      <ellipse cx="50" cy="40" rx="97" ry="28" transform="rotate(-28 50 40)" fill="none" stroke="${v.light}" stroke-width="7"/>
+      ${wing}<g transform="translate(100 0) scale(-1 1)">${wing}</g>
+      <path d="M50 -44L62 -18L93 -27L86 19H14L7 -27L38 -18Z" fill="${v.light}" stroke="#ffdc63"/>
+      ${WorldArt.dream(me,true)}
+      <path d="M15 71Q50 91 85 71L50 116Z" fill="${v.dark}" stroke="#ffdc63"/>
+      <path d="M50 72L64 87L50 108L36 87Z" fill="${gem}"/>
+      <path d="M50 -39L57 -19L77 -12L57 -5L50 14L43 -5L23 -12L43 -19Z" fill="${v.accent}"/>
+      <g transform="translate(74 78) scale(.59)">${WorldArt.nova(v,true)}</g>
     </g></svg>`;
 }

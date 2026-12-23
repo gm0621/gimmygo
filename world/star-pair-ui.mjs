@@ -1,9 +1,9 @@
-import {wishkeepers,previewWish,starSpell,starForm,starRanks} from './wishkeepers.mjs?v=66';
-import {adopted,released,wishProfile,wishCrew,starKey,starBond,pairKey,linkStars,finishStar,choose,dressStars} from './partners.mjs?v=66';
-import {starStories} from './star-stories.mjs?v=66';
-import {chart,trace} from './star-chart.mjs?v=66';
-import {portrait} from './guard-art.mjs?v=66';
-import {castStarPair} from './wish-skill.mjs?v=66';
+import {wishkeepers,previewWish,starSpell,starForm,starRanks} from './wishkeepers.mjs?v=67';
+import {galaxyStep,adopted,released,wishProfile,wishCrew,starKey,starBond,pairKey,linkStars,finishStar,choose,dressStars} from './partners.mjs?v=67';
+import {starStories} from './star-stories.mjs?v=67';
+import {chart,trace} from './star-chart.mjs?v=67';
+import {portrait} from './guard-art.mjs?v=67';
+import {castStarPair} from './wish-skill.mjs?v=67';
 
 const $=id=>document.getElementById(id);
 const btn=(cmd,label,cls='')=>`<button data-stars="${cmd}" class="${cls}">${label}</button>`;
@@ -15,12 +15,12 @@ const ping=hz=>window.dispatchEvent(new CustomEvent('gimmy-note',{detail:{hz,bea
 const sampleKey=id=>Object.keys(Island.gates).find(k=>Island.gates[k].zone===id-1);
 const selectGrade=n=>Post.grades.map((g,i)=>`<option value="${i+1}" ${i+1===n?'selected':''}>${g}</option>`).join('');
 
-export function starBook({getLog,getGrade,update,sheet,homes,sail,openWish}){
+export function starBook({getLog,getGrade,update,sheet,homes,sail,openWish,openGalaxy}){
   const body=$('starBody'),entry=$('starEntry');
   let ids,key,tale,v,page,run,pending,filter='all';
   const has=id=>adopted(getLog(),id);
   const member=id=>wishProfile(getLog(),id)||previewWish(id,1,sampleKey(id));
-  const evolved=(n,other)=>({...member(n),starMate:other,name:starForm(n,other)});
+  const evolved=(n,other)=>({...member(n),nova:false,starMate:other,name:starForm(n,other)});
   const stats=()=>starBond(getLog(),key);
   const active=()=>starKey(getLog())===key;
   const skill=()=>starSpell(tale.ids);
@@ -79,6 +79,8 @@ export function starBook({getLog,getGrade,update,sheet,homes,sail,openWish}){
   function panel(){
     run=null;
     const r=stats(),now=active(),step=r?.step||0,total=r?.total||0,canPlay=now&&step<r.level-1,dest=next();
+    const floor=galaxyStep(getLog(),key);
+    const galaxy=btn('galaxy','✦ 星河副本 · '+(floor<0?'試玩隱藏 Boss':floor===4?'重溫結局':floor?'接續第 '+(floor+1)+' 關':'默契滿級，出發！')+' ›','novaLink');
     const action=!r?main('demo','試玩兩幕故事 ›'):!now?main('join','帶兩位星願守護者出發 ›'):
       canPlay?main('play',step?'第二幕 · 啟動星光航線 ›':'第一幕 · 點亮英文星座 ›'):
       step===2?main('replay','重溫兩幕故事 ›'):main('sail','一起去'+homes[dest][0]+'　默契 +1 ›');
@@ -96,6 +98,7 @@ export function starBook({getLog,getGrade,update,sheet,homes,sail,openWish}){
       <section class="wishTicket"><h3>${tale.title}</h3><p>${tale.opening}</p></section>
       <div class="starHint">${hint}</div>
       ${action}
+      ${floor>=0?galaxy:''}
       <div class="syncTools">
         ${btn('lab','試放合體技')}
         ${r&&step<2?btn('demo','試玩故事'):''}
@@ -105,6 +108,7 @@ export function starBook({getLog,getGrade,update,sheet,homes,sail,openWish}){
         ${now?btn('rest','休息'):''}
       </div>
       ${!r||step<2?`<label class="starGrade">試玩年級<select id="starGrade">${selectGrade(getGrade())}</select></label>`:''}
+      ${floor<0?galaxy:''}
       ${prizes(step)}${gear(step)}
       <details class="keeperRules"><summary>怎麼增加默契？</summary>
         <p>每組搭檔第一次共遊一座島或完成每日小遊戲 +1，今日冒險和每日來信每關 +2，每季週末 Boss 當週首勝 +6。每日任務只計一次，交換站位不重算。</p>
@@ -236,6 +240,7 @@ export function starBook({getLog,getGrade,update,sheet,homes,sail,openWish}){
       ${first?prizes(1):`<section class="wishWon">${WorldArt.furniture(v.item)}<b>${v.gift}</b></section>`}
       ${more?main('next','第二幕 · 啟動星光航線 ›'):first?main('back','回去累積 8 點默契 ›'):main('book','去雙星故事冊 ›')}
       ${demo?'':gear(chapter)}
+      ${!first?btn('galaxy','✦ 星河副本 · '+(demo?'試玩下一段冒險':'挑戰隱藏 Boss')+' ›','novaLink'):''}
       <div class="syncTools">${btn('lab','試放合體技')+btn('back','回組隊')}</div>`);
     chime();
   }
@@ -267,6 +272,7 @@ export function starBook({getLog,getGrade,update,sheet,homes,sail,openWish}){
     switch(cmd){
       case 'back':return panel();
       case 'book':return gallery();
+      case 'galaxy':return openGalaxy(key);
       case 'keepers':return openWish();
       case 'lab':return lab();
       case 'join':

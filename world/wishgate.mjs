@@ -1,5 +1,5 @@
-import {gateStep,twinKey} from './partners.mjs?v=66';
-import {gates} from './gate-stories.mjs?v=66';
+import {gateStep,twinKey} from './partners.mjs?v=67';
+import {gates} from './gate-stories.mjs?v=67';
 
 export const colors=[['blue','藍','#88d6ff'],['red','紅','#ff999c'],['green','綠','#84ecba'],['yellow','黃','#ffe570']];
 export const symbols=[['star','星星','★'],['heart','愛心','♥'],['moon','月亮','☾'],['sun','太陽','☀']];

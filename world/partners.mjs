@@ -1,5 +1,5 @@
-import {guardians,auraName,validGuardian,realmOf,thresholds,pactName} from './guardians.mjs?v=66';
-import {previewWish,wishLevels,wishSpell,starSpell,starForm,starRanks} from './wishkeepers.mjs?v=66';
+import {guardians,auraName,validGuardian,realmOf,thresholds,pactName} from './guardians.mjs?v=67';
+import {previewWish,wishLevels,wishSpell,starSpell,starForm,novaForm,starRanks} from './wishkeepers.mjs?v=67';
 // Indexed by island. The second tool is unlocked at level three.
 export const team=[null,
   [3,'星鯨王','回聲探測','排除一個 Boss 或信箱的干擾選項，平時用回聲拆句。','潮汐領航員',10,'聽，海浪把你的腳步聲送回來了！'],
@@ -195,7 +195,9 @@ export function wishProfile(log,wish=wishCrew(log)?.wish){
   const p={...previewWish(wish,progress.level,log.wishkeepers[wish]),...progress};
   const look=log.starLooks?.[wish];
   const mate=look&&starMate(log,wish,look);
-  return mate?{...p,starMate:mate,name:starForm(wish,mate)}:p;
+  if(!mate)return p;
+  const nova=look.startsWith('nova-');
+  return {...p,starMate:mate,nova,name:nova?novaForm(wish,mate):starForm(wish,mate)};
 }
 function earnWish(log,current,key,kind,leader,island,gain){
   const {wish,guard}=current,tag='w'+wish,visit=kind==='isle';
@@ -276,19 +278,28 @@ export function finishStar(log,selection,key,chapter){
   ((log.starPairs??={})[key]??={}).step=chapter;
   return true;
 }
-function starMate(log,wish,key){
+export function galaxyStep(log,key=starKey(log)){
+  if(starBond(log,key)?.level!==3)return -1;
+  const step=log.starPairs?.[key]?.galaxy?.step;
+  return [1,2,3,4].includes(step)?step:0;
+}
+function starMate(log,wish,look){
+  if(typeof look!=='string')return 0;
+  const nova=look.startsWith('nova-'),key=nova?look.slice(5):look;
   const r=starBond(log,key);
-  return r?.step&&r.ids.includes(wish)?r.ids.find(n=>n!==wish):0;
+  const unlocked=nova?galaxyStep(log,key)===4:r?.step;
+  return unlocked&&r.ids.includes(wish)?r.ids.find(n=>n!==wish):0;
 }
 export function changeStar(log,wish,key){
   if(!adopted(log,wish)||key!==''&&!starMate(log,wish,key)||(log.starLooks?.[wish]||'')===key)return false;
   (log.starLooks??={})[wish]=key;
   return true;
 }
-export function dressStars(log,key){
+export function dressStars(log,key,nova=false){
   const r=starBond(log,key);
-  if(!r?.step)return false;
-  const look=r.ids.every(n=>log.starLooks?.[n]===key)?'':key;
+  if(nova?galaxyStep(log,key)!==4:!r?.step)return false;
+  const code=nova?'nova-'+key:key;
+  const look=r.ids.every(n=>log.starLooks?.[n]===code)?'':code;
   return r.ids.map(n=>changeStar(log,n,look)).some(Boolean);
 }
 export function gateStep(log,key){

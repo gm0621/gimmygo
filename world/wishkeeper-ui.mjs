@@ -1,9 +1,9 @@
-import {wishkeepers,previewWish,wishLevels,wishSpell,starForm} from './wishkeepers.mjs?v=66';
-import {guardians,realmOf,validGuardian} from './guardians.mjs?v=66';
-import {changeStar,adopted,adopt,released,wishProfile,wishCrew,befriend,spirit,recruited,choose,invite,gateStep} from './partners.mjs?v=66';
-import {portrait,preview} from './guard-art.mjs?v=66';
-import {castWish} from './wish-skill.mjs?v=66';
-import {gates} from './gate-stories.mjs?v=66';
+import {wishkeepers,previewWish,wishLevels,wishSpell,starForm,novaForm} from './wishkeepers.mjs?v=67';
+import {guardians,realmOf,validGuardian} from './guardians.mjs?v=67';
+import {changeStar,adopted,adopt,released,wishProfile,wishCrew,befriend,spirit,recruited,choose,invite,gateStep} from './partners.mjs?v=67';
+import {portrait,preview} from './guard-art.mjs?v=67';
+import {castWish} from './wish-skill.mjs?v=67';
+import {gates} from './gate-stories.mjs?v=67';
 
 const $=id=>document.getElementById(id);
 const sound=()=>window.dispatchEvent(new Event('gimmy-chime'));
@@ -106,14 +106,21 @@ export function wishBook({getLog,homes,update,sheet,sail,openGate,openKeeper,ope
       </details>`);
   }
   function wardrobe(log,me){
-    const looks=Object.keys(log.starPairs||{}).filter(k=>log.starPairs[k].step&&k.split('-').includes(String(wish)));
+    const looks=[];
+    for(const [k,s] of Object.entries(log.starPairs||{})){
+      if(!k.split('-').includes(String(wish)))continue;
+      if(s.step)looks.push(k);
+      if(s.galaxy?.step===4)looks.push('nova-'+k);
+    }
     if(!looks.length)return '';
-    const tiles=[0,...looks].map(k=>{
-      const other=k?k.split('-').map(Number).find(id=>id!==wish):0;
-      return `<button data-star-look="${k||''}" aria-pressed="${(me.starMate||0)===other}">
-        ${portrait({...me,starMate:other})}${other?starForm(wish,other):'成長造型'}</button>`;
+    const tiles=['',...looks].map(code=>{
+      const nova=code.startsWith('nova-');
+      const other=code?code.replace(/^nova-/,'').split('-').map(Number).find(id=>id!==wish):0;
+      const label=nova?'星河 · '+novaForm(wish,other):other?starForm(wish,other):'成長造型';
+      return `<button data-star-look="${code}" aria-pressed="${(log.starLooks?.[wish]||'')===code}">
+        ${portrait({...me,starMate:other,nova})}${label}</button>`;
     });
-    return `<details class="keeperRules"><summary>雙星進化造型 · ${looks.length} / 10</summary>
+    return `<details class="keeperRules"><summary>雙星與星河進化 · ${looks.length} / 20</summary>
       <div class="auraShelf">${tiles.join('')}</div></details>`;
   }
   function routes(){

@@ -1,7 +1,7 @@
-import {portrait} from './guard-art.mjs?v=66';
-import {guardSkill} from './guard-skills.mjs?v=66';
-import {wishSpell,starSpell,starRanks} from './wishkeepers.mjs?v=66';
-import {quest} from './wish-quests.mjs?v=66';
+import {portrait} from './guard-art.mjs?v=67';
+import {guardSkill} from './guard-skills.mjs?v=67';
+import {wishSpell,starSpell,starRanks} from './wishkeepers.mjs?v=67';
+import {quest} from './wish-quests.mjs?v=67';
 
 function add(parent,tag,cls,text){
   const node=document.createElement(tag);

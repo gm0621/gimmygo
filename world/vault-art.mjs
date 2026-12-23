@@ -1,6 +1,6 @@
 import {cameo} from './seascape.mjs?v=55';
-import {team} from './partners.mjs?v=66';
-import {duets} from './duets.mjs?v=66';
+import {team} from './partners.mjs?v=67';
+import {duets} from './duets.mjs?v=67';
 
 const shapes=[
   '<path fill="#ffc642" d="M10 35Q15 30 15 24A10 11 0 0 1 35 24Q35 30 40 35Z"/><circle cx="25" cy="39" r="4" fill="#ed8320"/><path d="M25 12V8M12 35H39"/>',

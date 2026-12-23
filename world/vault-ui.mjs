@@ -1,8 +1,8 @@
-import {team,bond,pairKey,crew} from './partners.mjs?v=66';
-import {duets} from './duets.mjs?v=66';
-import {stories,runes,enter,correct,advance,stageOf} from './vaults.mjs?v=66';
-import {face,token,vista,look,guardian} from './vault-art.mjs?v=66';
-import {fuse} from './aid.mjs?v=66';
+import {team,bond,pairKey,crew} from './partners.mjs?v=67';
+import {duets} from './duets.mjs?v=67';
+import {stories,runes,enter,correct,advance,stageOf} from './vaults.mjs?v=67';
+import {face,token,vista,look,guardian} from './vault-art.mjs?v=67';
+import {fuse} from './aid.mjs?v=67';
 
 const $=id=>document.getElementById(id);
 const button=(cmd,label,cls='')=>`<button class="${cls}" data-vault="${cmd}">${label}</button>`;

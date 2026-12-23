@@ -1,8 +1,8 @@
-import {guardians} from './guardians.mjs?v=66';
-import {recruited,rescue,spirit,twinKey,teamUp,resonance,twinRanks,finishTwin,pairKey,wearSuit,choose,escort} from './partners.mjs?v=66';
-import {keeperFace,portrait,preview} from './guard-art.mjs?v=66';
-import {castTwins} from './aid.mjs?v=66';
-import {wishes,sparkPuzzle} from './wishes.mjs?v=66';
+import {guardians} from './guardians.mjs?v=67';
+import {recruited,rescue,spirit,twinKey,teamUp,resonance,twinRanks,finishTwin,pairKey,wearSuit,choose,escort} from './partners.mjs?v=67';
+import {keeperFace,portrait,preview} from './guard-art.mjs?v=67';
+import {castTwins} from './aid.mjs?v=67';
+import {wishes,sparkPuzzle} from './wishes.mjs?v=67';
 
 const $=id=>document.getElementById(id);
 const btn=(cmd,text,cls='')=>`<button data-twin="${cmd}" class="${cls}">${text}</button>`;

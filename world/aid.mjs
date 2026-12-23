@@ -1,10 +1,10 @@
-import {portrait} from './guard-art.mjs?v=66';
-import {castWish,castStarPair} from './wish-skill.mjs?v=66';
-import {wishSpell} from './wishkeepers.mjs?v=66';
-import {guardSkill} from './guard-skills.mjs?v=66';
-import {pactName} from './guardians.mjs?v=66';
-import {team,crew,pairKey,profile,bond,spirit,resonance,travelling,wishCrew,starBond} from './partners.mjs?v=66';
-import {duets} from './duets.mjs?v=66';
+import {portrait} from './guard-art.mjs?v=67';
+import {castWish,castStarPair} from './wish-skill.mjs?v=67';
+import {wishSpell} from './wishkeepers.mjs?v=67';
+import {guardSkill} from './guard-skills.mjs?v=67';
+import {pactName} from './guardians.mjs?v=67';
+import {team,crew,pairKey,profile,bond,spirit,resonance,travelling,wishCrew,starBond} from './partners.mjs?v=67';
+import {duets} from './duets.mjs?v=67';
 import {cameo} from './seascape.mjs?v=55';
 
 const dictionary=[
