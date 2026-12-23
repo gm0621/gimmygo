@@ -1,4 +1,4 @@
-export const home='../?v=71';
+export const home='../?v=72';
 export const completeLink='<a class="go" id="next" href="'+home+'">✓ 完成 · 回今日冒險 ›</a>';
 export function todayHeader(){
   const link=document.querySelector('header .back');
@@ -16,10 +16,17 @@ export function todayHeader(){
     const desk=document.getElementById('desk');
     const show=()=>{
       const question=document.querySelector('#desk #question,dialog.training .train-body h2,dialog.practice .prompt');
-      if(!question||question.nextElementSibling?.classList.contains('mateSlot'))return;
+      if(!question||question.nextElementSibling?.classList.contains('mateSlot')||desk?.querySelector('.teamHelp'))return;
       const host=document.createElement('div');
       host.className='mateSlot';
-      question.after(host);
+      if(desk?.querySelector('.cueBar')){
+        const team=document.createElement('details');
+        team.className='teamHelp';
+        team.innerHTML='<summary>請夥伴幫忙</summary>';
+        team.append(host);
+        desk.querySelector('#work').after(team);
+        host.addEventListener('click',()=>window.GimmyGuide?.stop(),true);
+      }else question.after(host);
       const spoken=question.closest('.board')?.querySelector('.spoken');
       mountAid(host,{log,spoken,line:()=>[spoken?.innerText,question.textContent].filter(Boolean).join(' ')});
     };

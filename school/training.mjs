@@ -29,7 +29,8 @@ export function openTraining({title,pool,round=0,streak=0,previous,save,onClose,
   const close=add(top,'button',null,'✕');
   close.setAttribute('aria-label',back);
   const body=add(dialog,'div','train-body');
-  const stop=()=>window.speechSynthesis?.cancel();
+  const stop=()=>{window.GimmyGuide?.stop();window.speechSynthesis?.cancel()};
+  const tell=window.GimmyGuide?.mount(dialog.insertBefore(document.createElement('div'),body),stop);
   const focus=el=>{el.tabIndex=-1;el.focus({preventScroll:true});dialog.scrollTop=0};
   let session,busy=false;
   const dismiss=()=>{if(!busy)dialog.close()};
@@ -71,11 +72,13 @@ export function openTraining({title,pool,round=0,streak=0,previous,save,onClose,
         const msg=add(body,'p','train-msg '+b.className,(ok?'答對了！':'換個方法想想。')+outcome.reason);
         msg.setAttribute('role','status');
         const next=add(body,'button','train-primary',outcome.finished?'開始獨立練習 ›':ok?'下一步 ›':'再試這一步 ›');
+        tell?.(msg.textContent+'。'+next.textContent);
         next.onclick=outcome.finished?show:teach;
         next.focus();next.scrollIntoView({block:'nearest'});
       };
     });
     focus(heading);
+    tell?.(q.goal+'。'+q.prompt,{english:q.voice});
   }
   function show(){
     stop();body.replaceChildren();
@@ -98,7 +101,7 @@ export function openTraining({title,pool,round=0,streak=0,previous,save,onClose,
     const help=add(controls,'button','hint','給我提示');
     const tip=add(body,'p','train-msg retry',q.hint);
     tip.hidden=true;
-    help.onclick=()=>{hints[i]=true;tip.hidden=false;help.hidden=true};
+    help.onclick=()=>{hints[i]=true;tip.hidden=false;help.hidden=true;tell?.(q.hint)};
     const picks=add(body,'div','train-picks');
     const order=q.choices.map((_,j)=>j);
     for(let n=order.length-1;n>0;n--){
@@ -126,6 +129,7 @@ export function openTraining({title,pool,round=0,streak=0,previous,save,onClose,
         add(msg,'b',null,right?'答對了！':'答案是「'+q.choices[q.correct]+'」。');
         add(msg,'p',null,q.reason);
         msg.hidden=next.hidden=false;
+        tell?.(msg.textContent+'。'+next.textContent);
         next.onclick=i===2?finish:show;
         next.focus({preventScroll:true});next.scrollIntoView({block:'nearest'});
         if(i===2){
@@ -136,6 +140,7 @@ export function openTraining({title,pool,round=0,streak=0,previous,save,onClose,
       };
     });
     focus(title);
+    tell?.(q.prompt,{english:q.voice,after:'選一個答案。'});
   }
   async function persist(){
     busy=close.disabled=true;
@@ -173,6 +178,7 @@ export function openTraining({title,pool,round=0,streak=0,previous,save,onClose,
       add(body,'button','train-primary','重新儲存').onclick=()=>{persist();finish()};
     }else status.textContent='正在儲存類似題…';
     focus(score);
+    if(state!=='saving')tell?.('三題裡答對 '+result.right+' 題。'+line);
   }
   dialog.showModal();start();
 }
@@ -193,7 +199,8 @@ export function openCheck({title,stage,q,save,onClose,back='回錯題本',sample
   const body=add(dialog,'div','train-body');
   add(body,'p','train-note','自己試一題，選好後就能看解析。');
   const prompt=add(body,'h2',null,q.prompt);
-  const stop=()=>window.speechSynthesis?.cancel();
+  const stop=()=>{window.GimmyGuide?.stop();window.speechSynthesis?.cancel()};
+  const tell=window.GimmyGuide?.mount(dialog.insertBefore(document.createElement('div'),body),stop);
   if(q.voice&&'speechSynthesis' in window&&'SpeechSynthesisUtterance' in window){
     add(add(body,'div','train-tools'),'button',null,'▶ 聽英文').onclick=()=>{
       stop();
@@ -251,9 +258,11 @@ export function openCheck({title,stage,q,save,onClose,back='回錯題本',sample
       feedback.hidden=false;feedback.classList.add(pass?'pass':'retry');
       add(feedback,'b',null,pass?'還記得，答對了！':'答案是「'+answer+'」。');
       add(feedback,'p',null,q.reason);
+      tell?.(feedback.textContent);
       submit();
     };
   });
   dialog.showModal();
+  tell?.(q.prompt,{english:q.voice,after:'自己試試看，選一個答案。'});
   prompt.tabIndex=-1;prompt.focus({preventScroll:true});
 }

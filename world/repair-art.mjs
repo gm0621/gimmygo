@@ -1,5 +1,5 @@
-import {cameo,littleWhale} from './seascape.mjs?v=71';
-import {project,signal,ready,restored,islandState} from './repairs.mjs?v=71';
+import {cameo,littleWhale} from './seascape.mjs?v=72';
+import {project,signal,ready,restored,islandState} from './repairs.mjs?v=72';
 
 const symbols={
   star:'<path d="M0-13 4-5 13-4 6 3 8 12 0 8-8 12-6 3-13-4-4-5Z"/>',

@@ -20,6 +20,7 @@ function stopPulse(){
   if(button)button.innerHTML=ico('speaker')+' 試聽前 12 秒 · 4 倍速';
 }
 function listenPulse(button){
+  GimmyGuide.stop();
   stopPulse();
   const ctx=window.AudioContext||window.webkitAudioContext;
   if(!ctx)return message('hint','這裡可以直接看亮點','找兩排都亮起的時刻。');
@@ -47,9 +48,22 @@ function listenPulse(button){
 }
 document.addEventListener('report-open',stopPulse);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopPulse()});
+let tellMath;
 function page(body,title='星鯨回航計畫'){
   stopPulse();
+  GimmyGuide.stop();
+  tellMath=null;
   app.innerHTML=body;
+  document.body.classList.toggle('storyTask',!!app.querySelector('.seaTask,.question form'));
+  const prompt=app.querySelector('.question h1');
+  if(prompt){
+    const row=document.createElement('div');
+    row.className='storyCue';
+    row.innerHTML='<img class="guidePortrait" src="../brand/guide.webp" alt="吉米果">';
+    prompt.after(row);
+    tellMath=GimmyGuide.mount(row,stopPulse);
+    tellMath(prompt.textContent+'。'+($('finish')?'填入時間，再送小澄回家。':'試一試，再按確認答案。'));
+  }
   app.focus({preventScroll:true});window.scrollTo(0,0);
   document.title=title+'｜GimmyGo Math';
 }
@@ -131,6 +145,9 @@ function message(kind,title,detail){
   const box=$('feedback');
   box.className=kind;
   box.innerHTML='<b>'+title+'</b><p>'+detail+'</p>';
+  const next=$('actions').querySelector('[data-action=next]');
+  if(next)$('lab').hidden=true;
+  tellMath?.(title.split('　')[0]+'。'+box.querySelector('p').textContent+(next?'。按「'+next.textContent+'」。':''));
   $('actions').scrollIntoView({block:'nearest'});
 }
 function submit(){

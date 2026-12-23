@@ -19,7 +19,7 @@ const requests = {
 };
 const total = 6;
 let stage, stars, keys, chosen, shown, fave, misses, phrase, shopping, plan, success;
-let playingId=0, noticeTimer, soundTimer, applauding, recordingMode, recordedURL, recordingSession, recordTimer, media;
+let playingId=0, noticeTimer, applauding, recordingMode, recordedURL, recordingSession, recordTimer, media;
 let speakingRoute, words, progress, practiceNote, recordedBlob;
 const action = name => document.querySelector('[data-do="'+name+'"]');
 
@@ -75,6 +75,14 @@ function prepareDialogue(){
   return {audio:question[0],en:question[1],zh:question[2],fruit,task:tasks[stage]};
 }
 
+const banner=document.createElement('div');
+banner.id='fruitVoice';
+document.querySelector('.bubble').prepend(banner);
+const tellFruit=GimmyGuide.mount(banner,stopAudio);
+function fruitCue(line,clip=phrase.audio,after='',lead=''){
+  tellFruit(line,{lead:lead?'voice/'+lead+'.mp3':'',src:'voice/'+clip+'.mp3',english:phrase.en.replace(/<\/?em>/g,''),after,
+    fallback:()=>{$('prompt').textContent=phrase.en.replace(/<\/?em>/g,'')}});
+}
 function start(resuming=false){
   stopAudio();
   discardRecording();
@@ -101,7 +109,7 @@ function start(resuming=false){
     }).join('');
     footer.innerHTML=instruction(...plan.task);
   }
-  if(stage>0&&!resuming) play(phrase.audio);
+  fruitCue(stage===4?'跟著吉米果說說看。':plan.task[1]);
 }
 
 function setHeader(){
@@ -131,17 +139,18 @@ function drawBubble(){
 }
 function lockSound(){
   const disabled = ['asking','recording','saving'].includes(recordingMode);
+  banner.inert=disabled;
   action('listen').disabled=disabled;
   action('slower').disabled=disabled;
 }
 function closeNotice(){clearTimeout(noticeTimer);$('notice').textContent=''}
 function notice(text){closeNotice();$('notice').textContent=text;noticeTimer=setTimeout(closeNotice,3300)}
 function stopAudio(){
+  GimmyGuide.stop();
   ++playingId;
   voice.onended=null;
   voice.onerror=null;
   voice.pause();
-  clearTimeout(soundTimer);
   lesson.classList.remove('talking');
   document.querySelectorAll('.sounding').forEach(el=>el.classList.remove('sounding'));
 }
@@ -173,8 +182,7 @@ function wrong(card,f){
   card.classList.add('tried');
   const feedback = stage===5?'這是'+names[f]+'，再聽一次清單吧！':'你選的是 '+f+'（'+names[f]+'），再試一次！';
   footer.innerHTML='<div class="feedback">'+feedback+'</div>';
-  play(f+'Try');
-  soundTimer=setTimeout(()=>play(plan.audio,true),2440);
+  fruitCue('再聽一次，換一張水果卡試試看。',plan.audio,'',f+'Try');
 }
 function mark(card){
   card.classList.add('chosen');
@@ -189,7 +197,7 @@ function pick(card){
   mark(card);
   chosen.push(f);
   if(stage===5&&chosen.length===1){
-    play('more');
+    fruitCue('再找一種水果！',plan.audio,'','more');
     footer.innerHTML=instruction('basket','已選'+names[f]+'，再找一種水果！');
     return;
   }
@@ -214,7 +222,7 @@ function win(audio,en,zh){
   activity.querySelectorAll('.fruit').forEach(el=>el.disabled=true);
   footer.innerHTML=btn('next',['下一關','下一關','選最愛的水果','跟著吉米果說','去買水果','領取獎勵'][stage],'','go');
   shower(stage===5?55:20);
-  play(audio);
+  fruitCue('',audio,footer.textContent);
 }
 function shower(count){
   $('confetti').replaceChildren();
@@ -271,7 +279,7 @@ function chooseWord(button){
   if(index!==progress){
     practiceNote=progress===0?'先找「我」的英文。':'下一個字是「喜歡」喔！';
     drawPractice();
-    play('again');
+    tellFruit(practiceNote,{lead:'voice/again.mp3'});
     return;
   }
   practiceNote='';
@@ -279,7 +287,7 @@ function chooseWord(button){
     finishPractice('puzzle');
   }else{
     drawPractice();
-    play(words[index].toLowerCase());
+    tellFruit('',{src:'voice/'+words[index].toLowerCase()+'.mp3',english:words[index]});
   }
 }
 function release(stream){stream?.getTracks().forEach(track=>track.stop())}
@@ -359,7 +367,7 @@ function summary(){
   const review=fruits.map(f=>'<button data-do="review" data-id="'+f+'" lang="en">'+fruitPic(f)+f+icon('speaker')+'</button>').join('');
   activity.innerHTML='<div class="pad"><div class="reward">'+icon('star').repeat(stars)+'</div><h2>今天的水果字卡</h2><div class="review">'+review+'</div><p>'+(speakingRoute==='puzzle'?'拼句':speakingRoute==='record'?'口說':'句型')+'練習完成 · 點水果再聽一次發音</p></div>';
   footer.innerHTML=btn('restart','再玩一次','restart','go')+'<a class="btn soft" href="../english/?v=12">回英文館</a>';
-  play('finish');
+  fruitCue(phrase.zh,'finish');
   shower(55);
 }
 function pause(){
@@ -411,7 +419,7 @@ document.addEventListener('click',event=>{
     case 'stop': stopRecording();break;
     case 'self': play('self',false,b);break;
     case 'practiced': finishPractice('record');break;
-    case 'puzzle': discardRecording();recordingMode='puzzle';progress=0;practiceNote='';drawPractice();break;
+    case 'puzzle': discardRecording();recordingMode='puzzle';progress=0;practiceNote='';drawPractice();fruitCue('照順序點字卡，邊點邊念。');break;
     case 'word': chooseWord(b);break;
     case 'example': play(fave+'Like',false,b);break;
     case 'review': play(b.dataset.id,false,b);break;

@@ -18,7 +18,8 @@ const SummerGame=(()=>{
     if(!putLocal('summers',s))$('warn').textContent='這個瀏覽器無法保存進度，仍可在這一頁繼續。';
   }
   function silence(){
-    if('speechSynthesis' in window)window.speechSynthesis.cancel();
+    GimmyGuide.stop();
+    window.speechSynthesis?.cancel();
     if(voice){voice.close().catch(()=>{});voice=null}
   }
   function song(){
@@ -124,10 +125,16 @@ const SummerGame=(()=>{
       '<form id="seaAnswer"><div id="seaTools">'+seaLab.draw(q,current.v,r)+'</div><div class="seaActions handIn">'+
       button('tip',ico('hint')+'提示')+'<button type="submit" class="primary" id="seaCheck">確認答案</button></div></form>'+
       '<div id="seaFeedback" role="status"></div><div class="seaActions" id="seaNext"></div></section>',title,'summerSmall');
+    const row=document.createElement('div');
+    $('seaRead').parentElement.after(row);
+    const instruction=q.kind==='number'?'填入答案':q.kind==='pick'||q.kind==='compare'?'點選你的答案':'動手試一試';
+    current.tell=GimmyGuide.mount(row,silence);
+    current.tell($('seaRead').textContent+'。'+instruction+'，再按確認答案。');
   }
   function feedback(ok,title,body){
     const area=$('seaFeedback');area.className=ok?'seaRight':'seaHint';
     area.innerHTML='<b>'+title+'</b><p>'+body+'</p>';
+    if(!ok)current.tell(title+'。'+area.querySelector('p').textContent);
   }
   function notifyHelp(){
     const t=current;t.helped=true;
@@ -150,6 +157,8 @@ const SummerGame=(()=>{
     if(mode==='story'||mode==='replay')$('seaFeedback').innerHTML+='<span>'+list[k>>1].beats[i]+'</span>';
     const text=mode==='try'?'再選一題':mode==='review'?'回到成長冊':i===3?'看這年結局':'下一關 ›';
     $('seaNext').innerHTML=button('next',text,'primary')+(mode==='try'?lead(year(k>>1),'回到故事'):'');
+    $('seaAnswer').hidden=true;
+    t.tell('答對了！'+$('seaFeedback').querySelector('p').textContent+'。按「'+text+'」。');
     $('seaNext').firstChild.focus({preventScroll:true});
     if($('seaNext').getBoundingClientRect().bottom>innerHeight)$('seaNext').scrollIntoView({block:'nearest'});
   }

@@ -25,7 +25,9 @@ function persist(){
   canSave=putLocal('cases',saved);
   if(!canSave&&$('warn'))$('warn').textContent='這個瀏覽器無法保存進度，關掉分頁會重設。';
 }
+let tellCase;
 function stopVoice(){
+  GimmyGuide.stop();
   ++audioId;
   voice.pause();
   voice.onended=voice.onerror=null;
@@ -51,6 +53,7 @@ function play(src,b,slow=false){
   voice.play().catch(error);
 }
 function clearMic(){
+  stage.querySelector('.storyCue')?.removeAttribute('inert');
   recordToken=null;
   clearTimeout(stopTimer);
   if(mic?.state==='recording')mic.stop();
@@ -70,7 +73,8 @@ function leave(){
   stopVoice();clearTake();
 }
 function page(name,body){
-  leave();view=name;
+  leave();view=name;tellCase=null;
+  document.body.classList.toggle('storyTask',view==='task');
   // Keep refresh and shared links on the right case after changing screens.
   const fragment={agent:'agent',story:'story-'+(id+1),task:'case-'+(id+1),map:String(id+1)}[name];
   if(fragment&&location.hash!==('#'+fragment))history.replaceState(null,'','#'+fragment);
@@ -82,6 +86,7 @@ function notify(head,sub='',kind=''){
   const box=$('feedback');
   box.className='feedback '+kind;
   box.innerHTML=ico(kind==='ok'?'check':'hint')+'<div><b>'+head+'</b>'+(sub?'<p>'+sub+'</p>':'')+'</div>';
+  if(tellCase&&!recordToken)tellCase(box.innerText);
 }
 function focusNext(){
   const el=stage.querySelector('[data-act=next]');
@@ -210,6 +215,17 @@ function task(){
     foot.innerHTML='';
     notify('先選一個方向，聽同學接著問什麼。','自由回答可以回放自評。也能另外挑戰指定句的 AI 發音評分。');
   }
+  const row=document.createElement('div');
+  row.className='storyCue';
+  row.innerHTML='<img class="guidePortrait" src="../brand/guide.webp" alt="吉米果">';
+  box.before(row);
+  tellCase=GimmyGuide.mount(row,stopVoice);
+  const src=idx===0?'listen':idx===7?'ask':'';
+  tellCase($('feedback').querySelector('b').textContent,{
+    src:src?'clips/'+id+'-'+src+'.mp3':null,
+    english:idx===0?c.dialogue.join(' '):idx===7?c.talk[0]:null,
+    after:idx===0?c.listen[0]:[5,6].includes(idx)?box.querySelector('h2').textContent:''
+  });
 }
 function editWord(b){
   const [sentence,at,replacement,why]=info.edit;
@@ -374,6 +390,7 @@ function cancelMic(){
 }
 async function record(){
   stopVoice();clearTake();
+  stage.querySelector('.storyCue')?.setAttribute('inert','');
   const token=recordToken={};
   $('rec').innerHTML='請先允許麥克風。'+button('cancel','取消');
   const failure=()=>{

@@ -1,6 +1,6 @@
-import {request,siteId,project,cargo,signal,ready,restored,recordRepair,islandState} from './repairs.mjs?v=71';
-import {paintIsland,crate,supply,panorama,helper} from './repair-art.mjs?v=71';
-import {home} from './trip-links.mjs?v=71';
+import {request,siteId,project,cargo,signal,ready,restored,recordRepair,islandState} from './repairs.mjs?v=72';
+import {paintIsland,crate,supply,panorama,helper} from './repair-art.mjs?v=72';
+import {home} from './trip-links.mjs?v=72';
 
 const subjects=['english','math'];
 const $=id=>document.getElementById(id);
@@ -11,6 +11,7 @@ const receipt=(p,entry)=>restored(entry)?p.ending:
 export const assignment=(p,slot)=>slot==='math'?'送'+p.item:'找'+p.item;
 let voice;
 function stop(){
+  window.GimmyGuide?.stop();
   if(voice){voice.onerror=null;window.speechSynthesis.cancel();voice=null}
 }
 function speak(line){
@@ -42,6 +43,11 @@ function panel(title,html){
 function ribbon(p,entry){
   return `<div class="repairSteps">${subjects.map(s=>`<span class="${ready(entry,s)?'inPlace':''}">${ready(entry,s)?'✓ ':''}${labels[s]} · ${assignment(p,s)}</span>`).join('')}</div>`;
 }
+function guidePanel(dialog){
+  const row=document.createElement('div');
+  dialog.querySelector('.repairWork').prepend(row);
+  return window.GimmyGuide?.mount(row,stop)||(()=>{});
+}
 const fresh=()=>Post.read(JSON.parse(GimmyStore.getItem(Post.key))).repairs;
 function mission(p,slot,grade,entry,{trial=false,school=false,answer='',back,follow=false}={}){
   const english=slot==='english',other=english?'math':'english';
@@ -65,7 +71,10 @@ function mission(p,slot,grade,entry,{trial=false,school=false,answer='',back,fol
   if(!english&&grade===1&&entry.math?.stock)earned='✓ 可用的'+p.item+'有 '+entry.math.stock+' 份';
   $('earnedCode').textContent=earned;
   const tip=$('repairTip');
-  $('repairHelp').onclick=()=>{tip.textContent=job.hint};
+  const tell=guidePanel(dialog);
+  if(english)tell('聽英文，幫'+p.friend+'找出正確的箱子。',{english:job.line});
+  else tell(job.question+'。點格子裝貨，再按送出。');
+  $('repairHelp').onclick=()=>{tip.textContent=job.hint;tell(job.hint)};
   function finish(){
     let saved;
     if(trial)saved={...entry,[slot]:{grade,step:2}};
@@ -83,6 +92,7 @@ function mission(p,slot,grade,entry,{trial=false,school=false,answer='',back,fol
       <button class="shipLoad" id="repairNext">${next} ›</button>
       ${trial?'<small>試玩不會改變存檔。</small>':school?'<button id="seeLesson">看剛才的解答</button>':''}
     </div>`);
+    guidePanel(summary)(summary.querySelector('h2').textContent+'。'+receipt(p,saved)+'。按「'+next+'」。');
     if($('seeLesson'))$('seeLesson').onclick=()=>summary.close();
     $('repairNext').onclick=()=>{
       if(trial&&!done)return mission(p,other,grade,saved,{trial,back});
@@ -99,6 +109,7 @@ function mission(p,slot,grade,entry,{trial=false,school=false,answer='',back,fol
       if(i===job.answer)return finish();
       b.classList.add('wrongBox');
       tip.textContent='這箱是'+job.choices[i].label+'。'+job.hint;
+      tell(tip.textContent,{english:job.line});
     });
   }else{
     const cells=dialog.querySelectorAll('[data-unit]');
@@ -109,10 +120,12 @@ function mission(p,slot,grade,entry,{trial=false,school=false,answer='',back,fol
       amount+=loaded?-1:1;
       $('sendCargo').querySelector('b').textContent=amount;
       tip.textContent=order+'已裝 '+amount+' 份。確定後按送出。';
+      tell('已裝 '+amount+' 份。');
     });
     $('sendCargo').onclick=()=>{
       if(amount===job.need)return finish();
       tip.textContent=(amount>job.need?'多裝了，點一下取回。':'還不夠，再裝一點。')+job.hint;
+      tell(tip.textContent);
     };
   }
 }

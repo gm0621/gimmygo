@@ -13,6 +13,7 @@ function save(){
   if(!putLocal(fairKey(n,part),progress))$('saveNote').textContent='這個瀏覽器無法保存進度，可以繼續玩。';
 }
 function stop(){
+  GimmyGuide.stop();
   player?.pause();
   player=null;
   if(speechAvailable)speechSynthesis.cancel();
@@ -46,10 +47,19 @@ function guide(text){
   return '<div class="coachLine"><img src="../brand/guide.webp" alt="吉米果"><p>'+text+'</p>'+
     (speechAvailable?btn('read',ico('speaker')+'<span>聽題目</span>','readPrompt'):'')+'</div>';
 }
+let tellStory;
+function storyCue(container,text,options){
+  const row=document.createElement('div');
+  row.className='storyCue';
+  container.after(row);
+  tellStory=GimmyGuide.mount(row,stop);
+  tellStory(text,options);
+}
 function paint(html,mode){
   stop();
   document.title=stamp.grade+'英文・'+stamp.name+'｜GimmyGo English';
   stage.className='tone'+n;
+  document.body.classList.toggle('storyTask',['taskPage','introPage','fork'].includes(mode));
   stage.innerHTML='<div class="lessonHead"><div class="badge">'+fairArt(stamp.art)+'</div><div><p>'+stamp.grade+' 第 '+part+' 堂'+'　·　'+year.role+'</p><h1>'+stamp.name+'</h1></div>'+
     btn('picker','自由選關','changeGrade')+'</div>'+
     '<div class="paper '+mode+'">'+html+'<p class="audioNote" id="audioNote" role="status"></p></div>';
@@ -70,6 +80,7 @@ function warm(){
   paint(guide(review||freePlay?lesson.intro:year.bridge)+'<div class="warmTitle"><h2>先聽聽這三個</h2><span>點一下，跟著念</span></div>'+
     '<div class="warmups">'+tiles+'</div><div class="proceed"><small>'+(part>1?'四關完成這一堂':'四關集一枚印章')+'</small>'+
     btn('start',ico('play')+(freePlay?'回到練習':review?'回到複習':progress.step?'繼續第 '+(progress.step+1)+' 關':'出發闖關'),'next')+'</div>','introPage');
+  storyCue(stage.querySelector('.coachLine'),'先點單字卡，跟著念。準備好了就按「'+stage.querySelector('[data-go=start]').textContent+'」。');
 }
 function scrambled(parts){
   const pool=parts.map((_,i)=>i);
@@ -113,7 +124,11 @@ function round(i){
     '<div id="puzzle">'+choices(q)+'</div><div id="feedback" role="status"></div>'+
     '<div id="help">'+btn('hint',ico('hint')+'給我提示','bare')+'</div>','taskPage');
   if(q.order){bank=scrambled(q.order);drawOrder()}
-  if(q.audio)play(idx+1,stage.querySelector('[data-go="listen"]'));
+  storyCue(stage.querySelector('.coachLine'),q.ask,{
+    english:q.audio,src:q.audio?clip(idx+1):null,
+    after:q.order?'點字卡排出句子，再按確認句子。':'',
+    fallback:()=>{if($('transcript'))$('transcript').hidden=false}
+  });
 }
 function help(wrong){
   tried=true;
@@ -121,7 +136,7 @@ function help(wrong){
   $('feedback').className='hintBox';
   $('feedback').textContent=(wrong?'再試一次！ ':'小提示　')+lesson.tasks[idx].hint;
   if(wrong&&lesson.tasks[idx].order)$('feedback').textContent+=' 點上方的詞可退回。';
-  if(n<=2&&speechAvailable)readAloud($('feedback').textContent);
+  tellStory($('feedback').textContent);
 }
 function pass(b){
   solved=true;
@@ -152,8 +167,12 @@ function pass(b){
   $('help').innerHTML=freePlay?btn('picker','再選一關')+btn('back','回到故事','next'):btn('next',review?'回到集章卡':idx===3?(part===1?'領取印章':'收下紀念物'):'下一關 ›','next');
   $('help').querySelector('button').focus({preventScroll:true});
   if($('help').getBoundingClientRect().bottom>innerHeight)$('help').scrollIntoView({block:'nearest'});
-  if(q.order)play('say');
-  else if(n<=2)play(idx+1);
+  const next=$('help').querySelector('.next');
+  stage.querySelector('.taskPage').classList.add('storyWon');
+  tellStory('答對了！'+q.why,{
+    src:q.order?clip('say'):n<=2&&q.audio?clip(idx+1):null,
+    english:q.order?lesson.line:n<=2?q.audio:null,after:'按「'+next.textContent+'」。'
+  });
 }
 function finish(){
   review=false;
@@ -234,6 +253,7 @@ stage.onclick=e=>{
     if(act==='remove')order.splice(j,1);
     if(act==='add'&&!order.includes(j))order.push(j);
     drawOrder();
+    if(order.length===q.order.length)tellStory('排好了！按確認句子。');
   }
   if(act==='check'){
     if(order.length===q.order.length&&order.every((id,i)=>i===id))pass(b);

@@ -13,7 +13,9 @@ function persist(){
   savedCampus[stationId]=session;
   canSave=putLocal('campus',savedCampus);
 }
+let tellBasic;
 function stopSound(){
+  GimmyGuide.stop();
   audioRequest++;
   player.onended=player.onerror=null;
   player.pause();
@@ -45,6 +47,8 @@ function cleanUp(){
   if(takeURL){player.removeAttribute('src');player.load();URL.revokeObjectURL(takeURL);takeURL=null}
 }
 function changeScreen(html){
+  tellBasic=null;
+  document.body.classList.toggle('storyTask',view==='task');
   ui.innerHTML=html;
   window.scrollTo({top:0,behavior:'instant'});
   document.title=(view==='map'?'國一開學日':current.title)+' · GimmyGo English';
@@ -162,12 +166,23 @@ function renderTask(){
   if(idx===5)drawMic();
   const hints=['聽一遍，再選出正確答案。','讀完整句子，找出適合空格的字。','在資料裡找出符合問題的線索。','點字卡排成一句話。點上方的字可以放回去。','先自己試寫。需要幫忙時，可以看句型或參考答案。',current.say[2]];
   explain(hints[idx]);
+  const row=document.createElement('div');
+  row.className='storyCue';
+  $('challenge').before(row);
+  tellBasic=GimmyGuide.mount(row,stopSound);
+  const audio=idx===0?0:idx===5?1:null;
+  tellBasic(hints[idx],{
+    english:audio===null?null:audioLines[stationId][audio],
+    src:audio===null?null:'audio/'+stationId+'-'+audio+'.mp3',
+    after:idx===5?'':$('q').textContent
+  });
   $('actions').innerHTML=idx===5?iconButton('finishTalk','我已朗讀練習','check','cta'):
     iconButton('hint','給我提示','hint','link')+(idx<3?'<span class="tip">選答案後立即核對</span>':iconButton('check','檢查答案',null,'cta'));
 }
 function stationIdLabel(){return '第 '+(stationId+1)+' 站 · '+current.title}
 function explain(msg,kind=''){
   $('explain').textContent=msg;
+  if(!micSession)tellBasic?.(msg);
   $('explain').parentElement.className='coach '+kind;
 }
 function countAssist(){
@@ -295,6 +310,7 @@ function drawMic(msg=''){
 }
 function release(stream){stream?.getTracks().forEach(t=>t.stop())}
 function cancelMic(){
+  ui.querySelector('.storyCue')?.removeAttribute('inert');
   clearTimeout(timer);micSession=null;
   if(mic?.state==='recording')mic.stop();
   release(mic?.stream);mic=null;
@@ -311,6 +327,7 @@ function interrupt(){
 async function record(){
   cleanUp();
   let stream;
+  ui.querySelector('.storyCue')?.setAttribute('inert','');
   const token=micSession={};
   $('recorder').innerHTML='允許麥克風後就開始錄音。'+iconButton('cancel','取消',null);
   const fail=()=>{

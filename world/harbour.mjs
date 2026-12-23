@@ -1,5 +1,5 @@
-import {islandState,project} from './repairs.mjs?v=71';
-import {paintIsland} from './repair-art.mjs?v=71';
+import {islandState,project} from './repairs.mjs?v=72';
+import {paintIsland} from './repair-art.mjs?v=72';
 import {cosmicCrew,galaxyStep,starKey,wishCrew,bond,escort,twinKey,gateStep,crew,pairKey} from './partners.mjs?v=68';
 import {duets} from './duets.mjs?v=68';
 import {createParty} from './party.mjs?v=68';

@@ -1,4 +1,5 @@
-import {completeLink,todayHeader} from '../world/trip-links.mjs?v=71';
+import {focusTask,markDot,coachHint,coachWin,recapVoice} from './focus.mjs?v=72';
+import {completeLink,todayHeader} from '../world/trip-links.mjs?v=72';
 import {english} from './english.mjs?v=20';
 import {math} from './math.mjs?v=20';
 import {topics,grades,storageKey,recommend,history,finish,dayLabel,dayNumber} from './plan.mjs?v=20';
@@ -16,7 +17,7 @@ const grade=pinned?.grade||(/^[1-7]$/.test(query.get('grade'))?+query.get('grade
 const key=storageKey(subject);
 const icon=name=>`<svg class="icon" aria-hidden="true"><use href="#${name}"/></svg>`;
 const link=(s=subject,teach=teaching,g=grade,id='')=>
-  `?v=20&subject=${s}&mode=${teach?'teach':'review'}${g?'&grade='+g:''}${id?'&lesson='+id:''}`;
+  `?v=72&subject=${s}&mode=${teach?'teach':'review'}${g?'&grade='+g:''}${id?'&lesson='+id:''}`;
 
 let blocked=false;
 function read(key){
@@ -57,7 +58,7 @@ $('grade').value=grade;
 $('grade').onchange=()=>location.href=link(subject,teaching,+$('grade').value);
 $('hall').href='../'+subject+'/?v=26'+(grade&&grade<7?'&grade='+grade:'')+(grade===7&&isMath?'#port':'');
 $('hall').innerHTML=icon('book')+' 回'+subjectName+'館選課 <span>›</span>';
-$('syncMode').href='../school/?v=26&subject='+subject+(grade&&grade<7?'&grade='+grade:'');
+$('syncMode').href='../school/?v=72&subject='+subject+(grade&&grade<7?'&grade='+grade:'');
 $('syncMode').innerHTML=icon('book')+' 學校同步 · '+subjectName+' ›';
 const desk=$('desk');
 const split=(a,b)=>Math.random()<.5?[a,b]:[b,a];
@@ -71,6 +72,7 @@ function shuffled(items){
 
 let audio;
 function silence(){
+  GimmyGuide.stop();
   if(audio){audio.pause();audio=null}
   window.speechSynthesis?.cancel();
   $('audioNote').textContent='';
@@ -84,7 +86,7 @@ function play(feedback){
   }else if(window.speechSynthesis&&window.SpeechSynthesisUtterance){
     const options=choices.map((c,i)=>'第 '+(i+1)+' 個。'+c).join('。');
     const text=feedback?$('feedback').innerText:
-      [$('question').innerText,$('bubble').innerText,desk.querySelector('h3').textContent,options].join('。');
+      [$('question').innerText,teaching?$('bubble').innerText:'',desk.querySelector('h3')?.textContent||'',options].join('。');
     const message=new SpeechSynthesisUtterance(text);
     message.lang='zh-TW';message.rate=.88;
     message.onerror=e=>{if(!['interrupted','canceled'].includes(e.error))fail()};
@@ -182,6 +184,7 @@ function show(){
     <div class="why"><span>${icon('repeat')}${query.has('today')?'今日冒險':pinned?'自己選的題目':reason}</span><a href="${current.link}">回原課堂 ›</a></div>`;
   $('bubble').querySelector('small').textContent=nickname;
   shelf();
+  focusTask({step:teaching?'小老師 '+(step+1)+'/3':'複習 '+(round+1)+'/'+queue.length,stop:silence,teaching});
   desk.focus({preventScroll:true});
 }
 
@@ -198,6 +201,7 @@ function help(button){
   $('feedback').className='hint';
   $('feedback').textContent=(button?'再想一想。':'小提示　')+current.hint;
   if(!button)$('help').disabled=true;
+  coachHint();
   reveal($('feedback'));
 }
 function reveal(el){
@@ -241,6 +245,7 @@ function choose(button){
   $('advance').innerHTML=`${playButton}<button class="go" id="next">${next}　›</button>`;
   if(done&&query.has('today'))$('next').outerHTML=completeLink;
   $('next').focus({preventScroll:true});
+  coachWin();
   reveal($('advance'));
 }
 function next(){
@@ -274,12 +279,13 @@ function summary(){
     <a class="more" href="${link(subject,teaching,grade,teaching?upcoming?.id:'')}">${teaching?'再教一個觀念':'再複習一輪'}</a>
     </section>`;
   shelf();
+  recapVoice(silence);
   desk.focus({preventScroll:true});
 }
 desk.addEventListener('click',e=>{
   const b=e.target.closest('button');
   if(!b||b.disabled)return;
-  if(b.matches('[data-dot]'))b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');
+  if(b.matches('[data-dot]'))markDot(b);
   else if(b.matches('[data-listen]'))play(!!b.closest('#advance'));
   else if(b.id==='help')help();
   else if(b.matches('[data-choice]'))choose(b);

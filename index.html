@@ -22,11 +22,11 @@
 <script defer src="world/state.js?v=68"></script>
 <script defer src="world/art.js?v=68"></script>
 <script defer src="world/letters.js?v=17"></script>
-<script defer src="world/post.js?v=71"></script>
+<script defer src="world/post.js?v=72"></script>
 <script defer src="world/office.js?v=68"></script>
 <script defer src="brand/hello.js?v=10"></script>
-<script defer src="world/world.js?v=71"></script>
-<script type="module" src="world/today.mjs?v=71"></script>
+<script defer src="world/world.js?v=72"></script>
+<script type="module" src="world/today.mjs?v=72"></script>
 <link rel="stylesheet" href="world/harbour.css?v=56">
 <link rel="preload" href="world/archipelago.webp" as="image">
 <link rel="stylesheet" href="world/arcade.css?v=56">
@@ -42,9 +42,11 @@
 <link rel="stylesheet" href="world/star-pair.css?v=68">
 <link rel="stylesheet" href="world/galaxy.css?v=68">
 <link rel="stylesheet" href="world/cosmos.css?v=68">
-<link rel="stylesheet" href="world/landing.css?v=71">
-<link rel="stylesheet" href="world/repairs.css?v=71">
-<link rel="stylesheet" href="world/simple.css?v=71">
+<link rel="stylesheet" href="world/landing.css?v=72">
+<link rel="stylesheet" href="world/repairs.css?v=72">
+<link rel="stylesheet" href="world/simple.css?v=72">
+<link rel="stylesheet" href="classroom/focus.css?v=72">
+<script src="classroom/guide.js?v=72"></script>
 </head>
 <body>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs><radialGradient id="orange" cx=".39" cy=".27" r=".73"><stop stop-color="#ffdc5f"/><stop offset=".63" stop-color="#ffaf22"/><stop offset="1" stop-color="#f67b0e"/></radialGradient></defs></svg>
@@ -169,23 +171,23 @@
   <section id="recall" aria-label="到期複習" hidden>
     <img src="brand/guide.webp" alt="">
     <div><b>到期複習 · 還記得嗎？</b><span>上次學會的觀念，換一題自己試試。</span></div>
-    <a data-subject="english" href="school/progress.html?v=34&subject=english&tab=mistakes&view=review" hidden>英文</a>
-    <a data-subject="math" href="school/progress.html?v=34&subject=math&tab=mistakes&view=review" hidden>數學</a>
+    <a data-subject="english" href="school/progress.html?v=72&subject=english&tab=mistakes&view=review" hidden>英文</a>
+    <a data-subject="math" href="school/progress.html?v=72&subject=math&tab=mistakes&view=review" hidden>數學</a>
   </section>
   <section id="library" hidden>
     <div class="pageTitle"><h2>學習小站</h2><p>挑一段故事，或跟著學校進度練習。</p></div>
     <div class="bookGates">
-      <a href="english/?v=26"><b>英文偵探社</b><span>聽說讀寫與故事任務 ›</span></a>
-      <a href="math/?v=26"><b>數學探險隊</b><span>數感、圖形與生活解謎 ›</span></a>
+      <a href="english/?v=72"><b>英文偵探社</b><span>聽說讀寫與故事任務 ›</span></a>
+      <a href="math/?v=72"><b>數學探險隊</b><span>數感、圖形與生活解謎 ›</span></a>
     </div>
     <section id="school" class="schoolLinks" aria-labelledby="schoolTitle">
-    <div><img src="brand/guide.webp" alt=""><span><b id="schoolTitle">吉米果小教室</b><a id="recordsDoor" href="school/progress.html?v=34">家長看板 · 錯題本 ›</a></span></div>
-    <div class="syncDoors"><strong>學校同步</strong><a aria-label="英文學校同步" href="school/?v=26&subject=english">英文 ›</a><a aria-label="數學學校同步" href="school/?v=26&subject=math">數學 ›</a></div>
-    <div class="examDoors"><strong>模擬考</strong><a aria-label="英文模擬考" href="school/?v=26&subject=english&exam=1">英文 ›</a><a aria-label="數學模擬考" href="school/?v=26&subject=math&exam=1">數學 ›</a></div>
-    <div><strong>智慧複習</strong><a href="classroom/?v=26&subject=english&mode=review">英文 ›</a><a href="classroom/?v=26&subject=math&mode=review">數學 ›</a></div>
-    <div><strong>換你當老師</strong><a href="classroom/?v=26&subject=english&mode=teach">英文 ›</a><a href="classroom/?v=26&subject=math&mode=teach">數學 ›</a></div>
+    <div><img src="brand/guide.webp" alt=""><span><b id="schoolTitle">吉米果小教室</b><a id="recordsDoor" href="school/progress.html?v=72">家長看板 · 錯題本 ›</a></span></div>
+    <div class="syncDoors"><strong>學校同步</strong><a aria-label="英文學校同步" href="school/?v=72&subject=english">英文 ›</a><a aria-label="數學學校同步" href="school/?v=72&subject=math">數學 ›</a></div>
+    <div class="examDoors"><strong>模擬考</strong><a aria-label="英文模擬考" href="school/?v=72&subject=english&exam=1">英文 ›</a><a aria-label="數學模擬考" href="school/?v=72&subject=math&exam=1">數學 ›</a></div>
+    <div><strong>智慧複習</strong><a href="classroom/?v=72&subject=english&mode=review">英文 ›</a><a href="classroom/?v=72&subject=math&mode=review">數學 ›</a></div>
+    <div><strong>換你當老師</strong><a href="classroom/?v=72&subject=english&mode=teach">英文 ›</a><a href="classroom/?v=72&subject=math&mode=teach">數學 ›</a></div>
   </section>
-    <div class="libFoot"><a href="school/?v=26" data-icon="book">學校同步與課本版本</a><button data-icon="game" class="playLink">每日小遊戲</button></div>
+    <div class="libFoot"><a href="school/?v=72" data-icon="book">學校同步與課本版本</a><button data-icon="game" class="playLink">每日小遊戲</button></div>
   </section>
   <section id="homeland" hidden>
     <div class="pageTitle homeTitle">
@@ -209,11 +211,11 @@
       <button class="stars float" data-open="guide" data-icon="star" aria-label="找星星任務"><span id="stars">0 / 3</span></button>
       <button class="float money" data-counter data-open="shop" aria-label="果幣商店"></button>
     </div>
-    <a class="door enDoor" href="english/?v=26">
+    <a class="door enDoor" href="english/?v=72">
       <span class="sign"><span data-icon="glass"></span>英文偵探社<i data-icon="next"></i></span>
       <span class="score" id="enScore">0 / 24 堂</span>
     </a>
-    <a class="door mathDoor" href="math/?v=26">
+    <a class="door mathDoor" href="math/?v=72">
       <span class="sign"><span data-icon="math"></span>數學探險隊<i data-icon="next"></i></span>
       <span class="score" id="mathScore">0 / 24 堂</span>
     </a>
@@ -247,8 +249,8 @@
     <div class="parentHome">
       <div><img src="brand/guide.webp" alt=""><h3>一起看孩子的成長</h3><p>訪客的進度留在這台裝置。配對後，可從家長的手機查看孩子的紀錄。</p><a id="familyLink" href="family/?v=40">家庭登入</a></div>
       <div class="parentLinks">
-        <a href="school/progress.html?v=34" data-icon="book">成績趨勢與學習紀錄</a>
-        <a href="school/progress.html?v=34&tab=mistakes" data-icon="edit">錯題本與複習</a>
+        <a href="school/progress.html?v=72" data-icon="book">成績趨勢與學習紀錄</a>
+        <a href="school/progress.html?v=72&tab=mistakes" data-icon="edit">錯題本與複習</a>
         <a href="family/weekly.html?v=34" data-icon="star">每週學習報告</a>
         <a href="family/mail.html?v=40" data-icon="gift">週報與提醒信設定</a>
         <a href="family/?v=34&pair=1" data-icon="family">配對孩子的裝置</a>
@@ -419,7 +421,7 @@
     <button class="mailInfo" data-open="daily"><span class="sprite market mailIcon"></span><span>海風郵局 · 每日任務<small>每天三關，一關 10 枚果幣，可以換家具和頭飾。依裝置日期在午夜換信，休息一天也不會扣幣。</small></span></button>
     <h3>上課，陪吉米果長大</h3>
     <p>每堂新故事課得 10 點。學校同步每堂短課得 2 點，每組四堂集滿再加 2 點。課本練習每個新主題得 2 點。重玩或換路線不重複計點。</p>
-    <div class="links"><a href="english/?v=26">英文偵探社 <b id="enTotal"></b> ›</a><a href="math/?v=26">數學探險隊 <b id="mathTotal"></b> ›</a></div>
+    <div class="links"><a href="english/?v=72">英文偵探社 <b id="enTotal"></b> ›</a><a href="math/?v=72">數學探險隊 <b id="mathTotal"></b> ›</a></div>
     <small>小一到小六各學科 24 堂，自由選關。國一銜接和其他冒險也能得到成長點數。</small>
     <p class="privacy">訪客進度保存在這台裝置，配對後可同步至家庭帳號。</p>
   </div>

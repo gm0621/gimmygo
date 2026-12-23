@@ -1,5 +1,6 @@
-import {classroomRepair} from '../world/repair-ui.mjs?v=71';
-import {completeLink} from '../world/trip-links.mjs?v=71';
+import {focusTask,coachHint,coachWin} from '../classroom/focus.mjs?v=72';
+import {classroomRepair} from '../world/repair-ui.mjs?v=72';
+import {completeLink} from '../world/trip-links.mjs?v=72';
 import {getBook,bookKey,publishersFor,practiceBank,selectChapter,matchChapter,practiceStatus,updatePractice,drawRound} from './books.mjs?v=26';
 import {shuffle} from './course.mjs?v=20';
 
@@ -169,7 +170,8 @@ export function openReader(context){
         a.playbackRate=slow ? .76 : 1;
         a.play().catch(()=>{if(a===sound)fail()});
       }else if(window.speechSynthesis&&window.SpeechSynthesisUtterance){
-        const speech=new SpeechSynthesisUtterance(item.prompt);
+        const options=Array.from(desk.querySelectorAll('[data-pick] span'),option=>option.textContent);
+        const speech=new SpeechSynthesisUtterance([item.prompt,...options].join('。'));
         speech.lang='zh-TW';speech.rate=.88;
         speech.onerror=e=>{if(!['canceled','interrupted'].includes(e.error))fail()};
         speechSynthesis.speak(speech);
@@ -207,11 +209,13 @@ export function openReader(context){
           <div id="feedback" role="status"></div><div id="advance"></div></section>`;
       const deliver=classroomRepair(params,subject,grade,i+1,2);
       shelf();
+      focusTask({label:semesterLabel,step:'第 '+(i+1)+' / 2 題',stop:pause,
+        english:item.voice,src:item.voice?'listen/'+item.clip+'.mp3':null});
       desk.focus({preventScroll:true});
       if(desk.getBoundingClientRect().top<0)desk.scrollIntoView({block:'start'});
       desk.onclick=e=>{
         const b=e.target.closest('button');
-        if(!b||b.disabled)return;
+        if(!b||b.disabled||!b.matches('[data-play],[data-slow],[data-pick],#help,#again,#next'))return;
         if(b.matches('[data-play],[data-slow]'))return listen(b.hasAttribute('data-slow'));
         pause();
         if(solved){
@@ -226,6 +230,7 @@ export function openReader(context){
           feedback.textContent='小提示　'+tip;
           feedback.className='hint';
           shelf();
+          coachHint();
           feedback.scrollIntoView({block:'nearest'});
           return;
         }
@@ -249,6 +254,7 @@ export function openReader(context){
         $(i&&!params.has('today')?'again':'next').focus({preventScroll:true});
         $('advance').scrollIntoView({block:'nearest'});
         if(i)deliver?.(math?item.answers[0]:item.voice);
+        coachWin($(i&&!params.has('today')?'again':'next'));
       };
     }
     ask();

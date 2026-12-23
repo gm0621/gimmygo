@@ -1,9 +1,9 @@
-import {nextAction,onward,subjects} from './adventure.mjs?v=71';
-import {repairJournal,assignment} from './repair-ui.mjs?v=71';
-import {createVoyage} from './voyage-ui.mjs?v=71';
-import {createHarbour} from './harbour.mjs?v=71';
-import {createLanding} from './landing.mjs?v=71';
-import {itinerary} from './itinerary.mjs?v=71';
+import {nextAction,onward,subjects} from './adventure.mjs?v=72';
+import {repairJournal,assignment} from './repair-ui.mjs?v=72';
+import {createVoyage} from './voyage-ui.mjs?v=72';
+import {createHarbour} from './harbour.mjs?v=72';
+import {createLanding} from './landing.mjs?v=72';
+import {itinerary} from './itinerary.mjs?v=72';
 import {readEntries} from '../school/exam-history.mjs?v=41';
 import {taiwanDay} from '../school/retention.mjs?v=34';
 
@@ -89,7 +89,7 @@ function render(log){
   const links=$('tripLinks').querySelectorAll('a');
   for(const [i,subject] of ['english','math'].entries()){
     links[i].href=subject+'/?v=41&grade='+grade+(i===0?'#chapters':'');
-    $(subject+'Edition').href=links[i+2].href='school/?v=71&subject='+subject+'&grade='+grade+'&term='+term;
+    $(subject+'Edition').href=links[i+2].href='school/?v=72&subject='+subject+'&grade='+grade+'&term='+term;
   }
   $('today').hidden=false;
   harbour.render(plan,log);

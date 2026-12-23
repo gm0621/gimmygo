@@ -1,13 +1,14 @@
-import {project,onSite} from '../world/repairs.mjs?v=71';
-import {classroomRepair} from '../world/repair-ui.mjs?v=71';
-import {completeLink,todayHeader} from '../world/trip-links.mjs?v=71';
+import {focusTask,markDot,coachHint,coachWin,coachOrder,recapVoice} from '../classroom/focus.mjs?v=72';
+import {project,onSite} from '../world/repairs.mjs?v=72';
+import {classroomRepair} from '../world/repair-ui.mjs?v=72';
+import {completeLink,todayHeader} from '../world/trip-links.mjs?v=72';
 import {englishUnits} from './english.mjs?v=20';
 import {mathUnits} from './math.mjs?v=20';
 import {names,stages,journey,storylines,schoolKey,catalogue,findUnits,progress,attempt,complete,pending,matchTiles,shuffle,exampleIndex} from './course.mjs?v=20';
 import {dayNumber,dayLabel} from '../classroom/plan.mjs?v=20';
 import {model} from '../classroom/tools.mjs?v=20';
 import {bookKey,publishersFor} from './books.mjs?v=26';
-import {openReader} from './reader.mjs?v=71';
+import {openReader} from './reader.mjs?v=72';
 import {openExam} from './exam-ui.mjs?v=26';
 
 const $=id=>document.getElementById(id);
@@ -48,10 +49,10 @@ const publishers=publishersFor(subject);
 const chosen=params.get('publisher')||read(bookKey(subject)).publisher;
 const publisher=!params.has('unit')&&typeof chosen==='string'&&Object.hasOwn(publishers,chosen)?chosen:'free';
 const url=(g=grade,t=term,s=subject,p=s===subject?publisher:'')=>
-  `?v=26&subject=${s}&grade=${g}&term=${t}`+(p?'&publisher='+p:'');
+  `?v=72&subject=${s}&grade=${g}&term=${t}`+(p?'&publisher='+p:'');
 const home=t=>url(t.grade,t.term);
 const launch=(t,l,review=false)=>home(t)+'&unit='+t.part+'&lesson='+l+(review?'&review=1':'');
-const storyHall='../'+subject+'/?v=26&grade='+grade;
+const storyHall='../'+subject+'/?v=72&grade='+grade;
 const here=list.filter(t=>t.grade===grade&&t.term===term);
 const topic=here[number(params.get('unit'),4)-1],lesson=number(params.get('lesson'),4);
 const exam=params.get('exam')==='1'&&!topic&&!params.has('chapter');
@@ -172,7 +173,7 @@ function library(){
     <p>可自由點選四堂短課，依課本目錄找同一個觀念。每堂首次完成得 2 點，全單元完成再得 2 點。這裡的進度和故事課分開，成長點數都給同一隻吉米果。</p>
     <p>選「再練一次」能重練卡住的活動。獨立答對後，依照 1、3、7、14 天間隔安排複習，需提示則排隔天。同一天重複答對不會跳級。訪客紀錄留在本機，配對後可同步至家庭帳號。</p></details>
     </section><div class="moreLinks">
-    <a href="${due.length?launch(due[0].topic,due[0].lesson,true):'../classroom/?v=26&subject='+subject+'&grade='+grade}">${ico('review')} ${due.length?'本科待複習 '+due.length+' 組':'去小教室智慧複習'} ›</a>
+    <a href="${due.length?launch(due[0].topic,due[0].lesson,true):'../classroom/?v=72&subject='+subject+'&grade='+grade}">${ico('review')} ${due.length?'本科待複習 '+due.length+' 組':'去小教室智慧複習'} ›</a>
     <a href="${storyHall}">${ico('book')} 回${subjectName}館玩原本的故事 ›</a></div>`;
   showUnits();
 }
@@ -182,6 +183,7 @@ const orderLesson=lesson===2,teaching=lesson===4;
 let phase=0,assisted=false,solved=false,sample,variant,tiles=[],placed=[],correct,choices,player;
 const showAudio=`<button class="listen" data-play>${ico('audio')}聽英文</button>`;
 function stop(){
+  GimmyGuide.stop();
   if(player){player.pause();player=null}
   window.speechSynthesis?.cancel();
   $('audioNote').textContent='';
@@ -195,7 +197,7 @@ function listen(slow=false){
     a.play().catch(()=>{if(player===a)fail()});
   }else if(window.speechSynthesis&&window.SpeechSynthesisUtterance){
     const table=desk.querySelector('.schedule')?.innerText||'';
-    const u=new SpeechSynthesisUtterance(sample.prompt+'。'+table+'。'+$('bubble').innerText+'。'+(choices||tiles).join('。'));
+    const u=new SpeechSynthesisUtterance([sample.prompt,table,teaching?$('bubble').innerText:'',...(choices||tiles)].filter(Boolean).join('。'));
     u.lang='zh-TW';u.rate=.88;
     u.onerror=e=>{if(!['interrupted','canceled'].includes(e.error))fail()};
     speechSynthesis.speak(u);
@@ -277,6 +279,9 @@ function exercise(){
   deliver=classroomRepair(params,subject,grade,teaching?phase+1:1,teaching?3:1,topic.index);
   if(orderLesson)renderTiles();
   notebook();
+  focusTask({label:semesterLabel,step:teaching?'小老師 '+(phase+1)+'/3':isReview?'複習':shortTitle[lesson-1],
+    stop,teaching,order:orderLesson,english:sample.voice,tip:true,
+    src:math?null:'audio/'+(topic.index+1)+'-'+(variant+1)+'.mp3'});
   desk.focus({preventScroll:true});
 }
 function tileValues(){return placed.map(i=>tiles[i])}
@@ -293,15 +298,17 @@ function help(button){
   if(!assisted){assisted=true;update(topic.id,attempt(records()[topic.id],lesson,variant))}
   if(button){button.disabled=true;button.classList.add('try')}
   const box=$('feedback');
+  const more=box.className==='hint';
   box.className='hint';
   if(orderLesson){
     const actual=tileValues(),first=sample.pieces.findIndex((v,i)=>v!==actual[i]);
     if(first<0)box.textContent='順序看起來不錯，按確認試試！';
     else box.textContent='看第 '+(first+1)+' 張，試著放「'+sample.pieces[first]+'」。點已排好的卡片可以收回。';
   }else{
-    box.textContent=(button?'再想一想。':'小提示　')+(math&&(!teaching||phase===2)?sample.work:topic.rule);
+    box.textContent=(button?'再想一想。':'小提示　')+(math&&more&&(!teaching||phase===2)?sample.work:topic.rule);
   }
-  notebook();reveal(box);
+  if(math&&!orderLesson&&(!teaching||phase===2))$('help').lastChild.textContent=more?' 再聽提示':' 看算式';
+  notebook();coachHint();reveal(box);
 }
 function succeed(){
   solved=true;stop();
@@ -330,6 +337,7 @@ function succeed(){
   if(final&&params.has('today'))$('next').outerHTML=completeLink;
   $('next').focus({preventScroll:true});reveal($('advance'));
   if(final)deliver?.(math?sample.answers?.[0]||sample.pieces.join(' '):sample.voice);
+  coachWin();
 }
 
 function result(){
@@ -349,13 +357,14 @@ function result(){
     <div class="report"><div><b>${topic.title}</b><small>${s.count} / 4 堂</small></div><div>${assisted?'跟著提示完成':'自己完成'}<small>${dayLabel(s.due)}再複習</small></div></div>
     <p class="takeaway">${topic.rule}</p><a class="go" id="continue" href="${next}">${label} ›</a>
     <a class="more" href="${topic.story}">回故事 · ${book} ›</a><a class="more" href="${url()}">回本學期選課</a></section>`;
+  recapVoice(stop);
   desk.focus({preventScroll:true});
 }
 desk.addEventListener('click',event=>{
   if(publisher!=='free')return;
   const b=event.target.closest('button');
   if(!b||b.disabled)return;
-  if(b.matches('[data-dot]')){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');return}
+  if(b.matches('[data-dot]')){markDot(b);return}
   if(b.matches('[data-play],[data-slow]'))return listen(b.hasAttribute('data-slow'));
   if(solved&&b.id==='next'){
     if(teaching&&phase<2){phase++;exercise()}else result();
@@ -376,6 +385,7 @@ desk.addEventListener('click',event=>{
     $('feedback').textContent='';
     $('feedback').className='';
     renderTiles();
+    coachOrder(placed.length===tiles.length);
     const active=$('arrange').querySelector('.pool button')||$('check');
     active.focus({preventScroll:true});
   }else if(b.id==='check'){
