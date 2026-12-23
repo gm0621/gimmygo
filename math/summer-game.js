@@ -129,6 +129,21 @@ const SummerGame=(()=>{
     $('seaRead').parentElement.after(row);
     const instruction=q.kind==='number'?'填入答案':q.kind==='pick'||q.kind==='compare'?'點選你的答案':'動手試一試';
     current.tell=GimmyGuide.mount(row,silence);
+    const round=current;
+    if(['pick','compare','stars','teams'].includes(q.kind)){
+      import('../speech/answer.mjs?v=74').then(({mountTalk,choicesFor})=>{
+        if(current!==round||current.correct||!row.isConnected)return;
+        const count=q.kind==='stars'||q.kind==='teams';
+        const labels=count?Array.from({length:round.v.length+1},(_,i)=>String(i)):q.kind==='compare'?['粉紅色','金黃色']:q.opts;
+        mountTalk(row.querySelector('.goVoice'),{stop:silence,hint:document.querySelector('[data-sea=tip]'),
+          options:choicesFor(labels),prompt:$('seaRead').textContent,cargo:count,done:()=>current!==round||round.correct,
+          answer:j=>{
+            round.v=count?round.v.map((_,i)=>i<j):j;
+            $('seaTools').innerHTML=seaLab.draw(q,round.v,r);
+            check();
+          }});
+      });
+    }
     current.tell($('seaRead').textContent,{after:instruction+'，再按確認答案。'});
   }
   function feedback(ok,title,body){
@@ -152,6 +167,7 @@ const SummerGame=(()=>{
       notifyHelp();feedback(false,'再試試看',seaLab.feedback(q,t.v));return;
     }
     silence();t.correct=true;
+    document.querySelector('.seaTask .goTalk')?.remove();
     globalThis.GimmyStore?.learn?.('math','story',grade(k>>1),''+grade(k>>1)+part(k>>1),list[k>>1].topic,i,t.helped);
     if(mode==='story'||mode==='review'){summerPass(s,k,i,t.helped);saveBook()}
     $('seaAnswer').querySelectorAll('button,input').forEach(b=>b.disabled=true);

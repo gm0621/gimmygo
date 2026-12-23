@@ -1,5 +1,5 @@
-import {focusTask,markDot,coachHint,coachWin,recapVoice} from './focus.mjs?v=73';
-import {completeLink,todayHeader} from '../world/trip-links.mjs?v=73';
+import {focusTask,markDot,coachHint,coachWin,recapVoice} from './focus.mjs?v=74';
+import {completeLink,todayHeader} from '../world/trip-links.mjs?v=74';
 import {english} from './english.mjs?v=20';
 import {math} from './math.mjs?v=20';
 import {topics,grades,storageKey,recommend,history,finish,dayLabel,dayNumber} from './plan.mjs?v=20';
@@ -17,7 +17,7 @@ const grade=pinned?.grade||(/^[1-7]$/.test(query.get('grade'))?+query.get('grade
 const key=storageKey(subject);
 const icon=name=>`<svg class="icon" aria-hidden="true"><use href="#${name}"/></svg>`;
 const link=(s=subject,teach=teaching,g=grade,id='')=>
-  `?v=73&subject=${s}&mode=${teach?'teach':'review'}${g?'&grade='+g:''}${id?'&lesson='+id:''}`;
+  `?v=74&subject=${s}&mode=${teach?'teach':'review'}${g?'&grade='+g:''}${id?'&lesson='+id:''}`;
 
 let blocked=false;
 function read(key){
@@ -58,7 +58,7 @@ $('grade').value=grade;
 $('grade').onchange=()=>location.href=link(subject,teaching,+$('grade').value);
 $('hall').href='../'+subject+'/?v=26'+(grade&&grade<7?'&grade='+grade:'')+(grade===7&&isMath?'#port':'');
 $('hall').innerHTML=icon('book')+' 回'+subjectName+'館選課 <span>›</span>';
-$('syncMode').href='../school/?v=73&subject='+subject+(grade&&grade<7?'&grade='+grade:'');
+$('syncMode').href='../school/?v=74&subject='+subject+(grade&&grade<7?'&grade='+grade:'');
 $('syncMode').innerHTML=icon('book')+' 學校同步 · '+subjectName+' ›';
 const desk=$('desk');
 const split=(a,b)=>Math.random()<.5?[a,b]:[b,a];

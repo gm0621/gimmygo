@@ -1,4 +1,4 @@
-import {ready} from './repairs.mjs?v=73';
+import {ready} from './repairs.mjs?v=74';
 
 export const subjects={english:'英文',math:'數學',review:'複習'};
 

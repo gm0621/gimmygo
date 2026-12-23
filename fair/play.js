@@ -126,6 +126,13 @@ function round(i){
     '<div id="puzzle">'+choices(q)+'</div><div id="feedback" role="status"></div>'+
     '<div id="help">'+btn('hint',ico('hint')+'給我提示','bare')+'</div>','taskPage');
   if(q.order){bank=scrambled(q.order);drawOrder()}
+  if(!q.order){
+    const buttons=stage.querySelectorAll('.picks .pick');
+    const row=stage.querySelector('.taskPage');
+    import('../speech/answer.mjs?v=74').then(({choiceTalk})=>{
+      if(row.isConnected&&!solved)choiceTalk(row.querySelector('.goVoice'),buttons,{stop,hint:row.querySelector('[data-go=hint]')});
+    });
+  }
   storyCue(stage.querySelector('.coachLine'),q.ask,{
     english:q.audio,src:q.audio?clip(idx+1):null,
     after:q.order?'點字卡排出句子，再按確認句子。':'',
@@ -144,6 +151,7 @@ function help(wrong){
 }
 function pass(b){
   solved=true;
+  stage.querySelector('.goTalk')?.remove();
   const bit=1<<idx,q=lesson.tasks[idx];
   globalThis.GimmyStore?.learn?.('english','story',n,''+n+part,stamp.name,idx,tried);
   stop();

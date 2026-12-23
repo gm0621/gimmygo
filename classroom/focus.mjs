@@ -1,5 +1,6 @@
 // Keep the existing lesson controls and their event handlers. Only the
 // question changes between turns; the notebook stays mounted in the drawer.
+import {choiceTalk} from '../speech/answer.mjs?v=74';
 const $=id=>document.getElementById(id);
 function drawer(stop){
   if(!$('lessonMenu')){
@@ -98,6 +99,7 @@ export function focusTask({label,step,stop,teaching,order,src,english,tip}){
   controls.append(action);
   tell=GimmyGuide.mount(controls,stop);
   if(!teaching)meta.after(pupil);
+  if(!order)choiceTalk(controls.querySelector('.goVoice'),desk.querySelectorAll('[data-pick],[data-choice]'),{stop,hint:$('help'),repeat:()=>repeat(false)});
   const tools=board.querySelector('.audioTools');
   if(tools){
     const auto=controls.querySelector('.goAuto');
@@ -146,7 +148,13 @@ export function coachHint(wrong=false){
   const mood=wrong?'retry':'hint';
   if(/^(Hello|Goodbye)!$/.test(turn.english)&&/打招呼/.test(tip)&&!turn.teaching){
     const clue=turn.wrong>1||turn.hints>1?(turn.english==='Hello!'?'say-hi':'bye'):'letter';
-    tell('',{mood,intro,src:turn.src,english:turn.english,outro:clue,fallback:reveal});
+    tell('',{mood,intro,src:turn.src,english:turn.english,slow:true,outro:clue,fallback:reveal});
+  }else if(turn.english&&wrong&&!turn.teaching){
+    // A second attempt includes the rule after the slowed listening example.
+    tell('',{mood,intro,src:turn.src,english:turn.english,slow:true,
+      after:turn.wrong>1?tip:'再聽一次，注意開頭的聲音。',fallback:reveal});
+  }else if(turn.pair&&wrong&&turn.wrong===1){
+    tell('',{mood,intro,outro:'both'});
   }else tell(tip,{mood,intro,outro:recorded(tip)?undefined:'again'});
 }
 export function coachOrder(ready){
@@ -155,6 +163,7 @@ export function coachOrder(ready){
 }
 export function coachWin(next=$('next'),assisted=false){
   $('desk').classList.add('answered');
+  $('desk').querySelector('.goTalk')?.remove();
   const action=words(next).replace(/[›✓]/g,'').trim();
   if(action==='教我原因'||action==='批改新題'){
     tell('',{mood:'progress',intro:action==='教我原因'?'teach-why':'teach-test'});

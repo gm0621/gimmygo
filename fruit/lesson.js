@@ -87,6 +87,7 @@ function start(resuming=false){
   stopAudio();
   discardRecording();
   closeNotice();
+  banner.querySelector('.goTalk')?.remove();
   success=false;
   chosen=[];
   shown=false;
@@ -108,6 +109,12 @@ function start(resuming=false){
       return '<button type="button" class="fruit" data-id="'+f+'" data-do="pick" aria-label="'+key+' '+names[f]+(label?' '+f:'')+'"><span class="badge">'+key+'</span>'+fruitPic(f)+label+'</button>';
     }).join('');
     footer.innerHTML=instruction(...plan.task);
+    const picks=Array.from(activity.querySelectorAll('[data-do=pick]'));
+    import('../speech/answer.mjs?v=74').then(({choiceTalk})=>{
+      if(!success&&picks[0]?.isConnected)choiceTalk(banner.querySelector('.goVoice'),picks,{
+        stop:stopAudio,labels:picks.map(b=>b.dataset.id),done:()=>success
+      });
+    });
   }
   fruitCue(stage===4?'跟著吉米果說說看。':plan.task[1]);
 }
@@ -211,6 +218,7 @@ function pick(card){
 function win(audio,en,zh){
   if(success)return;
   success=true;
+  banner.querySelector('.goTalk')?.remove();
   globalThis.GimmyStore?.learn?.('english','story',1,'fruit','水果市集',stage,plan.helped);
   stars++;
   keepProgress();

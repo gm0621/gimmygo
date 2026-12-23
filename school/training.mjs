@@ -2,6 +2,14 @@ import {needsGuide,guidePlan,streakAfter,startGuide,answerGuide} from './guidanc
 import {drawLesson} from './teaching-art.mjs?v=40';
 import {setQuestions,gradeSet} from './training-core.mjs?v=39';
 
+function trainVoice(dialog,picks,labels,stop,hint){
+  const host=dialog.querySelector('.goVoice');
+  if(!host)return;
+  import('../speech/answer.mjs?v=74').then(({choiceTalk})=>{
+    if(picks.isConnected&&!picks.firstElementChild.disabled)choiceTalk(host,picks.children,{labels,stop,hint});
+  });
+  picks.addEventListener('click',()=>host.querySelector('.goTalk')?.remove(),{once:true});
+}
 function add(parent,tag,name,text){
   const el=document.createElement(tag);
   if(name)el.className=name;
@@ -79,6 +87,7 @@ export function openTraining({title,pool,round=0,streak=0,previous,save,onClose,
         next.focus();next.scrollIntoView({block:'nearest'});
       };
     });
+    trainVoice(dialog,picks,q.choices,stop);
     focus(heading);
     tell?.(q.goal+'。'+q.prompt,{english:q.voice});
   }
@@ -144,6 +153,7 @@ export function openTraining({title,pool,round=0,streak=0,previous,save,onClose,
         }
       };
     });
+    trainVoice(dialog,picks,order.map(n=>q.choices[n]),stop,help);
     focus(title);
     tell?.(q.prompt,{english:q.voice,after:'選一個答案。'});
   }
@@ -270,6 +280,7 @@ export function openCheck({title,stage,q,save,onClose,back='回錯題本',sample
       submit();
     };
   });
+  trainVoice(dialog,picks,options,stop);
   dialog.showModal();
   tell?.(q.prompt,{english:q.voice,after:'自己試試看，選一個答案。'});
   prompt.tabIndex=-1;prompt.focus({preventScroll:true});

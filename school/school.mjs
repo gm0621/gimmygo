@@ -1,14 +1,14 @@
-import {focusTask,markDot,coachHint,coachWin,coachOrder,recapVoice} from '../classroom/focus.mjs?v=73';
-import {project,onSite} from '../world/repairs.mjs?v=73';
-import {classroomRepair} from '../world/repair-ui.mjs?v=73';
-import {completeLink,todayHeader} from '../world/trip-links.mjs?v=73';
+import {focusTask,markDot,coachHint,coachWin,coachOrder,recapVoice} from '../classroom/focus.mjs?v=74';
+import {project,onSite} from '../world/repairs.mjs?v=74';
+import {classroomRepair} from '../world/repair-ui.mjs?v=74';
+import {completeLink,todayHeader} from '../world/trip-links.mjs?v=74';
 import {englishUnits} from './english.mjs?v=20';
 import {mathUnits} from './math.mjs?v=20';
 import {names,stages,journey,storylines,schoolKey,catalogue,findUnits,progress,attempt,complete,pending,matchTiles,shuffle,exampleIndex} from './course.mjs?v=20';
 import {dayNumber,dayLabel} from '../classroom/plan.mjs?v=20';
 import {model} from '../classroom/tools.mjs?v=20';
 import {bookKey,publishersFor} from './books.mjs?v=26';
-import {openReader} from './reader.mjs?v=73';
+import {openReader} from './reader.mjs?v=74';
 import {openExam} from './exam-ui.mjs?v=26';
 
 const $=id=>document.getElementById(id);
@@ -49,10 +49,10 @@ const publishers=publishersFor(subject);
 const chosen=params.get('publisher')||read(bookKey(subject)).publisher;
 const publisher=!params.has('unit')&&typeof chosen==='string'&&Object.hasOwn(publishers,chosen)?chosen:'free';
 const url=(g=grade,t=term,s=subject,p=s===subject?publisher:'')=>
-  `?v=73&subject=${s}&grade=${g}&term=${t}`+(p?'&publisher='+p:'');
+  `?v=74&subject=${s}&grade=${g}&term=${t}`+(p?'&publisher='+p:'');
 const home=t=>url(t.grade,t.term);
 const launch=(t,l,review=false)=>home(t)+'&unit='+t.part+'&lesson='+l+(review?'&review=1':'');
-const storyHall='../'+subject+'/?v=73&grade='+grade;
+const storyHall='../'+subject+'/?v=74&grade='+grade;
 const here=list.filter(t=>t.grade===grade&&t.term===term);
 const topic=here[number(params.get('unit'),4)-1],lesson=number(params.get('lesson'),4);
 const exam=params.get('exam')==='1'&&!topic&&!params.has('chapter');
@@ -173,7 +173,7 @@ function library(){
     <p>可自由點選四堂短課，依課本目錄找同一個觀念。每堂首次完成得 2 點，全單元完成再得 2 點。這裡的進度和故事課分開，成長點數都給同一隻吉米果。</p>
     <p>選「再練一次」能重練卡住的活動。獨立答對後，依照 1、3、7、14 天間隔安排複習，需提示則排隔天。同一天重複答對不會跳級。訪客紀錄留在本機，配對後可同步至家庭帳號。</p></details>
     </section><div class="moreLinks">
-    <a href="${due.length?launch(due[0].topic,due[0].lesson,true):'../classroom/?v=73&subject='+subject+'&grade='+grade}">${ico('review')} ${due.length?'本科待複習 '+due.length+' 組':'去小教室智慧複習'} ›</a>
+    <a href="${due.length?launch(due[0].topic,due[0].lesson,true):'../classroom/?v=74&subject='+subject+'&grade='+grade}">${ico('review')} ${due.length?'本科待複習 '+due.length+' 組':'去小教室智慧複習'} ›</a>
     <a href="${storyHall}">${ico('book')} 回${subjectName}館玩原本的故事 ›</a></div>`;
   showUnits();
 }

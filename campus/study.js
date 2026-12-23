@@ -171,6 +171,13 @@ function renderTask(){
   row.className='storyCue';
   $('challenge').before(row);
   tellBasic=GimmyGuide.mount(row,stopSound);
+  const picks=document.querySelectorAll('#challenge [data-option]');
+  if(picks.length)import('../speech/answer.mjs?v=74').then(({choiceTalk})=>{
+    if(row.isConnected&&picks[0].isConnected&&![...picks].every(b=>b.disabled)){
+      choiceTalk(row.querySelector('.goVoice'),picks,{stop:stopSound,hint:document.querySelector('[data-action=hint]'),
+        labels:Array.from(picks,b=>b.querySelector('b').textContent)});
+    }
+  });
   const audio=idx===0?0:idx===5?1:null;
   tellBasic(hints[idx],{
     english:audio===null?null:audioLines[stationId][audio],
@@ -254,6 +261,7 @@ function checkChoice(button){
 }
 function succeed(message){
   if(finished)return;
+  document.querySelector('.storyCue .goTalk')?.remove();
   finished=true;
   globalThis.GimmyStore?.learn?.('english','story',7,'b'+(stationId+1),stationNames[stationId],idx,!firstTry);
   cleanUp();

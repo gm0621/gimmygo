@@ -145,7 +145,7 @@ export function decode(logits, classes) {
 }
 
 const near = ['IH IY AH','AE EH','AA AO','UW UH','T D','K G','B P','S Z','F V','CH JH'].map(x=>x.split(' '));
-function distance({sound:target,word}, phone) {
+export function distance({sound:target,word}, phone) {
   if (target === phone.sound) return 0;
   // Common weak forms in connected speech: "to", "do", "at", "the".
   if (['to','do'].includes(word) && target==='UW' && phone.sound==='AH') return 0;

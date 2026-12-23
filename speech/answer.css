@@ -1,0 +1,80 @@
+/* The lesson keeps one microphone entry. Only an explicit press opens a turn. */
+.goVoice button.goTalk,#fruitVoice .goVoice button.goTalk{
+  box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:42px;
+  font:inherit;font-weight:900;font-size:15px;line-height:1.2;white-space:nowrap;background:#6046b9;color:white;
+  border:0;border-radius:15px;padding:9px 12px;cursor:pointer;box-shadow:0 3px 0 #432e93;transition:transform .15s;
+}
+.goVoice button.goTalk svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.goVoice button.goTalk:active{transform:translateY(2px);box-shadow:none}
+.goVoice:has(.goTalk){gap:7px}
+#repairs .goVoice:has(.goTalk) .ggTeacher{width:62px;margin:0}
+.oneTask .cueBar:has(.goTalk){align-items:center}
+#fruitVoice .goVoice button.goTalk{min-height:36px;padding:6px 9px}
+#fruitVoice .goVoice:has(.goTalk){gap:4px}
+dialog.voiceTurn{
+  position:fixed;inset:0;margin:auto;padding:0 20px 20px;width:min(442px,94vw);max-width:94vw;
+  max-height:94vh;max-height:94dvh;overflow:auto;overscroll-behavior:contain;
+  box-sizing:border-box;isolation:isolate;color:#193956;background:#fcfffe;
+  border:0;border-radius:28px;box-shadow:0 6px 0 #9bdfcf,0 30px 90px #1424424d;
+  font:700 16px/1.5 system-ui,"PingFang TC","Noto Sans TC",sans-serif;text-align:center;
+}
+dialog.voiceTurn:not([open]),dialog.voiceTurn [hidden]{display:none!important}
+dialog.voiceTurn::backdrop{background:rgba(14,35,61,.66);backdrop-filter:blur(5px)}
+.voiceTurn :is(button,div,span,p,strong){box-sizing:border-box}
+dialog.voiceTurn button{margin:0;display:inline-flex;align-items:center;justify-content:center;color:#1a4161;background:white;border:0;box-shadow:none;cursor:pointer;min-height:44px;font:inherit;font-weight:850;border-radius:15px;padding:9px 13px;line-height:1.45;letter-spacing:normal}
+.voiceTurn button:focus-visible{outline:3px solid #f98e20;outline-offset:3px}
+.voiceTurn button:enabled:active{transform:scale(.975)}
+.voiceTurn .vtTop{display:flex;align-items:center;justify-content:space-between;padding:10px 0 6px;font-size:15px;color:#13675e}
+dialog.voiceTurn .vtBack{min-height:40px;font-size:14px;padding:7px 10px;background:#eaf3f5}
+.voiceTurn .vtStage{display:flex;align-items:center;gap:14px;padding:14px 12px;margin:0 -7px 13px;background:linear-gradient(145deg,#bbf3e1,#daf5ff);border-radius:21px}
+.voiceTurn .vtPortrait{width:28%;flex:none;max-width:114px;filter:drop-shadow(0 4px 1px #1865562b)}
+.voiceTurn .vtPortrait svg.ggTeacher{width:100%;height:auto;stroke:#643414;stroke-width:3}
+.voiceTurn .vtBubble{position:relative;flex:1;background:white;border-radius:18px;text-align:left;padding:13px;box-shadow:0 4px 0 #3687a623;overflow-wrap:anywhere}
+.voiceTurn .vtBubble:before{content:"";position:absolute;top:47%;left:-9px;border-right:10px solid white;border-top:8px solid transparent;border-bottom:8px solid transparent}
+.voiceTurn .vtHead{font-size:19px;line-height:1.35;color:#143651;font-weight:900}
+.voiceTurn .vtSub{display:block;margin-top:5px;font-size:15px;line-height:1.55;color:#335671}
+.voiceTurn .vtCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:7px}
+.voiceTurn .vtCards.vtCargo{grid-template-columns:repeat(4,minmax(0,1fr))}
+.voiceTurn .vtCards.vtLong{grid-template-columns:repeat(2,minmax(0,1fr))}
+.voiceTurn .vtLong .vtCard:last-child:nth-child(odd){grid-column:1/-1}
+dialog.voiceTurn .vtCard{flex-direction:column;gap:4px;border:2px solid #d9e8ef;box-shadow:0 3px 0 #d9e8ef;background:white;padding:9px 4px;font-size:17px;color:#1d446b;overflow-wrap:anywhere}
+dialog.voiceTurn .vtCard:disabled{opacity:.48;box-shadow:none}
+.voiceTurn .vtCard span{font-size:13px;color:#496680;font-weight:750;line-height:1.45}
+.voiceTurn .vtCard b{font-weight:900;color:#5645ab}
+dialog.voiceTurn .vtHint{margin:13px auto 0;line-height:1.55;color:#385875;font-size:14px}
+.voiceTurn .vtNote{font-size:13px;color:#536b80;line-height:1.6;margin:14px 0 0}
+.voiceTurn .vtButtons{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:17px}
+dialog.voiceTurn button.vtMain{flex:1;color:white;font-size:17px;min-width:116px;background:#6046b9;box-shadow:0 4px 0 #402b93;min-height:49px}
+dialog.voiceTurn button.vtAlt{background:#edf3f9;font-size:15px}
+.voiceTurn .vtProgress{display:block;width:95%;height:16px;accent-color:#008276}
+.voiceTurn .vtMeter{display:none}
+.voiceTurn[data-phase=listening] .vtMeter{display:flex;align-items:center;justify-content:center;gap:6px;height:48px;--strength:0}
+.voiceTurn .vtMeter i{width:7px;border-radius:8px;background:#038676;height:calc(9px + 36px * var(--strength));transition:height .09s}
+.voiceTurn .vtMeter i:nth-child(2n){height:calc(7px + 24px * var(--strength))}
+.voiceTurn .vtMeter i:nth-child(3n){height:calc(8px + 16px * var(--strength))}
+.voiceTurn .ggTeacher[data-feeling=wait] .body{transform:rotate(7deg)}
+.voiceTurn .ggTeacher[data-feeling=wait] .arm{transform:rotate(-54deg)}
+.voiceTurn .ggTeacher[data-feeling=wait] .ggBrows{display:inline}
+.voiceTurn[data-phase=listening] .vtMain{background:#b34850;box-shadow:0 4px 0 #8b3242}
+@media(max-width:510px){
+  .oneTask .goVoice:has(.goTalk),#repairs .goVoice:has(.goTalk){gap:4px}
+  .oneTask .goVoice:has(.goTalk) :is(.goHear,.goTalk,.goAuto),#repairs .goVoice:has(.goTalk) button{padding:7px 8px;font-size:14px}
+  .oneTask .goVoice:has(.goTalk) .goAuto,#repairs .goVoice:has(.goTalk) .goAuto{font-size:0;gap:0}
+  .oneTask .goVoice:has(.goTalk) .goAuto:before,#repairs .goVoice:has(.goTalk) .goAuto:before{width:31px;height:19px}
+  .oneTask .cueBar:has(.goTalk) #help{font-size:14px;padding:7px 9px}
+  #fruitVoice .goVoice:has(.goTalk) .goAuto{font-size:0}
+  .voiceTurn .vtHead{font-size:17px}
+  .voiceTurn .vtStage{gap:12px;padding:13px 10px}
+  dialog.voiceTurn{padding:0 15px 16px}
+  .voiceTurn .vtCards{grid-template-columns:repeat(auto-fit,minmax(75px,1fr))}
+}
+@media(max-width:360px){
+  .oneTask .cueBar:has(.goTalk) #help svg,.oneTask .cueBar:has(.goTalk) .goHear svg{display:none}
+  #repairs .goVoice:has(.goTalk) .ggTeacher{width:52px}
+  .oneTask .goVoice:has(.goTalk) :is(.goTalk,.goHear,.goAuto){padding:6px}
+  .voiceTurn .vtBubble{padding:11px}
+  dialog.voiceTurn .vtCargo .vtCard{font-size:15px;padding-inline:1px}
+}
+@media(prefers-reduced-motion:reduce){.voiceTurn .vtMeter i{transition:none}}
+
+dialog.voiceTurn[data-phase=listening] .vtCard:disabled{opacity:1}

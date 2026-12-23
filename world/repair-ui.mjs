@@ -1,7 +1,9 @@
-import {request,siteId,project,cargo,signal,ready,restored,recordRepair,islandState} from './repairs.mjs?v=73';
-import {paintIsland,crate,supply,panorama,helper} from './repair-art.mjs?v=73';
-import {home} from './trip-links.mjs?v=73';
+import {request,siteId,project,cargo,signal,ready,restored,recordRepair,islandState} from './repairs.mjs?v=74';
+import {paintIsland,crate,supply,panorama,helper} from './repair-art.mjs?v=74';
+import {home} from './trip-links.mjs?v=74';
 
+import {mountTalk} from '../speech/answer.mjs?v=74';
+import {boxAnswers,choicesFor} from '../speech/dialogue.mjs?v=74';
 const subjects=['english','math'];
 const $=id=>document.getElementById(id);
 const labels={english:'英文',math:'數學'};
@@ -66,7 +68,7 @@ function mission(p,slot,grade,entry,{trial=false,school=false,assisted=false,ans
   $('earnedCode').textContent=earned;
   const tip=$('repairTip');
   const tell=guidePanel(dialog);
-  let helped=false;
+  let helped=false,misses=0;
   const welcome=assisted?{mood:'proud',intro:'brave2'}:school?{mood:'win',intro:'fix'}:{mood:'ask'};
   if(english)tell('聽英文，幫'+p.friend+'找出正確的箱子。',{...welcome,english:job.line});
   else tell(job.question,{...welcome,after:'點格子裝貨，再按送出。'});
@@ -108,22 +110,41 @@ function mission(p,slot,grade,entry,{trial=false,school=false,assisted=false,ans
     };
     window.dispatchEvent(new Event('gimmy-chime'));
   }
+  const talk=dialog.querySelector('.goVoice');
   if(english){
+    const boxes=dialog.querySelectorAll('[data-box]');
+    mountTalk(talk,{stop,trial,box:true,prompt:p.friend+'說「'+job.line+'」',repeat:()=>speak(job.line),hint:$('repairHelp'),options:boxAnswers(job.choices,grade),
+      answer:i=>boxes[i].click()});
     $('hearCode').onclick=()=>speak(job.line);
-    dialog.querySelectorAll('[data-box]').forEach((b,i)=>b.onclick=()=>{
+    boxes.forEach((b,i)=>b.onclick=()=>{
       stop();
       if(i===job.answer)return finish();
       b.classList.add('wrongBox');
-      tip.textContent='這箱是'+job.choices[i].label+'。'+job.hint;
       helped=true;
-      tell(grade===1?'':tip.textContent,{mood:'retry',intro:'retry-box',english:job.line});
+      misses++;
+      if(p.id==='1-1'&&grade===1){
+        const cue=misses===1?'say-try':misses===2?'say-blue':'say-blue2';
+        tip.textContent='這箱是'+job.choices[i].zh+'色。'+GimmyLines[cue];
+        tell('',{mood:'retry',intro:cue,english:job.line,slow:true});
+      }else{
+        tip.textContent='這箱是'+job.choices[i].label+'。'+job.hint;
+        tell(misses===1?'':job.hint,{mood:'retry',intro:'retry-box',english:job.line,slow:true});
+      }
     });
   }else{
     const cells=dialog.querySelectorAll('[data-unit]');
     let amount=0;
+    const paint=(b,loaded)=>b.setAttribute('aria-pressed',String(loaded));
+    mountTalk(talk,{stop,trial,cargo:true,delivery:true,prompt:job.question,repeat:()=>tell(job.question,{after:GimmyLines.load}),hint:$('repairHelp'),options:choicesFor(Array.from(cells,(_,i)=>String(i+1))),
+      answer:i=>{
+        amount=i+1;
+        cells.forEach((b,j)=>paint(b,j<amount));
+        $('sendCargo').querySelector('b').textContent=amount;
+        $('sendCargo').click();
+      }});
     cells.forEach(b=>b.onclick=()=>{
       const loaded=b.getAttribute('aria-pressed')==='true';
-      b.setAttribute('aria-pressed',String(!loaded));
+      paint(b,!loaded);
       amount+=loaded?-1:1;
       $('sendCargo').querySelector('b').textContent=amount;
       tip.textContent=order+'已裝 '+amount+' 份。確定後按送出。';
@@ -132,9 +153,18 @@ function mission(p,slot,grade,entry,{trial=false,school=false,assisted=false,ans
     $('sendCargo').onclick=()=>{
       if(amount===job.need)return finish();
       const clue=amount>job.need?'多裝了，點一下取回。':'還不夠，再裝一點。';
-      tip.textContent=clue+job.hint;
       helped=true;
-      tell(clue,{mood:'retry',intro:'retry2',after:job.hint});
+      misses++;
+      const step=trial&&p.id==='1-1'&&grade===1&&!entry.math?.stock?
+        ['say-math','say-count','say-two'][Math.min(2,misses-1)]:null;
+      if(step==='say-two'){
+        tip.textContent='從三數到五，還差兩份。試著用英文說 two。';
+        tell('還差兩份。試著用英文說',{mood:'hint',english:'two',slow:true});
+        return;
+      }
+      const guidance=step?GimmyLines[step]:misses===1?job.hint:job.work+'，再數一數。';
+      tip.textContent=clue+guidance;
+      tell(clue,{mood:'retry',after:guidance});
     };
   }
 }
@@ -235,7 +265,8 @@ export function repairJournal(){
     }
     const trial=new URLSearchParams(location.search).get('rescue');
     if(first&&project(trial)&&!document.querySelector('dialog[open]')){
-      mission(project(trial),'english',plan.grade,{},{trial:true});
+      const demo=trial==='1-1'&&new URLSearchParams(location.search).get('talk')==='1';
+      mission(project(trial),'english',demo?1:plan.grade,{},{trial:true});
       // Consume the one-time preview before a reload can start it again.
       const url=new URL(location.href);
       url.searchParams.delete('rescue');

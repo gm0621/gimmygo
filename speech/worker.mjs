@@ -1,5 +1,5 @@
 import * as ort from './ort/ort.wasm.min.mjs';
-import {prepare, decode, grade} from './score.mjs?v=15';
+import {prepare, decode, grade} from './score.mjs?v=74';
 
 const modelHash='87d0debefeef6ebbc2b5e5bcdafeeebf171714c424abe517c66cedac198eba06';
 const wasmHash='4b884c203b0fa48d057be3332c65513ff85aa3c5bddd6946acc0fab7ecda001d';
@@ -49,17 +49,24 @@ async function load(){
   session=await ort.InferenceSession.create(bytes,{executionProviders:['wasm']});
   postMessage({ready:true});
 }
-async function evaluate({samples,tokens}){
+async function evaluate({samples,tokens,options,mode}){
   const x=prepare(samples);
   if(!x)return {retry:'quiet'};
   const input=new ort.Tensor('float32',x,[1,x.length]);
-  const {logits}=await session.run({input_values:input});
-  try {return grade(tokens,decode(logits.data,logits.dims[2]))}
-  finally {input.dispose();logits.dispose()}
+  let logits;
+  try {
+    ({logits}=await session.run({input_values:input}));
+    const phones=decode(logits.data,logits.dims[2]);
+    if(options){
+      const {hear}=await import('./dialogue.mjs?v=74');
+      return hear(options,phones,mode);
+    }
+    return grade(tokens,phones);
+  }finally{input.dispose();logits?.dispose()}
 }
 self.onmessage=async({data})=>{
   try {
     if(data.load)await load();
-    else postMessage({result:await evaluate(data)});
+    else postMessage({id:data.id,result:await evaluate(data)});
   }catch{postMessage({error:true})}
 };

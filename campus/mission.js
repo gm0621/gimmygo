@@ -225,6 +225,13 @@ function task(){
   row.innerHTML='<img class="guidePortrait" src="../brand/guide.webp" alt="吉米果">';
   box.before(row);
   tellCase=GimmyGuide.mount(row,stopVoice);
+  const picks=document.querySelectorAll('#challenge [data-option]');
+  if(picks.length)import('../speech/answer.mjs?v=74').then(({choiceTalk})=>{
+    if(row.isConnected&&picks[0].isConnected&&![...picks].every(b=>b.disabled)){
+      choiceTalk(row.querySelector('.goVoice'),picks,{stop:stopVoice,hint:document.querySelector('[data-act=hint]'),
+        labels:Array.from(picks,b=>b.querySelector('b').textContent)});
+    }
+  });
   const src=idx===0?'listen':idx===7?'ask':'';
   tellCase($('feedback').querySelector('b').textContent,{
     src:src?'clips/'+id+'-'+src+'.mp3':null,
@@ -283,6 +290,7 @@ function choose(b){
   if(+b.dataset.option!==q[2]){
     b.disabled=true;b.classList.add('wrong');assist();notify('再想一想。',q[3],'help');return;
   }
+  document.querySelector('.storyCue .goTalk')?.remove();
   b.classList.add('right');
   if(idx===2){
     proof=true;hints=0;

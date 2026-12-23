@@ -1,8 +1,9 @@
-import {home,todayHeader,mostMissed} from '../world/trip-links.mjs?v=73';
+import {choiceTalk} from '../speech/answer.mjs?v=74';
+import {home,todayHeader,mostMissed} from '../world/trip-links.mjs?v=74';
 import {needsGuide} from './guidance.mjs?v=40';
 import {reviewDate,taiwanDay,dueNow,scheduled,reviewQuestion,reviewEntry} from './retention.mjs?v=34';
 import {similarPool} from './similar.mjs?v=34';
-import {openTraining,openCheck,reviewMiss} from './training.mjs?v=73';
+import {openTraining,openCheck,reviewMiss} from './training.mjs?v=74';
 import {publishersFor} from './books.mjs?v=26';
 import {names,shuffle} from './course.mjs?v=20';
 import {newID,summarize,trainingEntry,readEntries,correction,saveEntry,recoverSessions,readable} from './exam-history.mjs?v=41';
@@ -382,6 +383,7 @@ function drill(index){
   const row=document.createElement('div');
   dialog.querySelector('.heading').after(row);
   const tell=GimmyGuide.mount(row,silence);
+  const talk=choiceTalk(row.querySelector('.goVoice'),dialog.querySelectorAll('[data-choose]'),{labels:choices,stop:silence});
   let changed=false;
   dialog.onclose=()=>{
     silence();dialog.remove();
@@ -393,6 +395,7 @@ function drill(index){
   $('closeDrill').onclick=()=>dialog.close();
   dialog.querySelectorAll('[data-choose]').forEach(button=>button.onclick=async()=>{
     silence();
+    talk?.remove();
     const choice=choices[+button.dataset.choose],entry=correction(exam,item,choice);
     dialog.querySelectorAll('[data-choose]').forEach(b=>b.disabled=true);
     $('checked').textContent='正在檢查…';

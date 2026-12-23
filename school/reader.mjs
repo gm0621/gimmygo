@@ -1,6 +1,6 @@
-import {focusTask,coachHint,coachWin} from '../classroom/focus.mjs?v=73';
-import {classroomRepair} from '../world/repair-ui.mjs?v=73';
-import {completeLink} from '../world/trip-links.mjs?v=73';
+import {focusTask,coachHint,coachWin} from '../classroom/focus.mjs?v=74';
+import {classroomRepair} from '../world/repair-ui.mjs?v=74';
+import {completeLink} from '../world/trip-links.mjs?v=74';
 import {getBook,bookKey,publishersFor,practiceBank,selectChapter,matchChapter,practiceStatus,updatePractice,drawRound} from './books.mjs?v=26';
 import {shuffle} from './course.mjs?v=20';
 

@@ -1,5 +1,5 @@
 // Shared by the module-based desks and the classic story lessons.
-// No speech input. A new cue owns playback until interrupted, even if a
+// A new cue owns playback until interrupted, even if a
 // previous utterance or audio request finishes late.
 (() => {
   'use strict';
@@ -11,13 +11,13 @@
   const lookup=new Map(Object.entries(lines).map(([id,line])=>[normalize(line),id]));
   function recording(id){
     if(!Object.hasOwn(lines,id))return [];
-    const english=id.startsWith('signal-');
+    const english=/^(signal|example)-/.test(id);
     return [{src:new URL('voice/'+id+'.mp3',base).href,text:lines[id],lang:english?'en-US':'zh-TW',english}];
   }
   function example(text,src){
     if(!src&&text){
-      const id=lookup.get(normalize(text));
-      if(id?.startsWith('signal-'))return recording(id)[0];
+      const id=lookup.get(normalize(text))||'example-'+text.toLowerCase().replace(/[.!?]+$/,'');
+      if(/^(signal|example)-/.test(id)&&lines[id])return recording(id)[0];
     }
     return {src,text,english:true,lang:'en-US'};
   }
@@ -91,6 +91,7 @@
       try{
         if(part.src){
           clip=new Audio(part.src);
+          if(part.rate)clip.playbackRate=part.rate;
           teacher?.watch(clip,host);
           clip.onended=done;clip.onerror=bad;
           timer=setTimeout(bad,30000);
@@ -100,7 +101,7 @@
           utter=new SpeechSynthesisUtterance(part.text);
           teacher?.watch(utter,host);
           utter.lang=part.lang;
-          utter.rate=part.lang==='en-US'?Math.min(.87,rate-.07):rate;
+          utter.rate=part.rate||(part.lang==='en-US'?Math.min(.87,rate-.07):rate);
           utter.pitch=pitch+(/[?？]$/.test(part.text) ? .035:0);
           const voice=voiceFor(part.lang);
           if(voice)utter.voice=voice;
@@ -152,13 +153,13 @@
       sync();
       if(auto)play(true);else{interrupt();stop();note.textContent=''}
     };
-    return (text,{src,english,after,lead,fallback:reveal,silent=false,mood='ask',intro,outro}={})=>{
+    return (text,{src,english,after,lead,fallback:reveal,silent=false,mood='ask',intro,outro,slow=false}={})=>{
       if(!silent)stop();
       note.textContent='';
       feeling=mood;
       queue=[...recording(intro),...phrase(text)];
       if(lead)queue.unshift({src:lead});
-      if(english||src)queue.push(example(english,src));
+      if(english||src)queue.push({...example(english,src),rate:slow ? .76 : 1});
       queue.push(...phrase(after),...recording(outro));
       fallback=reveal;
       if(auto&&!silent&&!document.hidden&&host.isConnected)play();
@@ -176,7 +177,17 @@
     return choice;
   }
   function listen(host,text,onFail){run(host,[example(text)],onFail,'ask')}
-  window.GimmyGuide={mount,stop,pick,listen,recorded:text=>lookup.has(normalize(text)),watch:source=>teacher?.watch(source)};
+  // Short voice turns do not replace the lesson's replay queue.
+  function reply(host,{mood='ask',intro,english,after,outro,slow=false,manual=false}={}){
+    stop();
+    teacher?.pose(host,mood);
+    if((!manual&&!auto)||!host.isConnected||document.hidden)return;
+    const queue=recording(intro);
+    if(english)queue.push({...example(english),rate:slow ? .76 : 1});
+    queue.push(...phrase(after),...recording(outro));
+    run(host,queue,()=>{},mood);
+  }
+  window.GimmyGuide={reply,mount,stop,pick,listen,recorded:text=>lookup.has(normalize(text)),watch:source=>teacher?.watch(source)};
   window.addEventListener('pagehide',stop);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
   document.addEventListener('report-open',stop);
