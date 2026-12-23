@@ -217,6 +217,8 @@ export function createVoyage(update){
       }
     }
     first=false;
+    // Share the exact chapter and outstanding choice used by the journal.
+    return {episode:e,season:active,choosing,waiting:waiting!==null,unlocked:book.today,teaser};
   }
   function speakEnglish(text){
     stopVoice();

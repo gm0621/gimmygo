@@ -1,6 +1,7 @@
-import {createVoyage} from './voyage-ui.mjs?v=68';
-import {createHarbour} from './harbour.mjs?v=68';
-import {itinerary} from './itinerary.mjs?v=68';
+import {createVoyage} from './voyage-ui.mjs?v=69';
+import {createHarbour} from './harbour.mjs?v=69';
+import {createLanding} from './landing.mjs?v=69';
+import {itinerary} from './itinerary.mjs?v=69';
 import {readEntries} from '../school/exam-history.mjs?v=41';
 import {taiwanDay} from '../school/retention.mjs?v=34';
 
@@ -19,6 +20,7 @@ for(let g=1;g<=6;g++)for(const term of [1,2])select.add(new Option(level(g,term)
 let plan,revision=0;
 const voyage=createVoyage(update);
 const harbour=createHarbour(voyage,update);
+const landing=createLanding(voyage.open);
 function read(key){
   try{
     const raw=JSON.parse(GimmyStore.getItem(key));
@@ -31,8 +33,10 @@ function card(t){
   const el=document.createElement(t.done?'div':'a');
   el.className='tripCard '+t.slot+(t.done?' stamped':'');
   if(!t.done)el.href=t.href;
+  if(t===plan.next)el.setAttribute('aria-current','step');
   el.innerHTML=furniture(art[t.slot])+'<span><small>'+subjects[t.slot]+'<em></em></small><b></b><span></span></span><i>'+icon(t.done?'check':'next')+'</i>';
   el.querySelector('em').before(' · '+voyage.mission(t.slot));
+  if(t===plan.next)el.querySelector('small').dataset.next=plan.count?'下一關':'第一關';
   el.querySelector('em').textContent=t.done?'完成':t.minutes+' 分鐘';
   el.querySelector('b').textContent=t.title;
   el.querySelector('span > span').textContent=t.why;
@@ -45,7 +49,7 @@ function render(log){
   select.value=log.semester;
   $('tripScore').textContent=count+' / 3';
   const pace=next?(count?'還有約 ':'約 ')+minutes+' 分鐘':'三關完成';
-  const reward=claimed?'已領 '+Post.bonus+' 果幣':next?'過三關領 '+Post.bonus+' 果幣':'快來領寶箱！';
+  const reward=claimed?'已領 '+Post.bonus+' 果幣':next?'完成領 '+Post.bonus+' 果幣':'快來領寶箱！';
   $('tripHint').textContent=pace+' · '+reward;
   const holder=$('tripTasks');
   const focus=[...holder.children].indexOf(document.activeElement);
@@ -57,7 +61,8 @@ function render(log){
   $('tripShop').hidden=!!next||!claimed;
   if(next){
     start.href=next.href;
-    start.innerHTML=(count?'繼續冒險':'開始冒險')+' · '+subjects[next.slot]+icon('next');
+    start.innerHTML=icon('start')+(count?'繼續冒險':'開始冒險')+' · '+subjects[next.slot];
+    start.setAttribute('aria-label',start.textContent+'，'+next.title+'，約 '+next.minutes+' 分鐘');
   }else claim.innerHTML=furniture(11)+'領 '+Post.bonus+' 果幣 · 看劇情';
   const links=$('tripLinks').querySelectorAll('a');
   for(const [i,subject] of ['english','math'].entries()){
@@ -65,8 +70,9 @@ function render(log){
     links[i+2].href='school/?v=41&subject='+subject+'&grade='+grade+'&term='+term;
   }
   $('today').hidden=false;
-  voyage.render(plan,log);
+  const chapter=voyage.render(plan,log);
   harbour.render(plan,log);
+  landing(plan,log,chapter,claimed);
 }
 function issue(text){
   $('tripIssue').hidden=!text;

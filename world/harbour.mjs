@@ -244,7 +244,7 @@ export function createHarbour(voyage,update){
       if(t.dataset.page===pane)t.setAttribute('aria-current','page');
       else t.removeAttribute('aria-current');
     }
-    for(const [id,scope] of Object.entries({atlas:['today','world'],tasksColumn:['today'],voyBanner:['today','world'],seasonShelf:['world'],library:['learn'],homeland:['me'],parents:['parents']})){
+    for(const [id,scope] of Object.entries({atlas:['world'],tasksColumn:['today'],voyBanner:['today','world'],seasonShelf:['world'],library:['learn'],homeland:['me'],parents:['parents']})){
       $(id).hidden=!scope.includes(pane);
     }
     $('expandSea').innerHTML=icon(pane==='world'?'sunrise':'expand')+(pane==='world'?'回到今日':'展開地圖');

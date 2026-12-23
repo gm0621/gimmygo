@@ -25,8 +25,8 @@
 <script defer src="world/post.js?v=68"></script>
 <script defer src="world/office.js?v=68"></script>
 <script defer src="brand/hello.js?v=10"></script>
-<script defer src="world/world.js?v=68"></script>
-<script type="module" src="world/today.mjs?v=68"></script>
+<script defer src="world/world.js?v=69"></script>
+<script type="module" src="world/today.mjs?v=69"></script>
 <link rel="stylesheet" href="world/harbour.css?v=56">
 <link rel="preload" href="world/archipelago.webp" as="image">
 <link rel="stylesheet" href="world/arcade.css?v=56">
@@ -42,6 +42,7 @@
 <link rel="stylesheet" href="world/star-pair.css?v=68">
 <link rel="stylesheet" href="world/galaxy.css?v=68">
 <link rel="stylesheet" href="world/cosmos.css?v=68">
+<link rel="stylesheet" href="world/landing.css?v=69">
 </head>
 <body>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs><radialGradient id="orange" cx=".39" cy=".27" r=".73"><stop stop-color="#ffdc5f"/><stop offset=".63" stop-color="#ffaf22"/><stop offset="1" stop-color="#f67b0e"/></radialGradient></defs></svg>
@@ -63,7 +64,7 @@
   </div>
 </header>
 <main id="port" data-pane="today">
-  <section id="atlas" aria-labelledby="atlasTitle">
+  <section hidden id="atlas" aria-labelledby="atlasTitle">
     <div class="seaTop">
       <h2 id="atlasTitle" data-icon="compass">冒險世界<span id="atlasFlag" hidden></span></h2>
       <button id="partyDoor" disabled aria-haspopup="dialog">冒險夥伴</button>
@@ -81,40 +82,44 @@
     </div>
   </section>
   <div id="tasksColumn">
+    <section id="landing" aria-label="今日冒險" hidden>
+      <div class="horizon" aria-hidden="true">
+        <i class="daylight"></i><i class="clouds"></i>
+        <i class="harbourLight"></i>
+        <div id="storyIsle"></div>
+        <span class="sprite market paperBoat"></span>
+        <div class="tide"></div><div class="dune"></div>
+        <i class="seaspray"></i><i class="seaspray"></i><i class="seaspray"></i>
+      </div>
+      <button id="chapterDoor" aria-haspopup="dialog">
+        <span id="chapterRoute" data-icon="book"><span></span><i data-icon="next"></i></span>
+        <strong id="chapterName"></strong>
+      </button>
+      <button id="crewSpeech" aria-live="polite" aria-haspopup="dialog"></button>
+      <div class="beachCrew">
+        <button id="guestLeft" class="beachPal"></button>
+        <button id="islandHost" aria-label="和吉米果打招呼"><span id="homeFruit"></span></button>
+        <button id="guestRight" class="beachPal"></button>
+      </div>
+      <div class="tripActions">
+        <a id="tripStart" class="tripGold"></a>
+        <button id="tripClaim" class="tripGold" hidden></button>
+        <button id="readAgain" class="tripGold" aria-haspopup="dialog" hidden></button>
+      </div>
+    </section>
     <section id="today" aria-labelledby="todayTitle" hidden>
       <div class="tripTop">
-        <div><h2 id="todayTitle">今日冒險 <span id="tripScore"></span></h2>
+        <div><h2 id="todayTitle"><span data-icon="schoolbag"></span>今日任務 <span id="tripScore"></span></h2>
           <p id="tripHint" aria-live="polite"></p></div>
         <select id="tripGrade" aria-label="今日冒險的年級與學期"></select>
       </div>
       <div id="tripProgress" aria-hidden="true"><i></i><i></i><i></i></div>
-      <button id="tripMate" hidden aria-haspopup="dialog"></button>
-      <button id="duoEntry" hidden aria-haspopup="dialog"></button>
-      <div class="guardShortcuts">
-        <button id="vaultEntry" hidden aria-haspopup="dialog"></button>
-        <button id="keeperEntry" hidden aria-haspopup="dialog"></button>
-      </div>
-      <div class="wishShortcuts">
-        <button id="twinEntry" hidden aria-haspopup="dialog"></button>
-        <button id="gateEntry" hidden aria-haspopup="dialog"></button>
-      </div>
-      <div class="starShortcuts">
-        <button id="wishEntry" hidden aria-haspopup="dialog"></button>
-        <button id="starEntry" hidden aria-haspopup="dialog"></button>
-      </div>
-      <div class="cosmicShortcuts">
-        <button id="galaxyEntry" hidden aria-haspopup="dialog"></button>
-        <button id="cosmicEntry" hidden aria-haspopup="dialog"></button>
-      </div>
       <div id="tripGain" role="status"></div>
       <div id="tripTasks"></div>
-      <div class="tripActions">
-        <a id="tripStart" class="tripGold"></a>
-        <button id="tripClaim" class="tripGold" hidden></button>
-        <button id="tripShop" class="tripGold" data-open="shop" hidden>逛果幣商店 ›</button>
-      </div>
+
       <div class="tripShort">
-        <a href="#map" data-icon="map">自由探索</a>
+        <a href="#world" data-icon="planet">世界地圖</a>
+        <button id="tripShop" data-open="shop" hidden data-icon="gift">果幣商店</button>
         <button id="tripChoose" aria-expanded="false" aria-controls="tripLinks" data-icon="book">自由選關</button>
       </div>
       <div id="tripLinks" hidden>
@@ -123,14 +128,17 @@
       </div>
       <p id="tripIssue" role="status" hidden></p>
     </section>
+  </div>
+  <div id="voyBanner">
+    <button id="voyRead" aria-haspopup="dialog"><span id="voyArt"></span><span id="voyTeaser"></span></button>
+    <button id="clubDoor" data-open="crewClub" aria-haspopup="dialog" disabled>
+      <span id="clubArt"></span><span><b>夥伴與副本</b><small id="crewHint">認識新朋友</small></span>
+    </button>
     <button id="dailyPlay" aria-haspopup="dialog" disabled>
       <span id="gameArt"></span>
       <span><small>每日小遊戲</small><strong id="gameTitle">今日小挑戰</strong><span id="gameHint"></span></span>
       <i data-icon="start"></i>
     </button>
-  </div>
-  <div id="voyBanner">
-    <button id="voyRead" aria-haspopup="dialog"><span id="voyArt"></span><span id="voyTeaser"></span></button>
     <button id="voyBoss" aria-haspopup="dialog"></button>
     <button id="voyAlbum" aria-haspopup="dialog"><span class="market sprite albumIcon"></span><span>結局收藏冊<small>第一季 <b id="voyAlbumCount">0/16</b></small></span></button>
   </div>
@@ -230,6 +238,33 @@
   <p id="storageNote" role="alert" hidden>這個瀏覽器無法儲存，重新整理後可能會失去這次的進度。</p>
 </main>
 
+<dialog id="crewClub" aria-labelledby="crewHeading">
+  <div class="panelHead"><strong id="crewHeading">夥伴與副本</strong><button class="close" aria-label="關閉夥伴與副本">×</button></div>
+  <div class="crewChoices">
+    <div class="crewTabs">
+      <button id="pickTeam" data-icon="family" aria-haspopup="dialog">冒險夥伴</button>
+      <button id="makeFriends" data-icon="heart" aria-haspopup="dialog">好友任務</button>
+    </div>
+      <button id="tripMate" hidden aria-haspopup="dialog"></button>
+      <button id="duoEntry" hidden aria-haspopup="dialog"></button>
+      <div class="guardShortcuts">
+        <button id="vaultEntry" hidden aria-haspopup="dialog"></button>
+        <button id="keeperEntry" hidden aria-haspopup="dialog"></button>
+      </div>
+      <div class="wishShortcuts">
+        <button id="twinEntry" hidden aria-haspopup="dialog"></button>
+        <button id="gateEntry" hidden aria-haspopup="dialog"></button>
+      </div>
+      <div class="starShortcuts">
+        <button id="wishEntry" hidden aria-haspopup="dialog"></button>
+        <button id="starEntry" hidden aria-haspopup="dialog"></button>
+      </div>
+      <div class="cosmicShortcuts">
+        <button id="galaxyEntry" hidden aria-haspopup="dialog"></button>
+        <button id="cosmicEntry" hidden aria-haspopup="dialog"></button>
+      </div>
+  </div>
+</dialog>
 <dialog id="party" aria-labelledby="partyHeading">
   <div class="panelHead"><strong id="partyHeading">冒險夥伴 <small id="partyCount"></small></strong><button class="close" aria-label="關閉夥伴手冊">×</button></div>
   <div id="partyTabs" role="group" aria-label="選擇手冊">

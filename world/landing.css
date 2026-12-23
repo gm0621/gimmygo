@@ -1,0 +1,195 @@
+/* The same stage sits beside the journal on wide screens and above it on phones. */
+#port[data-pane=today]{grid-template-columns:minmax(0,1fr);gap:22px;width:min(1260px,calc(100% - 48px));padding-top:clamp(18px,3.4vh,36px)}
+#tasksColumn{display:grid;grid-template-columns:minmax(0,1fr) clamp(370px,33vw,440px);gap:22px}
+#today{scroll-margin-top:100vh;min-width:0}
+#landing{
+  position:relative;isolation:isolate;container-type:inline-size;overflow:hidden;min-width:0;
+  min-height:clamp(478px,39vw,540px);border:4px solid white;border-radius:32px;
+  box-shadow:0 5px 0 #8acdc6,0 12px 29px #266f921c;
+  background:linear-gradient(var(--zenith,#36baff),var(--dawn,#b8f3ff) 41%,#fffdd8 43%,var(--deep,#1aadde) 43.4%,#36d9d8 56%,#93eddb 69%);
+}
+#landing[data-sky=dawn]{--zenith:#ff9382;--dawn:#ffeda2;--deep:#35a9c5}
+#landing[data-sky=blossom]{--zenith:#958ae9;--dawn:#ffd2dd;--deep:#4c9de0}
+#landing[data-sky=dusk]{--zenith:#5247ab;--dawn:#ffb68d;--deep:#844fb7}
+#landing[data-sky=night]{--zenith:#192060;--dawn:#7076db;--deep:#234caa}
+.horizon,.horizon>*{position:absolute;pointer-events:none}
+.horizon{inset:0;overflow:hidden;z-index:-1}
+.clouds{inset:0 -8% auto;height:46%;background:url(tradewinds.svg?v=69) center/100% 100% no-repeat}
+.daylight{right:21%;top:6%;width:10%;aspect-ratio:1;border-radius:50%;background:linear-gradient(#fffcc3,#ffdc53);box-shadow:0 0 0 8px #fffffc26,0 0 0 18px #fff9dd26,0 0 58px #fff396d6}
+[data-sky=night] .daylight,[data-sky=dusk] .daylight{background:radial-gradient(circle at 55% 30%,#fffaed,#ffdd7e);box-shadow:0 0 45px #ffecaa}
+:is([data-sky=night],[data-sky=dusk]) .clouds{opacity:.25}
+:is([data-sky=night],[data-sky=dusk]) .horizon:before{content:"";position:absolute;inset:0 0 57%;background:radial-gradient(circle,#ffec98 1px,transparent 2px) 3px 9px/63px 87px,radial-gradient(circle,white 1px,transparent 1.7px) 0 0/45px 58px}
+.harbourLight{top:43.4%;height:14%;inset-inline:0;background:repeating-linear-gradient(172deg,#fff0 0 8px,#fffc 9px 11px,#fff0 12px 17px);opacity:.53;mask-image:radial-gradient(ellipse 20% 98% at 74% 0%,black,transparent)}
+#storyIsle{bottom:49%;right:2.4%;width:33%;aspect-ratio:1.125;background:url(archipelago.webp) no-repeat;background-size:400% 300%;background-position:calc(var(--col) * 100% / 3) calc(var(--row) * 50%);filter:drop-shadow(0 6px 2px #066cb535)}
+#storyIsle:after{content:'';position:absolute;bottom:0;left:12%;width:76%;height:13%;border-radius:50%;border-bottom:4px solid #defcff;box-shadow:0 5px 0 -3px #bbfff6}
+.horizon .paperBoat{width:10%;left:6%;bottom:44%;background-position:0 50%;filter:drop-shadow(0 4px 0 #e5fffd)}
+.tide{inset:43.5% -9% 19%;background:url(ripples.svg) center/290px;opacity:.6}
+.dune{inset:44% 0 0;background:url(lagoon.svg?v=69) 50% 0/100% 100% no-repeat}
+.seaspray{top:48%;left:23%;width:3.4%;aspect-ratio:1;clip-path:polygon(50% 0,63% 36%,100% 50%,64% 65%,50% 100%,35% 65%,0 50%,35% 36%);background:#fffcec}
+.seaspray:nth-last-child(2){left:64%;top:51%;width:2.4%;animation-delay:-1s}
+.seaspray:last-child{left:91%;top:52%;width:2.7%;animation-delay:-1.6s}
+.seaspray:not(.lit) .ico{display:none}
+.horizon .seaspray.lit{clip-path:none;background:none;width:clamp(18px,5.3%,37px);filter:drop-shadow(0 0 4px #fff6aa)}
+.seaspray.lit .ico{width:100%;height:100%}
+.seaspray.lit:nth-last-child(2){top:46%;left:63%}
+.seaspray.lit:last-child{left:91%;top:51%}
+#chapterDoor{display:block;position:relative;max-width:70%;margin:min(3.8%,26px) 0 0 5.5%;text-align:left;border-radius:17px}
+#chapterRoute,#crewSpeech{font-size:clamp(14px,2.2cqw,18px);font-weight:850}
+#chapterRoute{display:inline-flex;gap:.55em;align-items:center;background:#124572ee;border-radius:32px;padding:.4em .87em;color:#fffbe8;box-shadow:0 3px #154b7733;font-size:clamp(13px,1.95cqw,16px)}
+#chapterRoute>.ico{color:#ffe379;stroke-width:2.4}
+#chapterRoute i .ico{width:1em;height:1em}
+#chapterName{display:block;color:white;line-height:1.32;letter-spacing:.035em;font-size:clamp(31px,min(6.3cqw,3.65vw),52px);font-weight:1000;paint-order:stroke fill;-webkit-text-stroke:.145em #103b64;text-shadow:0 .105em #103b64,0 .17em .12em #074a6350;margin:.19em 0 .1em;text-wrap:balance}
+#chapterName.compactTitle{font-size:clamp(19px,4.4cqw,39px)}
+#crewSpeech{display:block;position:relative;width:fit-content;max-width:61%;margin:min(1.8%,13px) 0 0 5.4%;background:#fffef6;border-radius:19px;padding:.58em 1em;text-align:left;line-height:1.46;box-shadow:0 4px #266b8933;color:#144264}
+#crewSpeech:after{position:absolute;content:"";width:24px;height:15px;background:#fffef6;top:98%;right:23%;clip-path:polygon(0 0,95% 95%,80% 0)}
+#crewSpeech>span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-wrap:balance}
+#crewSpeech b{display:inline-block;color:#00745f;white-space:nowrap;margin-left:6px}
+#crewSpeech[data-speaker]{z-index:3;box-shadow:0 0 0 3px #ffcd4d,0 5px 9px #80672742}
+#crewSpeech[data-speaker="0"]:after{left:30%}
+#crewSpeech[data-speaker="1"]:after{right:7%}
+.beachCrew{display:flex;align-items:end;justify-content:center;gap:4.2%;position:absolute;bottom:23%;width:100%;pointer-events:none}
+.beachCrew button{pointer-events:auto;position:relative;isolation:isolate;border-radius:50%}
+.beachCrew button:before{content:"";position:absolute;bottom:-1%;left:9%;width:82%;height:13%;border-radius:50%;background:#a9622254;box-shadow:0 0 7px #b35d2b30;z-index:-1}
+.beachCrew button>svg,#homeFruit{display:block;width:100%;filter:drop-shadow(0 3px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 5px 4px #834b3044)}
+#islandHost{width:min(23%,12.2vw,172px)}
+.beachPal{width:min(17%,135px);margin-bottom:1.3%}
+.beachPal svg{overflow:visible}
+.beachPal small{position:absolute;left:50%;bottom:0;transform:translate(-50%,70%);font-size:13px;background:#136b69;color:#fff;border:2px solid #fff8df;border-radius:20px;white-space:nowrap;font-weight:850;padding:0 .65em;box-shadow:0 2px 2px #90430e45}
+.beachPal.visitor small{color:#884720;background:#fff0c2}
+.beachPal.speaking small{background:#ffcf3e;color:#673200}
+#landing .tripActions{position:absolute;bottom:6%;left:0;right:0;margin:0}
+#landing .tripGold{width:max-content;max-width:92%;min-width:54%;min-height:59px;border:3px solid #fffae2;color:#643000;
+  padding:7px 28px;gap:.58em;background:linear-gradient(#fff8a5,#ffdb48 48%,#ffb122 100%);border-radius:100px;
+  box-shadow:inset 0 -3px #ffa323,inset 0 4px #fffff47a,0 5px #ce6a19,0 9px 10px #82380c55;text-shadow:0 2px #ffe58a;font-size:clamp(21px,3.45cqw,28px);letter-spacing:.04em}
+#tripStart .ico{background:#9f4e13;padding:5px 4px 5px 6px;color:#fff9d7;border-radius:50%;box-shadow:0 2px #fff4a9}
+
+/* Keep the next lesson visible. Extra destinations live below it. */
+#port #today{background:#fffef9;padding:21px 19px 15px}
+#port .tripTop h2>.ico,#port .tripTop h2 .ico{width:1.25em;height:1.25em}
+#port #tripGrade{min-height:40px}
+#port #tripHint{margin-top:7px}
+#port #tripProgress{margin:13px 0 16px}
+#port #tripTasks{gap:12px}
+#port .tripCard{padding:8px 11px 8px 8px;min-height:81px}
+#port .tripCard b{font-size:18px}
+#port .tripCard small{line-height:1.42}
+#port .tripCard[aria-current]{outline:2px solid var(--depth)}
+#port .tripCard[aria-current] i{color:white;background:var(--accent)}
+.tripCard small[data-next]:after{content:attr(data-next);padding:1px .55em;font-size:12px;background:var(--accent);color:white;border-radius:10px}
+#port .tripShort{margin-top:16px}
+#port .tripShort>*{background:#e8f7f2;min-height:41px;border-radius:14px}
+#port #tripLinks{margin-top:10px}
+#port #tripLinks a{background:white;border:1px solid #d2e6de}
+#port[data-pane=today] #voyBanner{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+#port[data-pane=world] :is(#clubDoor,#dailyPlay),#port[data-pane=today] #voyBanner #voyRead{display:none}
+#port[data-pane=today] #voyBanner button{
+  display:flex;align-items:center;gap:10px;min-height:100px;border:3px solid white;border-radius:22px;
+  padding:9px 12px;justify-content:center;box-shadow:0 4px var(--shadow,#a9d8ce),0 8px 20px #092f500b;
+  text-align:left;position:relative;font-weight:950;font-size:18px;line-height:1.35;white-space:normal
+}
+#port[data-pane=today] #voyBanner :is(b,strong){font-size:18px;white-space:normal;font-weight:950}
+#port[data-pane=today] #voyBanner small{display:block;font-size:13px;color:inherit;font-weight:750;margin-top:3px;white-space:normal}
+#port[data-pane=today] #voyBanner button>:is(.sprite,svg,#gameArt,#clubArt){width:31%;max-width:82px;flex-shrink:0}
+#port[data-pane=today] #voyBanner #dailyPlay{background:linear-gradient(130deg,#f0fff2,#aaf1d9);color:#075950;--shadow:#83cfb3}
+#dailyPlay span:nth-child(2){display:flex;flex-direction:column}
+#dailyPlay #gameHint,#dailyPlay i{display:none}
+#dailyPlay:focus-visible #gameHint,#dailyPlay:hover #gameHint{display:block;order:3;font-size:12px}
+#port[data-pane=today] #dailyPlay #gameTitle{font-size:14px;order:2;margin-top:3px;font-weight:750}
+#port[data-pane=today] #voyBanner #dailyPlay small{font-size:18px;font-weight:950;margin-top:0}
+#clubDoor{color:#174a75;background:linear-gradient(135deg,#eafcff,#b5e1ff);--shadow:#87c4e6}
+#clubArt{height:68px;position:relative}
+#clubArt svg{position:absolute;width:74%;height:78%;top:0;left:0;filter:drop-shadow(0 2px white)}
+#clubArt svg+svg{top:auto;left:auto;bottom:0;right:0}
+#voyBoss{--shadow:#f2b55c}
+#voyAlbum{--shadow:#b9a3e1}
+#port[data-pane=today] #voyBanner #voyAlbumCount{font-size:12px}
+.crewChoices{padding:8px 16px 15px}
+.crewTabs{display:flex;gap:8px;margin-bottom:14px}
+.crewTabs button{background:#e0f3ff;display:flex;align-items:center;gap:6px;justify-content:center;flex:1;min-height:43px;border-radius:15px;font-weight:900}
+.crewTabs #makeFriends{background:#ffe4cd}
+#crewClub .crewChoices button{min-height:46px}
+#crewClub .crewChoices :is(.guardShortcuts,.wishShortcuts,.starShortcuts,.cosmicShortcuts){gap:10px}
+@media(hover:hover){
+  #chapterDoor:hover,#crewSpeech:hover,.beachCrew button:hover{filter:brightness(1.06);transform:translateY(-3px)}
+}
+@media(min-width:881px) and (max-width:1080px){
+  #port[data-pane=today]{width:calc(100% - 28px)}
+  #tasksColumn,#port[data-pane=today] #voyBanner{gap:14px}
+  #port #today{padding:16px 12px 10px}
+  #islandHost{width:min(28%,142px)}
+  .beachPal{width:min(21%,114px)}
+  #port[data-pane=today] #voyBanner button{padding:6px;gap:6px}
+  #chapterDoor{max-width:72%}
+}
+@media(max-width:880px){
+  #port[data-pane=today]{width:min(680px,calc(100% - 24px));padding-top:14px;gap:15px}
+  #tasksColumn{grid-template-columns:minmax(0,1fr);gap:15px}
+  #landing{min-height:clamp(340px,78vw,425px);border-radius:25px}
+  #port[data-pane=today] #voyBanner{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+  #chapterDoor{margin-top:20px}
+  #port #today{padding:15px 15px 12px}
+  #port #tripHint{margin-top:4px}
+  #port #tripProgress{margin:10px 0 12px}
+  #port .tripCard{min-height:71px;padding-block:5px}
+  #port .tripCard b{font-size:16px}
+  #port #tripTasks{gap:9px}
+  #islandHost{width:min(26%,127px)}
+  .beachPal{width:min(19%,105px)}
+  #landing .tripGold{min-width:65%;min-height:49px;font-size:21px;padding:5px 20px}
+  #landing .tripActions{bottom:5.6%}
+}
+@media(max-width:560px){
+  #landing{border-width:3px;min-height:clamp(328px,89vw,405px)}
+  #chapterDoor{max-width:94%;margin:14px 0 0 4.5%}
+  #chapterRoute{font-size:clamp(11px,3.36cqw,13px);gap:4px;padding:.38em .75em}
+  #chapterName{max-width:75cqw;font-size:7.7cqw;-webkit-text-stroke:.16em #103b64;margin:.24em 0}
+  #chapterName.compactTitle{font-size:5.2cqw}
+  #crewSpeech{max-width:65%;padding:7px 8px;font-size:clamp(12.5px,3.65cqw,15px);margin:2% 0 0 4%;line-height:1.38;border-radius:14px}
+  #crewSpeech:after{width:15px;height:11px}
+  #crewSpeech[data-speaker]{max-width:90%}
+  #storyIsle{width:36%;right:0;bottom:50%}
+  .daylight{right:13%;width:13%}
+  .dune{background-size:121% 100%}
+  .clouds{background-size:140% 100%}
+  .paperBoat{margin-left:-3%}
+  .beachCrew{bottom:24%;gap:2.5%}
+  .beachPal{width:22.4%;margin-bottom:2%}
+  .beachPal small{font-size:11px;border-width:1px}
+  #islandHost{width:min(28.5%,109px)}
+  #landing .tripGold{font-size:19px;min-height:47px;min-width:71%}
+  #port .tripTop h2{font-size:20px;gap:6px}
+  #port .tripCard .sprite{width:43px}
+  #port .tripCard{gap:7px}
+  #port[data-pane=today] #voyBanner button{font-size:15px;min-height:78px;padding:6px;gap:5px}
+  #port[data-pane=today] #voyBanner :is(b,strong),#port[data-pane=today] #voyBanner #dailyPlay small{font-size:15px}
+  #port[data-pane=today] #voyBanner button small,#port[data-pane=today] #dailyPlay #gameTitle{font-size:12px}
+  #clubArt{height:50px}
+}
+@media(max-width:370px){
+  #port[data-pane=today]{width:calc(100% - 16px);gap:12px;padding-top:10px}
+  #port #today{padding:12px 9px}
+  #chapterDoor{margin-top:11px}
+  #port .tripTop h2{font-size:17px}
+  #port .tripTop h2>span:first-child{display:none}
+  #port .tripCard .sprite{width:34px}
+  #port .tripCard small{font-size:12px;gap:4px}
+  #port .tripCard{gap:5px;padding-inline:6px}
+  #port .tripShort>*{gap:3px;font-size:13px}
+  #port[data-pane=today] #voyBanner{gap:9px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .horizon .clouds{animation:seaBreeze 18s ease-in-out infinite alternate}
+  .paperBoat{animation:shipAhoy 6s ease-in-out infinite alternate}
+  .tide{animation:seaBreeze 7s linear infinite alternate}
+  .seaspray{animation:starFoam 2.4s ease-in-out infinite}
+  .seaspray.lit{animation:floatPal 1.8s ease-in-out infinite}
+  .beachPal svg{animation:floatPal 3s infinite ease-in-out}
+  #guestRight svg{animation-delay:-1.4s}
+  .beachPal.speaking svg{animation:happyHop .55s ease-out 2}
+  #landing .tripGold{transition:transform .18s}
+  @keyframes starFoam{0%,100%{opacity:.3;transform:scale(.6)}50%{opacity:1;transform:scale(1.26)}}
+  @keyframes seaBreeze{from{transform:translateX(-4%)}to{transform:translateX(5%)}}
+  @keyframes shipAhoy{0%{transform:translateX(-22%) rotate(-3deg)}40%{transform:translate(18%,-4%) rotate(5deg)}to{transform:translateX(78%) rotate(-4deg)}}
+  @keyframes floatPal{50%{transform:translateY(-5%) rotate(3deg)}}
+  @keyframes happyHop{50%{transform:translateY(-12%) rotate(-7deg)}}
+}

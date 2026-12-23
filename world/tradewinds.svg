@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 960 240" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="fluff" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".56" stop-color="#fffdf7"/><stop offset="1" stop-color="#d3f5fd"/></linearGradient>
+    <g id="cloud">
+      <path d="M2 83Q4 64 23 66Q31 42 56 50Q55 28 75 25Q92 1 123 10Q150 17 155 43Q178 33 190 55Q221 52 223 73Q248 69 255 82Q203 92 2 83" fill="url(#fluff)"/>
+      <path d="M44 69Q64 58 76 70Q65 41 102 44Q128 44 130 68Q148 62 155 78Q163 69 194 77Q136 84 54 79" fill="#fff" opacity=".53"/>
+      <path d="M52 95h136m-172 0h26m64 7h106" fill="none" stroke="#fff" opacity=".63" stroke-width="4" stroke-linecap="round"/>
+    </g>
+    <path id="bird" d="M0 4Q12 0 19 11Q23-2 37-2" fill="none" stroke="white" stroke-linecap="round" stroke-width="5"/>
+  </defs>
+  <use xlink:href="#cloud" transform="translate(-130 80) scale(1.4)"/>
+  <use xlink:href="#cloud" transform="translate(372 125) scale(.92)"/>
+  <use xlink:href="#cloud" transform="translate(717 91) scale(1.64)"/>
+  <use xlink:href="#cloud" transform="translate(210 85) scale(.44)" opacity=".72"/>
+  <use xlink:href="#cloud" transform="translate(610 18) scale(.42)" opacity=".9"/>
+  <use xlink:href="#cloud" transform="translate(852 18) scale(.76)"/>
+  <use xlink:href="#bird" transform="translate(532 67) rotate(-9)"/>
+  <use xlink:href="#bird" transform="translate(590 82) scale(.62) rotate(13)"/>
+  <use xlink:href="#bird" transform="translate(504 94) scale(.51) rotate(-9)"/>
+</svg>
