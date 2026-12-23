@@ -62,6 +62,7 @@ function page(body,title='星鯨回航計畫'){
     row.innerHTML='<img class="guidePortrait" src="../brand/guide.webp" alt="吉米果">';
     prompt.after(row);
     tellMath=GimmyGuide.mount(row,stopPulse);
+    GimmyGuide.ask(app.querySelector('.question'),stopPulse,{grade:7,subject:'math',topic:title,prompt:prompt.textContent});
     tellMath(prompt.textContent+'。'+($('finish')?'填入時間，再送小澄回家。':'試一試，再按確認答案。'));
   }
   app.focus({preventScroll:true});window.scrollTo(0,0);

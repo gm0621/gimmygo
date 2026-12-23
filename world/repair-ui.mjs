@@ -1,9 +1,9 @@
-import {request,siteId,project,cargo,signal,ready,restored,recordRepair,islandState} from './repairs.mjs?v=74';
-import {paintIsland,crate,supply,panorama,helper} from './repair-art.mjs?v=74';
-import {home} from './trip-links.mjs?v=74';
+import {request,siteId,project,cargo,signal,ready,restored,recordRepair,islandState} from './repairs.mjs?v=75';
+import {paintIsland,crate,supply,panorama,helper} from './repair-art.mjs?v=75';
+import {home} from './trip-links.mjs?v=75';
 
-import {mountTalk} from '../speech/answer.mjs?v=74';
-import {boxAnswers,choicesFor} from '../speech/dialogue.mjs?v=74';
+import {mountTalk} from '../speech/answer.mjs?v=75';
+import {boxAnswers,choicesFor} from '../speech/dialogue.mjs?v=75';
 const subjects=['english','math'];
 const $=id=>document.getElementById(id);
 const labels={english:'英文',math:'數學'};
@@ -111,6 +111,11 @@ function mission(p,slot,grade,entry,{trial=false,school=false,assisted=false,ans
     window.dispatchEvent(new Event('gimmy-chime'));
   }
   const talk=dialog.querySelector('.goVoice');
+  GimmyGuide.ask(dialog.querySelector('.repairWork h2'),stop,{
+    grade,subject:slot,topic:p.island+' · '+assignment(p,slot),
+    prompt:english?'根據英文找出正確的箱子。':job.question,english:job.line,
+    rule:job.hint,work:job.work,choices:job.choices?.map(s=>s.label)
+  });
   if(english){
     const boxes=dialog.querySelectorAll('[data-box]');
     mountTalk(talk,{stop,trial,box:true,prompt:p.friend+'說「'+job.line+'」',repeat:()=>speak(job.line),hint:$('repairHelp'),options:boxAnswers(job.choices,grade),

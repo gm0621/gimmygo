@@ -226,13 +226,16 @@ function task(){
   box.before(row);
   tellCase=GimmyGuide.mount(row,stopVoice);
   const picks=document.querySelectorAll('#challenge [data-option]');
-  if(picks.length)import('../speech/answer.mjs?v=74').then(({choiceTalk})=>{
+  if(picks.length)import('../speech/answer.mjs?v=75').then(({choiceTalk})=>{
     if(row.isConnected&&picks[0].isConnected&&![...picks].every(b=>b.disabled)){
       choiceTalk(row.querySelector('.goVoice'),picks,{stop:stopVoice,hint:document.querySelector('[data-act=hint]'),
         labels:Array.from(picks,b=>b.querySelector('b').textContent)});
     }
   });
   const src=idx===0?'listen':idx===7?'ask':'';
+  GimmyGuide.ask(row,stopVoice,{grade:7,subject:'english',topic:steps[idx],
+    prompt:idx===0?c.listen[0]:box.innerText,english:idx===0?c.dialogue.join(' '):idx===7?c.talk[0]:'',
+    choices:Array.from(picks,b=>b.textContent)});
   tellCase($('feedback').querySelector('b').textContent,{
     src:src?'clips/'+id+'-'+src+'.mp3':null,
     english:idx===0?c.dialogue.join(' '):idx===7?c.talk[0]:null,

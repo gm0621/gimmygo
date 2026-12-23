@@ -1,4 +1,4 @@
-import {choicesFor} from './dialogue.mjs?v=74';
+import {choicesFor} from './dialogue.mjs?v=75';
 export {choicesFor};
 
 // Only model files are cached by the worker. Neither the audio nor the
@@ -180,7 +180,7 @@ export function mountTalk(host,{options,stop=GimmyGuide.stop,hint,done,repeat,pr
       const arm=()=>{clearTimeout(timeout);timeout=setTimeout(fail,85000)};
       arm();
       try{
-        const worker=engine=new Worker(new URL('worker.mjs?v=74',import.meta.url),{type:'module'});
+        const worker=engine=new Worker(new URL('worker.mjs?v=75',import.meta.url),{type:'module'});
         worker.onerror=fail;
         worker.onmessage=({data})=>{
           if(!current()||engine!==worker)return;

@@ -129,9 +129,10 @@ const SummerGame=(()=>{
     $('seaRead').parentElement.after(row);
     const instruction=q.kind==='number'?'填入答案':q.kind==='pick'||q.kind==='compare'?'點選你的答案':'動手試一試';
     current.tell=GimmyGuide.mount(row,silence);
+    GimmyGuide.ask(row,silence,{grade:grade(g),subject:'math',topic:c.routes[r][0],prompt:q.ask,rule:q.hint,choices:q.opts});
     const round=current;
     if(['pick','compare','stars','teams'].includes(q.kind)){
-      import('../speech/answer.mjs?v=74').then(({mountTalk,choicesFor})=>{
+      import('../speech/answer.mjs?v=75').then(({mountTalk,choicesFor})=>{
         if(current!==round||current.correct||!row.isConnected)return;
         const count=q.kind==='stars'||q.kind==='teams';
         const labels=count?Array.from({length:round.v.length+1},(_,i)=>String(i)):q.kind==='compare'?['粉紅色','金黃色']:q.opts;

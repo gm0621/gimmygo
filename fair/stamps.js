@@ -23,7 +23,7 @@ function gradeLabel(s){
   if(s.started)return '繼續第 '+(s.step+1)+' 關';
   return s.earned?'再玩一次':'開始';
 }
-function gradeURL(n,part=1){return '../english/grade.html?v=74#'+n+(part===1?'':'-'+part)}
+function gradeURL(n,part=1){return '../english/grade.html?v=75#'+n+(part===1?'':'-'+part)}
 function fairReport(){
   const total=fairStamps.filter((_,i)=>gradeProgress(i+1).earned).length;
   return (typeof FirstGrade==='undefined'?'':englishYears().map((rows,i)=>FirstGrade.report('english',rows,i+1)).join(''))+'<details open><summary class="summary" style="cursor:pointer">英文園遊會 · 已集章 '+total+' / 6 ▾</summary>'+

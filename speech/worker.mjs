@@ -1,5 +1,5 @@
 import * as ort from './ort/ort.wasm.min.mjs';
-import {prepare, decode, grade} from './score.mjs?v=74';
+import {prepare, decode, grade} from './score.mjs?v=75';
 
 const modelHash='87d0debefeef6ebbc2b5e5bcdafeeebf171714c424abe517c66cedac198eba06';
 const wasmHash='4b884c203b0fa48d057be3332c65513ff85aa3c5bddd6946acc0fab7ecda001d';
@@ -58,7 +58,7 @@ async function evaluate({samples,tokens,options,mode}){
     ({logits}=await session.run({input_values:input}));
     const phones=decode(logits.data,logits.dims[2]);
     if(options){
-      const {hear}=await import('./dialogue.mjs?v=74');
+      const {hear}=await import('./dialogue.mjs?v=75');
       return hear(options,phones,mode);
     }
     return grade(tokens,phones);

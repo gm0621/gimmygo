@@ -1,9 +1,9 @@
-import {choiceTalk} from '../speech/answer.mjs?v=74';
-import {home,todayHeader,mostMissed} from '../world/trip-links.mjs?v=74';
+import {choiceTalk} from '../speech/answer.mjs?v=75';
+import {home,todayHeader,mostMissed} from '../world/trip-links.mjs?v=75';
 import {needsGuide} from './guidance.mjs?v=40';
 import {reviewDate,taiwanDay,dueNow,scheduled,reviewQuestion,reviewEntry} from './retention.mjs?v=34';
 import {similarPool} from './similar.mjs?v=34';
-import {openTraining,openCheck,reviewMiss} from './training.mjs?v=74';
+import {openTraining,openCheck,reviewMiss} from './training.mjs?v=75';
 import {publishersFor} from './books.mjs?v=26';
 import {names,shuffle} from './course.mjs?v=20';
 import {newID,summarize,trainingEntry,readEntries,correction,saveEntry,recoverSessions,readable} from './exam-history.mjs?v=41';
@@ -353,7 +353,7 @@ function train(index){
   if(pool.length<3){drill(index);return}
   silence();
   const saved=new Map();
-  openTraining({back,title:note.item.title,pool,round:note.rounds||0,previous:note.practice,streak:note.streak,sample:demo,
+  openTraining({context:note.exam,back,title:note.item.title,pool,round:note.rounds||0,previous:note.practice,streak:note.streak,sample:demo,
     save:async({attempt,result})=>{
       if(!saved.has(attempt))saved.set(attempt,trainingEntry(note,result));
       const entry=saved.get(attempt);
@@ -383,6 +383,8 @@ function drill(index){
   const row=document.createElement('div');
   dialog.querySelector('.heading').after(row);
   const tell=GimmyGuide.mount(row,silence);
+  GimmyGuide.ask(row,silence,{grade:exam.grade,subject:exam.subject,topic:item.title,rule:item.reason,
+    prompt:item.prompt,english:item.voice,choices});
   const talk=choiceTalk(row.querySelector('.goVoice'),dialog.querySelectorAll('[data-choose]'),{labels:choices,stop:silence});
   let changed=false;
   dialog.onclose=()=>{

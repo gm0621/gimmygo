@@ -1,6 +1,6 @@
-import {focusTask,coachHint,coachWin} from '../classroom/focus.mjs?v=74';
-import {classroomRepair} from '../world/repair-ui.mjs?v=74';
-import {completeLink} from '../world/trip-links.mjs?v=74';
+import {focusTask,coachHint,coachWin} from '../classroom/focus.mjs?v=75';
+import {classroomRepair} from '../world/repair-ui.mjs?v=75';
+import {completeLink} from '../world/trip-links.mjs?v=75';
 import {getBook,bookKey,publishersFor,practiceBank,selectChapter,matchChapter,practiceStatus,updatePractice,drawRound} from './books.mjs?v=26';
 import {shuffle} from './course.mjs?v=20';
 
@@ -212,6 +212,7 @@ export function openReader(context){
       const deliver=classroomRepair(params,subject,grade,i+1,2);
       shelf();
       focusTask({label:semesterLabel,step:'第 '+(i+1)+' / 2 題',stop:pause,
+        context:{subject:math?'math':'english',grade,topic:active.title,choices,rule:tip},
         english:item.voice,src:item.voice?'listen/'+item.clip+'.mp3':null});
       desk.focus({preventScroll:true});
       if(desk.getBoundingClientRect().top<0)desk.scrollIntoView({block:'start'});

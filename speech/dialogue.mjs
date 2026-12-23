@@ -1,6 +1,6 @@
 // A deliberately closed vocabulary. Only the visible answers and a handful
 // of lesson commands are candidates. A near match is never a graded attempt.
-import {words,distance} from './score.mjs?v=74';
+import {words,distance} from './score.mjs?v=75';
 const lexicon={
   ...Object.fromEntries(Object.entries(words).map(([k,[phonemes]])=>[k,phonemes])),
   green:'G R IY N',please:'P L IY Z',heart:'HH AA R T',moon:'M UW N',flower:'F L AW ER',

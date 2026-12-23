@@ -1,0 +1,97 @@
+/* Ask about the exercise without changing its grade or moving its controls. */
+body button.askGimmy,#fruitVoice button.askGimmy,#repairs button.askGimmy {
+  display:flex;align-items:center;justify-content:center;gap:5px;padding:7px 13px;margin:9px auto;
+  font:850 15px/1.4 system-ui,"PingFang TC","Noto Sans TC",sans-serif;color:#094b4b;background:#cff8ee;
+  border:1px solid #91ddc8;border-radius:18px;cursor:pointer;min-height:37px;box-shadow:0 2px 0 #75beaa;white-space:nowrap;
+}
+#bubble button.askGimmy,.coachLine button.askGimmy{margin:8px 0 0}
+#fruitVoice button.askGimmy{margin:5px auto;padding:4px 10px;font-size:14px;min-height:32px}
+body button.askGimmy:hover{filter:brightness(.96)}
+body button.askGimmy svg,dialog.tutorRoom button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;stroke-width:2}
+dialog.tutorRoom{
+  position:fixed;inset:0;box-sizing:border-box;width:min(94vw,474px);max-width:94vw;height:fit-content;
+  max-height:94vh;max-height:94dvh;padding:14px 18px 17px;margin:auto;overflow:auto;overscroll-behavior:contain;
+  background:#fbfffe;color:#183853;text-align:left;isolation:isolate;border-radius:26px;border:none;
+  box-shadow:0 6px #9fdacb,0 18px 65px #06243a66;font:650 16px/1.55 system-ui,"PingFang TC","Noto Sans TC",sans-serif;
+}
+dialog.tutorRoom[open]{display:flex;flex-direction:column;gap:9px}
+dialog.tutorRoom::backdrop{background:#0b263bb3;backdrop-filter:blur(4px)}
+dialog.tutorRoom [hidden],dialog.tutorRoom :is(.tHistory,.tState):empty{display:none!important}
+dialog.tutorRoom *{box-sizing:border-box}
+dialog.tutorRoom>*{flex:none;min-width:0}
+dialog.tutorRoom button{
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;width:auto;
+  background:#eaf3f7;color:#244f69;min-height:40px;padding:7px 12px;border:0;box-shadow:none;
+  font:800 15px/1.42 system-ui,"PingFang TC","Noto Sans TC",sans-serif;letter-spacing:0;margin:0;border-radius:14px;
+}
+dialog.tutorRoom button:disabled{opacity:.65;cursor:default}
+dialog.tutorRoom button:active{transform:translateY(1px)}
+dialog.tutorRoom :focus-visible,body button.askGimmy:focus-visible{outline:3px solid #fa9826;outline-offset:1px}
+.tutorRoom .tTop{display:flex;align-items:center;justify-content:space-between;color:#04695f;font-size:20px}
+.tutorRoom .tTopic{margin-top:-5px;color:#41617c;font-size:14px;overflow-wrap:anywhere}
+.tutorRoom .tStage{display:flex;align-items:center;background:linear-gradient(125deg,#b4f0d8,#e0f6ff);padding:13px;border-radius:20px;gap:13px}
+.tutorRoom .tPortrait{width:27%;filter:drop-shadow(0 5px 2px #0f797421)}
+.tutorRoom .tPortrait .ggTeacher{width:100%;height:auto;stroke:#643414;stroke-width:3}
+.tutorRoom .tIntro{
+  flex:1;position:relative;display:grid;gap:4px;background:white;border-radius:17px;padding:12px;
+  box-shadow:0 4px 0 #174e8020;overflow-wrap:anywhere;
+}
+.tutorRoom .tIntro:before{content:"";position:absolute;border:9px solid transparent;border-right-color:white;left:-17px;top:41%}
+.tutorRoom .tIntro strong{font-size:17px;line-height:1.4}
+.tutorRoom .tIntro span{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;color:#375d74}
+.tutorRoom.hasTurns .tStage{padding:5px 10px;gap:8px}
+.tutorRoom.hasTurns .tIntro{padding:6px 11px;font-size:14px}
+.tutorRoom.hasTurns .tIntro span{-webkit-line-clamp:2}
+.tutorRoom.hasTurns .tIntro strong{display:none}
+.tutorRoom.hasTurns .tPortrait{width:56px}
+dialog.tutorRoom .tHistory{flex:0 1 auto;max-height:34vh;min-height:122px;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain;overflow-wrap:anywhere;padding-right:2px}
+.tutorRoom .tPair{display:grid;gap:6px;margin-top:8px}
+.tutorRoom .tQuestion{display:flex;align-items:center;gap:6px;justify-self:end;max-width:93%;border-radius:16px 16px 3px 16px;color:#503b90;background:#ede9ff;padding:4px 7px 4px 12px}
+.tutorRoom .tAnswer{border-radius:3px 17px 17px;background:#e7f7f1;padding:9px 13px;justify-self:start;max-width:95%}
+.tutorRoom .tAnswer b{font-size:13px;color:#096a5a}
+dialog.tutorRoom p{font-size:16px;margin:2px 0;color:#183853;line-height:1.58}
+dialog.tutorRoom .tPair button{font-size:13px;background:#ffffffbd;padding:4px 9px;min-height:32px;color:#116658}
+dialog.tutorRoom .tQuestion button{color:#544097;flex:none}
+dialog.tutorRoom .tPair button svg{height:17px;width:17px}
+.tutorRoom .tState{font-size:14px;color:#346079;background:#eef6fb;padding:8px 11px;border-radius:13px;overflow-wrap:anywhere}
+.tutorRoom .tFoot,.tutorRoom .tSetup{display:grid;gap:10px}
+.tutorRoom .tPills,.tutorRoom .tActions,.tutorRoom form,.tutorRoom .tOptions,.tutorRoom .tListen{
+  display:flex;justify-content:center;align-items:center;gap:7px;margin:0;padding:0;box-shadow:none;background:transparent;border:0
+}
+.tutorRoom .tPills{flex-wrap:wrap;gap:6px}
+dialog.tutorRoom .tPills button{font-size:14px;color:#734413;font-weight:800;background:#fff1cc;padding:6px 11px;border-radius:14px}
+dialog.tutorRoom .tMic,dialog.tutorRoom .tStart{flex:1;min-height:48px;background:#006f62;color:#fff;box-shadow:0 4px #024e48;font-size:18px}
+dialog.tutorRoom .tMic svg{width:23px;height:23px}
+dialog.tutorRoom[data-phase=listening] .tMic{background:#b5364e;box-shadow:0 4px #7a1937}
+.tutorRoom .tMeter{width:60%;height:13px;border-radius:10px;background:#d2e5ec;overflow:hidden}
+.tutorRoom .tMeter:before{content:"";display:block;background:#079784;transition:width .08s;height:100%;width:calc(4% + 96% * var(--loud,0))}
+dialog.tutorRoom form{margin-top:4px}
+.tutorRoom form input{font:600 16px/1.5 system-ui;min-width:0;width:100%;padding:9px 10px;color:#183853;background:#fff;border:2px solid #cce1ea;border-radius:15px}
+dialog.tutorRoom form button{min-width:67px;min-height:44px;background:#d9eef7}
+dialog.tutorRoom .tOptions{flex-wrap:wrap;justify-content:space-around}
+dialog.tutorRoom .tOptions:has(label[hidden]):has(button[hidden]){display:none}
+dialog.tutorRoom .tOptions button,.tutorRoom .tOptions label{font-size:14px;color:#146961;padding:4px 9px;background:#e1f5f1;min-height:37px;display:flex;align-items:center;gap:6px;border-radius:12px}
+.tutorRoom .tOptions input{accent-color:#006f62;width:20px;height:20px;margin:0}
+dialog.tutorRoom small.tPrivacy{display:block;font-size:13px;color:#506782;text-align:center;line-height:1.5}
+.tutorRoom progress{width:100%;accent-color:#008273}
+.tutorRoom .tPending{overflow-wrap:anywhere;font-weight:850}
+@media(max-width:410px),(max-height:700px){
+  dialog.tutorRoom{padding:10px 12px 13px}
+  dialog.tutorRoom[open],.tutorRoom .tFoot,.tutorRoom .tSetup{gap:7px}
+  dialog.tutorRoom .tPills button{font-size:13px;padding:6px 8px;min-height:36px}
+  dialog.tutorRoom .tPrivacy{font-size:12px}
+  .tutorRoom .tIntro strong{font-size:16px}
+  .tutorRoom .tIntro{padding:9px}
+  .tutorRoom .tTopic{margin-top:0}
+}
+@media(max-height:660px){
+  .tutorRoom.hasTurns .tStage{display:none}
+  dialog.tutorRoom.hasTurns .tPrivacy{display:none}
+  .tutorRoom .tHistory{min-height:135px}
+}
+@media(max-height:460px){
+  dialog.tutorRoom .tTop{position:sticky;top:-10px;z-index:1;background:#fbfffe}
+}
+
+.storyTask .storyCue:has(>button.askGimmy){flex-wrap:wrap;gap:5px}
+.storyTask .storyCue button.askGimmy{margin:4px auto}

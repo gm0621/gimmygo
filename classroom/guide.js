@@ -30,9 +30,11 @@
     ask:[.91,1.07],hint:[.85,1.03],retry:[.85,.99],progress:[.94,1.08],
     win:[.97,1.13],proud:[.92,1.09],teach:[.9,1.08],wait:[.9,1.02]
   };
-  function voiceFor(lang){
+  function voiceFor(lang,device=false){
     const voices=window.speechSynthesis?.getVoices?.()||[];
-    const local=voices.filter(v=>v.lang.replace('_','-').toLowerCase()===lang.toLowerCase());
+    const available=voices.filter(v=>!device||v.localService);
+    const local=available.filter(v=>v.lang.replace('_','-').toLowerCase()===lang.toLowerCase());
+    if(device&&!local.length)return available.find(v=>v.lang.startsWith(lang.slice(0,2)));
     return local.find(v=>/natural|premium|enhanced|neural|優質|進階/i.test(v.name))||
       local.find(v=>/Meijia|美佳|HsiaoChen|Samantha|Aria/i.test(v.name))||local[0];
   }
@@ -62,7 +64,7 @@
     if(playing){playing.classList.remove('talking');playing=null}
     document.body?.removeAttribute('data-speaking');
   }
-  function run(host,list,onFail,feeling){
+  function run(host,list,onFail,feeling,onDone){
     stop();
     const ticket=serial,live=()=>ticket===serial&&host.isConnected;
     playing=host;
@@ -71,7 +73,7 @@
       if(!live())return;
       clearTimeout(timer);
       const part=list.shift();
-      if(!part){stop();return}
+      if(!part){stop();onDone?.();return}
       let settled=false;
       function advance(failed){
         if(!live()||settled)return;
@@ -103,7 +105,8 @@
           utter.lang=part.lang;
           utter.rate=part.rate||(part.lang==='en-US'?Math.min(.87,rate-.07):rate);
           utter.pitch=pitch+(/[?？]$/.test(part.text) ? .035:0);
-          const voice=voiceFor(part.lang);
+          const voice=voiceFor(part.lang,part.device);
+          if(part.device&&!voice)return bad();
           if(voice)utter.voice=voice;
           utter.onend=done;
           utter.onerror=e=>{if(live()&&!settled&&['canceled','interrupted'].includes(e.error))stop();else bad()};
@@ -187,7 +190,42 @@
     queue.push(...phrase(after),...recording(outro));
     run(host,queue,()=>{},mood);
   }
-  window.GimmyGuide={reply,mount,stop,pick,listen,recorded:text=>lookup.has(normalize(text)),watch:source=>teacher?.watch(source)};
+  // Free questions are separate from answer controls. Never pass chat
+  // replies to a network-backed system voice.
+  function explain(host,text,{slow=false,manual=false,mood='teach',fail,done}={}){
+    stop();teacher?.pose(host,mood);
+    if((!manual&&!auto)||!host.isConnected||document.hidden)return false;
+    const list=parts(text).map(p=>({...p,device:true,rate:slow ? .72:undefined}));
+    run(host,list,fail,mood,done);
+    return true;
+  }
+  let openedLink=false;
+  function ask(parent,stopLesson,context){
+    const btn=document.createElement('button');
+    btn.type='button';btn.className='askGimmy';
+    btn.setAttribute('aria-haspopup','dialog');
+    btn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 19H6a4 4 0 0 1-4-4V8a5 5 0 0 1 5-5h10a5 5 0 0 1 5 5v6a5 5 0 0 1-5 5h-4l-5 3z"/><path d="M8 10v2m4-5v8m4-6v4"/></svg>問吉米果';
+    parent.append(btn);
+    btn.onclick=async e=>{
+      e.stopPropagation();
+      const owner=btn.closest('dialog');
+      const valid=()=>btn.isConnected&&(!owner||owner.open)&&!document.hidden;
+      if(!valid())return;
+      stopLesson?.();stop();
+      btn.disabled=true;
+      try{
+        const {openTutor}=await import(new URL('../tutor/room.mjs?v=75',base).href);
+        if(valid())openTutor(btn,context);
+      }catch{btn.textContent='重新開啟問答'}
+      finally{btn.disabled=false}
+    };
+    if(!openedLink&&new URLSearchParams(location.search).get('ask')==='1'){
+      openedLink=true;
+      requestAnimationFrame(()=>btn.click());
+    }
+    return btn;
+  }
+  window.GimmyGuide={ask,explain,reply,mount,stop,pick,listen,recorded:text=>lookup.has(normalize(text)),watch:source=>teacher?.watch(source)};
   window.addEventListener('pagehide',stop);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
   document.addEventListener('report-open',stop);

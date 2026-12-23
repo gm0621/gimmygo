@@ -1,5 +1,5 @@
-import {focusTask,markDot,coachHint,coachWin,recapVoice} from './focus.mjs?v=74';
-import {completeLink,todayHeader} from '../world/trip-links.mjs?v=74';
+import {focusTask,markDot,coachHint,coachWin,recapVoice} from './focus.mjs?v=75';
+import {completeLink,todayHeader} from '../world/trip-links.mjs?v=75';
 import {english} from './english.mjs?v=20';
 import {math} from './math.mjs?v=20';
 import {topics,grades,storageKey,recommend,history,finish,dayLabel,dayNumber} from './plan.mjs?v=20';
@@ -17,7 +17,7 @@ const grade=pinned?.grade||(/^[1-7]$/.test(query.get('grade'))?+query.get('grade
 const key=storageKey(subject);
 const icon=name=>`<svg class="icon" aria-hidden="true"><use href="#${name}"/></svg>`;
 const link=(s=subject,teach=teaching,g=grade,id='')=>
-  `?v=74&subject=${s}&mode=${teach?'teach':'review'}${g?'&grade='+g:''}${id?'&lesson='+id:''}`;
+  `?v=75&subject=${s}&mode=${teach?'teach':'review'}${g?'&grade='+g:''}${id?'&lesson='+id:''}`;
 
 let blocked=false;
 function read(key){
@@ -58,7 +58,7 @@ $('grade').value=grade;
 $('grade').onchange=()=>location.href=link(subject,teaching,+$('grade').value);
 $('hall').href='../'+subject+'/?v=26'+(grade&&grade<7?'&grade='+grade:'')+(grade===7&&isMath?'#port':'');
 $('hall').innerHTML=icon('book')+' 回'+subjectName+'館選課 <span>›</span>';
-$('syncMode').href='../school/?v=74&subject='+subject+(grade&&grade<7?'&grade='+grade:'');
+$('syncMode').href='../school/?v=75&subject='+subject+(grade&&grade<7?'&grade='+grade:'');
 $('syncMode').innerHTML=icon('book')+' 學校同步 · '+subjectName+' ›';
 const desk=$('desk');
 const split=(a,b)=>Math.random()<.5?[a,b]:[b,a];
@@ -87,7 +87,7 @@ function play(feedback){
   }else if(window.speechSynthesis&&window.SpeechSynthesisUtterance){
     const options=choices.map((c,i)=>'第 '+(i+1)+' 個。'+c).join('。');
     const text=feedback?$('feedback').innerText:
-      [$('question').innerText,teaching?$('bubble').innerText:'',desk.querySelector('h3')?.textContent||'',options].join('。');
+      [$('question').innerText,teaching?$('bubble').innerText.replace(/問吉米果\s*$/,''):'',desk.querySelector('h3')?.textContent||'',options].join('。');
     const message=new SpeechSynthesisUtterance(text);
     message.lang='zh-TW';message.rate=.88;
     message.onerror=e=>{if(!['interrupted','canceled'].includes(e.error))fail()};
@@ -186,7 +186,8 @@ function show(){
     <div class="why"><span>${icon('repeat')}${query.has('today')?'今日冒險':pinned?'自己選的題目':reason}</span><a href="${current.link}">回原課堂 ›</a></div>`;
   $('bubble').querySelector('small').textContent=nickname;
   shelf();
-  focusTask({step:teaching?'小老師 '+(step+1)+'/3':'複習 '+(round+1)+'/'+queue.length,stop:silence,teaching});
+  focusTask({step:teaching?'小老師 '+(step+1)+'/3':'複習 '+(round+1)+'/'+queue.length,stop:silence,teaching,
+    context:{grade:year,subject,topic:name,rule:why,choices,example:examples[(variant+1)%examples.length][0]}});
   desk.focus({preventScroll:true});
 }
 

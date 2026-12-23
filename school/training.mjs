@@ -2,10 +2,16 @@ import {needsGuide,guidePlan,streakAfter,startGuide,answerGuide} from './guidanc
 import {drawLesson} from './teaching-art.mjs?v=40';
 import {setQuestions,gradeSet} from './training-core.mjs?v=39';
 
-function trainVoice(dialog,picks,labels,stop,hint){
+function trainVoice(dialog,picks,labels,stop,hint,context,q,topic){
+  if(context&&window.GimmyGuide?.ask){
+    const row=document.createElement('div');
+    picks.before(row);
+    GimmyGuide.ask(row,stop,{grade:context.grade,subject:context.subject,topic,
+      prompt:q.prompt,english:q.voice,rule:q.goal||q.hint||q.reason,choices:labels});
+  }
   const host=dialog.querySelector('.goVoice');
   if(!host)return;
-  import('../speech/answer.mjs?v=74').then(({choiceTalk})=>{
+  import('../speech/answer.mjs?v=75').then(({choiceTalk})=>{
     if(picks.isConnected&&!picks.firstElementChild.disabled)choiceTalk(host,picks.children,{labels,stop,hint});
   });
   picks.addEventListener('click',()=>host.querySelector('.goTalk')?.remove(),{once:true});
@@ -24,7 +30,7 @@ export function reviewMiss(parent,m){
   add(d,'p',null,'你選了「'+m.selected+'」，答案是「'+m.answer+'」。');
   add(d,'p',null,m.reason);
 }
-export function openTraining({title,pool,round=0,streak=0,previous,save,onClose,back='回錯題本',sample=false}){
+export function openTraining({context,title,pool,round=0,streak=0,previous,save,onClose,back='回錯題本',sample=false}){
   if(!pool||pool.length<3)return;
   const dialog=add(document.body,'dialog','training');
   dialog.setAttribute('aria-label',title+' · 類似題');
@@ -87,7 +93,7 @@ export function openTraining({title,pool,round=0,streak=0,previous,save,onClose,
         next.focus();next.scrollIntoView({block:'nearest'});
       };
     });
-    trainVoice(dialog,picks,q.choices,stop);
+    trainVoice(dialog,picks,q.choices,stop,null,context,q,title);
     focus(heading);
     tell?.(q.goal+'。'+q.prompt,{english:q.voice});
   }
@@ -99,7 +105,7 @@ export function openTraining({title,pool,round=0,streak=0,previous,save,onClose,
     const bar=add(body,'div','train-steps');
     questions.forEach((v,j)=>add(bar,'span',j===i?'current':j>i?'':choices[j]!==v.correct?'retry':hints[j]?'helped':'pass',
       j===i?'第 '+(j+1)+' 題':j>i?'第 '+(j+1)+' 題':choices[j]!==v.correct?'再試試':hints[j]?'有提示':'答對了'));
-    const title=add(body,'h2',null,q.prompt);
+    const promptHeading=add(body,'h2',null,q.prompt);
     const controls=add(body,'div','train-tools');
     if(q.voice&&'speechSynthesis' in window&&'SpeechSynthesisUtterance' in window){
       add(controls,'button',null,'▶ 聽英文').onclick=()=>{
@@ -153,8 +159,8 @@ export function openTraining({title,pool,round=0,streak=0,previous,save,onClose,
         }
       };
     });
-    trainVoice(dialog,picks,order.map(n=>q.choices[n]),stop,help);
-    focus(title);
+    trainVoice(dialog,picks,order.map(n=>q.choices[n]),stop,help,context,q,title);
+    focus(promptHeading);
     tell?.(q.prompt,{english:q.voice,after:'選一個答案。'});
   }
   async function persist(){

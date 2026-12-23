@@ -129,10 +129,12 @@ function round(i){
   if(!q.order){
     const buttons=stage.querySelectorAll('.picks .pick');
     const row=stage.querySelector('.taskPage');
-    import('../speech/answer.mjs?v=74').then(({choiceTalk})=>{
+    import('../speech/answer.mjs?v=75').then(({choiceTalk})=>{
       if(row.isConnected&&!solved)choiceTalk(row.querySelector('.goVoice'),buttons,{stop,hint:row.querySelector('[data-go=hint]')});
     });
   }
+  GimmyGuide.ask(stage.querySelector('.coachLine p'),stop,{grade:n,subject:'english',topic:stamp.name,
+    prompt:q.ask,english:q.audio||q.text,rule:q.hint,choices:q.options||q.pictures||q.amounts});
   storyCue(stage.querySelector('.coachLine'),q.ask,{
     english:q.audio,src:q.audio?clip(idx+1):null,
     after:q.order?'點字卡排出句子，再按確認句子。':'',
@@ -231,7 +233,7 @@ stage.onclick=e=>{
   const [act,id]=b.dataset.go.split('-'),j=Number(id);
   if(storyAction(act,j,b))return;
   const q=lesson.tasks[idx];
-  if(act==='read')return readAloud(stage.querySelector('.coachLine p').innerText);
+  if(act==='read')return readAloud(stage.querySelector('.coachLine p').innerText.replace(/問吉米果\s*$/,''));
   if(act==='word')return play('word'+j,b);
   if(act==='words')return warm();
   if(act==='start'){if(!freePlay){progress.started=true;save();remember(s=>{s.last=n})}round(freePlay||review?idx:progress.step);return}

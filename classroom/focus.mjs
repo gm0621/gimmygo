@@ -1,6 +1,6 @@
 // Keep the existing lesson controls and their event handlers. Only the
 // question changes between turns; the notebook stays mounted in the drawer.
-import {choiceTalk} from '../speech/answer.mjs?v=74';
+import {choiceTalk} from '../speech/answer.mjs?v=75';
 const $=id=>document.getElementById(id);
 function drawer(stop){
   if(!$('lessonMenu')){
@@ -37,7 +37,7 @@ function reveal(){
 const words=el=>el?.innerText.trim().replace(/\s*\n\s*/g,'。')||'';
 let tell,repeat,turn,streak=0;
 const {pick,recorded}=GimmyGuide;
-export function focusTask({label,step,stop,teaching,order,src,english,tip}){
+export function focusTask({label,step,stop,teaching,order,src,english,tip,context}){
   const desk=$('desk'),board=desk.querySelector('.board');
   desk.classList.remove('answered');
   const info=drawer(stop);
@@ -120,6 +120,7 @@ export function focusTask({label,step,stop,teaching,order,src,english,tip}){
   const intro=teaching&&step.endsWith('1/3')?'job-35':
     !recorded(prompt)&&!recorded(after)?pick('team','now-try'):undefined;
   repeat=silent=>tell(prompt,{src,english,after,intro,mood:teaching?'teach':'ask',fallback:reveal,silent});
+  if(context)GimmyGuide.ask(bubble,stop,{...context,english,prompt:question+(table?'。'+table:'')+(teaching?'。'+task:'')});
   repeat(false);
 }
 // Board manipulatives do not count as hints or attempts.

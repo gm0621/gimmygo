@@ -97,6 +97,9 @@ function start(resuming=false){
   lesson.className=stage===4?'practice':'';
   plan=prepareDialogue();
   phrase=plan;
+  banner.querySelector('.askGimmy')?.remove();
+  GimmyGuide.ask(banner,stopAudio,{grade:1,subject:'english',topic:'水果市集',prompt:plan.task?.[1]||'挑一種喜歡的水果',
+    english:plan.en.replace(/<\/?em>/g,''),rule:plan.zh,choices:decks[stage]});
   setHeader();
   drawBubble();
   if(stage===4){
@@ -110,7 +113,7 @@ function start(resuming=false){
     }).join('');
     footer.innerHTML=instruction(...plan.task);
     const picks=Array.from(activity.querySelectorAll('[data-do=pick]'));
-    import('../speech/answer.mjs?v=74').then(({choiceTalk})=>{
+    import('../speech/answer.mjs?v=75').then(({choiceTalk})=>{
       if(!success&&picks[0]?.isConnected)choiceTalk(banner.querySelector('.goVoice'),picks,{
         stop:stopAudio,labels:picks.map(b=>b.dataset.id),done:()=>success
       });

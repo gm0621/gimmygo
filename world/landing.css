@@ -10,7 +10,7 @@
 #landing[data-sky=night]{--zenith:#192060;--dawn:#7076db;--deep:#234caa}
 .horizon,.horizon>*{position:absolute;pointer-events:none}
 .horizon{inset:0;overflow:hidden;z-index:-1}
-.clouds{inset:0 -8% auto;height:46%;background:url(tradewinds.svg?v=74) center/100% 100% no-repeat}
+.clouds{inset:0 -8% auto;height:46%;background:url(tradewinds.svg?v=75) center/100% 100% no-repeat}
 .daylight{right:15%;top:6%;width:min(10cqw,15cqh);aspect-ratio:1;border-radius:50%;background:linear-gradient(#fffcc3,#ffdc53);box-shadow:0 0 0 8px #fffffc26,0 0 0 18px #fff9dd26,0 0 58px #fff396d6}
 [data-sky=night] .daylight,[data-sky=dusk] .daylight{background:radial-gradient(circle at 55% 30%,#fffaed,#ffdd7e);box-shadow:0 0 45px #ffecaa}
 :is([data-sky=night],[data-sky=dusk]) .clouds{opacity:.25}
@@ -20,7 +20,7 @@
 #storyIsle:after{content:'';position:absolute;bottom:0;left:12%;width:76%;height:13%;border-radius:50%;border-bottom:4px solid #defcff;box-shadow:0 5px 0 -3px #bbfff6}
 .horizon .paperBoat{width:min(11cqw,16cqh);left:6%;bottom:44%;background-position:0 50%;filter:drop-shadow(0 4px 0 #e5fffd)}
 .tide{inset:43.5% -9% 19%;background:url(ripples.svg) center/290px;opacity:.6}
-.dune{inset:44% 0 0;background:url(lagoon.svg?v=74) 50% 0/100% 100% no-repeat}
+.dune{inset:44% 0 0;background:url(lagoon.svg?v=75) 50% 0/100% 100% no-repeat}
 .seaspray{top:48%;left:23%;width:3.4%;aspect-ratio:1;clip-path:polygon(50% 0,63% 36%,100% 50%,64% 65%,50% 100%,35% 65%,0 50%,35% 36%);background:#fffcec}
 .seaspray:nth-last-child(2){left:64%;top:51%;width:2.4%;animation-delay:-1s}
 .seaspray:last-child{left:91%;top:52%;width:2.7%;animation-delay:-1.6s}
