@@ -1,0 +1,187 @@
+/* The three main destinations share one header. On touch layouts the
+   navigation moves to the bottom, outside the play surface. */
+.barInner{width:min(1216px,calc(100% - 48px));min-height:76px}
+.barInner h1 span{display:none}
+.familyDoor,.studySetup,.studySetup label,.editions,.homeTools,#exploreNav a,#dailyPath,#dailyPath li,#chapterRoute{display:flex;align-items:center}
+.familyDoor{min-height:44px;gap:6px;font-weight:900;font-size:16px;color:#486578;border-radius:20px;padding:6px 12px}
+.familyDoor[aria-current],.familyDoor:hover{background:#eee8fb;color:#683b98}
+.routes{gap:8px}
+.routes a{padding:0 22px;min-height:46px}
+.routes a .ico{width:26px;height:26px}
+#port[data-pane=today]{grid-template-columns:minmax(0,1fr);width:min(1216px,calc(100% - 48px));padding:20px 0 26px;gap:0}
+#tasksColumn{position:relative}
+#chapterDoor{display:block;text-align:left;position:relative;max-width:65%;margin:6cqh 0 0 6%;border-radius:19px}
+#chapterRoute{width:max-content;gap:.6em;border-radius:28px;padding:.45em .9em;background:#124e7ee8;color:white;font-size:clamp(14px,1.6cqw,18px);box-shadow:0 3px #29477727;font-weight:900}
+#chapterName{display:block;color:white;line-height:1.3;letter-spacing:.035em;font-size:clamp(34px,min(6.3cqw,10cqh),75px);font-weight:1000;paint-order:stroke fill;-webkit-text-stroke:.135em #103b64;text-shadow:0 .105em #103b64,0 .17em .12em #074a6350;margin:.23em 0 .1em;text-wrap:balance}
+#chapterName.compactTitle{font-size:min(4.9cqw,8cqh)}
+#crewSpeech{display:block;position:relative;width:fit-content;max-width:51%;margin:3cqh 0 0 6%;background:#fffef6;border-radius:24px;padding:.66em 1.02em;text-align:left;line-height:1.46;box-shadow:0 5px #21678747;color:#144264;font-size:clamp(17px,min(2.25cqw,3.8cqh),26px);font-weight:900}
+#crewSpeech[data-speaker]{max-width:76%}
+#islandHost{width:min(26cqw,31cqh)}
+.beachPal{width:min(20cqw,24cqh);margin-bottom:1cqh}
+#dailyPath{justify-content:center;list-style:none;padding:0;margin:0;position:absolute;inset:auto 0 5%;color:#714818;font-weight:900;font-size:clamp(14px,2cqw,18px)}
+#dailyPath li{gap:.36em}
+#dailyPath li+li:before{content:'';width:clamp(12px,4cqw,38px);border-top:3px dotted #a57136;margin:0 .4em 0 .76em}
+#dailyPath b{display:grid;place-items:center;width:1.55em;height:1.55em;border-radius:50%;color:#754819;background:#fff9df;box-shadow:0 2px #e9ad5f;font-weight:1000}
+#dailyPath .passed b,#dailyPath [aria-current] b{color:white;background:#097c68;box-shadow:0 2px #0e5b46}
+#dailyPath [aria-current] b{background:#af4a11;box-shadow:0 2px #8d3605}
+#dailyPath .passed .ico{width:1em;height:1em}
+#tripGain:not(:empty){position:absolute;z-index:3;right:8%;bottom:1.5%;left:8%;box-shadow:0 2px 6px #92502644;pointer-events:none}
+#tripGain:empty{display:none}
+#port #tripIssue{padding:9px;background:#ffefce;color:#8e3a17;border-radius:14px}
+
+/* Explore groups all optional paths. */
+#exploreNav{margin:auto;gap:5px;border-radius:22px;padding:5px;background:#fffef8;box-shadow:0 3px #abd9d2}
+#exploreNav a{padding:7px 22px;gap:7px;justify-content:center;border-radius:17px;font-weight:900;color:#305771;min-height:44px}
+#exploreNav a[aria-current]{color:white;background:#086c70}
+#missionList,#port #recall{width:min(100%,658px);margin:auto}
+#port[data-pane=missions] #recall:not([hidden]){display:flex}
+#tripLevel{margin-left:auto;white-space:nowrap;padding:10px 12px;border-radius:14px;background:#e3f5f0;color:#095e59;font-size:15px;font-weight:850}
+#port #voyBanner{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,minmax(174px,17%));align-items:stretch}
+#port #voyBanner button{width:100%;justify-content:center;min-width:0}
+#port #voyRead{justify-content:start}
+#voyTeaser{margin-left:min(32%,175px)}
+#dailyPlay{flex-direction:row;padding:9px;gap:6px}
+#gameArt{width:36%;flex:none}
+#dailyPlay strong{font-size:16px}
+#voyBoss,#voyAlbum{padding:7px;gap:6px}
+#voyBoss svg,#voyAlbum .sprite{width:32%;max-width:72px}
+.homeTools{gap:12px}
+#clubDoor{gap:12px;padding:5px 16px;border-radius:20px;box-shadow:0 3px #87c4e6}
+#clubArt{height:54px;width:76px}
+#crewHint{display:block;font-size:13px;color:#2e5c7b}
+.studySetup{padding:15px 20px;gap:14px;flex-wrap:wrap;background:#fffef8;border-radius:22px;box-shadow:0 3px #aedcd5;margin-bottom:22px}
+.studySetup label{gap:6px;font-weight:900}
+#port .studySetup #tripGrade{font-size:16px;min-height:44px}
+.editions{margin-left:auto;gap:10px}
+.editions a{border-radius:14px;padding:11px 14px;background:#e2f7f2;font-weight:850;color:#095e59}
+.editions a+a{background:#e7efff;color:#264d90}
+@media(max-width:1120px){
+ #port #voyBanner{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #voyRead{grid-column:1/-1}
+}
+@media(max-width:880px){
+ .barInner{width:calc(100% - 32px);min-height:64px}
+ .familyDoor{padding-inline:7px;font-size:15px}
+ .routes{gap:0}
+ .routes a{width:30%;padding:0;min-height:52px;font-size:14px}
+ #port[data-pane=today]{width:min(760px,calc(100% - 22px));padding:14px 0 calc(85px + env(safe-area-inset-bottom))}
+ #landing{height:clamp(416px,calc(100svh - 166px - env(safe-area-inset-bottom)),835px);border-radius:26px}
+ #islandHost{width:min(32cqw,30cqh)}
+ .beachPal{width:min(24cqw,22cqh)}
+ .beachCrew{gap:3cqw}
+ #chapterDoor{margin-top:5cqh;max-width:79%}
+ #chapterName{font-size:min(8cqw,10cqh)}
+ #chapterName.compactTitle{font-size:min(6.6cqw,8cqh)}
+ #storyIsle{width:min(45cqw,43cqh);right:1%}
+ .daylight{width:min(13cqw,15cqh);right:14%}
+ #crewSpeech{max-width:54%;font-size:clamp(16px,min(4.4cqw,3.8cqh),22px);padding:.6em .8em;margin-top:3.5cqh;border-radius:19px}
+ #crewSpeech>span{-webkit-line-clamp:3}
+ #crewSpeech[data-speaker]{max-width:89%}
+ .editions{margin-left:0}
+ #port #voyBoss,#port #voyAlbum{flex-direction:column}
+ #dailyPlay{flex-direction:column;text-align:center}
+ #gameArt{width:48px}
+ #dailyPlay strong,#dailyPlay small{font-size:14px}
+}
+@media(max-width:620px){
+ #port{gap:15px}
+ #exploreNav{width:100%;gap:2px}
+ #exploreNav a{flex:1;font-size:14px;padding:5px 1px;gap:4px}
+ #port #today{padding:15px 12px 12px}
+ #port .tripCard{min-height:71px;padding:6px}
+ #port .tripCard b{font-size:16px}
+ #port #tripHint{margin-top:3px}
+ #port #voyBanner{gap:7px}
+ #port #voyBanner button:not(#voyRead){padding:6px 2px;gap:3px}
+ #dailyPlay strong,#dailyPlay small,#port #voyBoss b,#port #voyAlbum{font-size:13px}
+ #clubDoor,.homeTools button{padding:6px 10px;font-size:14px}
+ #clubDoor{gap:5px}
+ #clubArt{width:52px;height:42px}
+ .homeTitle h2{display:none}
+ .homeTools{width:100%;justify-content:space-between;gap:6px}
+ .studySetup{padding:12px;justify-content:space-between;gap:12px 5px}
+ .editions{width:100%;gap:6px}
+ .editions a{flex:1;text-align:center;font-size:14px;padding-inline:6px}
+}
+@media(max-width:500px) and (min-height:680px){
+ #chapterName{font-size:9.6cqw}
+ #chapterName.compactTitle{font-size:7cqw}
+ #chapterDoor{max-width:90%}
+ #crewSpeech{font-size:clamp(16px,4.8cqw,21px)}
+ #storyIsle{width:51%;right:-1%}
+ .daylight{width:17%;top:12%}
+ #islandHost{width:36cqw}
+ .beachPal{width:25cqw}
+ .beachCrew{bottom:30%;gap:2cqw}
+ .horizon .paperBoat{width:14%;bottom:43%;left:4%}
+ #dailyPath{font-size:16px}
+ .dune{background-size:119% 100%}
+}
+@media(max-height:680px) and (max-width:880px){
+ #crewSpeech{margin-top:2cqh;font-size:15px;max-width:55%}
+ #chapterDoor{margin-top:4cqh}
+ #chapterRoute{font-size:13px}
+ #landing .tripGold{font-size:22px;min-height:48px}
+ .beachCrew{bottom:30%}
+ #dailyPath{bottom:4%}
+ #chapterName{font-size:min(8cqw,8.5cqh)}
+}
+@media(max-width:360px){
+ .familyDoor{padding:3px}
+ #exploreNav a{font-size:13px}
+ #exploreNav .ico{width:18px}
+ #crewHint{font-size:11px}
+ #port #tripGrade{font-size:14px}
+ #port .studySetup label{font-size:14px}
+}
+
+/* Keep the story legible on short screens and landscape phones. */
+@media(min-width:881px){
+ #landing{height:clamp(435px,calc(100svh - 127px),760px)}
+ #chapterDoor{margin-top:4.6cqh}
+ #crewSpeech{margin-top:2cqh;padding:.55em 1em;font-size:clamp(16px,min(2.25cqw,3.55cqh),26px)}
+ .horizon .paperBoat{bottom:42%}
+}
+@media(max-width:500px){
+ #landing{height:clamp(398px,calc(100svh - 166px - env(safe-area-inset-bottom)),835px)}
+ .dune{background-size:128% 100%}
+}
+@media(max-width:360px){
+ #dailyPath{font-size:13px}
+ #dailyPath li+li:before{margin-inline:5px 2px}
+}
+@media(min-width:500px) and (max-height:540px){
+ .barInner{width:calc(100% - 18px);min-height:54px;gap:5px}
+ .barInner h1 img{width:min(20vw,135px)}
+ .routes{position:static;flex:1;justify-content:center;box-shadow:none;padding:0;gap:2px}
+ .routes a{flex-direction:row;width:auto;font-size:14px;min-height:39px;padding:0 9px;gap:4px}
+ .routes a .ico{width:21px;height:21px}
+ .familyDoor{padding:2px;font-size:14px;gap:3px}
+ .topTools{gap:6px}
+ #sound{min-height:40px;min-width:40px}
+ #port[data-pane=today]{width:min(990px,calc(100% - 18px));padding:8px 0 12px}
+ #landing{height:clamp(242px,calc(100svh - 76px),464px);border-width:3px;border-radius:21px}
+ #chapterDoor{margin:4cqh 0 0 5%;max-width:54%}
+ #chapterRoute{font-size:12px;padding:4px 10px}
+ #chapterName{font-size:min(5cqw,10cqh)}
+ #chapterName.compactTitle{font-size:min(4cqw,9cqh)}
+ #crewSpeech{max-width:44%;margin:3cqh 0 0 5%;font-size:clamp(14px,4.9cqh,19px);padding:.4em .8em;border-radius:16px}
+ #crewSpeech[data-speaker]{max-width:53%}
+ #crewSpeech:after{display:none}
+ #landing .tripActions,#dailyPath{width:49%;left:2%}
+ #landing .tripGold{font-size:clamp(18px,6cqh,24px);min-height:clamp(44px,16cqh,60px);padding:3px 14px}
+ #landing .tripActions{bottom:17%}
+ #dailyPath{font-size:13px;bottom:4%}
+ #dailyPath li+li:before{width:12px}
+ .beachCrew{width:48%;right:1%;bottom:16%;gap:1.8cqw}
+ #islandHost{width:min(18cqw,37cqh)}
+ .beachPal{width:min(13cqw,27cqh)}
+ #storyIsle{width:min(25cqw,47cqh);bottom:48%;right:10%}
+ .daylight{right:26%;width:14cqh}
+ .horizon .paperBoat{left:45%;bottom:41%;width:14cqh}
+ .dune{background-size:113% 100%}
+}
+@media(min-width:500px) and (max-width:586px) and (max-height:540px){
+ .routes a{padding-inline:6px;font-size:13px}
+ .familyDoor .ico{display:none}
+}

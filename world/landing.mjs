@@ -47,7 +47,7 @@ export function createLanding(read){
   const {icon}=WorldArt;
   const stars=scene.querySelectorAll('.seaspray');
   for(const star of stars)star.innerHTML=icon('star');
-  let seats,story,plan,timer,selected,voice;
+  let seats,story,plan,timer,selected,voice,step;
   function silence(){
     if(!voice)return;
     voice.onend=voice.onerror=null;
@@ -90,10 +90,10 @@ export function createLanding(read){
     selected=i;
     const seat=seats[i];
     const guest=seat?.visiting,p=seat?.member;
-    const subject={english:'英文',math:'數學',review:'複習'}[plan.next?.slot];
-    const tip=plan.next?'下一關是'+subject+'，一起玩 '+plan.next.minutes+' 分鐘吧！':
+    const subject={english:'英文',math:'數學',review:'複習'}[step?.slot];
+    const tip=step?'下一關是'+subject+'，一起玩 '+step.minutes+' 分鐘吧！':
       story.finished?'三關完成！一起讀今天的故事吧！':'三關都完成了！記得領果幣喔。';
-    const line=p?p.name+'：'+(p.line||'我們一起用「'+p.skill+'」找線索吧！'):tip;
+    const line=p?p.name+(guest?'（來訪）':'（Lv.'+p.level+'）')+'：'+(p.line||'我們一起用「'+p.skill+'」找線索吧！'):tip;
     const more=p?(guest?'好友任務':'查看隊伍'):subject?'顯示線索':'看故事';
     speech.textContent=line;
     speak(line);
@@ -115,14 +115,15 @@ export function createLanding(read){
     else if(seat)$('partyDoor').click();
     else if(!hint||!plan.next)read();
   };
-  return (next,log,chapter,claimed,line)=>{
+  return (next,log,chapter,claimed,action)=>{
     plan=next;
     story=sceneFor(chapter,plan,claimed);
-    if(!chapter.waiting&&!chapter.choosing&&!story.finished&&line)story.line=line;
+    step=action.task;
+    if(action.line)story.line=action.line;
     seats=beachParty(log,story.season);
     scene.dataset.sky=story.theme;
     stars.forEach((star,i)=>star.classList.toggle('lit',i<plan.count));
-    $('chapterRoute').querySelector('span').textContent=story.route;
+    $('chapterRoute').querySelector('span').textContent=story.route.replace(chapter.episode.series+' · ','');
     $('chapterName').textContent=story.title;
     $('chapterName').classList.toggle('compactTitle',Array.from(story.title).length>8);
     $('chapterDoor').setAttribute('aria-label',story.route+'，'+story.title+'，'+story.action);

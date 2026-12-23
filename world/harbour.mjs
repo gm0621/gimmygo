@@ -1,5 +1,5 @@
-import {islandState,project} from './repairs.mjs?v=70';
-import {paintIsland} from './repair-art.mjs?v=70';
+import {islandState,project} from './repairs.mjs?v=71';
+import {paintIsland} from './repair-art.mjs?v=71';
 import {cosmicCrew,galaxyStep,starKey,wishCrew,bond,escort,twinKey,gateStep,crew,pairKey} from './partners.mjs?v=68';
 import {duets} from './duets.mjs?v=68';
 import {createParty} from './party.mjs?v=68';
@@ -51,6 +51,7 @@ export function createHarbour(voyage,update){
   let friendLink;
   const sea=$('ocean'),kid=$('traveller'),talk=$('islandTalk'),box=$('conversation');
   const tabs=[...document.querySelectorAll('[data-page]')];
+  const sections=[...document.querySelectorAll('[data-section]')];
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
   let log,plan,pane,points,here=0,frame,poseTimer,x,y,playingLink=false;
   const buttons=homes.map(([name],n)=>{
@@ -244,17 +245,23 @@ export function createHarbour(voyage,update){
     if($('party').open)$('party').close();
     if(talk.open){friends.leave();talk.close()}
     const key=friendLink?'world':['map','daily','shop','album'].includes(hash)?'me':hash==='school'?'learn':hash;
-    pane=tabs.find(t=>t.dataset.page===key)?.dataset.page||'today';
+    const exploring=sections.some(tab=>tab.dataset.section===key);
+    pane=exploring||tabs.some(t=>t.dataset.page===key)?key:'today';
+    $('exploreNav').hidden=!exploring;
+    for(const tab of sections){
+      if(tab.dataset.section===pane)tab.setAttribute('aria-current','page');
+      else tab.removeAttribute('aria-current');
+    }
     stop();
     $('port').dataset.pane=pane;
     for(const t of tabs){
-      if(t.dataset.page===pane)t.setAttribute('aria-current','page');
+      if(t.dataset.page===(exploring?'world':pane))t.setAttribute('aria-current','page');
       else t.removeAttribute('aria-current');
     }
-    for(const [id,scope] of Object.entries({atlas:['world'],tasksColumn:['today'],voyBanner:['today','world'],seasonShelf:['world'],library:['learn'],homeland:['me'],parents:['parents']})){
+    for(const [id,scope] of Object.entries({atlas:['world'],tasksColumn:['today'],missionList:['missions'],voyBanner:['world'],seasonShelf:['world'],library:['learn'],homeland:['me'],parents:['parents']})){
       $(id).hidden=!scope.includes(pane);
     }
-    $('expandSea').innerHTML=icon(pane==='world'?'sunrise':'expand')+(pane==='world'?'回到今日':'展開地圖');
+    $('expandSea').innerHTML=icon(pane==='world'?'sunrise':'expand')+(pane==='world'?'回冒險':'展開地圖');
     layout();
     if(points)move(...dock(here));
     window.scrollTo(0,0);

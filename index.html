@@ -22,11 +22,11 @@
 <script defer src="world/state.js?v=68"></script>
 <script defer src="world/art.js?v=68"></script>
 <script defer src="world/letters.js?v=17"></script>
-<script defer src="world/post.js?v=70"></script>
+<script defer src="world/post.js?v=71"></script>
 <script defer src="world/office.js?v=68"></script>
 <script defer src="brand/hello.js?v=10"></script>
-<script defer src="world/world.js?v=70"></script>
-<script type="module" src="world/today.mjs?v=70"></script>
+<script defer src="world/world.js?v=71"></script>
+<script type="module" src="world/today.mjs?v=71"></script>
 <link rel="stylesheet" href="world/harbour.css?v=56">
 <link rel="preload" href="world/archipelago.webp" as="image">
 <link rel="stylesheet" href="world/arcade.css?v=56">
@@ -42,8 +42,9 @@
 <link rel="stylesheet" href="world/star-pair.css?v=68">
 <link rel="stylesheet" href="world/galaxy.css?v=68">
 <link rel="stylesheet" href="world/cosmos.css?v=68">
-<link rel="stylesheet" href="world/landing.css?v=70">
-<link rel="stylesheet" href="world/repairs.css?v=70">
+<link rel="stylesheet" href="world/landing.css?v=71">
+<link rel="stylesheet" href="world/repairs.css?v=71">
+<link rel="stylesheet" href="world/simple.css?v=71">
 </head>
 <body>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs><radialGradient id="orange" cx=".39" cy=".27" r=".73"><stop stop-color="#ffdc5f"/><stop offset=".63" stop-color="#ffaf22"/><stop offset="1" stop-color="#f67b0e"/></radialGradient></defs></svg>
@@ -51,20 +52,22 @@
   <div class="barInner">
     <h1><a href="#today" aria-label="GimmyGo 吉米果冒險島"><img src="brand/wordmark.svg" alt="GimmyGo"><span>吉米果冒險島</span></a></h1>
     <nav class="routes" aria-label="主要選單">
-      <a href="#today" data-page="today" data-icon="sunrise" aria-current="page">今日</a>
-      <a href="#world" data-page="world" data-icon="planet">世界</a>
-      <a href="#learn" data-page="learn" data-icon="schoolbag">學習</a>
-      <a href="#me" data-page="me" data-icon="cabin">我的</a>
-      <a href="#parents" data-page="parents" data-icon="family">家長</a>
+      <a href="#today" data-page="today" data-icon="sunrise" aria-current="page">冒險</a>
+      <a href="#world" data-page="world" data-icon="compass">探索</a>
+      <a href="#me" data-page="me" data-icon="cabin">我的家</a>
     </nav>
     <div class="topTools">
-      <button class="topCoin" data-counter data-open="shop" aria-label="果幣商店"></button>
       <button id="sound" aria-label="音效" aria-pressed="true" data-icon="sound"></button>
-      <button class="miniProfile" data-open="closet" aria-label="我的吉米果，取名與換裝"><span id="miniFace"></span><span id="miniLv"></span></button>
+      <a class="familyDoor" href="#parents" data-page="parents" data-icon="family" aria-label="家長專區與學習設定">家長</a>
     </div>
   </div>
 </header>
 <main id="port" data-pane="today">
+  <nav id="exploreNav" hidden aria-label="探索選單">
+    <a href="#world" data-section="world" data-icon="planet">世界地圖</a>
+    <a href="#missions" data-section="missions" data-icon="map">今日任務</a>
+    <a href="#learn" data-section="learn" data-icon="schoolbag">自由選課</a>
+  </nav>
   <section hidden id="atlas" aria-labelledby="atlasTitle">
     <div class="seaTop">
       <h2 id="atlasTitle" data-icon="compass">冒險世界<span id="atlasFlag" hidden></span></h2>
@@ -104,18 +107,22 @@
       </div>
       <div class="tripActions">
         <a id="tripStart" class="tripGold"></a>
+        <button id="tripResume" class="tripGold" hidden></button>
         <button id="tripClaim" class="tripGold" hidden></button>
         <button id="readAgain" class="tripGold" aria-haspopup="dialog" hidden></button>
       </div>
+      <ol id="dailyPath" aria-label="今日進度"></ol>
     </section>
+    <div id="tripGain" role="status"></div>
+  </div>
+  <div id="missionList" hidden>
     <section id="today" aria-labelledby="todayTitle" hidden>
       <div class="tripTop">
         <div><h2 id="todayTitle"><span data-icon="schoolbag"></span>今日任務 <span id="tripScore"></span></h2>
           <p id="tripHint" aria-live="polite"></p></div>
-        <select id="tripGrade" aria-label="今日冒險的年級與學期"></select>
+        <a href="#parents" id="tripLevel" aria-label="查看年級並前往設定"></a>
       </div>
       <div id="tripProgress" aria-hidden="true"><i></i><i></i><i></i></div>
-      <div id="tripGain" role="status"></div>
       <div id="tripTasks"></div>
       <button id="repairDoor" aria-haspopup="dialog"></button>
 
@@ -128,14 +135,11 @@
         <a href="english/">英文故事</a><a href="math/">數學故事</a>
         <a href="school/?subject=english">英文課本</a><a href="school/?subject=math">數學課本</a>
       </div>
-      <p id="tripIssue" role="status" hidden></p>
+
     </section>
   </div>
   <div id="voyBanner">
     <button id="voyRead" aria-haspopup="dialog"><span id="voyArt"></span><span id="voyTeaser"></span></button>
-    <button id="clubDoor" data-open="crewClub" aria-haspopup="dialog" disabled>
-      <span id="clubArt"></span><span><b>夥伴與副本</b><small id="crewHint">認識新朋友</small></span>
-    </button>
     <button id="dailyPlay" aria-haspopup="dialog" disabled>
       <span id="gameArt"></span>
       <span><small>每日小遊戲</small><strong id="gameTitle">今日小挑戰</strong><span id="gameHint"></span></span>
@@ -184,7 +188,15 @@
     <div class="libFoot"><a href="school/?v=26" data-icon="book">學校同步與課本版本</a><button data-icon="game" class="playLink">每日小遊戲</button></div>
   </section>
   <section id="homeland" hidden>
-    <div class="pageTitle"><h2>我的家園</h2><button data-open="guide" data-icon="book">冒險手冊</button></div>
+    <div class="pageTitle homeTitle">
+      <h2>我的家</h2>
+      <div class="homeTools">
+    <button id="clubDoor" data-open="crewClub" aria-haspopup="dialog" disabled>
+      <span id="clubArt"></span><span><b>夥伴與副本</b><small id="crewHint">認識新朋友</small></span>
+    </button>
+        <button data-open="guide" data-icon="book">冒險手冊</button>
+      </div>
+    </div>
     <section class="map" id="map" aria-label="吉米果冒險島互動地圖">
     <picture><source media="(max-width:700px), (max-width:960px) and (orientation:portrait)" srcset="world/island-tall.webp"><img class="scene" src="world/island.webp" loading="lazy" alt="山上有橘子小屋，左邊是英文偵探社，右邊是數學探險隊。"></picture>
     <div class="waves" aria-hidden="true"></div>
@@ -226,6 +238,12 @@
   </section>
   <section id="parents" hidden>
     <div class="pageTitle"><h2>家長專區</h2><p>查看學習紀錄，陪孩子練習下一步。</p></div>
+    <div class="studySetup">
+      <label for="tripGrade" data-icon="schoolbag">冒險年級</label>
+      <select id="tripGrade" aria-label="今日冒險的年級與學期"></select>
+      <div class="editions"><a id="englishEdition" href="school/?subject=english">英文課本版本 ›</a>
+        <a id="mathEdition" href="school/?subject=math">數學課本版本 ›</a></div>
+    </div>
     <div class="parentHome">
       <div><img src="brand/guide.webp" alt=""><h3>一起看孩子的成長</h3><p>訪客的進度留在這台裝置。配對後，可從家長的手機查看孩子的紀錄。</p><a id="familyLink" href="family/?v=40">家庭登入</a></div>
       <div class="parentLinks">
@@ -237,6 +255,7 @@
       </div>
     </div>
   </section>
+  <p id="tripIssue" role="status" hidden></p>
   <p id="storageNote" role="alert" hidden>這個瀏覽器無法儲存，重新整理後可能會失去這次的進度。</p>
 </main>
 
@@ -355,13 +374,13 @@
     <div class="intro"><button id="friend" aria-label="聽吉米果的口頭禪"><img src="brand/guide.webp" alt=""></button><div><h3>小澄的星星掉到島上了！</h3><p>點亮花叢、瀑布、橘子樹旁的星星，帶小澄玩偶回家。點小路就能陪我散步！</p></div></div>
     <div id="quests"></div>
     <h3>探索冒險世界</h3>
-    <p>在「世界」點島嶼或按方向鍵移動，和朋友說話就能收集友誼愛心。金色標籤是現在的故事。還沒解鎖的故事也能先試玩。點橘子小屋回到家園，找星星、換裝或逛商店。</p>
-    <p>今日冒險下方有每日小遊戲。依年級輪流裝水果、找寶藏和裝貨，三個挑戰都完成得 10 枚果幣。每天只能領一次，和三關寶箱分開。</p>
+    <p>在「探索」點島嶼或按方向鍵移動，和朋友說話就能收集友誼愛心。金色標籤是現在的故事。還沒解鎖的故事也能先試玩。點橘子小屋回到家園，找星星、換裝或逛商店。</p>
+    <p>在「探索」的世界地圖下方可以玩每日小遊戲。依年級輪流裝水果、找寶藏和裝貨，三個挑戰都完成得 10 枚果幣。每天只能領一次，和三關寶箱分開。</p>
     <h3>好友任務 · 星光野餐會</h3>
     <p>在地圖點「好友任務」或直接拜訪朋友。每位朋友都有三關，完成新的一關得一顆好感心。兩心送小屋水晶球，三心可穿上限定造型、讀朋友的信。集滿 33 心解鎖全島結局。</p>
-    <p>題目依「今日」的年級調整，完成一關就會存檔。可以換年級或重玩，已得到的心和禮物不會增加或消失。聊天和主線選擇也能照常進行。</p>
+    <p>題目依「家長」設定的年級調整，完成一關就會存檔。可以換年級或重玩，已得到的心和禮物不會增加或消失。聊天和主線選擇也能照常進行。</p>
     <h3>今日冒險 · 每天一個寶箱</h3>
-    <p>先看右上角的年級。到「自由選關」的英文或數學課本選好版本，設定「老師教到」哪一課，就會跟著班上進度出題。哪一關先玩都可以！</p>
+    <p>在「冒險」按金色按鈕，就能接著玩。想自己挑一關，到「探索」的「今日任務」。右上角的「家長」能設定年級，進入英文或數學課本選版本、指定老師教到哪一課。</p>
     <p>完成英文、數學和複習，回首頁開寶箱領 30 枚果幣。用提示也算練習，還沒學會的題目會留著再練。每天台灣時間午夜換新任務。</p>
     <h3>星鯨的回家路 · 航海日誌</h3>
     <p>英文找線索、數學定航向、複習點亮星光。每天集滿三道光就能讀一話，休息幾天也能接著看。在第 1、8、15、22 話選路線，一起寫出你的結局！航海日誌可以重讀，也能試玩別條路。</p>

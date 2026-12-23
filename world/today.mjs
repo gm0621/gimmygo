@@ -1,8 +1,9 @@
-import {repairJournal,assignment} from './repair-ui.mjs?v=70';
-import {createVoyage} from './voyage-ui.mjs?v=70';
-import {createHarbour} from './harbour.mjs?v=70';
-import {createLanding} from './landing.mjs?v=70';
-import {itinerary} from './itinerary.mjs?v=70';
+import {nextAction,onward,subjects} from './adventure.mjs?v=71';
+import {repairJournal,assignment} from './repair-ui.mjs?v=71';
+import {createVoyage} from './voyage-ui.mjs?v=71';
+import {createHarbour} from './harbour.mjs?v=71';
+import {createLanding} from './landing.mjs?v=71';
+import {itinerary} from './itinerary.mjs?v=71';
 import {readEntries} from '../school/exam-history.mjs?v=41';
 import {taiwanDay} from '../school/retention.mjs?v=34';
 
@@ -12,13 +13,13 @@ import {mountAid} from './aid.mjs?v=68';
 window.GimmyTeam={earn,mountAid};
 const $=id=>document.getElementById(id);
 const {icon,furniture}=WorldArt;
-const subjects={english:'英文',math:'數學',review:'複習'};
+
 const art={english:6,math:16,review:5};
 const select=$('tripGrade');
 const level=(grade,term)=>Post.grades[grade-1]+(term===1?'上':'下');
 select.add(new Option('自動',''));
 for(let g=1;g<=6;g++)for(const term of [1,2])select.add(new Option(level(g,term),''+g+term));
-let plan,revision=0;
+let plan,revision=0,gainTimer;
 const voyage=createVoyage(update);
 const harbour=createHarbour(voyage,update);
 const landing=createLanding(voyage.open);
@@ -50,6 +51,7 @@ function render(log){
   const claimed=!!log.chests[day];
   select.options[0].textContent=log.semester?'自動跟進度':level(grade,term)+' · 自動';
   select.value=log.semester;
+  $('tripLevel').textContent=level(grade,term)+' ›';
   $('tripScore').textContent=count+' / 3';
   const pace=next?(count?'還有約 ':'約 ')+minutes+' 分鐘':'三關完成';
   const reward=claimed?'已領 '+Post.bonus+' 果幣':next?'完成領 '+Post.bonus+' 果幣':'快來領寶箱！';
@@ -60,23 +62,38 @@ function render(log){
   const focus=[...holder.children].indexOf(document.activeElement);
   holder.replaceChildren(...tasks.map(t=>card(t,job.site)));
   if(focus>=0)holder.children[focus]?.focus({preventScroll:true});
-  const start=$('tripStart'),claim=$('tripClaim');
-  start.hidden=!next;
-  claim.hidden=!!next||claimed;
+  const action=nextAction(plan,job.site,log.repairs[job.site.id],claimed);
+  if(location.hash.startsWith('#after-')){
+    const href=onward(location.hash,plan,action);
+    history.replaceState(history.state,'',location.pathname+location.search+'#today');
+    if(href){location.replace(href);return}
+  }
+  const start=$('tripStart'),claim=$('tripClaim'),resume=$('tripResume');
+  start.hidden=action.mode!=='lesson';
+  claim.hidden=action.mode!=='claim';
+  resume.hidden=action.mode!=='resume';
   $('tripShop').hidden=!!next||!claimed;
-  if(next){
-    start.href=next.href;
-    start.innerHTML=icon('start')+(count?'繼續冒險':'開始冒險')+' · '+subjects[next.slot];
-    start.setAttribute('aria-label',start.textContent+'，'+next.title+'，約 '+next.minutes+' 分鐘');
-  }else claim.innerHTML=furniture(11)+'領 '+Post.bonus+' 果幣 · 看劇情';
+  if(action.task){
+    const active=action.task;
+    const button=resume.hidden?start:resume;
+    if(button===resume)resume.onclick=active.resume;
+    else start.href=active.href;
+    button.innerHTML=icon('start')+action.label;
+    button.setAttribute('aria-label',action.label+'，'+subjects[active.slot]+'，'+active.title);
+  }else if(!claimed)claim.innerHTML=furniture(11)+action.label;
+  $('dailyPath').innerHTML=tasks.map((t,i)=>{
+    const current=t===action.task,done=!current&&t.done;
+    return '<li'+(done?' class="passed"':current?' aria-current="step"':'')+'><b>'+
+      (done?icon('check'):i+1)+'</b>'+subjects[t.slot]+'</li>';
+  }).join('');
   const links=$('tripLinks').querySelectorAll('a');
   for(const [i,subject] of ['english','math'].entries()){
     links[i].href=subject+'/?v=41&grade='+grade+(i===0?'#chapters':'');
-    links[i+2].href='school/?v=41&subject='+subject+'&grade='+grade+'&term='+term;
+    $(subject+'Edition').href=links[i+2].href='school/?v=71&subject='+subject+'&grade='+grade+'&term='+term;
   }
   $('today').hidden=false;
   harbour.render(plan,log);
-  landing(plan,log,chapter,claimed,job.line);
+  landing(plan,log,chapter,claimed,action);
 }
 function issue(text){
   $('tripIssue').hidden=!text;
@@ -98,6 +115,8 @@ async function refresh(){
     try{
       GimmyStore.setItem(Post.key,JSON.stringify(log));
       $('tripGain').textContent=notices.join('　');
+      clearTimeout(gainTimer);
+      gainTimer=setTimeout(()=>{$('tripGain').textContent=''},5200);
     }catch{
       issue('夥伴經驗還沒存好。請檢查儲存空間，再回到今日冒險。');
       return render(Post.read(read(Post.key)));

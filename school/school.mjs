@@ -1,13 +1,13 @@
-import {project,onSite} from '../world/repairs.mjs?v=70';
-import {classroomRepair} from '../world/repair-ui.mjs?v=70';
-import {completeLink,todayHeader} from '../world/trip-links.mjs?v=70';
+import {project,onSite} from '../world/repairs.mjs?v=71';
+import {classroomRepair} from '../world/repair-ui.mjs?v=71';
+import {completeLink,todayHeader} from '../world/trip-links.mjs?v=71';
 import {englishUnits} from './english.mjs?v=20';
 import {mathUnits} from './math.mjs?v=20';
 import {names,stages,journey,storylines,schoolKey,catalogue,findUnits,progress,attempt,complete,pending,matchTiles,shuffle,exampleIndex} from './course.mjs?v=20';
 import {dayNumber,dayLabel} from '../classroom/plan.mjs?v=20';
 import {model} from '../classroom/tools.mjs?v=20';
 import {bookKey,publishersFor} from './books.mjs?v=26';
-import {openReader} from './reader.mjs?v=70';
+import {openReader} from './reader.mjs?v=71';
 import {openExam} from './exam-ui.mjs?v=26';
 
 const $=id=>document.getElementById(id);

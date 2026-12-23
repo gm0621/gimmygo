@@ -1,5 +1,5 @@
-import {classroomRepair} from '../world/repair-ui.mjs?v=70';
-import {completeLink} from '../world/trip-links.mjs?v=70';
+import {classroomRepair} from '../world/repair-ui.mjs?v=71';
+import {completeLink} from '../world/trip-links.mjs?v=71';
 import {getBook,bookKey,publishersFor,practiceBank,selectChapter,matchChapter,practiceStatus,updatePractice,drawRound} from './books.mjs?v=26';
 import {shuffle} from './course.mjs?v=20';
 

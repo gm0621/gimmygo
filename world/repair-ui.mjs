@@ -1,6 +1,6 @@
-import {request,siteId,project,cargo,signal,ready,restored,recordRepair,islandState} from './repairs.mjs?v=70';
-import {paintIsland,crate,supply,panorama,helper} from './repair-art.mjs?v=70';
-import {home} from './trip-links.mjs?v=70';
+import {request,siteId,project,cargo,signal,ready,restored,recordRepair,islandState} from './repairs.mjs?v=71';
+import {paintIsland,crate,supply,panorama,helper} from './repair-art.mjs?v=71';
+import {home} from './trip-links.mjs?v=71';
 
 const subjects=['english','math'];
 const $=id=>document.getElementById(id);
@@ -43,7 +43,7 @@ function ribbon(p,entry){
   return `<div class="repairSteps">${subjects.map(s=>`<span class="${ready(entry,s)?'inPlace':''}">${ready(entry,s)?'✓ ':''}${labels[s]} · ${assignment(p,s)}</span>`).join('')}</div>`;
 }
 const fresh=()=>Post.read(JSON.parse(GimmyStore.getItem(Post.key))).repairs;
-function mission(p,slot,grade,entry,{trial=false,school=false,answer='',back}={}){
+function mission(p,slot,grade,entry,{trial=false,school=false,answer='',back,follow=false}={}){
   const english=slot==='english',other=english?'math':'english';
   const job=english?signal(p,grade):cargo(p,grade,entry.math?.stock);
   const mark=ready(entry,'english')?signal(p,entry.english.grade).target:null;
@@ -76,7 +76,7 @@ function mission(p,slot,grade,entry,{trial=false,school=false,answer='',back}={}
     }
     const done=restored(saved);
     const explanation=english?'「'+job.line+'」就是這箱，認明'+job.target.label+'！':job.work+'，送出 '+job.need+' 份'+p.item+'！';
-    const next=trial&&!done?'下一步 · '+assignment(p,other):trial?'結束試玩':school?'回今日冒險':'看修復手冊';
+    const next=trial&&!done?'下一步 · '+assignment(p,other):trial?'結束試玩':school||follow?'繼續冒險':'看修復手冊';
     const summary=panel(prefix,`${panorama(p,saved)}<div class="repairWork repairWin">
       ${ribbon(p,saved)}<h2>${done?p.landmark+'修復成功！':english?'找到'+p.item+'了！':p.item+'送到了！'}</h2>
       <p class="repairLine">${receipt(p,saved)}</p><p class="repairReason">${explanation}</p>
@@ -86,7 +86,7 @@ function mission(p,slot,grade,entry,{trial=false,school=false,answer='',back}={}
     if($('seeLesson'))$('seeLesson').onclick=()=>summary.close();
     $('repairNext').onclick=()=>{
       if(trial&&!done)return mission(p,other,grade,saved,{trial,back});
-      if(school)return location.assign(home);
+      if(school)return location.replace(home+'#after-'+slot);
       if(back)return back();
       summary.close();
     };
@@ -143,8 +143,13 @@ export function classroomRepair(params,subject,grade,part=1,total=1,index){
 
 export function repairJournal(){
   let plan,repairs,current,first=true;
-  function resume(p,slot,entry){
-    mission(p,slot,entry?.[slot]?.grade||plan.grade,entry||{},{back:()=>{
+  function resume(p,slot,entry,follow=false){
+    mission(p,slot,entry?.[slot]?.grade||plan.grade,entry||{},{follow,back:()=>{
+      if(follow){
+        $('repairs').close();
+        if(plan.next)location.assign(plan.next.href);
+        return;
+      }
       repairs=fresh();open(p.id);
     }});
   }
@@ -204,7 +209,7 @@ export function repairJournal(){
     $('repairDoor').classList.toggle('resume',!!wait);
     for(const t of plan.tasks)if(subjects.includes(t.slot)){
       t.href=repairLink(t,current);
-      if(t.done&&!ready(entry,t.slot))t.resume=()=>resume(current,t.slot,entry);
+      if(t.done&&!ready(entry,t.slot))t.resume=()=>resume(current,t.slot,entry,true);
     }
     const trial=new URLSearchParams(location.search).get('rescue');
     if(first&&project(trial)&&!document.querySelector('dialog[open]')){
@@ -215,7 +220,7 @@ export function repairJournal(){
       history.replaceState(history.state,'',url);
     }
     first=false;
-    return {site:current,line:receipt(current,entry)};
+    return {site:current};
   };
 }
 const repairLink=(t,p)=>t.path+'&repair='+p.id+'&today='+t.slot;

@@ -84,7 +84,7 @@
   function refresh(line){
     progress=Island.stats(state,lessons);
     const {level,count,title,percent,english,math}=progress;
-    $('miniLv').textContent=$('level').textContent='Lv.'+(level+1);
+    $('level').textContent='Lv.'+(level+1);
     $('bar').style.width=percent+'%';
     $('nickname').textContent=state.name||'吉米果';
     $('stars').textContent=count+' / 3';
@@ -95,7 +95,7 @@
     $('sound').innerHTML=icon(state.muted?'mute':'sound');
     starButtons.forEach((el,i)=>el.hidden=state.stars[i]);
     const walkMate=$('walkMate'),walkSecond=$('walkSecond');
-    for(const el of [walker,$('deckKid'),$('homeFruit'),$('miniFace'),$('portrait'),$('preview'),$('roomPet')])el.innerHTML=fruit(state,level,suit);
+    for(const el of [walker,$('deckKid'),$('homeFruit'),$('portrait'),$('preview'),$('roomPet')])el.innerHTML=fruit(state,level,suit);
     walker.append(walkMate,walkSecond);
     $('tip').textContent=count<3?'點小路散步，找出島上的 '+(3-count)+' 顆星星！':
       !state.nest?'小澄想回家了，去小屋擺上牠的玩偶吧！':
