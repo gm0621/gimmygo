@@ -1,6 +1,6 @@
-import {team,crew,bond,profile,unlocked,pairKey,assemble,finishDuo,displayFlag} from './partners.mjs?v=61';
-import {duets} from './duets.mjs?v=61';
-import {relay,fuse} from './aid.mjs?v=61';
+import {team,crew,bond,profile,unlocked,pairKey,assemble,finishDuo,displayFlag} from './partners.mjs?v=62';
+import {duets} from './duets.mjs?v=62';
+import {relay,fuse} from './aid.mjs?v=62';
 import {cameo} from './seascape.mjs?v=55';
 const $=id=>document.getElementById(id);
 const portrait=n=>cameo(team[n].art);

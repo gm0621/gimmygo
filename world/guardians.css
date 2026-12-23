@@ -1,0 +1,93 @@
+/* Rescued guardians share the companion handbook and its two seats. */
+#partyTabs{grid-template-columns:.72fr 1fr .72fr .9fr 1.14fr}
+.guardShortcuts{display:flex;gap:7px;margin-bottom:11px}
+.guardShortcuts:has([hidden]+[hidden]){display:none}
+.guardShortcuts button{flex:1 1 50%;font-size:13px;line-height:1.35;font-weight:850;padding:7px 4px;min-width:0}
+.guardShortcuts #vaultEntry{margin:0;font-size:13px}
+#keeperEntry{background:linear-gradient(110deg,#146b83,#007967);color:white;border-radius:14px;box-shadow:0 3px #135463}
+#keeperBody{padding:12px 19px 21px;color:#252f5a}
+#keeperBody h2{font-size:21px;line-height:1.3;outline:none}
+#keeperBody :is(button,select){font-weight:850}
+#keeperBody button:hover{filter:brightness(.96)}
+#keeperBody p{font-size:15px;line-height:1.58;margin:9px auto;font-weight:700}
+.guardGuide{color:#415679}
+.guardianRoster{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.guardianRoster button{background:white;border:1px solid #d6dfea;border-radius:20px;color:#342f60;text-align:center;overflow:hidden;padding:0 0 9px;display:grid;justify-items:center;align-content:start;gap:4px}
+.guardianRoster button.friend{border:2px solid #d6a337}
+.guardianRoster button>span{width:100%;display:grid;place-items:center;padding:6px;background:radial-gradient(ellipse at 50% 110%,#fffad9, var(--lit) 52%,var(--ink2) 160%)}
+.guardianRoster svg{width:88px;filter:drop-shadow(0 4px 2px #3724663d)}
+.guardianRoster b{font-size:16px;margin-top:4px}
+.guardianRoster small{font-size:13px;color:#515783}
+.guardianRoster em{padding:4px 10px;border-radius:11px;background:#ece7ff;font-size:13px;color:#593893;font-style:normal}
+.guardianRoster .friend em{background:#ffecae;color:#684307}
+.keeperStage{isolation:isolate;position:relative;overflow:hidden;color:white;text-align:center;border-radius:20px;padding:10px 9px 11px;background:radial-gradient(ellipse at 50% 8%,var(--lit) 0,var(--ink2) 41%,#222455 85%)}
+.keeperStage:before,.keeperStage:after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
+.keeperStage:before{background:radial-gradient(circle,#ffe6a9 1px,transparent 1.9px) 10px 0/49px 41px,radial-gradient(circle,#fffa 1px,transparent 2px) 13px 25px/69px 51px;mask-image:linear-gradient(black 25%,transparent 88%)}
+.keeperStage:after{clip-path:polygon(0 53%,11% 64%,18% 48%,34% 70%,49% 61%,72% 69%,86% 44%,100% 54%,100% 100%,0 100%);background:linear-gradient(180deg,#202150a6,#16204ad4)}
+.keeperTag{position:absolute;left:11px;top:9px;background:#20214d9c;border:1px solid #ffffff73;font-size:12px;font-weight:800;padding:3px 9px;border-radius:16px}
+.keeperOrbit{width:144px;position:relative;isolation:isolate;aspect-ratio:1.12;margin:1px auto 3px;display:grid;place-items:center}
+.keeperOrbit:before,.keeperOrbit:after{content:"";position:absolute;z-index:-1}
+.keeperOrbit:before{width:100%;aspect-ratio:1;border-radius:50%;border:2px dashed #fff0baab;box-shadow:inset 0 0 0 5px #ffecb228,0 0 0 5px #fff2}
+.keeperOrbit:after{bottom:1%;width:86%;height:14%;border-radius:50%;background:var(--lit);box-shadow:0 0 0 4px #fff4,0 0 9px #fff}
+.keeperOrbit .keeperFace{width:84%;filter:drop-shadow(0 5px 3px #17144070)}
+.keeperOrbit .keeperFace[data-form="3"]{width:99%}
+.keeperStage b{display:block;position:relative;color:#ffe9a6;font-size:19px;text-shadow:0 2px #302456}
+.keeperStage small{display:block;color:#f7f5ff;font-weight:800;margin-top:4px;font-size:14px}
+.keeperGauge{border-radius:8px;height:8px;background:#191539;width:72%;margin:6px auto;overflow:hidden;box-shadow:0 1px #ffffff50}
+.keeperGauge i{display:block;background:linear-gradient(90deg,#ffae57,#ffe986);height:100%;border-radius:8px}
+.keeperHint{text-align:center;font-size:14px;font-weight:850;margin:9px 0;color:#4d3590}
+.keeperSteps,.keeperSwitch{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.keeperSteps button{display:grid;justify-items:center;gap:1px;background:#f4f0ff;border:1px solid #ded9f2;color:#403466;padding:5px 2px;border-radius:14px}
+.keeperSteps button.lit{background:#fff2ca;border:2px solid #efb852;color:#573311;padding:4px 1px}
+.keeperSteps svg{width:56px;height:50px}
+.keeperSteps b{font-size:14px}
+.keeperSteps small{font-size:12px;color:#675778}
+.keeperBlurb b{color:#563591}
+.keeperMain{background:linear-gradient(110deg,#137577,#008076);box-shadow:0 3px #0a5259;border-radius:15px;min-height:46px;font-size:17px;padding:8px 10px;color:white;width:100%}
+.keeperRules{margin-top:12px;border-top:1px solid #dbd9e7;font-size:14px;color:#435674}
+.keeperRules summary{cursor:pointer;padding:10px 0 3px;font-weight:850}
+.keeperPair,.keeperLab,.keeperPaths button{display:flex;align-items:center;gap:13px;padding:7px 15px;margin-bottom:10px;background:#e4f5f2;border:1px solid #cae5e2;border-radius:17px;color:#164f59}
+.keeperPair svg{width:72px}
+.keeperPair div{flex:1}
+.keeperPair small,.keeperLab small,.keeperPaths small{display:block;font-size:14px;font-weight:850;color:#2c5769;margin:0 0 3px}
+#guardPartner{font:inherit;font-size:15px;color:#255867;border-radius:12px;background:white;border:1px solid #9fcfc9;padding:6px 8px;width:100%;min-height:37px}
+.keeperPaths button{width:100%;text-align:left}
+.keeperPaths span{flex:1;font-size:15px}
+.keeperPaths small{font-size:12px;margin-top:4px}
+.keeperPaths b{font-size:14px;color:#076151}
+.keeperPaths svg,.keeperLab svg{width:66px}
+.keeperLab{justify-content:center}
+.keeperSwitch{margin-bottom:11px}
+.keeperSwitch button{padding:8px 2px;color:#453074;background:#efebff;border-radius:13px;font-size:14px;min-height:39px}
+.keeperSwitch button[aria-pressed=true]{color:white;background:#5943a4}
+.keeperQuestion{border-radius:12px;background:#ffedc3;padding:10px;font-weight:900;text-align:center;color:#754a12}
+.keeperQuote{text-align:center;padding:12px;color:#493976}
+.keeperError{color:#a43339}
+.keeperError:empty{display:none}
+.joined .keeperOrbit{width:200px}
+@media(max-width:520px){
+  #keeperBody{padding:10px 12px 18px}
+  .guardianRoster{grid-template-columns:1fr 1fr}
+  .keeperSteps b{font-size:13px}
+  #partyTabs{grid-template-columns:1fr 1.6fr 1fr 1.28fr 1fr}
+  #flagCount{display:none}
+  .keeperPair svg{width:57px}
+  .keeperTag{left:6px;top:7px;font-size:11px;padding:3px 7px}
+  .keeperOrbit{width:123px}
+  .joined .keeperOrbit{width:174px}
+  .keeperPaths button{padding:7px;gap:5px}
+}
+@media(max-width:360px){
+  .keeperSteps b{font-size:12px}
+  .keeperSteps small{font-size:11px}
+  .keeperPair svg{width:44px}
+  .keeperPair{padding:6px 10px}
+  .keeperOrbit{width:112px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .keeperOrbit:before{animation:keeperTurn 42s linear infinite}
+  .keeperOrbit svg{animation:keeperAppear .42s ease-out,keeperBounce 3s .42s ease-in-out infinite}
+  @keyframes keeperTurn{to{transform:rotate(360deg)}}
+  @keyframes keeperAppear{from{opacity:0;transform:translateY(15%) scale(.65)}65%{transform:scale(1.07)}}
+  @keyframes keeperBounce{50%{transform:translateY(-5%)}}
+}

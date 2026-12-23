@@ -1,3 +1,4 @@
+import {guardians,validGuardian,realmOf,thresholds,pactName} from './guardians.mjs?v=62';
 // Indexed by island. The second tool is unlocked at level three.
 export const team=[null,
   [3,'星鯨王','回聲探測','排除一個 Boss 或信箱的干擾選項，平時用回聲拆句。','潮汐領航員',10,'聽，海浪把你的腳步聲送回來了！'],
@@ -18,7 +19,33 @@ export const team=[null,
 });
 export const milestones=[0,3,8,16,26];
 export const unlocked=(log,n)=>Number.isInteger(n)&&!!team[n]&&log?.friends?.[n]?.step===3;
+// Original story APIs only see the island friends. A guardian is the other
+// seat in the same timestamped selection, never a third passenger.
+export const recruited=(log,id)=>validGuardian(id)&&realmOf(log?.keepers?.[id])===id&&clearedVault(log,log.keepers[id]);
+export function rescue(log,id){
+  if(!validGuardian(id))return '';
+  return Object.keys(log.duets||{}).find(key=>realmOf(key)===id&&clearedVault(log,key))||'';
+}
+export function recruit(log,key){
+  const id=realmOf(key);
+  if(!id||!clearedVault(log,key)||recruited(log,id))return false;
+  (log.keepers??={})[id]=key;
+  return true;
+}
+export function escort(log){
+  const m=typeof log?.partner==='string'&&/^(?:([1-9]|1[01])\+)?g([1-9]|1[01]):[1-9]\d{0,14}$/.exec(log.partner);
+  return m&&(!m[1]||unlocked(log,+m[1]))&&recruited(log,+m[2])?{id:+m[2],ally:+m[1]||0}:null;
+}
+export function invite(log,id,ally=0,now=Date.now()){
+  if(!recruited(log,id)||(ally!==0&&!unlocked(log,ally))||!Number.isSafeInteger(now)||now<=0||now>=1e15)return false;
+  const current=escort(log);
+  if(current?.id===id&&current.ally===ally)return false;
+  log.partner=(ally?ally+'+':'')+'g'+id+':'+now;
+  return true;
+}
 export function crew(log){
+  const guard=escort(log);
+  if(guard)return guard.ally?[guard.ally]:[];
   const match=typeof log?.partner==='string'&&/^([1-9]|1[01])(?:\+([1-9]|1[01]))?:[1-9]\d{0,14}$/.exec(log.partner);
   if(!match)return [];
   const ids=match[2]?[+match[1],+match[2]]:[+match[1]];
@@ -31,7 +58,7 @@ export const pairKey=ids=>ids.length===2?[...ids].sort((a,b)=>a-b).join('-'):'';
 export function assemble(log,ids,now=Date.now()){
   if(!Array.isArray(ids)||ids.length>2||new Set(ids).size!==ids.length||
     !ids.every(n=>unlocked(log,n))||!Number.isSafeInteger(now)||now<=0||now>=1e15)return false;
-  if(ids.join('+')===crew(log).join('+')||pairKey(ids)&&pairKey(ids)===pairKey(crew(log)))return false;
+  if(!escort(log)&&(ids.join('+')===crew(log).join('+')||pairKey(ids)&&pairKey(ids)===pairKey(crew(log))))return false;
   log.partner=ids.length?ids.join('+')+':'+now:'';
   return true;
 }
@@ -102,13 +129,58 @@ export function profile(log,n=active(log)){
   const goal=milestones[level];
   return {...team[n],xp,islands,level,goal,percent:goal?100*(xp-milestones[level-1])/(goal-milestones[level-1]):100};
 }
+export function spirit(log,id=escort(log)?.id){
+  if(!recruited(log,id))return null;
+  const tag='g'+id;
+  let xp=0,islands=0;
+  for(const [key,owner] of Object.entries(log.outings||{})){
+    if(owner!==tag&&!(typeof owner==='string'&&owner.endsWith('-'+tag)))continue;
+    const kind=key.split('-')[0];
+    xp+=points[kind]||0;
+    if(kind==='isle')islands++;
+  }
+  const level=thresholds.filter(t=>xp>=t).length,goal=thresholds[level];
+  return {...guardians[id],source:log.keepers[id],xp,islands,level,goal,
+    name:guardians[id].forms[level-1],percent:goal?100*(xp-thresholds[level-1])/(goal-thresholds[level-1]):100};
+}
+export function travelling(log){
+  const group=crew(log).map(n=>profile(log,n)),g=spirit(log);
+  if(g)group.push(g);
+  return group;
+}
+export function pact(log){
+  const current=escort(log);
+  return current?.ally?{ally:current.ally,guard:spirit(log,current.id),skill:pactName(current.ally,current.id)}:null;
+}
+function earnWithGuardian(log,guard,key,kind,leader,island,gain){
+  const {id,ally}=guard,tag='g'+id;
+  const visit=kind==='isle',owner=ally?ally+'-'+tag:tag;
+  if(visit&&leader!==String(ally||tag))return '';
+  const before=spirit(log,id),friend=ally&&profile(log,ally);
+  const stamp=visit?'isle-'+tag+'-'+island:key;
+  const lines=[];
+  if(ally&&!log.outings[key])lines.push(friend);
+  if(!log.outings[stamp])lines.push(before);
+  if(!lines.length)return '';
+  if(visit){
+    if(ally)log.outings[key]=ally;
+    log.outings[stamp]=tag;
+  }else log.outings[key]=owner;
+  return lines.map(p=>{
+    const after=p.id?spirit(log,id):profile(log,ally);
+    const extra=after.level>p.level?(p.id?'　進化成「'+after.name+'」！':'　升到 Lv.'+after.level+'！'):'';
+    return p.name+' 經驗 +'+gain+extra;
+  }).join(' · ');
+}
 // Capture the selection at launch. A stale tab can't give the next partner credit.
 export function earn(log,selection,key){
   const ids=crew(log),pair=pairKey(ids);
-  if(!ids.length||selection!==log.partner||typeof key!=='string')return '';
-  if(!/^(?:isle-(?:[1-9]|1[01])-(?:[1-9]|1[01])|trip-\d{1,6}-(?:english|math|review)|mail-\d{1,6}-[012]|play-\d{1,6}-[123]|boss-\d{1,6}-(?:[1-9]|1[01]))$/.test(key))return '';
+  const guard=escort(log);
+  if(!ids.length&&!guard||selection!==log.partner||typeof key!=='string')return '';
+  if(!/^(?:isle-g?(?:[1-9]|1[01])-(?:[1-9]|1[01])|trip-\d{1,6}-(?:english|math|review)|mail-\d{1,6}-[012]|play-\d{1,6}-[123]|boss-\d{1,6}-(?:[1-9]|1[01]))$/.test(key))return '';
   const [kind,leader,island]=key.split('-'),gain=points[kind];
   if(!gain)return '';
+  if(guard)return earnWithGuardian(log,guard,key,kind,leader,island,gain);
   const shares=ids.map(n=>[n,kind==='isle'?'isle-'+n+'-'+island:key])
     .filter(([,receipt])=>!log.outings[receipt]);
   if(kind==='isle'){
@@ -135,7 +207,7 @@ export function earn(log,selection,key){
   return lines.join(' · ');
 }
 export function settle(log,plan,now=Date.now()){
-  if(!active(log))return [];
+  if(!active(log)&&!escort(log))return [];
   const since=Number(log.partner.split(':')[1]),notices=[];
   for(const {slot,done} of plan.tasks){
     const at=done?.answeredAt??done?.mailQuiz?.answeredAt??done?.time;

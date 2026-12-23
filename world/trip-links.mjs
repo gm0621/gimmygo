@@ -1,4 +1,4 @@
-export const home='../?v=61';
+export const home='../?v=62';
 export const completeLink='<a class="go" id="next" href="'+home+'">✓ 完成 · 回今日冒險 ›</a>';
 export function todayHeader(){
   const link=document.querySelector('header .back');
@@ -8,10 +8,10 @@ export function todayHeader(){
   if(!log?.partner)return;
   // Keep this optional. Lesson questions are replaced between stages, and
   // notebook reviews render inside a separate modal.
-  import('./aid.mjs?v=61').then(({mountAid})=>{
+  import('./aid.mjs?v=62').then(({mountAid})=>{
     const style=document.createElement('link');
     style.rel='stylesheet';
-    style.href=new URL('./partners.css?v=61',import.meta.url);
+    style.href=new URL('./partners.css?v=62',import.meta.url);
     document.head.append(style);
     const desk=document.getElementById('desk');
     const show=()=>{
@@ -20,7 +20,8 @@ export function todayHeader(){
       const host=document.createElement('div');
       host.className='mateSlot';
       question.after(host);
-      mountAid(host,{log,line:()=>[desk?.querySelector('.spoken')?.innerText,question.textContent].filter(Boolean).join(' ')});
+      const spoken=question.closest('.board')?.querySelector('.spoken');
+      mountAid(host,{log,spoken,line:()=>[spoken?.innerText,question.textContent].filter(Boolean).join(' ')});
     };
     new MutationObserver(show).observe(desk||document.body,{childList:true,subtree:!desk});
     show();

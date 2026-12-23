@@ -1,11 +1,11 @@
-import {makeVault} from './vault-ui.mjs?v=61';
-import {stageOf,stories} from './vaults.mjs?v=61';
-import {team,hasSuit,crew,unlocked,pairKey,bond,bondStages,finishEncore,wearSuit} from './partners.mjs?v=61';
-import {duets} from './duets.mjs?v=61';
-import {encores} from './encores.mjs?v=61';
-import {costume,model} from './regalia.mjs?v=61';
+import {makeVault} from './vault-ui.mjs?v=62';
+import {stageOf,stories} from './vaults.mjs?v=62';
+import {team,hasSuit,crew,unlocked,pairKey,bond,bondStages,finishEncore,wearSuit} from './partners.mjs?v=62';
+import {duets} from './duets.mjs?v=62';
+import {encores} from './encores.mjs?v=62';
+import {costume,model} from './regalia.mjs?v=62';
 import {cameo} from './seascape.mjs?v=55';
-import {fuse} from './aid.mjs?v=61';
+import {fuse} from './aid.mjs?v=62';
 
 const $=id=>document.getElementById(id);
 const name=ids=>ids.map(n=>team[n].name).join(' × ');
@@ -14,10 +14,10 @@ const avatar=n=>cameo(team[n].art);
 const button=(cmd,label,cls='')=>`<button class="${cls}" data-sync="${cmd}">${label}</button>`;
 const pairPortrait=ids=>`<div class="syncFaces">${avatar(ids[0])}<i>♥</i>${avatar(ids[1])}</div>`;
 const empty={level:1,total:0,islands:[],tasks:0,boss:0,next:bondStages[1]};
-export function makeHarmony({sheet,homes,openDuo,openBond,update,sail,getGrade}){
+export function makeHarmony({sheet,homes,openDuo,openBond,openKeeper,update,sail,getGrade}){
   const body=$('harmonyBody'),closet=$('duoWardrobe');
   let log,key,screen,run,filter='all',equipped,earned=[];
-  const vault=makeVault({getLog:()=>log,getGrade,show,openDuo,back:open,update,change,issue,sheet});
+  const vault=makeVault({getLog:()=>log,getGrade,show,openDuo,openKeeper,back:open,update,change,issue,sheet});
   const selected=()=>pairKey(crew(log));
   const inspect=code=>bond(log,code)||empty;
   const canWear=code=>!!bond(log,code)?.won;

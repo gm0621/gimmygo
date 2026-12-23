@@ -1,5 +1,8 @@
-import {team,crew,pairKey,profile,bond} from './partners.mjs?v=61';
-import {duets} from './duets.mjs?v=61';
+import {portrait} from './guard-art.mjs?v=62';
+import {guardSkill} from './guard-skills.mjs?v=62';
+import {pactName} from './guardians.mjs?v=62';
+import {team,crew,pairKey,profile,bond,spirit} from './partners.mjs?v=62';
+import {duets} from './duets.mjs?v=62';
 import {cameo} from './seascape.mjs?v=55';
 
 const dictionary=[
@@ -219,7 +222,7 @@ export function fuse(host,tale,line,level=1){
   }};
 }
 function transfer(host,tale,line,remember){
-  const [a,b]=tale.ids;
+  const [a,b]=tale.ids,keeper=tale.guard;
   const tokens=chunks(line).filter(s=>/[\p{L}\p{N}]/u.test(s));
   const bits=line.split(/[，,。！？、!?；;]|\.(?=\s|$)/).map(s=>s.trim()).filter(Boolean);
   const quotation=line.match(/「([^」]+)」/u)?.[1];
@@ -229,7 +232,8 @@ function transfer(host,tale,line,remember){
   if(!list.length)list.push(line);
   const ribbon=element(host,'div');
   ribbon.className='relayTitle';
-  ribbon.innerHTML=cameo(team[a].art)+'<strong>'+tale.skill+'<small>'+relay(tale)+'</small></strong>'+cameo(team[b].art);
+  const duo=keeper?methods[a]+' ＋ '+keeper.skill:relay(tale);
+  ribbon.innerHTML=cameo(team[a].art)+'<strong>'+tale.skill+'<small>'+duo+'</small></strong>'+portrait(keeper||team[b]);
   const top=element(host,'div');top.className='mateTools relaySource';
   const second=element(host,'div');second.className='mateTools relayTarget';
   const cue=element(second,'output');cue.setAttribute('aria-live','polite');
@@ -238,7 +242,12 @@ function transfer(host,tale,line,remember){
   let k=0;
   function send(text){
     remember(text);
-    cue.textContent=team[b].name+' 接到「'+text+'」';
+    cue.textContent=(keeper||team[b]).name+' 接到「'+text+'」';
+    if(keeper){
+      linked.replaceChildren();
+      guardSkill(linked,keeper,text,{name:team[a].name,play:(back,value)=>play(back,a,value,{})});
+      return;
+    }
     if(b===6&&linked.childElementCount)return; // Preserve the drawing between clues.
     if(b===9&&linked.childElementCount){
       const note=linked.querySelector('textarea');
@@ -259,6 +268,7 @@ function transfer(host,tale,line,remember){
       if(b===9)linked.querySelector('textarea').value=text;
     }
   }
+  if(keeper)button(top,'傳送整題',()=>send(line));
   if(a===6)draw(top);
   if(a===7)abacus(top,0,send);
   const instructions=['','點一句傳送回聲','點字慢讀並傳送','點字上色並傳送','點下一拍傳送','點一個步驟試試','畫完再選一句','按「送出數量」或選字','看 5 秒，再憑記憶說一次','翻開紙條傳送','點亮一條線索','點選中英卡，把單字傳給搭檔'];
@@ -301,22 +311,29 @@ function transfer(host,tale,line,remember){
       }
     });
   }
-  if([8,9].includes(a))cue.textContent=team[b].name+' 等你送來線索！';
+  if(keeper)send(line);
+  else if([8,9].includes(a))cue.textContent=team[b].name+' 等你送來線索！';
   else{
     const word=b===11&&list.find(s=>dictionary.some(row=>row.slice(1).some(pair=>s.toLowerCase().split(/[^a-z]+/).includes(pair.split(' ')[0]))));
     send(a===7?'0':word||list[0]);
   }
   return send;
 }
+export function castPact(host,guard,ally,line){
+  if(!ally){guardSkill(host,guard,line);return}
+  host.classList.add('mateAid','fusion','pactRelay');
+  transfer(host,{ids:[ally,0],guard,skill:pactName(ally,guard.id)},line,()=>{});
+}
 export function mountAid(host,context){
-  const who=context.preview||profile(context.log);
+  const guard=context.preview?null:spirit(context.log);
+  const who=context.preview||profile(context.log)||guard;
   if(!who||!host)return;
   const ids=context.preview?[who.n]:crew(context.log),tale=duets.get(pairKey(ids));
   host.classList.add('mateAid');
   const bar=element(host,'div');
   bar.className='mateBar';
-  bar.innerHTML=ids.map(n=>cameo(team[n].art)).join('');
-  element(bar,'strong',context.preview?'試用技能':tale?ids.map(n=>team[n].name).join(' ＋ '):who.name+' Lv.'+who.level);
+  bar.innerHTML=ids.map(n=>cameo(team[n].art)).join('')+(guard?portrait(guard):'');
+  element(bar,'strong',context.preview?'試用技能':guard&&ids.length?team[ids[0]].name+' ＋ '+guard.name:tale?ids.map(n=>team[n].name).join(' ＋ '):who.name+' Lv.'+who.level);
   const tools=element(host,'div');
   tools.className='mateTools';tools.hidden=true;
   let selected;
@@ -328,7 +345,22 @@ export function mountAid(host,context){
       tools.hidden=hide;tools.replaceChildren();
       if(hide)return;
       const line=(typeof context.line==='function'?context.line():context.line)||'找出題目中的線索';
-      action(line.trim().slice(0,280));
+      const text=line.trim().slice(0,280);
+      if(guard&&context.spoken&&(btn.classList.contains('keeperCast')||btn.classList.contains('pactCast'))){
+        const phrase=context.spoken.textContent.trim().slice(0,280);
+        const transcript=context.spoken.closest('details');
+        if(phrase&&transcript&&!transcript.open){
+          const reveal=button(tools,'用英文原句練習',()=>{
+            transcript.open=true;
+            tools.replaceChildren();
+            action(phrase);
+          });
+          reveal.className='keeperPhrase';
+          action(text);return;
+        }
+        if(phrase){action(phrase);return}
+      }
+      action(text);
     });
     b.setAttribute('aria-expanded','false');
     return b;
@@ -336,14 +368,20 @@ export function mountAid(host,context){
   let shelf=bar;
   const skills=new Set(ids);
   for(const id of ids)if((context.preview||profile(context.log,id)).level>=3)skills.add(team[id].bonus);
-  if(tale){
-    const level=bond(context.log,tale.key)?.level||1;
-    toggle(bar,'✦ 合體 · '+tale.skill+' Lv.'+level,line=>fuse(element(tools,'div'),tale,line,level)).className='duoCast';
+  if(tale||guard&&ids.length){
+    if(guard){
+      toggle(bar,'✦ 合體 · '+pactName(ids[0],guard.id)+' Lv.'+guard.level,line=>
+        castPact(element(tools,'div'),guard,ids[0],line)).className='duoCast pactCast';
+    }else{
+      const level=bond(context.log,tale.key)?.level||1;
+      toggle(bar,'✦ 合體 · '+tale.skill+' Lv.'+level,line=>fuse(element(tools,'div'),tale,line,level)).className='duoCast';
+    }
     const more=document.createElement('details');
     host.insertBefore(more,tools);
     more.className='soloTools';
     element(more,'summary','個人技能');
     shelf=element(more,'div');shelf.className='mateBar';
   }
+  if(guard)toggle(shelf,guard.skill,line=>castPact(tools,guard,0,line)).className='keeperCast';
   for(const id of skills)toggle(shelf,team[id].skill,line=>play(tools,id,line,context));
 }

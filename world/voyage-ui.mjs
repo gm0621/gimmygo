@@ -1,6 +1,6 @@
-import {duets} from './duets.mjs?v=61';
-import {earn,profile,crew,pairKey} from './partners.mjs?v=61';
-import {mountAid} from './aid.mjs?v=61';
+import {duets} from './duets.mjs?v=62';
+import {earn,travelling,pact,crew,pairKey} from './partners.mjs?v=62';
+import {mountAid} from './aid.mjs?v=62';
 import {createAlbum} from './album.mjs?v=55';
 import * as rainStory from './rain.mjs?v=55';
 import {bindRain} from './rain-play.mjs?v=55';
@@ -391,7 +391,7 @@ export function createVoyage(update){
       return button('sample-'+k,cameo(k)+guard.name+'<small>'+label+'</small>',k===id?'picked':'');
     }).join('');
     grade=preview?grade||plan.grade:plan.grade;
-    const partners=crew(log).map(n=>profile(log,n)),combo=duets.get(pairKey(crew(log)));
+    const partners=travelling(log),combo=pact(log)||duets.get(pairKey(crew(log)));
     const back=fromTrain?backToStory():replayBoss?button('resumeRun','回重玩分支'):demoPath?button('resume','繼續故事'):button('current','回今日故事');
     view(['第一季','第二季','第三季','第四季','第五季','第六季','第七季','第八季','第九季','第十季','第十一季'][Math.floor(id/4)]+'週末 Boss · '+Post.grades[grade-1],`<div class="voyBody">
       <div class="voyHello">${cameo(id)}<div><h2 id="voyTitle">${g.name}</h2><p>${g.wish}</p></div></div>

@@ -1,8 +1,8 @@
-import {team,bond,pairKey,crew} from './partners.mjs?v=61';
-import {duets} from './duets.mjs?v=61';
-import {stories,runes,enter,correct,advance,stageOf} from './vaults.mjs?v=61';
-import {face,token,vista,look,guardian} from './vault-art.mjs?v=61';
-import {fuse} from './aid.mjs?v=61';
+import {team,bond,pairKey,crew} from './partners.mjs?v=62';
+import {duets} from './duets.mjs?v=62';
+import {stories,runes,enter,correct,advance,stageOf} from './vaults.mjs?v=62';
+import {face,token,vista,look,guardian} from './vault-art.mjs?v=62';
+import {fuse} from './aid.mjs?v=62';
 
 const $=id=>document.getElementById(id);
 const button=(cmd,label,cls='')=>`<button class="${cls}" data-vault="${cmd}">${label}</button>`;
@@ -16,7 +16,7 @@ const prizes=v=>`<div class="vaultSpoils">
   <div>${WorldArt.furniture(v.item)}<div><small>小屋家具</small><b>${v.gift}</b></div></div>
 </div>`;
 
-export function makeVault({getLog,getGrade,show,openDuo,back,update,change,issue,sheet}){
+export function makeVault({getLog,getGrade,show,openDuo,openKeeper,back,update,change,issue,sheet}){
   let key,v,story,run,pick,power,sequence,relay,filter='all',page;
   const chosen=()=>pairKey(crew(getLog()))===key;
   const display=(id,html)=>{page=id;show('vault',`<div id="vaultPage" data-scene="${id}">${html}</div>`)};
@@ -152,6 +152,7 @@ export function makeVault({getLog,getGrade,show,openDuo,back,update,change,issue
       <p class="vaultText">${story.end}</p>${prizes(v)}
       ${trial?'<p class="vaultNote">這次是試玩。兩位三心好友一起累積 10 點默契後，正式通關就能帶走兩份禮物。</p>'+main('bond','查看默契與組隊 ›'):
         `<div class="vaultClaims">${button('wear',wearing?'換回日常穿搭':'穿上限定造型')}${button('place','布置小屋')}</div><div id="vaultOutfit" role="status"></div>`}
+      ${button('keeper',trial?'試玩守護者技能 ›':getLog().keepers?.[v.zone+1]?'查看守護者成長 ›':'♥ 邀請'+v.boss+'成為夥伴 ›','vaultBanner')}
       <div class="syncTools">${button(trial?'try':'play','再玩一次')}${button('book','副本圖鑑')}${button('intro','回入口')}</div>`);
   }
   function click(b){
@@ -163,6 +164,7 @@ export function makeVault({getLog,getGrade,show,openDuo,back,update,change,issue
     if(cmd==='bond')return back(key);
     if(cmd==='pair')return openDuo(key);
     if(cmd==='play'||cmd==='try')return begin(cmd==='try');
+    if(cmd==='keeper')return openKeeper(v.zone+1,key);
     if(cmd==='treasure'&&stageOf(getLog(),key)===4)return ending();
     if((cmd==='wear'||cmd==='place')&&page==='end'&&!run?.trial){
       if(stageOf(getLog(),key)!==4)return issue();

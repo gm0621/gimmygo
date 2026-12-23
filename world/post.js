@@ -26,7 +26,7 @@ const Post=(()=>{
   }
   const balance=log=>playBonus*Object.keys(log.arcade||{}).filter(n=>playDone(log,n)).length+bonus*Object.keys(log.chests||{}).length+Object.values(log.days).reduce((sum,m)=>sum+10*count(m),0)-log.owned.reduce((sum,id)=>sum+find(id).price,0);
   function read(raw){
-    const log={friends:{},partner:'',outings:{},duets:{},pennant:'',suit:'',visits:{},arcade:{},days:{},owned:[],grade:1,wall:null,semester:'',chests:{},boss:{},rail:{},railPaths:{},railEndings:{},railReplay:'',sky:{},skyPaths:{},skyEndings:{},skyReplay:'',skyOrigin:'',moon:{},moonPaths:{},moonEndings:{},moonReplay:'',moonOrigin:'',garden:{},gardenPaths:{},gardenEndings:{},gardenReplay:'',gardenOrigin:'',star:{},starPaths:{},starEndings:{},starReplay:'',starOrigin:'',bakery:{},bakeryPaths:{},bakeryEndings:{},bakeryReplay:'',bakeryOrigin:'',clock:{},clockPaths:{},clockEndings:{},clockReplay:'',clockOrigin:'',paper:{},paperPaths:{},paperEndings:{},paperReplay:'',paperOrigin:'',lantern:{},lanternPaths:{},lanternEndings:{},lanternReplay:'',lanternOrigin:'',rain:{},rainPaths:{},rainEndings:{},rainReplay:'',rainOrigin:'',paths:{},endings:{},replay:''};
+    const log={friends:{},keepers:{},partner:'',outings:{},duets:{},pennant:'',suit:'',visits:{},arcade:{},days:{},owned:[],grade:1,wall:null,semester:'',chests:{},boss:{},rail:{},railPaths:{},railEndings:{},railReplay:'',sky:{},skyPaths:{},skyEndings:{},skyReplay:'',skyOrigin:'',moon:{},moonPaths:{},moonEndings:{},moonReplay:'',moonOrigin:'',garden:{},gardenPaths:{},gardenEndings:{},gardenReplay:'',gardenOrigin:'',star:{},starPaths:{},starEndings:{},starReplay:'',starOrigin:'',bakery:{},bakeryPaths:{},bakeryEndings:{},bakeryReplay:'',bakeryOrigin:'',clock:{},clockPaths:{},clockEndings:{},clockReplay:'',clockOrigin:'',paper:{},paperPaths:{},paperEndings:{},paperReplay:'',paperOrigin:'',lantern:{},lanternPaths:{},lanternEndings:{},lanternReplay:'',lanternOrigin:'',rain:{},rainPaths:{},rainEndings:{},rainReplay:'',rainOrigin:'',paths:{},endings:{},replay:''};
     if(!raw||typeof raw!=='object')return log;
     for(const [n,record] of Object.entries(raw.friends||{})){
       if(/^([1-9]|1[01])$/.test(n)&&[1,2,3].includes(record?.step))log.friends[n]={step:record.step};
@@ -51,10 +51,11 @@ const Post=(()=>{
     }
     if(validPair(raw.suit)&&log.duets[raw.suit]?.encore)log.suit=raw.suit;
     if(validPair(raw.pennant)&&log.duets[raw.pennant]?.step===2)log.pennant=raw.pennant;
+    const taskKey=/^(?:trip-\d{1,6}-(?:english|math|review)|mail-\d{1,6}-[012]|play-\d{1,6}-[123]|boss-\d{1,6}-(?:[1-9]|1[01]))$/;
     for(const [key,owner] of Object.entries(raw.outings||{})){
       const solo=Number.isInteger(owner)&&ready(owner);
       if(!solo&&!validPair(owner))continue;
-      if(/^(?:trip-\d{1,6}-(?:english|math|review)|mail-\d{1,6}-[012]|play-\d{1,6}-[123]|boss-\d{1,6}-(?:[1-9]|1[01]))$/.test(key)||
+      if(taskKey.test(key)||
         solo&&key.startsWith('isle-'+owner+'-')&&/^isle-(?:[1-9]|1[01])-(?:[1-9]|1[01])$/.test(key))log.outings[key]=owner;
     }
     // Only restore checkpoints backed by a max-level shared journey.
@@ -69,6 +70,18 @@ const Post=(()=>{
       if(![1,2,3,4].includes(step)||(totals[key]||0)+Object.keys(story.islands||{}).length<10)continue;
       story.vault={step};
       if(step===4&&raw.suit==='vault-'+key)log.suit=raw.suit;
+    }
+    // Recruitment is tied to a completed gate, with one crest per species.
+    for(const [id,key] of Object.entries(raw.keepers||{})){
+      if(/^(?:[1-9]|1[01])$/.test(id)&&validPair(key)&&log.duets[key]?.vault?.step===4&&
+        Island.vaults[key]?.zone===+id-1)log.keepers[id]=key;
+    }
+    const escort=typeof raw.partner==='string'&&/^(?:([1-9]|1[01])\+)?g([1-9]|1[01]):[1-9]\d{0,14}$/.exec(raw.partner);
+    if(escort&&log.keepers[escort[2]]&&(!escort[1]||ready(escort[1])))log.partner=raw.partner;
+    for(const [key,owner] of Object.entries(raw.outings||{})){
+      const g=typeof owner==='string'&&/^(?:([1-9]|1[01])-)?g([1-9]|1[01])$/.exec(owner);
+      if(!g||!log.keepers[g[2]]||g[1]&&!ready(g[1]))continue;
+      if(taskKey.test(key)||!g[1]&&key.startsWith('isle-'+owner+'-')&&/^isle-g(?:[1-9]|1[01])-(?:[1-9]|1[01])$/.test(key))log.outings[key]=owner;
     }
     for(const [n,answer] of Object.entries(raw.visits||{})){
       if(/^([1-9]|1[01])$/.test(n)&&[1,2].includes(answer))log.visits[n]=answer;

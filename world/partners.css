@@ -169,3 +169,22 @@ button.echoMiss{opacity:.38;text-decoration:line-through}
 .duoMemo .memoLine{display:flex;width:100%;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap}
 .duoMemo .memoLine button:last-child{background:#5944a9;color:white;font-size:13px}
 .duoMemo .memoLine button:disabled{opacity:.5}
+
+/* Shared with tasks, classroom and weekend challenges. */
+.keeperTool{width:100%;max-width:100%;border-radius:15px;padding:10px;background:#fffdf4;border:1px solid #ebddb4;text-align:center;color:#383567;overflow-wrap:anywhere}
+.keeperToolTitle,.keeperKeys{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px}
+.keeperToolTitle b{font-size:16px}
+.keeperTask{font-size:14px;margin:5px 0;font-weight:700}
+.keeperField{background:#f3ecff;border-radius:10px;padding:9px;white-space:pre-wrap;color:#56418b;font-size:17px;font-weight:900;line-height:1.4}
+.keeperField svg{width:71px;margin:auto;display:block}
+.keeperKeys{margin-top:7px}
+.keeperTool output:empty,.keeperTool .mateTools:empty{display:none}
+.keeperTool output:not(:empty){margin-top:7px}
+.mateAid .keeperTool button{overflow-wrap:anywhere;max-width:100%}
+.mateAid .keeperTool .popWords button{border-radius:30px;min-width:40px;background:radial-gradient(ellipse at top,#fff,#a0ecf9);border-color:#85ccdf}
+.mateAid .keeperTool button:disabled{opacity:.46}
+.mateAid .keeperTool button[aria-pressed=true]{background:#ffe48c;color:#543016}
+.mateAid .keeperTool :is(.keeperReturn,.keeperToolTitle button){background:#53409e;color:white;font-size:13px}
+.mateAid .keeperTool .mateTools{display:flex}
+.mateAid .mateTools button.keeperPhrase{background:#ffe189;border-color:#e3b542;color:#593513}
+#tripMate .tripTeam svg.keeperFace{max-width:38px}
