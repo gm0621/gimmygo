@@ -1,0 +1,70 @@
+.starShortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:12px}
+.starShortcuts #wishEntry,#starEntry{width:100%;margin:0;padding:8px 4px;border-radius:15px;font-size:13px;line-height:1.45;font-weight:900}
+#starEntry{color:#fff5b2;background:linear-gradient(112deg,#243372,#452a88 53%,#14788c);box-shadow:0 3px #31216b}
+#starBody{padding:11px 18px 20px;color:#262951}
+#starBody :is(h2,h3){font-size:20px;line-height:1.35;margin:0;outline:none}
+#starBody h3{font-size:18px}
+#starBody :is(button,select){font-weight:850}
+#starBody button:enabled:hover{filter:brightness(.96)}
+#starBody p{font-size:15px;line-height:1.55;font-weight:700;margin:8px 0}
+#starBody .wishTicket p{margin:4px 0 0}
+#starBody .starHint{font-size:14px;line-height:1.48;font-weight:850;text-align:center;color:#523a8f;margin:8px 0}
+#starBody .wishEnding{color:#423565;padding:9px 12px}
+#starBody .starGifts{margin-top:12px}
+#starBody .starGifts>div{font-size:13px}
+#starBody .starGifts svg{height:71px}
+#starBody .wishMain{margin-top:8px}
+.starGrade{display:flex;align-items:center;justify-content:center;gap:8px;color:#51427a;font-weight:800;font-size:14px;margin:10px 0}
+.starGrade select{background:white;border:1px solid #c4bddb;color:#49397a;border-radius:11px;font:inherit;padding:6px}
+.starNames{display:flex;align-items:center;gap:5px;justify-content:space-between;color:#42327c}
+.starNames span{font-size:13px;color:#573fa2;font-weight:800}
+#starBody .wishCards span{background:radial-gradient(ellipse at 50% 104%,#ffd383,#b0d9ff 47%,#958ae4)}
+#starBody .wishCards small{padding:0 3px}
+#starBody .wishCards svg{max-width:78px;width:39%}
+#party:has(#starBody[data-scene=play]:not([hidden])) #partyTabs{display:none}
+.starNight{border-radius:21px;padding:8px 10px 12px;overflow:hidden;color:white;background:radial-gradient(circle,#fff6cf 1px,transparent 1.6px) 2px 6px/61px 43px,radial-gradient(circle,#c2fff487 1px,transparent 1.6px) 19px 4px/44px 31px,radial-gradient(ellipse at 85% 100%,#20798c,transparent 63%),radial-gradient(ellipse at 10% 60%,#5c3593,transparent 57%),#1a2057}
+.skyCrew{display:flex;align-items:center;text-align:center;justify-content:space-between;gap:5px;background:#161f55c9;border:1px solid #ffffff36;border-radius:16px;margin:0 0 5px;padding:5px}
+.skyCrew div{display:grid;gap:3px;justify-items:center;flex:auto}
+.skyCrew b{font-size:16px;color:#fff3c9;line-height:1.35}
+.skyCrew strong{font-size:16px;color:#c9faff}
+.skyCrew svg{width:20%;max-width:72px;flex:none;filter:drop-shadow(0 4px 1px #161143)}
+.skyCrew svg.lead{filter:drop-shadow(0 0 6px #ffef75)}
+.skyCells{width:100%;max-width:380px;position:relative;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);place-items:center;min-height:206px;aspect-ratio:1.39;margin:auto}
+.skyCells svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#skyBeam{stroke:#ffed90;stroke-width:4;fill:none;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px #f6b337)}
+.skyCells button{width:55px;height:55px;position:relative;isolation:isolate;border:2px solid #c5dbff;box-shadow:0 0 0 4px #cfceff26,0 4px #272066;border-radius:50%;background:linear-gradient(#f9fbff,#c6dcff);font:900 22px/1 system-ui;color:#232b65;padding:0}
+.skyCells button:before{content:"";position:absolute;z-index:-1;inset:-10px;clip-path:polygon(50% 0,63% 34%,99% 50%,63% 65%,50% 100%,37% 65%,0 50%,37% 34%);background:#eaffff55}
+.skyCells button.traced{background:linear-gradient(#fff8c4,#ffbd46);color:#633408;border-color:#fff2a9;box-shadow:0 0 11px 3px #ffc46696;opacity:1}
+.skyCells button.traced:after{content:"✓";display:grid;place-items:center;position:absolute;top:-3px;right:-4px;border-radius:50%;width:19px;height:19px;font-size:12px;background:#087767;color:white}
+.skyCells button.shadeStar{opacity:.52}
+.skyCells button.focusStar{background:#ffefb3;box-shadow:0 0 0 4px #f9b047,0 0 14px 5px #ffe677;border-color:#fff6c1;color:#534000}
+.skyCells button.focusStar:after{content:"★";position:absolute;top:-9px;right:-6px;border-radius:50%;background:#532d80;color:#fff69a;font-size:15px;line-height:20px;width:20px;box-shadow:0 0 0 2px #ffdf68}
+#starReply{display:block;border-radius:11px;background:#1e2055c9;padding:7px 6px;min-height:34px;color:#fff1bf;text-align:center;font-size:15px;font-weight:800;line-height:1.45}
+#starAction .wishMain{background:linear-gradient(105deg,#473397,#87327c);box-shadow:0 3px #322068}
+#starAction .wishMain:disabled{background:#ffde82;box-shadow:0 3px #dfa33a;opacity:1;color:#583508}
+@media(max-width:520px){
+  #starBody{padding:10px 11px 16px}
+  #starBody h2{font-size:18px}
+  #starBody .starGifts svg{height:60px}
+  #starBody .wishSpan span{max-width:83px}
+  .skyCrew b,.skyCrew strong{font-size:15px}
+  .skyCells button{width:50px;height:50px;font-size:19px}
+}
+@media(max-width:360px){
+  #starBody .wishPick{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+  #starBody .wishCards small,.starNames span{font-size:11px}
+  .starNames b{font-size:14px}
+  .skyCrew strong,.skyCrew b{font-size:13px}
+  #starBody .wishCards b{font-size:13px}
+  #starBody .starGifts>div{font-size:12px}
+  .skyCells button{width:46px;height:46px;font-size:17px}
+  #starBody h2{font-size:16px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .skyCrew.flash svg{animation:gateCharge .65s ease}
+  .skyCrew.flash svg:last-child{--dash:-42%}
+  .skyCells button.focusStar{animation:starBeacon 1.4s ease-in-out infinite}
+  .skyCells button.traced{animation:dreamBeat .4s ease-out}
+  #starBody[data-scene=result] .linkedFace{animation:keeperAppear .55s ease-out,keeperBounce 3s ease-in-out .55s infinite}
+  @keyframes starBeacon{50%{transform:scale(1.08)}}
+}

@@ -1,7 +1,7 @@
-import {guardians,auraName,thresholds,validGuardian,pactName,realmOf} from './guardians.mjs?v=65';
-import {team,changeAura,escort,crew,invite,recruit,rescue,recruited,spirit,choose,unlocked} from './partners.mjs?v=65';
-import {keeperFace,variant,preview,portrait,evolved} from './guard-art.mjs?v=65';
-import {castPact} from './aid.mjs?v=65';
+import {guardians,auraName,thresholds,validGuardian,pactName,realmOf} from './guardians.mjs?v=66';
+import {team,changeAura,escort,crew,invite,recruit,rescue,recruited,spirit,choose,unlocked} from './partners.mjs?v=66';
+import {keeperFace,variant,preview,portrait,evolved} from './guard-art.mjs?v=66';
+import {castPact} from './aid.mjs?v=66';
 import {cameo} from './seascape.mjs?v=55';
 
 const $=id=>document.getElementById(id);

@@ -1,8 +1,8 @@
-import {guardians,auraName} from './guardians.mjs?v=65';
-import {gateStep,resonance,teamUp,twinKey,dressPair} from './partners.mjs?v=65';
-import {gates} from './gate-stories.mjs?v=65';
-import {keeperFace,evolved} from './guard-art.mjs?v=65';
-import {colors,symbols,moves,stages,mirror,moveTo,nextMove,enterGate,solved,saveGate,balanced} from './wishgate.mjs?v=65';
+import {guardians,auraName} from './guardians.mjs?v=66';
+import {gateStep,resonance,teamUp,twinKey,dressPair} from './partners.mjs?v=66';
+import {gates} from './gate-stories.mjs?v=66';
+import {keeperFace,evolved} from './guard-art.mjs?v=66';
+import {colors,symbols,moves,stages,mirror,moveTo,nextMove,enterGate,solved,saveGate,balanced} from './wishgate.mjs?v=66';
 
 const $=id=>document.getElementById(id);
 const btn=(id,text,cls='')=>`<button data-gate-act="${id}" class="${cls}">${text}</button>`;

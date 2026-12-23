@@ -1,4 +1,4 @@
-export const home='../?v=65';
+export const home='../?v=66';
 export const completeLink='<a class="go" id="next" href="'+home+'">✓ 完成 · 回今日冒險 ›</a>';
 export function todayHeader(){
   const link=document.querySelector('header .back');
@@ -8,10 +8,10 @@ export function todayHeader(){
   if(!log?.partner)return;
   // Keep this optional. Lesson questions are replaced between stages, and
   // notebook reviews render inside a separate modal.
-  import('./aid.mjs?v=65').then(({mountAid})=>{
+  import('./aid.mjs?v=66').then(({mountAid})=>{
     const style=document.createElement('link');
     style.rel='stylesheet';
-    style.href=new URL('./partners.css?v=65',import.meta.url);
+    style.href=new URL('./partners.css?v=66',import.meta.url);
     document.head.append(style);
     const desk=document.getElementById('desk');
     const show=()=>{

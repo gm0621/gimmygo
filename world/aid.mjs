@@ -1,10 +1,10 @@
-import {portrait} from './guard-art.mjs?v=65';
-import {castWish} from './wish-skill.mjs?v=65';
-import {wishSpell} from './wishkeepers.mjs?v=65';
-import {guardSkill} from './guard-skills.mjs?v=65';
-import {pactName} from './guardians.mjs?v=65';
-import {team,crew,pairKey,profile,bond,spirit,resonance,travelling,wishCrew} from './partners.mjs?v=65';
-import {duets} from './duets.mjs?v=65';
+import {portrait} from './guard-art.mjs?v=66';
+import {castWish,castStarPair} from './wish-skill.mjs?v=66';
+import {wishSpell} from './wishkeepers.mjs?v=66';
+import {guardSkill} from './guard-skills.mjs?v=66';
+import {pactName} from './guardians.mjs?v=66';
+import {team,crew,pairKey,profile,bond,spirit,resonance,travelling,wishCrew,starBond} from './partners.mjs?v=66';
+import {duets} from './duets.mjs?v=66';
 import {cameo} from './seascape.mjs?v=55';
 
 const dictionary=[
@@ -430,14 +430,21 @@ export function mountAid(host,context){
     const [star,ally]=stars;
     if(ally){
       const {choices,correct}=context;
-      const assist=choices?.length>=3&&choices[correct]?()=>{
+      const assist=choices?.length>=3&&choices[correct]?(amount=1)=>{
         if(choices.some(b=>b.disabled||!b.isConnected))return false;
         const wrong=choices.filter((_,i)=>i!==correct);
-        const b=wrong[Math.floor(Math.random()*wrong.length)];
-        b.disabled=true;b.classList.add('echoMiss');
-        context.onHelp?.();return true;
+        const count=Math.min(choices.length-2,amount);
+        for(let j=0;j<count;j++){
+          const [b]=wrong.splice(Math.floor(Math.random()*wrong.length),1);
+          b.disabled=true;b.classList.add('echoMiss');
+        }
+        context.onHelp?.();return count;
       }:null;
-      toggle(bar,'✦ 星願合體 · '+wishSpell(star.wish,ally.id),line=>
+      if(ally.wish){
+        const bond=starBond(context.log);
+        toggle(bar,'✦ 雙星合體 · '+bond.skill+' Lv.'+bond.level,line=>
+          castStarPair(tools,stars,bond.level,line,{assist})).className='duoCast pactCast';
+      }else toggle(bar,'✦ 星願合體 · '+wishSpell(star.wish,ally.id),line=>
         castWish(tools,star,ally,line,{assist})).className='duoCast pactCast';
       const more=document.createElement('details');
       host.insertBefore(more,tools);
@@ -446,7 +453,7 @@ export function mountAid(host,context){
       shelf=element(more,'div');shelf.className='mateBar';
     }
     toggle(shelf,star.skill,line=>castWish(tools,star,null,line)).className='keeperCast';
-    if(ally)toggle(shelf,ally.skill,line=>castPact(tools,ally,0,line)).className='keeperCast';
+    if(ally)toggle(shelf,ally.skill,line=>ally.wish?castWish(tools,ally,null,line):castPact(tools,ally,0,line)).className='keeperCast';
     return;
   }
   if(tale||twins||guard&&ids.length){

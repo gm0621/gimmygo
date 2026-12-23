@@ -229,3 +229,18 @@ button.echoMiss{opacity:.38;text-decoration:line-through}
 .dreamSpell .dreamClue{width:100%;min-width:0}
 .dreamSpell .keeperKeys:empty{display:none}
 .mateAid .dreamSpell .keeperKeys button[aria-pressed=true]{background:#f7dfa1;color:#533300;border-color:#d69828}
+
+.starRelay{width:100%;min-width:0;color:#354272}
+.relayTitle{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-bottom:6px}
+.starRelay .relayChip,.relayPrize{padding:8px;background:#fff0c2;border-radius:12px;font-size:14px;margin:7px 0}
+.relayPrize{line-height:1.65;text-align:center;color:#603217}
+.mateAid .starRelay .relayPrize button{margin:5px 3px}
+.relayPrize .keeperField{white-space:pre-line;overflow-wrap:anywhere;padding:5px;border-radius:10px;background:#fff9de}
+.relayPrize .keeperField svg{width:76px;display:block;margin:auto}
+.relayPrize .keeperKeys{display:flex;gap:2px;justify-content:center;flex-wrap:wrap}
+.relayPrize .keeperKeys button{min-height:44px;min-width:44px;overflow-wrap:anywhere;max-width:100%}
+.relayPrize output{display:block;overflow-wrap:anywhere}
+.relayPrize details{margin:5px;text-align:left}
+.relayPrize summary{cursor:pointer;font-weight:800}
+.starRelay.fired .relayPrize{background:linear-gradient(135deg,#fff2b9,#ffdcc9);box-shadow:0 0 0 3px #e3ab42}
+@media(prefers-reduced-motion:no-preference){.starRelay.fired .dreamPair svg{animation:dreamJump .8s ease-in-out}.starRelay.fired .dreamPair svg:last-of-type{--travel:-18px}}

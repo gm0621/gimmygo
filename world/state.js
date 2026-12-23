@@ -114,6 +114,18 @@ const Island = (() => {
     gates[key]={zone,mark,accent,boss,dark,light,gift,item:items.length};
     items.push([gift,'gate',28,key]);
   }
+  // Keep room indices append-only. Each piece carries its two residents.
+  const starPairs={};
+  for(let a=1;a<=10;a++)for(let b=a+1;b<=11;b++){
+    const key=a+'-'+b,model=(a+b+2)%5;
+    const cast=[a,b].map(n=>{
+      const [boss,prefix,dark,light]=guardiansOfNight[n-1];
+      return {boss,prefix,dark,light,zone:n-1,mark:(n-1)%5,accent:'#ffdb74'};
+    });
+    const gift=cast.map(p=>p.prefix).join('')+['列車','沙發','星空床','書桌','夜燈'][model];
+    starPairs[key]={key,cast,model,gift,item:items.length};
+    items.push([gift,'starPair',29,key]);
+  }
   function hatLock(i,s,progress){
     const need=hats[i][1];
     if(need==='friend')return s.owned?.includes('h'+i)?'':souvenirs[i-friendHat][0]+' 3 心';
@@ -168,6 +180,7 @@ const Island = (() => {
   }
   function lock(i,s,progress){
     const requirement=items[i][1];
+    if(requirement==='starPair')return s.owned?.includes('f'+i)?'':'完成'+starPairs[items[i][3]].cast.map(p=>p.boss).join('和')+'的雙星故事';
     if(requirement==='gate')return s.owned?.includes('f'+i)?'':'通過'+items[i][3].split('-').map(n=>realms[n-1][1]).join('和')+'的星願副本';
     if(requirement==='twin')return s.owned?.includes('f'+i)?'':'完成'+items[i][3].split('-').map(n=>realms[n-1][1]).join('和')+'的星願故事';
     if(requirement==='vault'){
@@ -202,5 +215,5 @@ const Island = (() => {
     });
     return s;
   }
-  return {key,vaults,twins,gates,vaultItem,ranks,hats,scarves,items,souvenirs,friendHat,friendItem,name,courses,schoolXP,bookXP,stats,lock,hatLock,position,restore,between};
+  return {key,vaults,twins,gates,starPairs,vaultItem,ranks,hats,scarves,items,souvenirs,friendHat,friendItem,name,courses,schoolXP,bookXP,stats,lock,hatLock,position,restore,between};
 })();

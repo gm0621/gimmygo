@@ -372,6 +372,25 @@ const WorldArt=(()=>{
     const [x,y]=[[24,9],[24,23],[24,28],[31,9],[24,16]][v.mark];
     return '<g fill="'+v.dark+'">'+frames[v.mark]+'</g><g transform="translate('+x+' '+y+') scale(.52)">'+dream(v,true)+'</g><g transform="translate(29 68) scale(.42)">'+crest(v)+'</g>';
   }
-  const furniture=i=>i<20?decor(i):'<svg class="sprite" style="background:none" viewBox="0 0 100 100" stroke="#483064" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><ellipse cx="50" cy="90" rx="41" ry="6" fill="#423572" opacity=".16" stroke="none"/>'+(Island.items[i][1]==='gate'?gateDecor(Island.gates[Island.items[i][3]]):Island.items[i][1]==='twin'?twinDecor(Island.twins[Island.items[i][3]]):i>=Island.vaultItem?souvenir(Island.vaults[Island.items[i][3]]):ornaments[i-20])+'</svg>';
+  // Two miniature travellers sit in the same piece, even if the team changes.
+  function starFurniture({model,cast:[a,b]}){
+    const frame=[
+      '<path d="M9 70V19H90V70Z" fill="'+a.light+'"/><rect x="14" y="24" width="72" height="42" rx="9" fill="#fff3d0"/><rect x="5" y="12" width="90" height="11" rx="5" fill="'+b.dark+'"/><path d="M50 24V63"/>',
+      '<rect x="9" y="23" width="82" height="57" rx="20" fill="'+b.light+'"/><path d="M50 26V72M15 78V91M85 78V91" stroke-width="6"/>',
+      '<path d="M9 76V28Q50-6 91 28V76" fill="'+b.dark+'"/><rect x="13" y="34" width="74" height="34" rx="13" fill="#fff4d9"/><path d="M9 22V90M91 22V90" stroke-width="6"/>',
+      '<path d="M13 55V15H87V55" fill="'+b.light+'"/><path d="M10 65V91M90 65V91M50 67V80" stroke-width="7"/><path d="M6 18H94" stroke-width="9" stroke="'+a.dark+'"/>',
+      '<path d="M12 67Q2 8 50 8T88 67Z" fill="#fff5bf"/><path d="M20 41Q21 23 37 20" stroke-width="6" stroke="white" fill="none"/>'
+    ][model];
+    const base=[
+      '<rect x="5" y="63" width="90" height="17" rx="5"/><circle cx="23" cy="83" r="10"/><circle cx="77" cy="83" r="10"/>',
+      '<rect x="6" y="63" width="88" height="18" rx="9"/><rect x="3" y="51" width="13" height="27" rx="6"/><rect x="84" y="51" width="13" height="27" rx="6"/>',
+      '<path d="M5 59Q50 72 95 59V86H5Z"/><path d="M6 66Q50 78 94 66" stroke="#fff2c0" fill="none"/>',
+      '<rect x="3" y="61" width="94" height="9" rx="4"/><rect x="52" y="70" width="35" height="14" rx="3" fill="'+b.light+'"/><path d="M67 77H73"/>',
+      '<path d="M11 67H89V76H60V83H82V91H18V83H40V76H11Z"/>'
+    ][model];
+    return frame+'<g transform="translate(9 27) scale(.42)">'+dream(a,true)+'</g><g transform="translate(49 27) scale(.42)">'+dream(b,true)+'</g>'+
+      '<g fill="'+a.dark+'">'+base+'</g><path d="M50 57L54 65L63 66L56 73L58 82L50 77L42 82L44 73L37 66L46 65Z" fill="#ffdd67"/>';
+  }
+  const furniture=i=>i<20?decor(i):'<svg class="sprite" style="background:none" viewBox="0 0 100 100" stroke="#483064" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><ellipse cx="50" cy="90" rx="41" ry="6" fill="#423572" opacity=".16" stroke="none"/>'+(Island.items[i][1]==='starPair'?starFurniture(Island.starPairs[Island.items[i][3]]):Island.items[i][1]==='gate'?gateDecor(Island.gates[Island.items[i][3]]):Island.items[i][1]==='twin'?twinDecor(Island.twins[Island.items[i][3]]):i>=Island.vaultItem?souvenir(Island.vaults[Island.items[i][3]]):ornaments[i-20])+'</svg>';
   return {icon,fruit,furniture,decor,keeper,vaultSuit,twinSuit,dream};
 })();

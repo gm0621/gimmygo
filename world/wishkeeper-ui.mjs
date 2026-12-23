@@ -1,9 +1,9 @@
-import {wishkeepers,previewWish,wishLevels,wishSpell} from './wishkeepers.mjs?v=65';
-import {guardians,realmOf,validGuardian} from './guardians.mjs?v=65';
-import {adopted,adopt,released,wishProfile,wishCrew,befriend,spirit,recruited,choose,invite,gateStep} from './partners.mjs?v=65';
-import {portrait,preview} from './guard-art.mjs?v=65';
-import {castWish} from './wish-skill.mjs?v=65';
-import {gates} from './gate-stories.mjs?v=65';
+import {wishkeepers,previewWish,wishLevels,wishSpell,starForm} from './wishkeepers.mjs?v=66';
+import {guardians,realmOf,validGuardian} from './guardians.mjs?v=66';
+import {changeStar,adopted,adopt,released,wishProfile,wishCrew,befriend,spirit,recruited,choose,invite,gateStep} from './partners.mjs?v=66';
+import {portrait,preview} from './guard-art.mjs?v=66';
+import {castWish} from './wish-skill.mjs?v=66';
+import {gates} from './gate-stories.mjs?v=66';
 
 const $=id=>document.getElementById(id);
 const sound=()=>window.dispatchEvent(new Event('gimmy-chime'));
@@ -15,12 +15,13 @@ const hues=v=>'--ink2:'+v.dark+';--lit:'+v.light;
 const effects=['','排除一張干擾卡','保留兩張候選卡','逐步引路、雙線索連擊'];
 const stages=['初遇','覺醒','星冕'];
 
-export function wishBook({getLog,homes,update,sheet,sail,openGate,openKeeper,openWish}){
+export function wishBook({getLog,homes,update,sheet,sail,openGate,openKeeper,openWish,openStars}){
   const body=$('wishBody'),entry=$('wishEntry');
   let wish,base,key,level,mate,screen;
   const current=()=>wishCrew(getLog());
   const known=n=>adopted(getLog(),n);
-  const here=()=>current()?.wish===wish;
+  const aboard=n=>current()?.wish===n||current()?.second===n;
+  const here=()=>aboard(wish);
   const dest=()=>homes.findIndex((_,i)=>i>0&&!getLog().outings['isle-w'+wish+'-'+i]);
   const face=form=>portrait(previewWish(wish,form,key));
   const helper=()=>mate?spirit(getLog(),mate)||preview(mate,3):null;
@@ -39,10 +40,11 @@ export function wishBook({getLog,homes,update,sheet,sail,openGate,openKeeper,ope
   function gallery(){
     const log=getLog(),count=options.filter(p=>known(p.wish)).length;
     display('book','星願守護者',`<strong>收服 ${count} / 11</strong>`,`
+      ${button('stars','✦ 雙星願守護者 · 組隊看故事 ›','dreamShortcut')}
       <p class="guardGuide">解救星願副本的隱藏 Boss，牠就能跟你同行。先挑一位試試合體技吧！</p>
       <div class="guardianRoster">${options.map(p=>{
         const n=p.wish,me=wishProfile(log,n),saved=me?.source||released(log,n),source=saved||roads(n)[0].key;
-        const status=me?(current()?.wish===n?'同行中':'已收服')+' · Lv.'+me.level:saved?'♥ 可以收服':'試玩合體 ›';
+        const status=me?(aboard(n)?'同行中':'已收服')+' · Lv.'+me.level:saved?'♥ 可以收服':'試玩合體 ›';
         return `<button data-dream-id="${n}" class="${saved?'friend':''}" style="${hues(Island.gates[source])}">
           <span>${portrait(me||previewWish(n,1,source))}</span>
           <b>${p.name}</b><small>${p.skill}</small><em>${status}</em></button>`;
@@ -57,7 +59,7 @@ export function wishBook({getLog,homes,update,sheet,sail,openGate,openKeeper,ope
     key=me?.source||(realmOf(source)===n&&gateStep(log,source)===4?source:cleared)||
       (realmOf(source)===n?source:paths.find(g=>gateStep(log,g.key)>=0)?.key||paths[0].key);
     level=me?.level||1;
-    mate=here()?current().guard:gates.get(key).ids[0];
+    mate=here()&&!current().second?current().guard:gates.get(key).ids[0];
     if(validGuardian(trialMate)){level=3;mate=trialMate;return trial()}
     profile();
   }
@@ -72,7 +74,7 @@ export function wishBook({getLog,homes,update,sheet,sail,openGate,openKeeper,ope
   }
   function profile(){
     const log=getLog(),me=wishProfile(log,wish),saved=released(log,wish);
-    const now=here()&&current().guard===mate,ready=!mate||recruited(log,mate);
+    const now=here()&&!current().second&&current().guard===mate,ready=!mate||recruited(log,mate);
     const destId=dest(),form=me?.level||1;
     const progress=me?me.goal?'再 '+(me.goal-me.xp)+' 經驗進化成「'+me.forms[form]+'」':'星冕滿級 · 合體技最強形態':
       saved?'你解開了我的心結！我可以跟你一起走嗎？':'正式通關下方任一條解救路線，就能收服我。';
@@ -82,14 +84,16 @@ export function wishBook({getLog,homes,update,sheet,sail,openGate,openKeeper,ope
     display('profile',base.name,button('book','星願圖鑑 ›'),`
       <section class="keeperStage" style="${hues(Island.gates[key])}">
         <span class="keeperTag">${here()?'同行中':me?'已收服':saved?'已解救':'等你解救'}</span>
-        <div class="keeperOrbit">${face(form)}</div><b>Lv.${form}　${base.forms[form-1]}</b>
+        <div class="keeperOrbit">${me?portrait(me):face(form)}</div><b>Lv.${form}　${me?.name||base.name}</b>
         ${me?`<div class="keeperGauge"><i style="width:${me.percent}%"></i></div><small>${me.xp}${me.goal?' / '+me.goal:''} 經驗　·　到過 ${me.islands} / 11 島</small>`:
           `<small>《${gates.get(key).title}》</small>`}
       </section>
       <div class="keeperHint">${progress}</div>
       <div class="keeperSteps">${base.forms.map((name,i)=>`<button data-form-pick="${i+1}" class="${form===i+1?'lit':''}">
         ${face(i+1)}<b>${name}</b><small>${wishLevels[i]} 點 · ${stages[i]}</small></button>`).join('')}</div>
+      ${me?wardrobe(log,me):''}
       <p class="keeperBlurb"><b>${base.skill}</b>　${base.info}</p>
+      ${button('pair',here()&&current().second?'查看雙星默契與故事 ›':'和另一位星願守護者組隊 ›','dreamShortcut')}
       ${me?select():''}
       ${go}
       <div class="syncTools">
@@ -98,8 +102,19 @@ export function wishBook({getLog,homes,update,sheet,sail,openGate,openKeeper,ope
         ${button('routes','五條解救路線')}</div>
       <details class="keeperRules"><summary>成長與合體說明</summary>
         <p>初訪一座島、完成每日小遊戲各 +1，今日冒險和每日來信每關 +2，各季週末 Boss 首勝 +6。換隊會保留經驗，同一任務不重複計分。</p>
-        <p>可單獨同行或搭配一位原守護者。Lv.1 排除一張干擾卡，Lv.2 縮小到兩張，Lv.3 逐步引路，還能用兩條線索接力。合體使用星願守護者的等級。</p>
+        <p>可單獨同行，也能和另一位星願守護者組隊。搭配原守護者時，Lv.1 排除一張干擾卡，Lv.2 縮小到兩張，Lv.3 逐步引路，還能用兩條線索接力。雙星願守護者的合體技則看兩位的默契度。</p>
       </details>`);
+  }
+  function wardrobe(log,me){
+    const looks=Object.keys(log.starPairs||{}).filter(k=>log.starPairs[k].step&&k.split('-').includes(String(wish)));
+    if(!looks.length)return '';
+    const tiles=[0,...looks].map(k=>{
+      const other=k?k.split('-').map(Number).find(id=>id!==wish):0;
+      return `<button data-star-look="${k||''}" aria-pressed="${(me.starMate||0)===other}">
+        ${portrait({...me,starMate:other})}${other?starForm(wish,other):'成長造型'}</button>`;
+    });
+    return `<details class="keeperRules"><summary>雙星進化造型 · ${looks.length} / 10</summary>
+      <div class="auraShelf">${tiles.join('')}</div></details>`;
   }
   function routes(){
     display('routes','解救'+base.name,button('profile','回介紹'),`
@@ -147,10 +162,17 @@ export function wishBook({getLog,homes,update,sheet,sail,openGate,openKeeper,ope
     const b=e.target.closest('button');
     if(!b||b.disabled)return;
     const d=b.dataset;
+    if('starLook' in d){
+      if(b.getAttribute('aria-pressed')==='true')return;
+      if(!update(log=>changeStar(log,wish,d.starLook)))return issue();
+      sound();return;
+    }
     if(d.dreamId)return open(+d.dreamId);
     if(d.formPick){level=+d.formPick;return trial()}
     if(d.dreamGate)return openGate(d.dreamGate);
     switch(d.dream){
+      case 'pair':return openStars(null,wish);
+      case 'stars':return openStars();
       case 'profile':return open(wish,key);
       case 'book':return gallery();
       case 'try':level=3;return trial();
@@ -169,6 +191,8 @@ export function wishBook({getLog,homes,update,sheet,sail,openGate,openKeeper,ope
       case 'rest':
         if(!update(data=>{
           const team=wishCrew(data);
+          if(team?.second&&(team.wish===wish||team.second===wish))
+            return befriend(data,team.wish===wish?team.second:team.wish);
           return team?.wish===wish&&(team.guard?invite(data,team.guard):choose(data,0));
         }))return issue();
         return leave();

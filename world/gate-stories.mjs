@@ -1,5 +1,5 @@
-import {wishes} from './wishes.mjs?v=65';
-import {realmOf,guardians} from './guardians.mjs?v=65';
+import {wishes} from './wishes.mjs?v=66';
+import {realmOf,guardians} from './guardians.mjs?v=66';
 
 // Each route picks up a keepsake from the original wish, without requiring
 // that story to be complete. The keeper's secret is revealed behind its shield.

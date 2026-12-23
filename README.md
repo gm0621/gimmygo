@@ -2,13 +2,29 @@
 
 [![GimmyGo 吉米果](brand/logo.svg)](https://gm0621.github.io/gimmygo/)
 
-[吉米果冒險島](https://gm0621.github.io/gimmygo/?v=65) · [英文偵探社](https://gm0621.github.io/gimmygo/english/?v=26) · [數學探險隊](https://gm0621.github.io/gimmygo/math/?v=26)
+[吉米果冒險島](https://gm0621.github.io/gimmygo/?v=66) · [英文偵探社](https://gm0621.github.io/gimmygo/english/?v=26) · [數學探險隊](https://gm0621.github.io/gimmygo/math/?v=26)
 
 ## GimmyGo World 吉米果冒險島
 
+### 雙星願守護者 · 一起畫出回家的星座
+
+[挑選搭檔](https://gm0621.github.io/gimmygo/?v=66#starpairs) · [雙星故事冊](https://gm0621.github.io/gimmygo/?v=66#starbook) · [開進夢裡的末班車](https://gm0621.github.io/gimmygo/?v=66#starpair-1-2) · [慢半拍的雷雨](https://gm0621.github.io/gimmygo/?v=66#starpair-7-11)
+
+先從《開進夢裡的末班車》試玩。選年級，按「試玩兩幕故事」，幫夢燈水母和星鐵螃蟹拼出 **train**，再算出四站的答案，讓末班車開進小魚的夢裡。想看兩位怎麼接力，可以按「試放合體技」切換三種默契等級。試玩不存檔，也不會換掉原本的隊伍。
+
+正式冒險時，從「今日冒險」進入「雙星願守護者」，選兩位已收服的星願守護者出發。11 位可以搭配出 55 組，每組有自己的合體技、兩幕故事、兩款進化造型和一件小屋家具。交換前後順序沿用同一份進度，換搭檔也能保留收藏。
+
+| 默契 | 合體技能 | 故事和收藏 |
+| --- | --- | --- |
+| 0 點 | 雙星接力，兩位各帶一段練習，能交換領隊 | 一起探索，找出下一座還沒去過的島 |
+| 3 點 | 同心引路，能縮小選項範圍、把線索傳給搭檔 | 完成英文星座，收藏兩款限定進化。可一起換裝或在圖鑑單獨換裝 |
+| 8 點 | 星河爆發，兩段練習都完成後，能在適用的來信或 Boss 題排除最多兩個干擾選項，至少留下兩個選項。平時可玩記憶挑戰 | 完成符合年級的數學航線，看結局、收藏家具並放進小屋 |
+
+每組搭檔首次共遊一座島加 1 點，個別去過的島不重複給個人經驗。完成每日小遊戲加 1 點，今日冒險與每日來信每關加 2 點，每季週末 Boss 當週首勝加 6 點。同一任務換隊不重複計分。故事冊可篩選可組隊或已完成的故事，重溫不重複發獎。
+
 ### 星願守護者 · 和救回來的 Boss 一起冒險
 
-[星願守護者圖鑑](https://gm0621.github.io/gimmygo/?v=65#wishkeepers) · [夢燈水母與泡泡海龍](https://gm0621.github.io/gimmygo/?v=65#wishpower-1-1) · [時間蝸牛與沙漏耳狐](https://gm0621.github.io/gimmygo/?v=65#wishpower-7-9)
+[星願守護者圖鑑](https://gm0621.github.io/gimmygo/?v=66#wishkeepers) · [夢燈水母與泡泡海龍](https://gm0621.github.io/gimmygo/?v=66#wishpower-1-1) · [時間蝸牛與沙漏耳狐](https://gm0621.github.io/gimmygo/?v=66#wishpower-7-9)
 
 1. **先試玩**　打開練習場，切換進化階段和搭檔，按「發動合體技」。Lv.3 完成練習後，按「雙線索連擊」把線索交給搭檔，也能按「星願爆發」挑戰新題目。試玩不會改變存檔。
 2. **收服**　正式通關任一星願副本後，在結局或「今日冒險」點「收服星願守護者」。舊存檔已通關的孩子可直接收服。每位 Boss 有五條解救路線，同一位只收服一次，沿用第一次收服的徽記。
@@ -20,7 +36,7 @@
 
 ### 星願副本 · 雙守護者的限定進化
 
-[進入星願副本](https://gm0621.github.io/gimmygo/?v=65#wishgate) · [55 條副本路線](https://gm0621.github.io/gimmygo/?v=65#wishgates) · [沉睡的珊瑚城](https://gm0621.github.io/gimmygo/?v=65#wishgate-1-2) · [明天的零點車站](https://gm0621.github.io/gimmygo/?v=65#wishgate-9-11)
+[進入星願副本](https://gm0621.github.io/gimmygo/?v=66#wishgate) · [55 條副本路線](https://gm0621.github.io/gimmygo/?v=66#wishgates) · [沉睡的珊瑚城](https://gm0621.github.io/gimmygo/?v=66#wishgate-1-2) · [明天的零點車站](https://gm0621.github.io/gimmygo/?v=66#wishgate-9-11)
 
 在「今日冒險」點「星願副本」。未滿級時可選小一至小六，按「試玩完整副本」體驗四關，不改隊伍或存檔。正式挑戰需收服兩位守護者，並讓這組搭檔的默契達到 8 點。兩幕星願故事和副本可以自由決定先後順序。
 
@@ -35,7 +51,7 @@
 
 ### 雙守護者 · 星願冊
 
-[雙守護者組隊](https://gm0621.github.io/gimmygo/?v=65#twins) · [55 組星願故事](https://gm0621.github.io/gimmygo/?v=65#wishes) · [海底的蜂蜜雨](https://gm0621.github.io/gimmygo/?v=65#twins-1-2) · [昨天寄來的明信片](https://gm0621.github.io/gimmygo/?v=65#twins-9-11)
+[雙守護者組隊](https://gm0621.github.io/gimmygo/?v=66#twins) · [55 組星願故事](https://gm0621.github.io/gimmygo/?v=66#wishes) · [海底的蜂蜜雨](https://gm0621.github.io/gimmygo/?v=66#twins-1-2) · [昨天寄來的明信片](https://gm0621.github.io/gimmygo/?v=66#twins-9-11)
 
 1. 從「今日冒險」點「雙守護者」，或在守護者圖鑑挑搭檔。先按「試玩兩幕故事」或「試放合體技」就能體驗。試玩不更換隊伍，不影響收藏或進度。
 2. 正式遊玩時，選兩位已收服的守護者一起出發。每組首次同遊一座島得 1 點默契，每日小遊戲每關 1 點，今日冒險、每日來信每關 2 點，每季週末 Boss 正式首勝 6 點。換隊時保留各組的默契、故事和每位守護者原有的經驗。重玩同一關不重複計分。
@@ -50,7 +66,7 @@
 
 ### 守護者夥伴 · 收服隱藏 Boss
 
-[守護者圖鑑](https://gm0621.github.io/gimmygo/?v=65#guardians) · [泡泡海龍](https://gm0621.github.io/gimmygo/?v=65#guardian-1) · [沙漏耳狐](https://gm0621.github.io/gimmygo/?v=65#guardian-9) · [星軌兔](https://gm0621.github.io/gimmygo/?v=65#guardian-11)
+[守護者圖鑑](https://gm0621.github.io/gimmygo/?v=66#guardians) · [泡泡海龍](https://gm0621.github.io/gimmygo/?v=66#guardian-1) · [沙漏耳狐](https://gm0621.github.io/gimmygo/?v=66#guardian-9) · [星軌兔](https://gm0621.github.io/gimmygo/?v=66#guardian-11)
 
 1. 在圖鑑選守護者，按「試玩合體與進化」。切換三種造型或挑搭檔，在練習場試玩 11 種學習技能和 121 種組合。試玩不寫入進度。
 2. 原本的兩位三心夥伴默契滿 10 點，即可正式挑戰副本。救出隱藏 Boss 後，在結局按「邀請」並收服。已通關的孩子可直接從圖鑑收服，不用重打。每位守護者有五條解救路線，共用一份經驗，保留第一次收服的徽記。
@@ -60,7 +76,7 @@
 
 ### 雙人冒險副本 · 55 條路線與 11 位隱藏 Boss
 
-[挑戰同行搭檔的副本](https://gm0621.github.io/gimmygo/?v=65#vault) · [海底的第零月台](https://gm0621.github.io/gimmygo/?v=65#vault-1-2) · [被咬了一口的月亮](https://gm0621.github.io/gimmygo/?v=65#vault-6-7) · [副本圖鑑](https://gm0621.github.io/gimmygo/?v=65#vaults)
+[挑戰同行搭檔的副本](https://gm0621.github.io/gimmygo/?v=66#vault) · [海底的第零月台](https://gm0621.github.io/gimmygo/?v=66#vault-1-2) · [被咬了一口的月亮](https://gm0621.github.io/gimmygo/?v=66#vault-6-7) · [副本圖鑑](https://gm0621.github.io/gimmygo/?v=66#vaults)
 
 星鯨王在海底聽見汽笛，風鈴狐的票上浮出一個從沒見過的站名。打開「今日冒險」的雙人副本，兩位夥伴要輪流傳遞符文，才能找到星門後面被封印的守護者。
 
@@ -71,7 +87,7 @@
 
 ### 搭檔默契 · 55 篇續集與雙星造型冊
 
-[查看同行搭檔](https://gm0621.github.io/gimmygo/?v=65#harmony) · [試玩《月台上的小腳印》](https://gm0621.github.io/gimmygo/?v=65#harmony-1-2) · [打開雙星造型冊](https://gm0621.github.io/gimmygo/?v=65#styles)
+[查看同行搭檔](https://gm0621.github.io/gimmygo/?v=66#harmony) · [試玩《月台上的小腳印》](https://gm0621.github.io/gimmygo/?v=66#harmony-1-2) · [打開雙星造型冊](https://gm0621.github.io/gimmygo/?v=66#styles)
 
 「海底的末班車」載著熟睡的小海豹浮出海面。最小的那隻醒來找不到媽媽！請風鈴狐慢讀車窗上的留言，按「留住線索」，再把卡片傳給星鯨王分段讀，找出約好的出口。還沒組隊也可以試玩滿級合體與續篇、看看海風列車長穿起來的樣子。試玩不會更動學習進度或發放獎勵。
 
@@ -88,7 +104,7 @@
 
 ### 雙人合體 · 55 段故事與限定星旗
 
-[雙人組隊與試玩](https://gm0621.github.io/gimmygo/?v=65#duo) · [星旗收藏冊](https://gm0621.github.io/gimmygo/?v=65#flags)
+[雙人組隊與試玩](https://gm0621.github.io/gimmygo/?v=66#duo) · [星旗收藏冊](https://gm0621.github.io/gimmygo/?v=66#flags)
 
 1. 打開「雙人合體」，點上方其中一位，再從下方挑選搭檔。還沒集滿三心也能試玩完整故事。試玩不會改變存檔、好感度或學習紀錄。
 2. 兩位好友都滿三顆心後，按「兩位一起出發」。一起登上任一故事島，或完成新的今日任務、每日來信、小遊戲關卡或正式週末 Boss 挑戰，開啟這組夥伴的專屬故事。
@@ -97,15 +113,15 @@
 
 | 推薦組合 | 故事 | 試試看 |
 | --- | --- | --- |
-| 星鯨王 × 風鈴狐 | [海底的末班車](https://gm0621.github.io/gimmygo/?v=65#duo-1-2) | 選出廣播中的英文片段，讓狐狸慢慢念 |
-| 星砂天馬 × 麥穗小羊 | [一口銀河](https://gm0621.github.io/gimmygo/?v=65#duo-6-7) | 畫一畫餅乾，選出題目的數量送到算盤 |
-| 竹編小熊貓 × 雨衣小鴨 | [燈會最後一把傘](https://gm0621.github.io/gimmygo/?v=65#duo-10-11) | 點亮英文線索，翻找中英對照卡 |
+| 星鯨王 × 風鈴狐 | [海底的末班車](https://gm0621.github.io/gimmygo/?v=66#duo-1-2) | 選出廣播中的英文片段，讓狐狸慢慢念 |
+| 星砂天馬 × 麥穗小羊 | [一口銀河](https://gm0621.github.io/gimmygo/?v=66#duo-6-7) | 畫一畫餅乾，選出題目的數量送到算盤 |
+| 竹編小熊貓 × 雨衣小鴨 | [燈會最後一把傘](https://gm0621.github.io/gimmygo/?v=66#duo-10-11) | 點亮英文線索，翻找中英對照卡 |
 
 兩位夥伴在今日冒險、每日來信、小遊戲和週末 Boss 都能使用合體技能，也能展開「個人技能」。每位各自得到該關的完整夥伴經驗，果幣與 Boss 禮物維持原領取規則。島嶼足跡各自記錄，走過的島也能讓新組合發現故事。可以在「夥伴」分頁讓其中一位休息，另一位會留下。
 
 ### 三心好友 · 冒險夥伴
 
-[打開夥伴手冊](https://gm0621.github.io/gimmygo/?v=65#party) · [星鯨王的第一個任務](https://gm0621.github.io/gimmygo/?v=65#friend-1) · [今日冒險](https://gm0621.github.io/gimmygo/?v=65#today)
+[打開夥伴手冊](https://gm0621.github.io/gimmygo/?v=66#party) · [星鯨王的第一個任務](https://gm0621.github.io/gimmygo/?v=66#friend-1) · [今日冒險](https://gm0621.github.io/gimmygo/?v=66#today)
 
 選一位朋友，按「試用技能」旁的技能名稱就能體驗練習題。完成這位朋友的三關任務後，按「邀請同行」。已有三顆心的朋友可直接加入，最多同時兩位。再點地圖上方的夥伴名稱，就能換人、休息，或前往還沒一起去過的島。
 
@@ -131,23 +147,23 @@
 
 ### 星光野餐會 · 十一位朋友的故事任務
 
-[好友手冊](https://gm0621.github.io/gimmygo/?v=65#bonds) · [世界地圖](https://gm0621.github.io/gimmygo/?v=65#world)
+[好友手冊](https://gm0621.github.io/gimmygo/?v=66#bonds) · [世界地圖](https://gm0621.github.io/gimmygo/?v=66#world)
 
 從「世界」拜訪島上的朋友，按金色的任務卡，或從好友手冊任選一位。每位朋友有三段故事，讀完一段就能動手幫忙。題目會依「今日」的年級調整。支援中文朗讀的裝置可按「聽故事」。答錯可以退一步、看提示再試。
 
 | 朋友與故事 | 動手做的事 |
 | --- | --- |
-| [星鯨王 · 遠方的小燈](https://gm0621.github.io/gimmygo/?v=65#friend-1) | 讀英文色彩指令，為小鯨點亮燈塔 |
-| [風鈴狐 · 不存在的末班車](https://gm0621.github.io/gimmygo/?v=65#friend-2) | 比較數值，重新排列火車車廂 |
-| [薄荷熊 · 不敢下雨的雲](https://gm0621.github.io/gimmygo/?v=65#friend-3) | 讀英文色名，動手混合顏料 |
-| [鈴尾貓 · 月亮少了一拍](https://gm0621.github.io/gimmygo/?v=65#friend-4) | 找出旋律規律，接著演奏 |
-| [春芽刺蝟 · 花兒的另一半](https://gm0621.github.io/gimmygo/?v=65#friend-5) | 在鏡子另一側種出對稱花紋 |
-| [星砂天馬 · 星星寫的地址](https://gm0621.github.io/gimmygo/?v=65#friend-6) | 讀格子座標，連出星圖 |
-| [麥穗小羊 · 數不完的早餐](https://gm0621.github.io/gimmygo/?v=65#friend-7) | 平分或按比例分牛角麵包 |
-| [發條柴犬 · 借來的五分鐘](https://gm0621.github.io/gimmygo/?v=65#friend-8) | 看時間、算經過幾分鐘，撥動鐘面 |
-| [摺紙浣熊 · 飛不出去的信](https://gm0621.github.io/gimmygo/?v=65#friend-9) | 按順序選字母，拼出英文單字 |
-| [竹編小熊貓 · 藏在影子裡的燈](https://gm0621.github.io/gimmygo/?v=65#friend-10) | 開關燈籠，湊出指定亮度 |
-| [雨衣小鴨 · 雨傘失物招領所](https://gm0621.github.io/gimmygo/?v=65#friend-11) | 把英文失物標籤分到正確的類別 |
+| [星鯨王 · 遠方的小燈](https://gm0621.github.io/gimmygo/?v=66#friend-1) | 讀英文色彩指令，為小鯨點亮燈塔 |
+| [風鈴狐 · 不存在的末班車](https://gm0621.github.io/gimmygo/?v=66#friend-2) | 比較數值，重新排列火車車廂 |
+| [薄荷熊 · 不敢下雨的雲](https://gm0621.github.io/gimmygo/?v=66#friend-3) | 讀英文色名，動手混合顏料 |
+| [鈴尾貓 · 月亮少了一拍](https://gm0621.github.io/gimmygo/?v=66#friend-4) | 找出旋律規律，接著演奏 |
+| [春芽刺蝟 · 花兒的另一半](https://gm0621.github.io/gimmygo/?v=66#friend-5) | 在鏡子另一側種出對稱花紋 |
+| [星砂天馬 · 星星寫的地址](https://gm0621.github.io/gimmygo/?v=66#friend-6) | 讀格子座標，連出星圖 |
+| [麥穗小羊 · 數不完的早餐](https://gm0621.github.io/gimmygo/?v=66#friend-7) | 平分或按比例分牛角麵包 |
+| [發條柴犬 · 借來的五分鐘](https://gm0621.github.io/gimmygo/?v=66#friend-8) | 看時間、算經過幾分鐘，撥動鐘面 |
+| [摺紙浣熊 · 飛不出去的信](https://gm0621.github.io/gimmygo/?v=66#friend-9) | 按順序選字母，拼出英文單字 |
+| [竹編小熊貓 · 藏在影子裡的燈](https://gm0621.github.io/gimmygo/?v=66#friend-10) | 開關燈籠，湊出指定亮度 |
+| [雨衣小鴨 · 雨傘失物招領所](https://gm0621.github.io/gimmygo/?v=66#friend-11) | 把英文失物標籤分到正確的類別 |
 
 每過新的一關就存下 1 顆好感心，解鎖下一段。2 心收到可擺進小屋的水晶球，3 心拿到可穿戴的限定造型與後日談。聊天過的朋友會在信裡提起你的回答。11 位朋友全滿心後，回好友手冊開啟全島結局。
 
@@ -155,7 +171,7 @@
 
 ### 探索十一座故事島
 
-[今日冒險](https://gm0621.github.io/gimmygo/?v=65) · [世界地圖](https://gm0621.github.io/gimmygo/?v=65#world) · [每日小遊戲](https://gm0621.github.io/gimmygo/?v=65#play)
+[今日冒險](https://gm0621.github.io/gimmygo/?v=66) · [世界地圖](https://gm0621.github.io/gimmygo/?v=66#world) · [每日小遊戲](https://gm0621.github.io/gimmygo/?v=66#play)
 
 - 「今日」保留英文、數學和複習三關。到「學習」自由選故事課、學校同步、模擬考或複習。「我的」可以找星星、換裝和布置小屋。「家長」提供家庭登入、錯題本和週報。
 - 在「世界」點島嶼，或用 Tab 選取島嶼、方向鍵移動、Enter 拜訪。點海面也能乘船。金色標籤指出故事進度，點橘子小屋回到家園。十一位朋友各有兩種對話回應，聊過的島會亮起愛心。可以反覆聊天，獨立於故事中的正式選擇。

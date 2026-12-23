@@ -1,4 +1,4 @@
-import {guardians} from './guardians.mjs?v=65';
+import {guardians} from './guardians.mjs?v=66';
 
 // Zone order matches the bosses in Island.gates. Each creature gets its own
 // exercise, including when no English or numbers occur in the lesson.
@@ -21,3 +21,10 @@ export const wishkeepers=[null,...species.map(([name,second,last,skill,info,line
 export const wishLevels=[0,3,8];
 export const wishSpell=(wish,id)=>wishkeepers[wish].spell+guardians[id].spell;
 export const previewWish=(wish,level,source)=>({...wishkeepers[wish],source,level,name:wishkeepers[wish].forms[level-1]});
+
+export const starRanks=[[0,'雙星接力'],[3,'同心引路'],[8,'星河爆發']];
+export const starSpell=ids=>ids.map(n=>wishkeepers[n].spell).join('')+['陣','橋','曲','舞','環'][(ids[0]+ids[1])%5];
+const titles=['','燈靈','鐵甲蟹','珠貝','羽蛾','海豹','孔雀','蝸牛','樹靈','光狸','飛魟','鼓手'];
+export function starForm(wish,mate){
+  return wishkeepers[mate].spell+titles[wish];
+}

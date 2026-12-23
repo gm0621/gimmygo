@@ -1,5 +1,5 @@
 import {cameo} from './seascape.mjs?v=55';
-import {guardians,auraMate} from './guardians.mjs?v=65';
+import {guardians,auraMate} from './guardians.mjs?v=66';
 
 // The recruit keeps the colours of the gate where the child first met it.
 const motifs=[
@@ -75,7 +75,8 @@ const fins=[
   'M20 55Q-23 32-18 5Q-4 21 25 15L31 28Z',
   'M25 66L-18 37L-4 36L-17 8L14 25L1 27Z'
 ];
-export function wishFace({wish,source,level}){
+export function wishFace({wish,source,level,starMate}){
+  if(starMate)return linkedFace(wish,source,starMate);
   const v=Island.gates[source],max=level===3;
   const duo=svg=>svg+'<g transform="translate(100) scale(-1 1)">'+svg+'</g>';
   const fin=`<path d="${fins[wish-1]}" fill="${v.light}"/><path d="M-8 27L-2 35L-5 42L-13 34Z" fill="${v.accent}"/>`;
@@ -93,5 +94,30 @@ export function wishFace({wish,source,level}){
     <g stroke="#322152" stroke-width="2.7" stroke-linejoin="round">
       ${max?arc:''}${level>1?plumes:''}${WorldArt.dream(v,true)}
       ${level>1?collar:''}${max?coronet:''}
+    </g></svg>`;
+}
+
+// A companion lends its silhouette and colours. The star keeps its own
+// rescue emblem and normal form underneath this optional outfit.
+function linkedFace(wish,source,mate){
+  const me=Island.gates[source],key=[wish,mate].sort((a,b)=>a-b).join('-');
+  const other=Island.starPairs[key].cast.find(p=>p.zone===mate-1);
+  const gem=other.light,gold='#ffe280';
+  const wing=`<g transform="translate(-8 -20) rotate(-12 27 42) scale(1.25)">
+    <path d="${fins[mate-1]}" fill="${gem}"/>
+    <path d="M-5 20L2 34L-6 44L-12 29Z" fill="${other.dark}" stroke="${gold}"/></g>
+    <g transform="translate(-12 107) scale(.96 -.74)"><path d="${fins[wish-1]}" fill="${me.light}"/></g>`;
+  const ornaments=Array.from({length:8},(_,i)=>`<path transform="rotate(${i*45} 50 44)" d="M50 -35L54 -25L64 -22L54 -19L50 -9L46 -19L36 -22L46 -25Z" fill="${i%2?gold:gem}" stroke-width="2"/>`).join('');
+  return `<svg class="keeperFace wishFace linkedFace" data-wish="${wish}" data-link="${key}" viewBox="-39 -39 178 169" aria-hidden="true">
+    <g stroke="#302052" stroke-width="2.6" stroke-linejoin="round">
+      <circle cx="50" cy="44" r="68" fill="${other.dark}" stroke="${gold}" stroke-width="4"/>
+      <circle cx="50" cy="44" r="59" fill="${me.dark}" stroke="${gem}" stroke-dasharray="5 5"/>
+      ${ornaments}${wing}<g transform="translate(100) scale(-1 1)">${wing}</g>
+      <path d="M17 63L-1 108L24 100L50 119L76 100L101 108L83 63Z" fill="${other.dark}" stroke="${gold}" stroke-width="4"/>
+      ${WorldArt.dream({...me,light:gem},true)}
+      <path d="M22 70Q50 82 78 70L71 88L50 101L29 88Z" fill="${other.dark}" stroke="${gold}"/>
+      <path d="M50 69L63 83L50 100L37 83Z" fill="${me.light}"/><path d="M50 74L54 82L50 87L45 81Z" fill="white" stroke="none"/>
+      <path d="M29 14L13-14L35-6L38-24L50-13L62-24L65-6L87-14L71 14Q50 6 29 14Z" fill="${other.dark}" stroke="${gold}" stroke-width="4"/>
+      <path d="M50-24L55-10L68-6L56-2L50 12L44-2L32-6L45-10Z" fill="${gem}"/>
     </g></svg>`;
 }
