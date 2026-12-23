@@ -1,16 +1,19 @@
-import {completeLink,todayHeader} from '../world/trip-links.mjs?v=69';
+import {project,onSite} from '../world/repairs.mjs?v=70';
+import {classroomRepair} from '../world/repair-ui.mjs?v=70';
+import {completeLink,todayHeader} from '../world/trip-links.mjs?v=70';
 import {englishUnits} from './english.mjs?v=20';
 import {mathUnits} from './math.mjs?v=20';
 import {names,stages,journey,storylines,schoolKey,catalogue,findUnits,progress,attempt,complete,pending,matchTiles,shuffle,exampleIndex} from './course.mjs?v=20';
 import {dayNumber,dayLabel} from '../classroom/plan.mjs?v=20';
 import {model} from '../classroom/tools.mjs?v=20';
 import {bookKey,publishersFor} from './books.mjs?v=26';
-import {openReader} from './reader.mjs?v=69';
+import {openReader} from './reader.mjs?v=70';
 import {openExam} from './exam-ui.mjs?v=26';
 
 const $=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
 const math=params.get('subject')==='math',subject=math?'math':'english',subjectName=math?'數學':'英文';
+const site=params.get('today')===subject?project(params.get('repair')):null;
 const list=catalogue(subject,math?mathUnits:englishUnits);
 const key=schoolKey(subject),prefKey=key+'.selection';
 const ico=name=>`<svg class="icon" aria-hidden="true"><use href="#${name}"/></svg>`;
@@ -221,12 +224,14 @@ function track(){
   return `<div class="taskhead"><a href="${url()}">‹ 選單元</a><b>${isReview?'智慧複習':teaching?'換你當老師':stages[pos]}</b><span>${semesterLabel}</span></div>
     <ol class="track">${steps.map((name,i)=>`<li class="${pos===i?'now':''}"><b>${i+1}</b>${name}</li>`).join('')}</ol>`;
 }
+let deliver;
 function exercise(){
   stop();
   solved=false;
   const prior=progress(records()[topic.id]);
   variant=orderLesson?4:teaching?(phase===2?3:2):exampleIndex(prior,lesson,isReview);
   sample=orderLesson?topic.order:topic.examples[variant];
+  if(site&&!teaching)sample=onSite(sample,site,subject,topic.index);
   const [right,mix,extra]=sample.answers||[];
   let line,direction;
   if(orderLesson){
@@ -252,6 +257,10 @@ function exercise(){
     choices=shuffle(sample.answers);correct=right;
   }
   const hiddenLine=!math&&(grade<3||orderLesson);
+  if(site&&!orderLesson&&!teaching){
+    line=topic.rule;
+    direction=math?'算出倉庫的通關答案':'讀懂送來的訊息';
+  }
   const prompt=`<h2 id="question">${sample.prompt}</h2>`;
   const written=math?'':`<div class="spoken" lang="en">${sample.voice}</div>`;
   const phrase=hiddenLine?`<details id="transcript"><summary>看英文</summary>${written}</details>`:written;
@@ -265,6 +274,7 @@ function exercise(){
     <section id="work"><div class="action"><h3>${direction}</h3><button id="help">${ico('idea')} 提示</button></div>
     ${orderLesson?'<div id="arrange"></div>':`<div class="choices ${choices.length===3?'three':''} ${phase===1?'explain':''} ${choices.every(v=>v.length<=6)?'compact':''}">${choices.map((v,i)=>`<button data-pick="${i}"><i>${'ABC'[i]}</i><span>${v}</span></button>`).join('')}</div>`}
     <div id="feedback" role="status"></div><div id="advance"></div></section>`;
+  deliver=classroomRepair(params,subject,grade,teaching?phase+1:1,teaching?3:1,topic.index);
   if(orderLesson)renderTiles();
   notebook();
   desk.focus({preventScroll:true});
@@ -319,6 +329,7 @@ function succeed(){
   $('advance').innerHTML=`${math?'':showAudio}<button class="go" id="next">${next}　›</button>`;
   if(final&&params.has('today'))$('next').outerHTML=completeLink;
   $('next').focus({preventScroll:true});reveal($('advance'));
+  if(final)deliver?.(math?sample.answers?.[0]||sample.pieces.join(' '):sample.voice);
 }
 
 function result(){

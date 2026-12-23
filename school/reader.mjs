@@ -1,4 +1,5 @@
-import {completeLink} from '../world/trip-links.mjs?v=69';
+import {classroomRepair} from '../world/repair-ui.mjs?v=70';
+import {completeLink} from '../world/trip-links.mjs?v=70';
 import {getBook,bookKey,publishersFor,practiceBank,selectChapter,matchChapter,practiceStatus,updatePractice,drawRound} from './books.mjs?v=26';
 import {shuffle} from './course.mjs?v=20';
 
@@ -204,6 +205,7 @@ export function openReader(context){
         <section id="work"><div class="action"><h3>選出正確答案</h3><button id="help">${ico('idea')} 提示</button></div>
           <div class="choices three compact">${choices.map((v,j)=>`<button data-pick="${j}"><i>${'ABC'[j]}</i><span>${v}</span></button>`).join('')}</div>
           <div id="feedback" role="status"></div><div id="advance"></div></section>`;
+      const deliver=classroomRepair(params,subject,grade,i+1,2);
       shelf();
       desk.focus({preventScroll:true});
       if(desk.getBoundingClientRect().top<0)desk.scrollIntoView({block:'start'});
@@ -246,6 +248,7 @@ export function openReader(context){
         }
         $(i&&!params.has('today')?'again':'next').focus({preventScroll:true});
         $('advance').scrollIntoView({block:'nearest'});
+        if(i)deliver?.(math?item.answers[0]:item.voice);
       };
     }
     ask();

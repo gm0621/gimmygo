@@ -26,8 +26,19 @@ const Post=(()=>{
   }
   const balance=log=>playBonus*Object.keys(log.arcade||{}).filter(n=>playDone(log,n)).length+bonus*Object.keys(log.chests||{}).length+Object.values(log.days).reduce((sum,m)=>sum+10*count(m),0)-log.owned.reduce((sum,id)=>sum+find(id).price,0);
   function read(raw){
-    const log={friends:{},keepers:{},wishkeepers:{},cosmos:{},starPairs:{},starLooks:{},twins:{},auras:{},partner:'',outings:{},duets:{},pennant:'',suit:'',visits:{},arcade:{},days:{},owned:[],grade:1,wall:null,semester:'',chests:{},boss:{},rail:{},railPaths:{},railEndings:{},railReplay:'',sky:{},skyPaths:{},skyEndings:{},skyReplay:'',skyOrigin:'',moon:{},moonPaths:{},moonEndings:{},moonReplay:'',moonOrigin:'',garden:{},gardenPaths:{},gardenEndings:{},gardenReplay:'',gardenOrigin:'',star:{},starPaths:{},starEndings:{},starReplay:'',starOrigin:'',bakery:{},bakeryPaths:{},bakeryEndings:{},bakeryReplay:'',bakeryOrigin:'',clock:{},clockPaths:{},clockEndings:{},clockReplay:'',clockOrigin:'',paper:{},paperPaths:{},paperEndings:{},paperReplay:'',paperOrigin:'',lantern:{},lanternPaths:{},lanternEndings:{},lanternReplay:'',lanternOrigin:'',rain:{},rainPaths:{},rainEndings:{},rainReplay:'',rainOrigin:'',paths:{},endings:{},replay:''};
+    const log={repairs:{},friends:{},keepers:{},wishkeepers:{},cosmos:{},starPairs:{},starLooks:{},twins:{},auras:{},partner:'',outings:{},duets:{},pennant:'',suit:'',visits:{},arcade:{},days:{},owned:[],grade:1,wall:null,semester:'',chests:{},boss:{},rail:{},railPaths:{},railEndings:{},railReplay:'',sky:{},skyPaths:{},skyEndings:{},skyReplay:'',skyOrigin:'',moon:{},moonPaths:{},moonEndings:{},moonReplay:'',moonOrigin:'',garden:{},gardenPaths:{},gardenEndings:{},gardenReplay:'',gardenOrigin:'',star:{},starPaths:{},starEndings:{},starReplay:'',starOrigin:'',bakery:{},bakeryPaths:{},bakeryEndings:{},bakeryReplay:'',bakeryOrigin:'',clock:{},clockPaths:{},clockEndings:{},clockReplay:'',clockOrigin:'',paper:{},paperPaths:{},paperEndings:{},paperReplay:'',paperOrigin:'',lantern:{},lanternPaths:{},lanternEndings:{},lanternReplay:'',lanternOrigin:'',rain:{},rainPaths:{},rainEndings:{},rainReplay:'',rainOrigin:'',paths:{},endings:{},replay:''};
     if(!raw||typeof raw!=='object')return log;
+    // Story repairs are cosmetic. Older saves start with an empty album.
+    for(const [id,entry] of Object.entries(raw.repairs||{})){
+      if(!/^(?:[1-9]|1[01])-(?:[1-9]|1\d|2[0-8])$/.test(id))continue;
+      for(const slot of ['english','math']){
+        const {grade,step,stock}=entry?.[slot]||{};
+        if(!Number.isInteger(grade)||grade<1||grade>6||![1,2].includes(step))continue;
+        const record={grade,step};
+        if(slot==='math'&&Number.isInteger(stock)&&stock>=1&&stock<=7)record.stock=stock;
+        (log.repairs[id]??={})[slot]=record;
+      }
+    }
     for(const [n,record] of Object.entries(raw.friends||{})){
       if(/^([1-9]|1[01])$/.test(n)&&[1,2,3].includes(record?.step))log.friends[n]={step:record.step};
     }

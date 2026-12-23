@@ -127,7 +127,7 @@ export function cameo(id){
   return '<svg aria-hidden="true" viewBox="-9 -5 240 189">'+guardian(id,palette[id][3])+'</svg>';
 }
 // Little Mi-Li is identified by the coral scarf instead of the king's crown.
-function littleWhale(){
+export function littleWhale(){
   return '<g stroke="#193172" stroke-width="5" stroke-linejoin="round"><path d="M166 83Q183 81 191 65Q160 36 180 22Q201 33 202 52Q219 29 237 44Q232 66 208 70Q198 139 112 151Q32 168 21 110C8 17 139 2 166 83" fill="#57d4f6"/><path d="M31 120Q104 149 167 113Q137 146 89 150Q48 148 31 120" fill="#fff8e6" stroke="none"/><path d="M27 124Q97 178 176 104L181 116Q88 199 23 131Z" fill="#ff7547"/><path d="M48 106Q21 98 17 135Q40 133 51 119M149 103Q178 112 163 141Q134 138 132 129" fill="#259edc"/><path d="M97 39Q82 19 64 24Q51 2 86 10L100 33Q102 -4 131 4Q159 14 123 23Z" fill="#beffff" stroke-width="3"/><path d="M47 71Q54 56 73 54" fill="none" stroke="white" stroke-width="8" stroke-linecap="round"/>'+eyes+'</g>';
 }
 function railway(id,hero,friend,sky,stars,fill){

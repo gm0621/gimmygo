@@ -1,3 +1,5 @@
+import {islandState,project} from './repairs.mjs?v=70';
+import {paintIsland} from './repair-art.mjs?v=70';
 import {cosmicCrew,galaxyStep,starKey,wishCrew,bond,escort,twinKey,gateStep,crew,pairKey} from './partners.mjs?v=68';
 import {duets} from './duets.mjs?v=68';
 import {createParty} from './party.mjs?v=68';
@@ -156,11 +158,14 @@ export function createHarbour(voyage,update){
     friends.leave();
     const [name,id,friend,prompt,...choices]=homes[n],{days,length,ready}=voyage.status(n);
     const previous=log.visits[n];
+    const {latest,pending,count}=islandState(log.repairs,n);
+    const repairId=n+'-'+(pending||latest);
     const key=pairKey(crew(log)),combo=duets.get(key);
     const story=combo&&(log.duets[key]?.step||notice.includes('合體故事'))?combo:null;
     const title=n===1?'星鯨的回家路':Object.values(seasons)[n-2].series;
     $('isleName').textContent='第 '+n+' 季 · '+title;
-    const line=answer?choices[answer-1][1]:prompt;
+    const thanks=latest?'謝謝你把'+project(n+'-'+latest).item+'送來！':'';
+    const line=answer?choices[answer-1][1]:thanks+prompt;
     box.innerHTML=`<div class="portScene"><div>${cameo(id)}</div><span data-mood="${answer?'happy':'curious'}">${$('deckKid').innerHTML}</span></div>
       ${notice?'<div class="mateGain" role="status">✦ '+notice+' · 初次同行到這座島</div>':''}
       ${story?'<button class="visitDuo" data-double>✦ '+story.skill+' · '+story.title+' ›</button>':''}
@@ -171,6 +176,7 @@ export function createHarbour(voyage,update){
       ${galaxyStep(log)>=0?'<button class="visitDuo" data-galaxy-map>✦ 默契滿級 · 挑戰星河副本 ›</button>':''}
       ${starKey(log)?'<button class="visitDuo" data-linked-map>✦ 查看雙星默契與故事 ›</button>':wishCrew(log)?'<button class="visitDuo" data-star-map>✦ 查看星願守護者成長 ›</button>':''}
       ${twinKey(log)?'<button class="visitDuo" data-twin-map>✦ 雙守護者 · 查看默契與星願故事 ›</button>':escort(log)?'<button class="visitDuo" data-keeper-map>✦ 查看守護者成長 ›</button>':''}
+      ${latest||pending?'<button class="visitDuo" data-repaired="'+repairId+'">'+(count?project(repairId).landmark+'已修復 '+count+' 站':'接著幫忙修復')+' · 修復手冊 ›</button>':'<button class="visitDuo" data-try-site="'+n+'">試玩修復任務 · '+project(n+'-1').landmark+' ›</button>'}
       ${friends.teaser(n)}
       <div class="say"><b>${name} · ${friend}</b><span role="status">${line}</span></div>
       ${answer?`<div class="said">${icon('heart')}${saved?'我們是朋友了！':'還沒存好，請再試一次。'}<button data-again>再聊聊</button></div>`:
@@ -181,6 +187,7 @@ export function createHarbour(voyage,update){
     box.onclick=e=>{
       const btn=e.target.closest('button');
       if(!btn)return;
+      if(btn.dataset.repaired||btn.dataset.trySite)return;
       if('cosmicMap' in btn.dataset){talk.close();party.openCosmic(cosmicCrew(log)?.cosmic);return}
       if('galaxyMap' in btn.dataset){talk.close();party.openGalaxy();return}
       if('linkedMap' in btn.dataset){talk.close();party.openStars();return}
@@ -304,6 +311,7 @@ export function createHarbour(voyage,update){
       if(!n)return;
       const {ready,active,days}=voyage.status(n);
       const hearts=Post.friendship(log,n);
+      const repaired=paintIsland(btn.querySelector('i'),n,log.repairs);
       const stamp=sky?!!log.outings['isle-c'+sky.cosmic+'-'+n]&&(!sky.wish||!!log.outings['isle-w'+sky.wish+'-'+n]):
         link?log.starPairs?.[link]?.islands?.[n]:stars?!!log.outings['isle-w'+stars.wish+'-'+n]&&(!stars.guard||!!log.outings['isle-g'+stars.guard+'-'+n]):
         guard?.second?log.twins?.[twinKey(log)]?.islands?.[n]:guard?!!log.outings['isle-g'+guard.id+'-'+n]:partners.length===2?!!log.duets[pairKey(partners)]?.islands?.[n]:
@@ -311,7 +319,7 @@ export function createHarbour(voyage,update){
       btn.classList.toggle('together',!!stamp);
       btn.classList.toggle('met',!!log.visits[n]||hearts>0);
       btn.dataset.bond=hearts;
-      btn.setAttribute('aria-label','第 '+n+' 季，'+homes[n][0]+'，拜訪'+homes[n][2]+'，好感度 '+hearts+' / 3'+(stamp?'，已和夥伴探索':''));
+      btn.setAttribute('aria-label','第 '+n+' 季，'+homes[n][0]+'，拜訪'+homes[n][2]+'，好感度 '+hearts+' / 3'+(stamp?'，已和夥伴探索':'')+(repaired?'，已修復 '+repaired+' 站':''));
       btn.classList.toggle('current',active);
       btn.title=(active?'目前的故事 · ':'')+homes[n][2]+(ready?' · 已解鎖 '+days+' 話':' · 可試玩');
       if(active)btn.setAttribute('aria-current','step');

@@ -115,9 +115,10 @@ export function createLanding(read){
     else if(seat)$('partyDoor').click();
     else if(!hint||!plan.next)read();
   };
-  return (next,log,chapter,claimed)=>{
+  return (next,log,chapter,claimed,line)=>{
     plan=next;
     story=sceneFor(chapter,plan,claimed);
+    if(!chapter.waiting&&!chapter.choosing&&!story.finished&&line)story.line=line;
     seats=beachParty(log,story.season);
     scene.dataset.sky=story.theme;
     stars.forEach((star,i)=>star.classList.toggle('lit',i<plan.count));

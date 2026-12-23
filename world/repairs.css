@@ -1,0 +1,103 @@
+/* The seaside workshop is shared by today's lessons and the island log. */
+#repairDoor,.repairBrief,.repairHead,.repairSteps,.soundCode,.repairHelp,.repairJobs,.repairHistory label{display:flex;align-items:center;gap:9px}
+#repairDoor{width:100%;margin:13px 0 0;min-height:44px;padding:5px 12px 5px 8px;border-radius:15px;background:#e5f7ff;color:#174b71;text-align:left;font-size:14px;font-weight:900;box-shadow:0 2px #add7e6}
+#repairDoor svg{width:31px;flex-shrink:0;filter:drop-shadow(0 2px 0 #4a9aa844)}
+#repairDoor b{margin-left:auto;font-size:13px;white-space:nowrap}
+#repairDoor.resume{background:#fff1bd;color:#8e4413;box-shadow:0 2px #e3b85b}
+.landmark i{position:relative}
+.siteEffect{position:absolute;pointer-events:none;inset:0;z-index:1;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 2px 1px #1e429940)}
+.landmark i.rebuilt,#storyIsle.rebuilt{filter:drop-shadow(0 0 6px #ffff7d) drop-shadow(0 4px 2px #0566ac40)}
+.repairBrief{position:relative;isolation:isolate;margin:0 0 14px;padding:11px 15px;background:linear-gradient(112deg,#8de3ff,#e1f9ff 50%,#fff7cd);box-shadow:0 3px #a1d6e5;border-radius:18px;font-size:16px;line-height:1.4;color:#153f64;text-align:left;overflow:hidden}
+.repairBrief:before{content:'';position:absolute;inset:0;z-index:-1;background:url(tradewinds.svg) left bottom/contain no-repeat;opacity:.57}
+.repairBrief svg{width:clamp(60px,15%,92px);flex:none;filter:drop-shadow(0 3px white)}
+.repairBrief b{display:block;color:#065c7d;font-size:.9em;margin-bottom:2px}
+.repairBrief p{font-size:inherit;line-height:inherit}
+.repairReplay{font-weight:900;min-height:40px;width:100%}
+body:has(#repairs[open]){overflow:hidden}
+#repairs{color:#193d60;background:#fffef8;border:4px solid white;border-radius:28px;width:min(486px,95vw);max-width:95vw;max-height:94vh;max-height:94dvh;padding:0;margin:auto;overflow:auto;overscroll-behavior:contain;box-shadow:0 5px #89dace,0 26px 90px #00174870;text-align:center;font-size:16px;line-height:1.42;font-weight:800}
+#repairs::backdrop{background:#061e45ab;backdrop-filter:blur(5px)}
+#repairs button,#repairs a,#repairs select{font-family:inherit;touch-action:manipulation;cursor:pointer;font-weight:850}
+#repairs :is(button,a,select):focus-visible{outline:3px solid #ff7123;outline-offset:2px}
+#repairs button:active{transform:translateY(2px)}
+.repairHead{position:sticky;top:0;z-index:3;background:#fffef8;justify-content:space-between;padding:6px 10px 7px 16px;text-align:left}
+#repairTitle{font-size:17px;font-weight:1000;outline:0}
+#repairs .endRepair{width:40px;height:40px;flex:none;border-radius:50%;background:#edf6f6;font-size:26px;line-height:1;color:#28607a}
+.repairSky{isolation:isolate;position:relative;overflow:hidden;height:clamp(120px,21vh,175px);background:linear-gradient(#283871,#6689d7 47%,#e898b5 72%,#356dbe 73%,#5ee3e7);border-radius:17px;margin:0 8px}
+.repairSky.sunny{background:radial-gradient(circle at 26% 25%,#fff7ab 0 7%,#fffdc072 7.4% 10%,transparent 11%),linear-gradient(#2eb6ff,#87e6ff 46%,#fffbca 72%,#12aed2 73%,#66fada)}
+.repairSky:before,.repairSky:after{content:'';position:absolute;inset:0 0 28%;background:url(tradewinds.svg) center/cover;opacity:.45}
+.repairSky:after{inset:73% 0 0;background:url(ripples.svg) center/250px}
+.repairPlace{position:absolute;z-index:1;right:13%;bottom:7%;height:83%;max-width:49%;aspect-ratio:1.125;background:url(archipelago.webp) no-repeat;background-size:400% 300%;background-position:calc(var(--col)*100% / 3) calc(var(--row)*50%);filter:drop-shadow(0 6px 3px #18578b5c)}
+.repairGuest{position:absolute;z-index:2;left:10%;bottom:7%;width:34%;filter:drop-shadow(0 3px white) drop-shadow(0 7px 3px #01468d66)}
+.repairGuest svg{display:block;width:100%;max-height:13vh}
+.repairSky.sunny .repairGuest{left:22%;bottom:10%}
+.repairWork{padding:14px 22px 19px}
+#repairs .earnedCode{color:#006953;background:#ddf9eb;display:inline-block;padding:4px 12px;border-radius:18px;overflow-wrap:anywhere;font-size:14px;font-weight:850;line-height:1.35}
+#repairs h2{margin:9px auto 4px;color:#14385d;line-height:1.3;font-size:clamp(19px,5.6vw,24px);font-weight:1000;text-wrap:balance}
+#repairs .repairLine,#repairs .repairReason{color:#475f74;font-size:16px;line-height:1.55;font-weight:750;text-wrap:pretty}
+#repairs .soundCode{margin:12px 0;justify-content:center;padding:10px 11px;box-shadow:0 3px #b6dbeb;border-radius:19px;background:#e7f7ff;color:#14457b;text-align:left;font-size:clamp(18px,5vw,21px);line-height:1.3}
+#hearCode,#repairHelp{background:#2265ac;color:white;min-height:43px;padding:4px 11px;white-space:nowrap;font-size:15px;border-radius:15px}
+.supplyBoxes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:15px 0}
+.supplyBoxes button{border-radius:17px;background:#fff5d6;border:2px solid #ffe09a;box-shadow:0 4px #e9ab60;padding:6px 3px;color:#81470e}
+.supplyBoxes svg{display:block;width:min(100%,96px);margin:auto}
+.supplyBoxes button.wrongBox{opacity:.58;box-shadow:none;filter:saturate(.55)}
+#repairs .cargoQuestion{margin:10px auto 12px;padding:11px 15px;border-radius:16px;color:#153d71;background:#e5f5ff;font-size:18px;line-height:1.45;font-weight:900;text-align:left;text-wrap:pretty}
+.repairLoad{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px auto;width:min(100%,330px);padding:8px;border-radius:20px;background:#ffd585;border:3px solid #c87c3c;box-shadow:0 4px #925128,inset 0 3px #fff6b1}
+.repairLoad button{display:grid;place-items:center;height:clamp(44px,7vh,58px);border:2px dashed #c38a42;border-radius:12px;background:#fff4d4;color:#8d5724;font-size:24px}
+.repairLoad button[aria-pressed=true]{background:#e1fcff;border:2px solid #159ea6;box-shadow:0 2px #21778e}
+.repairLoad [aria-pressed=true] span,.repairLoad [aria-pressed=false] svg{display:none}
+.repairLoad svg{width:38px}
+#repairs .shipLoad{color:#653103;background:linear-gradient(#fff58b,#ffba2c);box-shadow:0 4px #d76a11,0 7px 12px #ba521c29;border:2px solid #ffda60;border-radius:28px;font-size:19px;font-weight:1000;min-height:48px;padding:6px 24px;margin:8px auto 5px;min-width:72%}
+#sendCargo b{display:inline-block;min-width:1.3em;border-radius:9px;background:#fffcce}
+.repairHelp{margin:13px auto 0;padding:10px;background:#f2effc;border-radius:15px;font-size:15px;line-height:1.45;text-align:left;color:#513779}
+#repairHelp{background:#7251af}
+.repairWin>*{margin:10px auto}
+.repairSteps,.repairJobs{justify-content:center}
+.repairSteps span,.repairJobs>*{background:#f1f1f4;color:#596d7f;padding:7px 11px;border-radius:14px;font-size:14px}
+.repairSteps .inPlace,.repairJobs span{background:#c8f8e6;color:#07644b}
+#repairs .repairReason,.repairHistory{padding:12px 14px;border-radius:17px;background:#e6f7ff;color:#164572}
+#repairs .repairWin .repairLine{font-size:18px;color:#125d73}
+.repairWin small,#seeLesson,.tryRepair{display:block;color:#385770;font-size:15px;margin:10px auto 0}
+#seeLesson,.tryRepair{min-height:42px}
+.repairJobs>*{display:grid;place-items:center;flex:1;min-height:52px;padding:5px}
+.repairJobs :is(button,a){background:#097567;box-shadow:0 3px #005449;color:white;font-size:16px}
+.repairHistory{margin-top:17px}
+.repairHistory small{display:block;margin:5px auto 12px;font-size:13px;color:#264c69}
+.repairHistory label{justify-content:center;white-space:nowrap;font-size:14px}
+#repairPick{background:white;color:inherit;border-radius:12px;border:1px solid #aed4df;min-width:0;max-width:73%;padding:7px;min-height:43px;font-size:15px}
+.repairDots{display:grid;grid-template-columns:repeat(14,1fr);margin:10px auto;gap:5px;max-width:278px}
+.repairDots i{aspect-ratio:1;border-radius:50%;background:#bddce8;box-shadow:inset 0 2px #4b81982e}
+.repairDots .on{background:#ffcc33;box-shadow:0 2px #e08718,0 0 0 1px white}
+@media(max-width:420px){
+ .repairWork{padding:10px 12px 14px}
+ .repairBrief{font-size:15px;padding:9px;margin-bottom:11px}
+ #repairs .soundCode{gap:7px;padding:8px}
+ #repairDoor{padding-inline:6px;gap:5px;font-size:13px}
+ #repairDoor b{font-size:12px}
+}
+@media(max-width:350px),(max-height:690px){
+ .repairSky{height:109px}
+ .repairGuest svg{max-height:81px}
+ .repairPlace{max-width:47%;right:12%}
+ .repairHead{padding:4px 7px 4px 12px}
+ #repairTitle,.repairJobs :is(button,a){font-size:15px}
+ #repairs .repairLine,#repairs .cargoQuestion,.repairHelp,.repairSteps span{font-size:14px}
+ .supplyBoxes svg{max-width:70px}
+ .repairSteps span{padding-inline:8px}
+}
+@media(hover:hover){#repairs :is(button,a):hover,#repairDoor:hover{filter:brightness(1.06)}}
+@media(prefers-reduced-motion:no-preference){
+ .siteEffect .buoy,.repairGuest{animation:floatPiece 2.7s ease-in-out infinite}
+ .siteEffect .beam{transform-origin:51px 19px;animation:beacon 3.5s ease-in-out infinite}
+ .siteEffect .hand{animation:repairSpin 9s linear infinite}
+ .repairSky.sunny .repairGuest{animation:homecoming 1.1s ease-out, floatPiece 2.7s 1.1s ease-in-out infinite}
+ .repairLoad [aria-pressed=true] svg{animation:pack .2s ease-out}
+ @keyframes floatPiece{50%{transform:translateY(-6px)}}
+ @keyframes beacon{50%{transform:rotate(-14deg) scaleX(.8)}}
+ @keyframes repairSpin{to{transform:rotate(360deg)}}
+ @keyframes homecoming{from{transform:translate(-50%,15%)}50%{transform:translate(-17%,-25%) rotate(-9deg)}}
+ @keyframes pack{from{transform:scale(.3)}}
+}
+
+#port button.tripCard{text-align:left;width:100%}
+#port button.tripCard span>span{color:#076b50;font-weight:900}
+#port button.tripCard:hover{filter:brightness(1.04)}
