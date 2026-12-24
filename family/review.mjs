@@ -27,8 +27,8 @@ const endpoint='https://eahzxmrtifkamcgeavpf.supabase.co/functions/v1/weekly-mai
 let local,answered=0,right=0,continued=resume,showGuide=guided;
 
 async function preview(){
-  if(boost&&(receipt==='play'||receipt==='outcome'||receipt==='basics'||receipt==='adaptive'||receipt==='progress'||receipt==='sample'||/^[01]{2}$/.test(receipt)))return (await import('./recall-sample.mjs?v=89')).demoRecallBoost(receipt,slot);
-  if(demoSteps)return (await import('./recall-sample.mjs?v=89')).demoRecall();
+  if(boost&&(receipt==='games'||receipt==='play'||receipt==='outcome'||receipt==='basics'||receipt==='adaptive'||receipt==='progress'||receipt==='sample'||/^[01]{2}$/.test(receipt)))return (await import('./recall-sample.mjs?v=90')).demoRecallBoost(receipt,slot);
+  if(demoSteps)return (await import('./recall-sample.mjs?v=90')).demoRecall();
   if(boost&&resume)return (await import('./practice-sample.mjs?v=40')).demoContinue(slot,guided);
   if(boost)return (await import('./result-sample.mjs?v=40')).demoBoost(slot);
   const [{buildSheets},{recallDemo},{reviewDate,taiwanDay}]=await Promise.all([
@@ -136,6 +136,7 @@ function boostFeedback(q,ok,round){
     return;
   }
   if(q.sample&&q.coach)allowReport();
+  if(q.coach?.game&&!q.sample)say('note','這回已儲存。家長有開啟加強練習成果通知，就會收到遊戲成果信。');
   const score='這回答對 '+round.right+' / 3 題';
   if(round.guideNext&&q.coach?.game){
     say('later',score+(round.hints?'，有 '+round.hints+' 題用了提示。':'。')+'再換個玩法，先練剛才需要幫忙的地方！');

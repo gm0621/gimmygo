@@ -1,6 +1,6 @@
 import {advanceBoost} from '../school/boost.mjs?v=89';
 import {demoCoachContext} from './recall-sample.mjs?v=89';
-import {collectPractice,practiceEmail} from './practice-report.mjs?v=89';
+import {collectPractice,practiceEmail} from './practice-report.mjs?v=90';
 
 function play(ctx,input,now){
   ctx.now=now;
@@ -113,12 +113,30 @@ export function gameJob(now=Date.now()){
 export function sampleGameReport(now=Date.now()){
   return practiceEmail(collectPractice(gameJob(now)).summary,{sample:true,preview:'play'});
 }
+// Run the real two games, including the independent checks. Only the new
+// rounds enter the simulated delivery, as after a previous foundation email.
+export function completedGame(slot,now=Date.now()){
+  const ctx=slot===0?sequence('sample',['110','010','010','110','111'],now-260000,'v',1800,1):
+    sequence('10',['110','100','010','11h','11h'],now-130000,'e',1800,0);
+  const summary=collectPractice({...job(ctx.events,now),ids:[ctx.events.at(-1).id]}).summary;
+  if(summary.topics[0].scope)ctx.scope=summary.topics[0].scope;
+  ctx.state={};ctx.now=now;
+  return ctx;
+}
+export function completedGameJob(now=Date.now()){
+  const groups=[0,1].map(i=>completedGame(i,now).events);
+  return {...job(groups.flat(),now),ids:groups.map(es=>es.at(-1).id)};
+}
+export function sampleGameResult(now=Date.now()){
+  return practiceEmail(collectPractice(completedGameJob(now)).summary,{sample:true,preview:'games'});
+}
 export function playCoach(trial,slot){
-  const ctx=trial==='play'?outcomeSample(slot,Date.now(),true):trial==='outcome'?outcomeSample(slot):trial==='basics'?basicsSample(slot):trial==='adaptive'?resumeSample(slot):trial==='progress'?sequence('10',['11h'],Date.now()-42000):demoCoachContext(trial,slot);
+  const ctx=trial==='games'?completedGame(slot):trial==='play'?outcomeSample(slot,Date.now(),true):trial==='outcome'?outcomeSample(slot):trial==='basics'?basicsSample(slot):trial==='adaptive'?resumeSample(slot):trial==='progress'?sequence('10',['11h'],Date.now()-42000):demoCoachContext(trial,slot);
   if(!ctx)return ()=>({sample:true,unavailable:true});
+  const start=['games','play'].includes(trial)?ctx.events.length:0;
   const respond=input=>play(ctx,input,Date.now());
   respond.report=()=>{
-    const {summary}=collectPractice(job(ctx.events,Date.now()));
+    const {summary}=collectPractice({...job(ctx.events,Date.now()),ids:ctx.events.slice(start).filter(e=>e.practice).map(e=>e.id)});
     if(summary)return practiceEmail(summary,{sample:true});
   };
   return respond;

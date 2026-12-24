@@ -70,6 +70,6 @@ export function demoCoachContext(trial,slot,now=Date.now()){
   return {scope,events:job.events,coaching:{[parent]:{...check.review,attempts}},sample:true,now,state:{}};
 }
 export async function demoRecallBoost(trial,slot){
-  const {playCoach}=await import('./coach-sample.mjs?v=89');
+  const {playCoach}=await import('./coach-sample.mjs?v=90');
   return playCoach(trial,slot);
 }

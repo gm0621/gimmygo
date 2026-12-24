@@ -39,7 +39,7 @@ test('sample buttons reproduce the two unfinished outcomes, real buttons carry o
   assert.equal(sample.html.split('href=').length,3);
   for(const [i,name] of ['果凍切切樂','小小郵差'].entries()){
     assert.ok(sample.html.includes(name));
-    assert.ok(sample.text.includes('review.html?v=89&mode=boost&demo=1&receipt=play&slot='+i));
+    assert.ok(sample.text.includes('review.html?v=90&mode=boost&demo=1&receipt=play&slot='+i));
   }
   const {summary}=collectPractice(gameJob(now));
   const keys=summary.topics.map(()=>crypto.randomUUID());
