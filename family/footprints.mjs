@@ -32,7 +32,7 @@ function teaching(rows){
 
 // These mini activities use public curriculum examples, never a learner's
 // actual prompt, answer or recording. No guesses about unmapped story scenes.
-function home(subject,grade,id,method){
+export function home(subject,grade,id,method){
   const math=subject==='math';
   if(math&&id==='b4.m95')return [
     '畫 3 排、每排 4 格的長方形，每格邊長 1 公分。問「貼一圈緞帶和塗滿裡面，各要算哪裡？」',
