@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {resumeSample,adaptiveSampleJob,sampleAdaptiveReport} from '../family/coach-sample.mjs';
+import {resumeSample,adaptiveSampleJob,sampleAdaptiveReport,basicsSample,basicsJob,sampleBasicsReport} from '../family/coach-sample.mjs';
 import {advanceBoost} from '../school/boost.mjs';
 import {readable} from '../school/exam-history.mjs';
 import {collectPractice,practiceEmail} from '../family/practice-report.mjs';
@@ -37,7 +37,7 @@ test('sample letter contains two playable links, while real reports issue scoped
   assert.match(mail.text,/完成了 8 回/);
   for(const [slot,label] of ['圖卡拆解','例題示範'].entries()){
     assert.ok(mail.text.includes('優先用「'+label+'」'));
-    assert.ok(mail.text.includes('review.html?v=86&mode=boost&demo=1&receipt=adaptive&slot='+slot));
+    assert.ok(mail.text.includes('review.html?v=87&mode=boost&demo=1&receipt=adaptive&slot='+slot));
   }
   assert.doesNotMatch(mail.html,/#practice=|fr-|attempts|selected/);
   const since=now-86400000;
@@ -144,4 +144,122 @@ test('ignore pre-consent, old, corrupt or repeated evidence and read newer resul
   ctx.state=saved;
   assert.notEqual(a.open().qid,old);
   assert.equal(a.open().coach.level,'steady');
+});
+
+function report(ctx,ids=ctx.events.filter(e=>e.practice).map(e=>e.id)){
+  const {summary}=collectPractice({events:ctx.events,ids,now:ctx.now,name:'小橘子',practiceSince:ctx.scope.practiceSince});
+  return summary.topics[0];
+}
+
+test('foundation letter includes evidence and a concrete parent script for both skills',()=>{
+  const sample=sampleBasicsReport(now);
+  for(const part of ['完成了 6 回','第 2 步「數出塗色的小格」','第 1 步「找出題目問的人」','可能卡在哪裡',
+    '在家陪練','如果答不出來','怎麼知道孩子懂了','2/3 和 4/6','現在誰高','從基礎再試一次']){
+    assert.ok(sample.text.includes(part),part);
+    assert.ok(sample.html.includes(part),part);
+  }
+  assert.equal(sample.html.split('href=').length,3);
+  assert.doesNotMatch(sample.html,/fr-|#practice=|attempts|selected|guideRetries/);
+  const job=basicsJob(now);
+  const {summary}=collectPractice({...job,ids:[job.ids[2],job.ids[5]]});
+  assert.equal(summary.rounds,2);
+  for(const topic of summary.topics){
+    assert.equal(topic.basic,true);
+    assert.match(topic.sets[0].support.observed,/3 回/);
+    assert.equal(topic.scope.refs.length,1);
+  }
+  const privateMail=practiceEmail(summary,{keys:['math-key','english-key'],pause:'pause'});
+  assert.match(privateMail.text,/mode=boost#math-key/);
+  assert.match(privateMail.text,/mode=boost#english-key/);
+  assert.doesNotMatch(privateMail.html,/demo=|fr-|guideRetries/);
+});
+
+for(const [slot,topic,step,expected] of [[0,'數出塗色的小格',2,['2','4']],[1,'找出題目問的人',1,['Mia','Ben']]]){
+  test('two simpler tasks bridge back to the actual mistake, '+topic,()=>{
+    const ctx=basicsSample(slot,now);
+    const p=ctx.events.at(-1).practice;
+    const {open,answer,teach}=driver(ctx);
+    const q=open();
+    assert.equal(q.coach.foundation,topic);
+    assert.equal(q.coach.level,'rebuild');
+    assert.doesNotMatch(JSON.stringify(q),/selected|attempts|guideRetries|fr-|correct/);
+    const before=ctx.events.length;
+    const steps=ctx.state.session.guide.steps;
+    assert.deepEqual(steps.slice(0,2).map(s=>s.choices[s.correct]),expected);
+    assert.equal(steps[2].prompt,p.mistakes[0].prompt);
+    assert.ok(ctx.state.session.questions.every(t=>t.prompt!==p.mistakes[0].prompt));
+    answer(false);
+    assert.equal(open().index,0);
+    assert.notEqual(open().qid,q.qid);
+    teach();
+    assert.equal(before,ctx.events.length);
+    assert.deepEqual(ctx.state.session.questions.map(q=>q.choices.length),[2,2,3]);
+    answer();answer();const result=answer();
+    assert.equal(result.round.next,'2027/1/2（週六）');
+    const event=ctx.events.at(-1);
+    assert.equal(event.practice.coach.basic,step);
+    assert.deepEqual(event.practice.guideRetries,[1,0,0]);
+    const t=report(ctx,[event.id]);
+    assert.equal(t.status,'mastered');
+    assert.ok(!t.scope&&!t.basic);
+    assert.match(t.sets[0].support.observed,/基礎引導.*不靠提示/);
+    assert.ok(open().done);
+  });
+}
+
+test('reset on hints alone, sparse, stale, unrelated or invalid records',()=>{
+  for(const invalid of ['hint','old','different','consent','duplicate','incomplete']){
+    const ctx=basicsSample(0,now);
+    const rows=ctx.events.filter(r=>r.practice);
+    const p=rows[0].practice;
+    if(invalid==='hint')Object.assign(p,{right:3,hints:1,hinted:[false,true,false],mistakes:[]});
+    if(invalid==='old')rows[0].answeredAt=now-31*86400000;
+    if(invalid==='consent')ctx.scope.practiceSince=rows[1].answeredAt;
+    if(invalid==='different')p.coach.topic='b3.height';
+    if(invalid==='incomplete')p.guideRetries=[1,0];
+    if(invalid==='duplicate')ctx.events.splice(ctx.events.indexOf(rows[0]),1,structuredClone(rows[1]));
+    assert.ok(!driver(ctx).open().coach.foundation,invalid);
+    assert.ok(!report(ctx,[rows[2].id]).basic,invalid);
+  }
+});
+
+test('different steps lead to different tasks, even for earlier records without step names',()=>{
+  for(const i of [0,1,2]){
+    const ctx=basicsSample(0,now);
+    for(const e of ctx.events.filter(e=>e.practice)){
+      delete e.practice.coach.path;
+      e.practice.guideRetries=[0,0,0];
+      e.practice.guideRetries[i]=1;
+    }
+    const s=report(ctx).sets[0].support;
+    assert.ok(s.observed.includes('第 '+(i+1)+' 步需要重試'));
+    assert.equal(driver(ctx).open().step,['看一大格','只看一欄','數黃色'][i]);
+  }
+});
+
+test('one large retry count cannot suggest a specific weakness without corroboration',()=>{
+  const ctx=basicsSample(0,now);
+  const rows=ctx.events.filter(e=>e.practice);
+  for(const e of rows){
+    e.practice.guideRetries=[0,0,0];
+    for(const m of e.practice.mistakes)m.selected='<untrusted>';
+  }
+  rows[1].practice.guideRetries=[0,99,0];
+  const s=report(ctx).sets[0].support;
+  assert.match(s.focus,/看不出固定卡點/);
+  assert.doesNotMatch(JSON.stringify(s),/untrusted|99/);
+  assert.equal(driver(ctx).open().step,'看一大格');
+});
+
+test('verified distractor patterns work without retries and retries on a basic task stay separate',()=>{
+  const ctx=basicsSample(0,now);
+  for(const e of ctx.events.filter(e=>e.practice))e.practice.guideRetries=[0,0,0];
+  const s=report(ctx).sets[0].support;
+  assert.match(s.observed,/分母跟著變了/);
+  const d=driver(ctx);
+  assert.equal(d.open().step,'只看一欄');
+  d.answer(false);d.teach();d.answer(false);d.answer();assert.ok(!d.answer().round.passed);
+  const again=report(ctx,[ctx.events.at(-1).id]).sets[0].support;
+  assert.match(again.observed,/基礎引導的第 1 步重試了 1 次/);
+  assert.equal(d.open().step,'只看一欄');
 });

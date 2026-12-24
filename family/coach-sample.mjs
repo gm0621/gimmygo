@@ -1,6 +1,6 @@
-import {advanceBoost} from '../school/boost.mjs?v=86';
-import {demoCoachContext} from './recall-sample.mjs?v=86';
-import {collectPractice,practiceEmail} from './practice-report.mjs?v=86';
+import {advanceBoost} from '../school/boost.mjs?v=87';
+import {demoCoachContext} from './recall-sample.mjs?v=87';
+import {collectPractice,practiceEmail} from './practice-report.mjs?v=87';
 
 function play(ctx,input,now){
   ctx.now=now;
@@ -15,19 +15,35 @@ function play(ctx,input,now){
 
 // Only fictional attempts. Run every teaching step and independent task
 // through the ordinary practice engine so dates, hints and scopes agree.
-function sequence(trial,patterns,start,method='s',interval=3000){
+function sequence(trial,patterns,start,method='s',interval=3000,retryStep=-1){
   const ctx=demoCoachContext(trial,0,start-1000);
   const info=ctx.coaching[ctx.scope.refs[0].parent];
   for(const attempt of info.attempts)attempt.method=method;
   let time=start;
   const run=input=>play(ctx,input,time+=interval);
   for(const marks of patterns){
-    for(const mark of '111'+marks){
+    for(const [index,mark] of [...('111'+marks)].entries()){
+      // A real first-try slip during guidance. It must never add a round.
+      if(retryStep===index){
+        const check=run({action:'boost_open'});
+        if(check.teaching){
+          const t=ctx.state.session.guide.steps[retryStep];
+          run({action:'boost_answer',qid:check.qid,choice:(t.correct+1)%t.choices.length});
+        }
+      }
       const q=run({action:'boost_open'});
       const session=ctx.state.session;
       const task=q.teaching?session.guide.steps[q.index]:session.questions[q.index];
       if(mark==='h')run({action:'boost_hint',qid:q.qid});
-      run({action:'boost_answer',qid:q.qid,choice:(task.correct+Number(mark==='0'))%task.choices.length});
+      let choice=(task.correct+Number(mark==='0'))%task.choices.length;
+      if(mark==='0'&&retryStep>=0){
+        const parts=q.prompt.match(/分成 (\d+) 等份，塗了 (\d+) 份。每份再平分成 (\d+)/);
+        const ben=q.voice?.match(/^Ben is (\w+)\. Lily is /);
+        const target=parts?parts[2]+'/'+(parts[1]*parts[3]):ben&&({tall:'高個子',short:'矮個子',thin:'瘦瘦的',strong:'強壯的'})[ben[1]];
+        const wrong=task.choices.indexOf(target);
+        if(wrong>=0&&wrong!==task.correct)choice=wrong;
+      }
+      run({action:'boost_answer',qid:q.qid,choice});
     }
   }
   return ctx;
@@ -59,8 +75,21 @@ export function adaptiveSampleJob(now=Date.now()){
 export function sampleAdaptiveReport(now=Date.now()){
   return practiceEmail(collectPractice(adaptiveSampleJob(now)).summary,{sample:true,preview:'adaptive'});
 }
+export function basicsSample(slot,now=Date.now()){
+  const ctx=slot===0?sequence('sample',['110','010','010'],now-264000,'v',1950,1):
+    sequence('10',['110','100','011'],now-132000,'e',1950,0);
+  ctx.scope=collectPractice(job(ctx.events,now)).summary.topics[0].scope;
+  ctx.state={};ctx.now=now;
+  return ctx;
+}
+export function basicsJob(now=Date.now()){
+  return job([0,1].flatMap(i=>basicsSample(i,now).events),now);
+}
+export function sampleBasicsReport(now=Date.now()){
+  return practiceEmail(collectPractice(basicsJob(now)).summary,{sample:true,preview:'basics'});
+}
 export function playCoach(trial,slot){
-  const ctx=trial==='adaptive'?resumeSample(slot):trial==='progress'?sequence('10',['11h'],Date.now()-42000):demoCoachContext(trial,slot);
+  const ctx=trial==='basics'?basicsSample(slot):trial==='adaptive'?resumeSample(slot):trial==='progress'?sequence('10',['11h'],Date.now()-42000):demoCoachContext(trial,slot);
   if(!ctx)return ()=>({sample:true,unavailable:true});
   const respond=input=>play(ctx,input,Date.now());
   respond.report=()=>{

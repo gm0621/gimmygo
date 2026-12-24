@@ -1,8 +1,9 @@
-import {recallCoach,practiceVote} from '../family/recall-coach.mjs?v=86';
+import {trackRounds} from '../family/foundations.mjs?v=87';
+import {recallCoach,practiceVote} from '../family/recall-coach.mjs?v=87';
 import {needsGuide,guidePlan,startGuide,answerGuide} from './guidance.mjs?v=40';
 import {readable,summarize,trainingEntry} from './exam-history.mjs?v=40';
 import {similarPool} from './similar.mjs?v=39';
-import {nextSet,continuationSet,easeNext} from './adaptive.mjs?v=86';
+import {nextSet,continuationSet,easeNext} from './adaptive.mjs?v=87';
 import {gradeSet} from './training-core.mjs?v=39';
 import {scheduleAfter,taiwanDay} from './retention.mjs?v=34';
 import {lessonTitle} from '../family/coach.mjs?v=36';
@@ -35,7 +36,7 @@ function makeSession(note,slot,ctx,history){
 }
 function scopeNotes(ctx,opening){
   const {unit,refs,practiceSince=0}=ctx.scope;
-  const votes=[],recent=new Map(),seen=new Set();
+  const votes=[],recent=new Map(),struggles=new Map(),seen=new Set();
   const rows=ctx.events.filter(e=>{
     if(!readable(e)||seen.has(e.id))return false;
     seen.add(e.id);return true;
@@ -43,13 +44,14 @@ function scopeNotes(ctx,opening){
   const history=summarize(rows,{onPractice(r,note){
     if(!opening||!ctx.coaching||note.unit!==unit)return;
     const vote=practiceVote(note,r,ctx.now,practiceSince);
+    trackRounds(struggles,note,r.practice,vote);
     if(!vote)return;
     votes.push(vote);
     recent.set(note,[...(recent.get(note)||[]),vote].slice(-2));
   }});
   const notes=refs.map(ref=>history.notebook.find(n=>n.unit===unit&&n.exam.id===ref.parent&&
     n.item.number===ref.number&&(n.lastReview?.id||null)===ref.review));
-  return {notes,votes,recent};
+  return {notes,votes,recent,struggles};
 }
 
 // Run on the server for mail links. The public sample reuses this function
@@ -79,6 +81,7 @@ export function advanceBoost(ctx,input){
     const subject=note.exam.subject;
     const response={sample,qid:q.id,title:lessonTitle({subject,key:note.unit}),subject,
       ...(run.coach?{coach:{method:run.coach.method,change:run.coach.change,supported:run.coach.supported,focus:run.coach.focus,
+        ...(run.coach.basic?{foundation:run.coach.label}:{}),
         level:run.coach.level,preferred:run.coach.preferred,stalled:run.coach.stalled}}:{}),
       ...(teaching?{teaching:true,step:q.name,goal:q.goal,art:g.retries[index]&&q.retryArt?q.retryArt:q.art}:
         q.step?{step:q.step,goal:q.goal}:{}),
@@ -107,7 +110,10 @@ export function advanceBoost(ctx,input){
   }
   const practice=gradeSet(run.questions,run.choices,run.hints);
   if(g)practice.guideRetries=g.retries;
-  if(run.coach)practice.coach={method:run.coach.method,topic:run.coach.topic};
+  if(run.coach){
+    const {method,topic,path,basic}=run.coach;
+    practice.coach={method,topic,...(path?{path}:{}),...(basic?{basic}:{})};
+  }
   const entry=trainingEntry(note,practice);
   entry.answeredAt=now;
   entry.time=Math.max(now,note.exam.time,note.lastReview?.time||0);

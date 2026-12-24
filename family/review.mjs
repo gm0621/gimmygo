@@ -16,7 +16,7 @@ const resume=params.get('resume')==='1';
 const receipt=params.get('receipt'),trialMarks=[];
 const demoSteps=!key&&!boost&&params.get('demo')==='steps';
 const demo=demoSteps||!key&&params.get('demo')==='1';
-if(demoSteps)$('again').href='review.html?v=86&demo=steps';
+if(demoSteps)$('again').href='review.html?v=87&demo=steps';
 if(boost){
   document.title='加強練習｜GimmyGo 吉米果';
   say('modeLabel','加強練習');
@@ -26,8 +26,8 @@ const endpoint='https://eahzxmrtifkamcgeavpf.supabase.co/functions/v1/weekly-mai
 let local,answered=0,right=0,continued=resume,showGuide=guided;
 
 async function preview(){
-  if(boost&&(receipt==='adaptive'||receipt==='progress'||receipt==='sample'||/^[01]{2}$/.test(receipt)))return (await import('./recall-sample.mjs?v=86')).demoRecallBoost(receipt,slot);
-  if(demoSteps)return (await import('./recall-sample.mjs?v=86')).demoRecall();
+  if(boost&&(receipt==='basics'||receipt==='adaptive'||receipt==='progress'||receipt==='sample'||/^[01]{2}$/.test(receipt)))return (await import('./recall-sample.mjs?v=87')).demoRecallBoost(receipt,slot);
+  if(demoSteps)return (await import('./recall-sample.mjs?v=87')).demoRecall();
   if(boost&&resume)return (await import('./practice-sample.mjs?v=40')).demoContinue(slot,guided);
   if(boost)return (await import('./result-sample.mjs?v=40')).demoBoost(slot);
   const [{buildSheets},{recallDemo},{reviewDate,taiwanDay}]=await Promise.all([
@@ -122,7 +122,7 @@ function allowReport(){
       doc.body.replaceWith(doc.importNode(sample.body,true));
       dialog.showModal();
     };
-    frame.src='coach-preview.html?v=86';
+    frame.src='coach-preview.html?v=87';
   };
 }
 function boostFeedback(q,ok,round){
@@ -208,7 +208,7 @@ async function openSheet(){
         '目前沒有需要再答的題目，已完成的題目會自動略過。');
       show('again',q.sample);
       if(demoSteps&&trialMarks.length===2)button('看家長會收到的成果信 ›',
-        ()=>location.assign('mail.html?v=86&demo=retention&trial='+trialMarks.join('')));
+        ()=>location.assign('mail.html?v=87&demo=retention&trial='+trialMarks.join('')));
       return;
     }
     if(!boost){
@@ -227,11 +227,13 @@ async function openSheet(){
           (coach.change?'這回換成':coach.supported?'再用一次':'一起試試')+method+'。';
         const focus=coach.focus==='hint'?'一起看上次用過提示的題目。':coach.focus==='miss'?'一起解開上次卡住的題目。':'一起解開上次那題。';
         const goal={rebuild:'先練兩題二選一，再試最後一關。',steady:'先暖身一題，再自己挑戰。',transfer:'試試新題目，這次先不看提示。'};
-        say('approach',q.teaching?(q.index?method+' · '+q.step:why+focus):
+        say('approach',q.teaching?(coach.foundation?
+          (q.index?method+' · '+q.step:'我們先練「'+coach.foundation+'」。跟我一起試試！'):
+          q.index?method+' · '+q.step:why+focus):
           (q.index===0&&goal[coach.level]||'這 3 題都自己答對，就能安排下次複習。'));
       }
       say('step',(q.subject==='math'?'數學':'英文')+(q.teaching?' · 吉米果陪你學 · 第 '+(q.index+1)+' 步':' · 加強練習 · 第 '+q.round+' 回'));
-      say('modeLabel',q.teaching?'一步步學':coach?'自己挑戰':'加強練習');
+      say('modeLabel',q.teaching?(coach?.foundation?'基礎小任務':'一步步學'):coach?'自己挑戰':'加強練習');
       if(coach)drawCoach($('picture'),q.art);
       else drawLesson($('picture'),q.art);
       say('level',coach&&q.teaching&&q.index?'':q.step||'');say('goal',q.goal||'');show('plan',!!q.step);
@@ -262,7 +264,7 @@ async function openSheet(){
       return b;
     }));
     lockAnswers(false);
-    say('status',q.teaching?'這 3 步不計分，放心試試看！':boost?'同一回 3 題都自己答對，3 天後再複習！':'自己選一個答案，點一下就送出。');
+    say('status',q.teaching?(q.coach?.foundation?'前兩步練基礎，最後再試原題。這 3 步不計分！':'這 3 步不計分，放心試試看！'):boost?'同一回 3 題都自己答對，3 天後再複習！':'自己選一個答案，點一下就送出。');
     show('quiz');
     $('topic').focus();
     window.scrollTo(0,0);

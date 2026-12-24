@@ -1,4 +1,5 @@
-import {independent as soloCount,methodReport} from './coach-results.mjs?v=86';
+import {foundation,guideKind} from './foundations.mjs?v=87';
+import {independent as soloCount,methodReport} from './coach-results.mjs?v=87';
 import {validRetries} from '../school/guidance.mjs?v=40';
 import {methods,observations} from '../tutor/memory.mjs?v=78';
 import {cues} from '../tutor/teaching.mjs?v=79';
@@ -203,6 +204,29 @@ export function nextLevel(practice){
   return solo==null||solo<=1?'rebuild':practice.right<3?'steady':'transfer';
 }
 
+function standardSteps(spec,q,picked,focus){
+  const math=spec.subject==='math';
+  const steps=math&&spec.id.endsWith('.m96')?fraction(q,picked,focus):
+    math&&spec.id.endsWith('.m95')?rectangle(q,picked):
+    !math&&spec.id.endsWith('.height')?height(q,picked):null;
+  return steps||general(q,picked,math);
+}
+
+// For parent reports we don't need a private lesson context. Resolve the
+// most recent error against the same publisher's public bank.
+export function recoveryLesson(note,practice,rows,pool){
+  if(rows?.length!==3||!rows.includes(practice)||!pool.length)return;
+  const spec=coachSpec(note,practice.coach);
+  if(!spec||rows.some(p=>p.coach.topic!==spec.id))return;
+  const miss=practice.mistakes.find(m=>pool.some(t=>t.prompt===m.prompt));
+  const q=pool.find(t=>t.prompt===miss?.prompt)||pool[0];
+  const wrong=q.choices.filter(x=>x!==answer(q));
+  const picked=wrong.find(x=>x===miss?.selected)||wrong[0];
+  const path=guideKind(standardSteps(spec,q,picked,'miss'));
+  const lesson=foundation(rows,path,q,pool,spec.subject==='math');
+  return {...lesson,path};
+}
+
 export function recallCoach(note,info,pool,now,history){
   if(!info||note.lastReview||!/^fr-[a-f0-9-]{36}-0$/.test(note.exam.id))return;
   const model=pickQuestion(note,info,pool);
@@ -210,19 +234,22 @@ export function recallCoach(note,info,pool,now,history){
   const {spec,q,picked,source,focus}=model,math=spec.subject==='math';
   const strategy=methodFor(note,info,now,history);
   const {method}=strategy;
-  let steps=math&&spec.id.endsWith('.m96')?fraction(q,picked,focus):
-    math&&spec.id.endsWith('.m95')?rectangle(q,picked):
-    !math&&spec.id.endsWith('.height')?height(q,picked):null;
-  if(!steps)steps=general(q,picked,math);
+  const steps=standardSteps(spec,q,picked,focus);
+  const path=guideKind(steps);
+  const basic=recoveryLesson(note,note.practice,history?.struggles?.get(note.unit),pool);
+  if(basic){
+    steps.splice(0,2,...basic.steps);
+    steps[2].name='回到上次那題';
+    steps[2].goal='把剛學的方法用一次。'+steps[2].goal;
+  }
   const [first,second]=steps;
   if(method==='e'){
     first.goal='看我示範。'+first.goal+' '+first.reason;
     second.goal='換你接手。'+second.goal;
   }else if(method==='s'){
-    first.retryArt=first.art;
-    first.art=null;
+    if(!basic){first.retryArt=first.art;first.art=null}
     if(second.art?.kind==='tags'){second.retryArt=second.art;second.art=null}
-    if(first.retryArt?.kind==='strip')first.goal='先想一想，怎麼把大格分成一樣多的小格？';
+    if(!basic&&first.retryArt?.kind==='strip')first.goal='先想一想，怎麼把大格分成一樣多的小格？';
   }else{
     first.art??=tags(cues(q,math));
     second.art??=first.art;
@@ -232,8 +259,9 @@ export function recallCoach(note,info,pool,now,history){
   const independent=pool.filter(v=>v.prompt!==q.prompt);
   if(independent.length<3&&!independent.some(v=>v.prompt===source.prompt))independent.push(source);
   if(independent.length<3)return;
-  const level=nextLevel(note.practice);
-  return {steps,independent,model:q,coach:{...strategy,focus,topic:spec.id,level}};
+  const level=basic?'rebuild':nextLevel(note.practice);
+  return {steps,independent,model:q,coach:{...strategy,focus,topic:spec.id,level,path:basic?.path||path,
+    ...(basic?{basic:basic.step,label:basic.label}:{})}};
 }
 
 export function coachingSummary(note,practice){
@@ -244,7 +272,10 @@ export function coachingSummary(note,practice){
   const [ask,check]=home(subject,grade,c.topic,c.method);
   const max=Math.max(...practice.guideRetries);
   const i=practice.guideRetries.indexOf(max);
-  return {ask,check,upcoming:!practice.success,observed:'吉米果用「'+methods[c.method]+'」陪孩子完成 3 步。'+
-    (max?'第 '+(i+1)+' 步重試了 '+max+' 次。':'每一步都一次答對。'),
+  const basic=[1,2,3].includes(c.basic);
+  return {ask,check,upcoming:!practice.success,observed:'吉米果用「'+methods[c.method]+'」陪孩子完成 3 步'+(basic?'基礎引導':'')+'。'+
+    (max?'第 '+(i+1)+' 步重試了 '+max+' 次。':'每一步都一次答對。')+
+      (basic&&practice.success?'回到同觀念的 3 題，孩子都能不靠提示答對。':''),
+
     focus:practice.success?'孩子已能不靠提示完成同觀念的 3 題。':'下回從答錯或用過提示的題目開始。連續卡住會換個方式教。'};
 }

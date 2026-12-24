@@ -1,4 +1,4 @@
-import {collectResults,resultEmail} from './result-mail.mjs?v=86';
+import {collectResults,resultEmail} from './result-mail.mjs?v=87';
 import {recallAnswer,addRecallSheets} from './step-recall.mjs?v=82';
 import {stepSpec,gradeRound,lessonFor} from './step-lesson.mjs?v=81';
 import {reminderEmail} from './reminder-email.mjs?v=82';
@@ -70,6 +70,6 @@ export function demoCoachContext(trial,slot,now=Date.now()){
   return {scope,events:job.events,coaching:{[parent]:{...check.review,attempts}},sample:true,now,state:{}};
 }
 export async function demoRecallBoost(trial,slot){
-  const {playCoach}=await import('./coach-sample.mjs?v=86');
+  const {playCoach}=await import('./coach-sample.mjs?v=87');
   return playCoach(trial,slot);
 }

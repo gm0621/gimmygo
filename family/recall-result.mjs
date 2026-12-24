@@ -107,7 +107,7 @@ export function recallReceiptEmail(summary,{pause,keys=[],sample=false,trial=''}
         <b>在家可以這樣問</b><br>${esc(ask)}<p style="margin:8px 0 0"><b>怎麼知道會了？</b><br>${esc(answer)}</p></div>`;
     }
     if(key==='strengthen'&&row.scope&&(keys[i]||sample)){
-      const href=root+'review.html?v=86&mode=boost'+(sample?'&demo=1&receipt='+trial+'&slot='+i:'#'+keys[i]);
+      const href=root+'review.html?v=87&mode=boost'+(sample?'&demo=1&receipt='+trial+'&slot='+i:'#'+keys[i]);
       if(row.footprint){
         const path='吉米果會從這次錯題開始，參考孩子的作答紀錄，陪孩子練 3 個步驟。接著獨立答對一組 3 題，隔 3 天再複習。';
         text.push(path);
@@ -122,7 +122,7 @@ export function recallReceiptEmail(summary,{pause,keys=[],sample=false,trial=''}
       <h2 style="font-size:20px;line-height:1.45;margin:5px 0">${esc(title)}</h2>${esc(detail)}${guide}${button}</div>`;
   }).join('')).join('');
   const privacy=hasPractice&&!sample?'加強練習連結 7 天內免登入，請勿轉寄。':'';
-  const manage=root+'mail.html?v=86',stop=manage+'#results='+pause;
+  const manage=root+'mail.html?v=87',stop=manage+'#results='+pause;
   const footer='「兩次都記得」代表孩子在兩次間隔複習都能獨立答對。第一次答對後，再隔 7 天確認。';
   text.push('',footer,privacy);
   if(!sample)text.push('家庭中心 '+root,'管理訂閱 '+manage,'關閉複習成果通知 '+stop);
