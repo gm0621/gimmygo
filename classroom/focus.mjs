@@ -1,7 +1,7 @@
 // Keep the existing lesson controls and their event handlers. Only the
 // question changes between turns; the notebook stays mounted in the drawer.
 import {readLearning,memoryRows} from '../tutor/memory.mjs?v=77';
-import {journal} from '../tutor/teaching.mjs?v=77';
+import {journal} from '../tutor/teaching.mjs?v=79';
 import {watchCare} from '../tutor/care.mjs?v=77';
 import {choiceTalk} from '../speech/answer.mjs?v=75';
 const $=id=>document.getElementById(id);
@@ -27,7 +27,7 @@ function drawer(stop){
       stop();
       const info=menu.querySelector('.lessonInfo');
       info.querySelector('.memoryBook')?.remove();
-      const book=journal(info,memoryRows(readLearning(window.GimmyStore,turn.subject)));
+      const book=journal(info,memoryRows(readLearning(window.GimmyStore,turn.subject)),{subject:turn.subject,local:true});
       const status=document.createElement('small');
       status.textContent=window.GimmyStore?.device?
         '已配對 · '+window.GimmyStore.device.name+' 的學習腳印，與家庭中心同步。':

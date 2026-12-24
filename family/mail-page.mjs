@@ -181,6 +181,13 @@ async function start(){
       resize();new ResizeObserver(resize).observe(body);
       // Keep the mail preview sandboxed. Open only the local fictional
       // exercise in the parent so the child can interact with it.
+      if(demo==='1')body.querySelectorAll('a').forEach(link=>{
+        link.addEventListener('click',e=>{
+          e.preventDefault();
+          const href=new URL(link.href);
+          if(href.pathname.endsWith('/steps.html'))location.assign('steps.html?v=79&demo='+(href.searchParams.get('demo')==='english'?'english':'1'));
+        });
+      });
       if(demo==='results'||demo==='practice')body.querySelectorAll('a').forEach(link=>{
         link.addEventListener('click',e=>{
           e.preventDefault();
@@ -198,9 +205,9 @@ async function start(){
       frame.srcdoc=practice?(await import('./practice-sample.mjs?v=40')).sampleGuidedEmail().html:
         (await import('./result-sample.mjs?v=40')).sampleResultEmail().html;
     }else{
-      const [{weeklyEmail},{sampleWeek}]=await Promise.all([import('./mail.mjs?v=78'),import('./sample-week.mjs?v=78')]);
+      const [{weeklyEmail},{sampleWeek}]=await Promise.all([import('./mail.mjs?v=79'),import('./sample-week.mjs?v=79')]);
       const sample=sampleWeek();
-      frame.srcdoc=weeklyEmail({children:[sample],now:sample.now-3*3600000,demo:true}).html;
+      frame.srcdoc=weeklyEmail({children:[sample],now:sample.now-3*3600000,demo:true,demoActions:true}).html;
     }
     show('sample');message('');return;
   }

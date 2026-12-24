@@ -1,0 +1,40 @@
+.stepPage{margin:0;min-height:100svh;display:grid;place-items:center;background:#e6f9ef;color:#174461;font:17px/1.6 system-ui,sans-serif;text-align:center}
+.stepPage main{padding:24px}.stepPage main img{width:170px}.stepPage main a{color:#006b5b}
+.stepPage main button{border:none;display:block;margin:10px auto;background:#00685a;color:white;border-radius:14px;padding:12px;font:inherit}
+.stepPage main button[hidden],#stepTutor [hidden]{display:none!important}
+#stepTutor{color:#193b50;background:#fff;width:min(510px,94vw);max-height:94svh;overflow:auto;overscroll-behavior:contain;padding:0;border:none;margin:auto;box-sizing:border-box;border-radius:26px;box-shadow:0 14px 55px #183e5350;font:600 17px/1.55 system-ui,"PingFang TC",sans-serif;text-align:left;overflow-wrap:anywhere}
+#stepTutor *{box-sizing:border-box;letter-spacing:normal}
+#stepTutor::backdrop{background:#0f374998;backdrop-filter:blur(4px)}
+#stepTutor .stTop,#stepTutor .stMeter,#stepTutor .stSay,#stepTutor .stPieces{display:flex;align-items:center;gap:9px}
+#stepTutor .stTop{background:#ecfaf4;color:#00685a;font-weight:900;justify-content:space-between;padding:8px 15px 8px 22px}
+#stepTutor .stTop button{width:40px;min-height:40px;background:white;color:#17526c;font-size:26px;padding:0}
+#stepTutor .stContent{padding:16px 23px 20px}
+#stepTutor .stMeter{gap:3px}
+#stepTutor .stMeter i{height:6px;background:#dcece7;flex:1}
+#stepTutor .stMeter .lit{background:#15a68d}
+#stepTutor h2{font:900 25px/1.4 system-ui,sans-serif;outline:none;margin:5px 0 12px;color:#173a52}
+#stepTutor small{color:#426478;font-size:15px;font-weight:750}
+#stepTutor p{margin:7px 0;font-size:16px;line-height:1.6}
+#stepTutor .stSay img{width:76px;height:82px;object-fit:contain;flex:none}
+#stepTutor .stSay p{padding:11px 15px;background:#fff3cf;border-radius:18px;color:#683c09;font-size:17px;font-weight:780;flex:1}
+#stepTutor .stPrompt{margin:16px 0 12px;font-weight:850;font-size:20px;white-space:pre-line}
+#stepTutor .stPrompt b{display:block;color:#2754a3;font-size:21px}
+#stepTutor .stGarden{display:grid;grid-template-columns:repeat(4,1fr);width:148px;margin:16px auto;border:5px solid #007c62;box-shadow:0 0 0 5px #cff2de;border-radius:5px}
+#stepTutor .stGarden i{background:#dff4ae;border:1px solid #84b683;aspect-ratio:1}
+#stepTutor .stPieces{flex-wrap:wrap;justify-content:center;padding:8px 0}
+#stepTutor .stPieces b{color:#294e9c;background:#eef3ff;border:1px solid #c8daff;padding:5px 12px;border-radius:11px}
+#stepTutor button{cursor:pointer;min-height:46px;display:block;width:100%;border:0;box-shadow:none;padding:10px 14px;font:800 17px/1.4 system-ui,sans-serif;border-radius:14px;color:#193b50;white-space:normal}
+#stepTutor .go{margin-top:14px;background:#006e5e;color:white;box-shadow:0 4px #064d46}
+#stepTutor .soft{margin-top:10px;background:#eaf7f5;color:#075f57}
+#stepTutor .answer{background:white;border:2px solid #b9d5e3;margin:9px 0;font-size:19px}
+#stepTutor button:enabled:hover{filter:brightness(.95)}
+#stepTutor .answer:disabled{opacity:.65;cursor:default}
+#stepTutor .answer.yes{border-color:#16876a;background:#d9f8e8;color:#006855;opacity:1}
+#stepTutor .yes:before{content:'✓  '}
+#stepTutor .answer.no{background:#ffebe3;border-color:#ec9070;color:#753212;opacity:1}
+#stepTutor .no:before{content:'✗  '}
+#stepTutor details{margin:17px 0 0}
+#stepTutor summary{cursor:pointer;color:#37617b;text-align:center;font-size:16px;padding:7px}
+#stepTutor .stStatus:not(:empty),#stepTutor .stSolution{margin:10px 0 4px;background:#edf5ff;color:#214880;border-radius:15px;padding:12px 15px;scroll-margin-bottom:15px}
+#stepTutor .stSave{font-size:15px;color:#276456;margin:13px 0}
+@media(max-width:380px){#stepTutor .stContent{padding:13px 14px}#stepTutor .stSay img{width:58px}#stepTutor .stPrompt{font-size:18px}}

@@ -1,5 +1,5 @@
-import {period,iso,report,short,subjects,grades,quizSummary} from './week.mjs?v=78';
-import {footprintNote,noFootprints} from './footprints.mjs?v=78';
+import {period,iso,report,short,subjects,grades,quizSummary} from './week.mjs?v=79';
+import {footprintNote,noFootprints} from './footprints.mjs?v=79';
 import {guides,diagram,ratings} from './coach.mjs?v=78';
 
 const root='https://gm0621.github.io/gimmygo/family/';
@@ -83,7 +83,14 @@ export function mailCards({children,now}){
   return children.flatMap(({id,events,feedback})=>guides(report(events,now,'','all',feedback))
     .filter(g=>g.key).map(g=>({child:id,unit:g.key,title:g.title})));
 }
-function footprintBlock(trail,text,limit){
+const trailLimit=children=>children.length<=4?3:2;
+export function stepCards({children,now}){
+  return children.flatMap(({id,events,feedback,state})=>report(events,now,'','all',feedback,state).trail
+    .slice(0,trailLimit(children)).filter(t=>t.lesson)
+    .map(t=>({child:id,title:t.title,lesson:t.lesson})));
+}
+function footprintBlock({trail,stepResults},text,limit,links){
+  if(!trail.length&&stepResults.length)return '';
   text.push('','學習腳印');
   let html='<h3 style="margin:20px 0 6px;font-size:21px">學習腳印</h3>';
   if(!trail.length){
@@ -95,19 +102,26 @@ function footprintBlock(trail,text,limit){
     const heading=t.label+'　'+grades[t.grade]+subjects[t.subject]+' · '+t.title;
     const score='自己答對　'+t.comparison;
     text.push('',heading,score,t.evidence,'怎麼說比較好懂？　'+t.teaching,'在家試一試　'+t.home[0],'怎麼知道學會了？　'+t.home[1]);
+    let launch='';
+    if(t.lesson&&(links.demo||links.keys.length)){
+      const url=root+'steps.html?v=79'+(links.demo?'&demo='+(t.subject==='english'?'english':'1'):'#'+links.keys.shift());
+      text.push('立即練習　'+url);
+      launch=`<a style="display:block;text-align:center;background:#00695f;border-radius:12px;color:white;padding:11px 4px;font-weight:bold;margin-top:12px;text-decoration:none" href="${escape(url)}">立即練習　›</a>
+        <div style="font-size:14px;text-align:center">吉米果陪你學，再挑戰 2 題${links.demo?' · 試玩':''}</div>`;
+    }
     html+=`<div style="padding:14px 5%;margin:12px 0;background:${bg};border-radius:14px">
       <h4 style="color:${ink};font-size:18px;line-height:1.45;margin:0 0 6px">${escape(heading)}</h4>
       <b>自己答對<br>${t.comparison}</b><br>${escape(t.evidence)}
       <p style="margin:9px 0"><b style="color:${ink}">怎麼說比較好懂？</b><br>${escape(t.teaching)}</p>
       <div style="border-top:1px dashed #b1c8c6;padding-top:8px"><b style="color:${ink}">在家試一試</b><br>${escape(t.home[0])}${limit===3?diagram(t.picture):''}
-      <br><b>怎麼知道學會了？</b> ${escape(t.home[1])}</div></div>`;
+      <br><b>怎麼知道學會了？</b> ${escape(t.home[1])}</div>${launch}</div>`;
   }
   const note=(trail.length>limit?'信中先列 '+limit+' 個觀念，其他請看完整週報。':'')+footprintNote;
   text.push(note,'');
   return html+'<p style="font-size:14px;color:#526979;margin:5px 0 18px">'+note+'</p>';
 }
 
-function section({name,events,feedback,state},now,pictures,tokens,limit){
+function section({name,events,feedback,state},now,pictures,tokens,limit,links){
   const r=report(events,now,'','all',feedback,state),{days,activities,exams}=r.current;
   const metrics=[['學習天數',days],['完成練習',activities],['模擬考',exams],['訂正成功',r.fixed]];
   const cards=guides(r),first=cards[0];
@@ -124,7 +138,8 @@ function section({name,events,feedback,state},now,pictures,tokens,limit){
     html+=`<h3 style="color:${color};font-size:18px;margin:18px 0 4px">${escape(title)}</h3>`+
       lines.map(line=>`<p style="margin:3px 0">${escape(line)}</p>`).join('');
   }
-  html+=footprintBlock(r.trail,text,limit);
+  if(r.stepResults.length)block('學習腳印 · 加強練習成果',r.stepResults);
+  html+=footprintBlock(r,text,limit,links);
   if(r.empty&&!r.trail.length)block('本週還沒有同步紀錄',['可以和孩子確認裝置是否已連線，再一起選一個喜歡的主題。']);
   for(const c of r.courses){
     const lines=progress(c);
@@ -157,21 +172,23 @@ function section({name,events,feedback,state},now,pictures,tokens,limit){
   return {html:html+'</div>',text:text.join('\n')};
 }
 
-export function weeklyEmail({children,now,test=false,demo=false,key,cardKeys=[]}){
+export function weeklyEmail({children,now,test=false,demo=false,key,cardKeys=[],stepKeys=[],demoActions=false}){
   const {start,end}=period(now);
   const dates=short(start)+' – '+short(end);
   const time=new Date(now+8*3600000).toISOString().slice(11,16);
   const title=(test?'試寄 · ':'')+'每週學習報告';
-  const subject=`GimmyGo｜${title} ${dates}`;
+  const subject=`GimmyGo｜${title} ${dates}`+(demo&&test?' · 學習腳印立即練習':'');
   const subtitle=`${dates}　截至台灣時間 ${short(end)} ${time}`;
   const tokens=cardKeys.slice();
-  const sections=children.map(child=>section(child,now,children.length<=4,tokens,children.length<=4?3:2));
-  if(tokens.length)throw Error('unexpected_cards');
-  const target=root+'?v=78&report='+iso(start);
+  const launches={keys:stepKeys.slice(),demo:demo&&(test||demoActions)};
+  const sections=children.map(child=>section(child,now,children.length<=4,tokens,trailLimit(children),launches));
+  if(launches.keys.length||tokens.length)throw Error('unexpected_cards');
+  const target=root+'?v=79&report='+iso(start);
   const stop=root+'mail.html?v=36#stop='+encodeURIComponent(key);
   const hasCards=cardKeys.length||children.some(c=>c.events?.length||c.feedback?.length);
-  const note=!hasCards?'下次上課時，記得讓孩子使用配對的裝置，完成練習後確認已同步。':cardKeys.length?`點選按鈕後會自動儲存家長回饋。按「立即練習」完成兩題。答錯會自動加入錯題本，按「練類似題」再挑戰 3 題。${demo?'作答只記在試玩範例。':'作答會納入下一份週報。'}${short(start+13)}（日）晚上 8 點（台灣時間）截止。按鈕免登入，請勿轉寄這封信。`:
-    `練完後，在這份週報的陪練卡點選「家長陪學回饋」。${short(start+13)}（日）晚上 8 點前的回饋和已同步作答，會用來調整下一份週報的練習。`;
+  const stepNote=stepKeys.length?'學習腳印的「立即練習」不用填回饋。完成兩題後會自動納入下週週報。'+short(start+13)+'（日）晚上 8 點前有效，請勿轉寄。':launches.demo?'學習腳印可直接試玩，成果僅在範例中預覽。':'';
+  const note=stepNote+(!hasCards?'下次上課時，記得讓孩子使用配對的裝置，完成練習後確認已同步。':cardKeys.length?`點選按鈕後會自動儲存家長回饋。按「立即練習」完成兩題。答錯會自動加入錯題本，按「練類似題」再挑戰 3 題。${demo?'作答只記在試玩範例。':'作答會納入下一份週報。'}${short(start+13)}（日）晚上 8 點（台灣時間）截止。按鈕免登入，請勿轉寄這封信。`:
+    `練完後，在這份週報的陪練卡點選「家長陪學回饋」。${short(start+13)}（日）晚上 8 點前的回饋和已同步作答，會用來調整下一份週報的練習。`);
   const links=demo?(test?'這封試寄信使用虛構的學習紀錄，沒有變更任何家庭的訂閱。':'這是範例信件，沒有實際寄出。'):
     `<a style="display:inline-block;color:white;background:#00695f;padding:11px 18px;border-radius:12px;margin:12px" href="${escape(target)}">登入家庭中心查看或修改回饋</a><br><a style="color:#526979" href="${stop}">取消訂閱</a>`;
   const header=demo&&test?subtitle+'　·　虛構紀錄示範':subtitle;

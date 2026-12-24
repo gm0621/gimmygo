@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {sampleWeek} from '../family/sample-week.mjs';
-import {weeklyEmail,codeEmail,mailCards} from '../family/mail.mjs';
+import {weeklyEmail,codeEmail,mailCards,stepCards} from '../family/mail.mjs';
 import {createHandler} from '../supabase/functions/weekly-mail/service.mjs';
 
 const owner='5c02973e-18b4-4e85-8568-49c6994980e3',ticket='4590592a-d93e-4948-be7e-3d29af867329';
@@ -46,7 +46,7 @@ function setup({configured=true,provider=200,auth=true}={}){
     const {action}=body;
     if(action==='request')return Response.json({code:'012345',address:job.address,request:'check-id'});
     if(action==='test')return Response.json({ticket});
-    if(action==='issue_cards')return Response.json({keys:keys.slice(0,body.payload.cards.length)});
+    if(action==='issue_cards')return Response.json({keys:keys.slice(0,body.payload.cards.length),stepKeys:body.payload.steps.map(()=>crypto.randomUUID())});
     if(action==='save_and_preview')return Response.json(body.payload.key===keys[0]?{saved:true,name:'private'}:{error:'expired'});
     if(action==='take'){
       if(taken)return Response.json({empty:true});
@@ -119,13 +119,16 @@ test('a consumed ticket cannot send twice, and transient errors can be retried',
 test('every active unit in each sibling section gets three scoped choices in both mail formats',()=>{
   const children=Array.from({length:8},(_,i)=>({...sample,id:'kid-'+i,name:'小橘子'+i}));
   const cards=mailCards({...job,children});
-  const message=weeklyEmail({...job,children,cardKeys:keys});
+  const stepKeys=stepCards({...job,children}).map(()=>crypto.randomUUID());
+  const message=weeklyEmail({...job,children,cardKeys:keys,stepKeys});
   assert.equal(cards.length,24);
   assert.equal(cards[5].child,'kid-1');
   assert.equal(cards[5].unit,'math.4.2.kang.m96');
   assert.ok(Buffer.byteLength(message.html)<100000);
   for(const body of [message.html,message.text]){
     assert.equal((body.match(/reply.html/g)||[]).length,72);
+    assert.equal((body.match(/steps.html/g)||[]).length,stepKeys.length);
+    assert.ok(stepKeys.every(token=>body.includes('#'+token)));
     for(const k of keys)for(const choice of ['mastered','support','retry']){
       assert.ok(body.includes('#'+k+'.'+choice));
     }

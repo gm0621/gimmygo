@@ -1,4 +1,6 @@
-import {footprints} from './footprints.mjs?v=78';
+import {footprints} from './footprints.mjs?v=79';
+import {stepSpec} from './step-lesson.mjs?v=79';
+import {methods} from '../tutor/memory.mjs?v=78';
 import {reviewSummary} from './review-summary.mjs?v=34';
 import {guides,ratings} from './coach.mjs?v=78';
 import {isEvent,summarize,byTime,unitKey,scopeKey} from '../school/exam-history.mjs?v=34';
@@ -35,6 +37,29 @@ function examComparison(rows,previous){
   const prior=previous.filter(r=>r.kind==='exam'&&comparable(r)===comparable(last)).at(-1);
   return {count:exams.length,score:last.score,prior:prior?.score,book:book(last),total:last.total};
 }
+// A Sunday-night practice belongs to the next report even before Monday.
+export function practiceWeek(now,sourceWeek){
+  const week=monday(civil(now));
+  const upcoming=week+(now>=midnight(week+6)+20*3600000?7:0);
+  return Number.isInteger(sourceWeek)?Math.max(upcoming,sourceWeek+7):upcoming;
+}
+export function stepResults(events){
+  const rows=new Map();
+  for(const r of events){
+    const q=r.mailQuiz;
+    if(r.task!=='mail-quiz'||!Object.hasOwn(methods,q?.footprint)||
+      ![0,1,2].includes(q.right)||![0,1,2].includes(q.hints))continue;
+    const key=activityKey(r);
+    const old=rows.get(key);
+    rows.set(key,{r,count:(old?.count||0)+1});
+  }
+  return [...rows.values()].map(({r,count})=>{
+    const {right,hints,footprint}=r.mailQuiz;
+    return subjects[r.subject]+' · '+r.title+'｜跟吉米果練了 '+count+' 回。最近用「'+methods[footprint]+'」後，換題答對 '+
+      right+'/2 題，'+(hints?'有 '+hints+' 題用提示。':'沒有用提示。')+
+      (right<2?'先到錯題本看看卡住的題目。':hints?'下次試著先不看提示。':'隔兩天換一題，請孩子說說做法。');
+  });
+}
 function activityKey(r){
   if(['book','school'].includes(r.area))return unitKey(r,r.unit);
   return [r.subject,r.grade,r.area==='daily'?'daily':'story',r.unit].join('.');
@@ -56,6 +81,10 @@ function counts(rows,answers){
       t.tasks++;
       const q=r.mailQuiz;
       if(r.task==='mail-quiz'&&q&&[0,1,2].includes(q.right)&&[0,1,2].includes(q.hints)){
+        if(Object.hasOwn(methods,q.footprint)){
+          t.labels.add('學習腳印練習');
+          continue; // Counts and teaching method have their own report section.
+        }
         t.labels.add('週報練習');
         t.mailQuiz={count:(t.mailQuiz?.count||0)+1,right:q.right,hints:q.hints};
       }
@@ -200,7 +229,8 @@ export function report(events,now=Date.now(),requested='',subject='all',feedback
       activities:rows.filter(r=>r.kind==='activity').length,corrections:rows.filter(r=>r.kind==='drill'&&!['mail-miss','spaced'].includes(r.task)||r.kind==='redo').length};
   });
   const trail=footprints(state,courses.map(c=>c.subject),from,to,priorFrom,priorTo);
-  return {range,days,current,prior,courses,trail,reviews:reviewSummary(history,range),...priority(valid,from,history),followUps:followUps(feedback,range,valid,here,answers,subject),
+  for(const t of trail)if(t.kind==='help')t.lesson=stepSpec(t,current.topics);
+  return {range,days,current,prior,courses,trail,stepResults:stepResults(here),reviews:reviewSummary(history,range),...priority(valid,from,history),followUps:followUps(feedback,range,valid,here,answers,subject),
     hasPrior:!!previous.length,empty:!here.length,
     earlier:valid.some(r=>r.time<from),unknown:events.some(r=>r.legacy&&(subject==='all'||r.subject===subject))};
 }

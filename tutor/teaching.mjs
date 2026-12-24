@@ -48,7 +48,7 @@ export function summary(row){
     next:row.level==='up'?'接著試進階挑戰':(row.level==='warm'?'先暖身，試兩個選項':'維持原本難度')+' · '+methods[row.method]
   };
 }
-export function journal(parent,rows){
+export function journal(parent,rows,scope){
   const wrap=document.createElement('details');
   wrap.className='memoryBook';
   const title=document.createElement('summary');
@@ -68,6 +68,19 @@ export function journal(parent,rows){
     label('p',s.counts);
     label('p',s.method);
     label('strong','下次　'+s.next);
+    if(scope&&(r.often||r.level==='warm')){
+      const practice=document.createElement('button');
+      practice.type='button';practice.className='primary';practice.textContent='立即練習';
+      practice.onclick=async()=>{
+        const [{stepSpec},{openSteps}]=await Promise.all([
+          import('../family/step-lesson.mjs?v=79'),import('../family/step-ui.mjs?v=79')
+        ]);
+        const lesson=stepSpec({...r,subject:scope.subject});
+        if(!lesson){practice.textContent='請回原關卡練習';return}
+        if(practice.isConnected)openSteps({...scope,lesson});
+      };
+      wrap.append(practice);
+    }
   }
   parent.append(wrap);
   return wrap;

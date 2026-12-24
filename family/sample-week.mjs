@@ -1,5 +1,5 @@
 import {sampleHistory} from '../school/sample-history.mjs?v=26';
-import {midnight,monday,civil,iso} from './week.mjs?v=78';
+import {midnight,monday,civil,iso} from './week.mjs?v=79';
 import {memoryKey} from '../tutor/memory.mjs?v=78';
 import {unitKey} from '../school/exam-history.mjs?v=34';
 
@@ -48,7 +48,7 @@ export function sampleWeek(now=Date.now()){
   const state={
     [memoryKey('english')]:{tutorMemory:{
       'b3.age':topic(3,'詢問年齡',[[-7,'w'],[-7,'h'],[-3,'c'],[-3,'w'],[0,'we1'],[0,'c'],[4,'c'],[4,'c']]),
-      'b3.height':topic(3,'身高與外表',[[1,'ws1'],[1,'hs1'],[1,'c']])
+      'b3.height':topic(3,'身高與外表',[[1,'ws1'],[1,'hs1'],[1,'c'],[3,'h']])
     }},
     [memoryKey('math')]:{tutorMemory:{
       'b4.m95':topic(4,'長方形周長與面積',[[-6,'c'],[-5,'w'],[0,'wv1'],[4,'c'],[5,'ws0'],[5,'hv1']])

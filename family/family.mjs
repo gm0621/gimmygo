@@ -1,5 +1,5 @@
 import {memoryKey,memoryRows} from '../tutor/memory.mjs?v=77';
-import {journal} from '../tutor/teaching.mjs?v=77';
+import {journal} from '../tutor/teaching.mjs?v=79';
 import {dueNow} from '../school/retention.mjs?v=34';
 import {auth,parent,problem,rpc} from './api.mjs?v=26';
 import {connect,disconnect} from './sync.mjs?v=77';
@@ -77,12 +77,12 @@ async function dashboard(id){
   $('who').textContent=user.email;
   profiles=await parent('list');
   if(profiles.length&&params.get('return')==='mail'){
-    location.replace('mail.html?v=78');
+    location.replace('mail.html?v=79');
     return;
   }
   const requested=params.get('report');
   if(/^\d{4}-\d\d-\d\d$/.test(requested)&&profiles.length){
-    const weekURL=c=>'weekly.html?v=78&child='+encodeURIComponent(c.id)+'&week='+requested+'#nextWeek';
+    const weekURL=c=>'weekly.html?v=79&child='+encodeURIComponent(c.id)+'&week='+requested+'#nextWeek';
     if(profiles.length===1&&!id){location.replace(weekURL(profiles[0]));return}
     $('reportLinks').innerHTML='<h2>選擇孩子查看 '+requested+' 這週的報告</h2><div class="actionRow">'+
       profiles.map(c=>'<a class="secondary" href="'+esc(weekURL(c))+'">'+esc(c.name)+' 的陪練卡</a>').join('')+'</div>';
@@ -143,7 +143,7 @@ async function load(id){
     <img src="../brand/guide.webp" alt=""><div><h2>${esc(r.name)} 的冒險</h2><p>${r.updated?'上次同步 · ':''}${format(r.updated)}</p></div>
     <button class="primary" id="generate">產生配對碼</button></div>
     <div class="card" id="pairingCode" hidden></div>
-    <div class="top actionRow"><a class="launch weekLink" href="weekly.html?v=78&child=${r.id}">每週學習報告</a><button id="refresh" class="secondary">更新進度</button><small>${r.devices.length?'已配對 '+r.devices.length+' 台裝置':'在孩子的裝置打開家庭中心，選「我是孩子」。'}</small></div>
+    <div class="top actionRow"><a class="launch weekLink" href="weekly.html?v=79&child=${r.id}">每週學習報告</a><button id="refresh" class="secondary">更新進度</button><small>${r.devices.length?'已配對 '+r.devices.length+' 台裝置':'在孩子的裝置打開家庭中心，選「我是孩子」。'}</small></div>
     <div class="cards">${subjectCard(r,'english')}${subjectCard(r,'math')}</div>
     <details class="card devices"><summary>管理裝置與檔案（${r.devices.length}）</summary>
       <ul>${r.devices.map((d,i)=>`<li><div>裝置 ${i+1} · ${esc(d.id.slice(0,6))}<br><small>配對於 ${format(d.created)}<br>到期於 ${format(d.expires)}</small></div>
@@ -152,7 +152,7 @@ async function load(id){
       <button class="text danger" id="remove">刪除這位孩子的雲端檔案</button></details>`;
   for(const subject of ['english','math']){
     const area=$('board').querySelector('.subject.'+subject);
-    journal(area,memoryRows(r.state?.[memoryKey(subject)]));
+    journal(area,memoryRows(r.state?.[memoryKey(subject)]),{child:r.id,subject});
   }
   bind('generate',()=>makeCode(id));bind('refresh',()=>load(id));
   r.devices.forEach((d,i)=>bind('forget'+i,async()=>{
@@ -228,7 +228,7 @@ async function kid(){
     <div class="actionRow"><a class="launch" id="resume" hidden>接著上次學</a><a class="secondary" href="../?v=34">前往冒險島</a>
     <button class="secondary" id="syncNow">立即同步</button></div>
     <p>換裝置前，先確認這裡顯示「已同步」。請家長在手機登入自己的家庭中心，就能看到最新進度。</p>
-    <div class="actionRow"><a class="secondary weekLink" href="weekly.html?v=78">每週學習報告</a><a class="text" href="../school/progress.html?v=34">我的成績和錯題</a>
+    <div class="actionRow"><a class="secondary weekLink" href="weekly.html?v=79">每週學習報告</a><a class="text" href="../school/progress.html?v=34">我的成績和錯題</a>
     <button class="text danger" id="leave">解除配對，回到登入頁</button></div></div>`;
   const update=()=>{
     const path=resumePath(collect(store.space)['gimmygo.resume.v1']?.path);

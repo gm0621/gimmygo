@@ -25,7 +25,9 @@ function teaching(rows){
   const evidence=stats.map(s=>'「'+s.name+'」後，'+s.n+' 次中答對 '+s.wins+' 次').join('。');
   const tip=method?'下次可以先試「'+top.name+'」。':reliable.length?'兩種以上的說法都曾奏效，讓孩子選一種。':
     checks.some(c=>c.endsWith('1'))?'還看不出哪種說法較合適，再試幾次。':'下次換個說法，先一起做第一步。';
-  return {method,line:'解說後換新題，只看第一次作答。'+evidence+'。'+tip};
+  const fallback=stats.filter(s=>s.last.endsWith('1')).sort((a,b)=>b.rate-a.rate)[0]?.key||
+    Object.keys(methods).find(k=>!stats.some(s=>s.key===k));
+  return {method,fallback,line:'解說後換新題，只看第一次作答。'+evidence+'。'+tip};
 }
 
 // These mini activities use public curriculum examples, never a learner's
@@ -88,7 +90,7 @@ function describe(subject,id,row,now,prior){
   const instruction=teaching(now);
   const title=id==='d'+row.grade?'每日任務':row.title.replace(/[\u0000-\u001f\u007f]/g,' ').trim()||'課堂練習';
   const picture=subject==='math'?({'b4.m95':'footprintRectangle','b4.m96':'halves'})[id]:undefined;
-  return {subject,title,picture,grade:row.grade,kind,label:labels[kind],comparison,method:instruction.method,
+  return {subject,id,title,picture,grade:row.grade,kind,label:labels[kind],comparison,method:instruction.method,fallback:instruction.fallback,
     evidence:(breakdown.length?'這週有 '+breakdown.join('、')+'。':'')+detail,
     teaching:instruction.line,home:home(subject,row.grade,id,instruction.method),time:last.time,miss};
 }

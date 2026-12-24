@@ -3,7 +3,8 @@ import {boostRequest} from './boost.mjs';
 import {sendResults} from './results.mjs';
 import {sendReminders,reviewRequest} from './reminders.mjs';
 import {similarPool} from '../../../school/similar.mjs?v=34';
-import {codeEmail,mailCards,weeklyEmail} from '../../../family/mail.mjs';
+import {handleStep} from './steps.mjs';
+import {codeEmail,mailCards,stepCards,weeklyEmail} from '../../../family/mail.mjs';
 import {previewFor} from './preview.mjs';
 import {exercises} from './exercises.mjs';
 
@@ -57,11 +58,13 @@ export function createHandler({env,fetcher=fetch,sleep=ms=>new Promise(resolve=>
       if(job.skip)continue;
       let result='retry';
       try{
-        const cards=mailCards(job);
-        const {keys}=cards.length?await admin('issue_cards',{job:job.id,cards}):{keys:[]};
+        const cards=mailCards(job),steps=stepCards(job);
+        const {keys,stepKeys=[]}=cards.length||steps.length?await admin('issue_cards',{job:job.id,cards,steps}):{keys:[]};
+        if(!Array.isArray(stepKeys)||stepKeys.length!==steps.length||!stepKeys.every(uuid)||
+           new Set([...keys,...stepKeys]).size!==keys.length+stepKeys.length)throw Error('incomplete_steps');
         if(!Array.isArray(keys)||keys.length!==cards.length||!keys.every(uuid)||new Set(keys).size!==keys.length)
           throw Error('incomplete_cards');
-        result=await deliver(job.address,weeklyEmail({...job,cardKeys:keys}),'weekly/'+job.id);
+        result=await deliver(job.address,weeklyEmail({...job,cardKeys:keys,stepKeys}),'weekly/'+job.id);
       }
       catch{/* Do not log a family's records, address or unsubscribe link. */}
       await admin('settle',{id:job.id,result});
@@ -87,6 +90,7 @@ export function createHandler({env,fetcher=fetch,sleep=ms=>new Promise(resolve=>
     const input=await request.json().catch(()=>null);
     const action=input?.action;
     try{
+      if(action==='step_open'||action==='step_submit')return await handleStep(input,{admin,reply,uuid,owner,request});
       if(['boost_open','boost_hint','boost_answer'].includes(action))return await boostRequest(input,{admin,uuid,reply});
       if(action==='review_open'||action==='review_answer')return await reviewRequest(input,{admin,uuid,reply});
       if(action==='pause_reminders'||action==='pause_results'||action==='pause_practice_results'){

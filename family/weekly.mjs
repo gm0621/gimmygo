@@ -1,6 +1,6 @@
-import {footprintNote,noFootprints} from './footprints.mjs?v=78';
+import {footprintNote,noFootprints} from './footprints.mjs?v=79';
 import {memoryKey,readLearning} from '../tutor/memory.mjs?v=78';
-import {report,subjects,grades,iso,short,civil,feedbackDeadline,quizSummary} from './week.mjs?v=78';
+import {report,subjects,grades,iso,short,civil,feedbackDeadline,quizSummary} from './week.mjs?v=79';
 import {guides,ratings,signal,diagram} from './coach.mjs?v=78';
 import {readEntries,recoverSessions} from '../school/exam-history.mjs?v=34';
 
@@ -177,7 +177,7 @@ $('report').addEventListener('click',async e=>{
   if(e.target.closest('#rateLast')){go(range.start-7);$('nextWeek').scrollIntoView();return}
   if(!demo||!e.target.closest('[data-preview]'))return;
   const next=simulate(data,scenarios);
-  const {weeklyEmail}=await import('./mail.mjs?v=78');
+  const {weeklyEmail}=await import('./mail.mjs?v=79');
   $('nextLetter').srcdoc=weeklyEmail({children:[next],now:next.now,demo:true}).html;
   $('previewMail').showModal();
 });
@@ -248,12 +248,15 @@ function footprintCard(t){
     <div class="stepScore">${t.comparison}</div>
     <p>${esc(t.evidence)}</p>
     <p class="stepMethod"><b>怎麼說比較好懂？</b>${esc(t.teaching)}</p>
+    ${t.lesson?'<button type="button" class="stepLaunch">立即練習　›</button>':''}
     <div class="stepHome"><b>在家試一試</b><p>${esc(t.home[0])}</p>${diagram(t.picture)}
       <details><summary>怎麼知道學會了？</summary><p>${esc(t.home[1])}</p></details></div>
   </article>`;
 }
-function footprintPanel({trail}){
-  return `<section id="footprints">
+function footprintPanel({trail,stepResults}){
+  const summary=stepResults.length?`<section class="card stepRecap"><h3>學習腳印 · 加強練習成果</h3>${stepResults.map(line=>'<p>'+esc(line)+'</p>').join('')}</section>`:'';
+  if(!trail.length&&summary)return summary;
+  return summary+`<section id="footprints">
     <div class="row"><h3>學習腳印</h3>${trail.length?'<a href="#nextWeek">看下週陪練 ↓</a>':''}</div>
     ${trail.length?`<p class="sub">先肯定孩子做得到的地方，再挑一個觀念陪他練。</p>
       <div class="guideGrid" data-count="${Math.min(3,trail.length)}">${trail.slice(0,3).map(footprintCard).join('')}</div>
@@ -293,12 +296,21 @@ function draw(){
     ${footprintPanel(r)}
     ${reviewPanel(r)}
     ${advice(r)}
-    ${r.empty&&!onlyTrail&&!demo?`<div class="empty">${child?'請確認孩子的裝置已完成同步。':'完成課程或交卷後就能看到這週的成果。'}<a href="weekly.html?v=78&demo=1">試看範例報告</a></div>`:''}
+    ${r.empty&&!onlyTrail&&!demo?`<div class="empty">${child?'請確認孩子的裝置已完成同步。':'完成課程或交卷後就能看到這週的成果。'}<a href="weekly.html?v=79&demo=1">試看範例報告</a></div>`:''}
     <div class="grid">${calendar(r)}${comparisons(r)}</div>
     <div class="grid ${r.courses.length===1?'single':''}">${r.courses.map(course).join('')}</div>
     <footer>${period} · 台灣時間週一至週日${start===current?'，統計至 '+short(end):''}。${data.updated?'上次雲端同步 '+esc(new Date(data.updated).toLocaleString('zh-TW',{timeZone:'Asia/Taipei'}))+'。':''}
     <p>每個完成的關卡、短課或練習回合算一次活動，重練也計入。訂正題數只計這週由待訂正轉為已訂正、截至當時仍答對的題目。相同題目只算一次。</p>
     <p>課程活動從週報功能上線後開始記錄。先前有日期的考卷仍會列入，缺少原始日期的補存考卷不列入比較。${r.unknown?'這份紀錄中有補存的舊考卷。':''}</p></footer>`;
+  document.querySelectorAll('.stepCard').forEach((card,i)=>{
+    const launch=card.querySelector('.stepLaunch');
+    if(launch)launch.onclick=async()=>{
+      stopVoice();
+      const {openSteps}=await import('./step-ui.mjs?v=79');
+      if(launch.isConnected)openSteps({lesson:r.trail[i].lesson,week:start,...(demo?{demo:true}:child?{child}:{local:true})},
+        saved=>{if(saved&&!demo)load()});
+    };
+  });
   refreshChoices();
 }
 function go(start){requested=iso(start);draw()}
@@ -317,7 +329,7 @@ async function load(){
   try{
     if(demo){
       $('demo').hidden=false;
-      const {sampleWeek,sampleFollowUp}=await import('./sample-week.mjs?v=78');
+      const {sampleWeek,sampleFollowUp}=await import('./sample-week.mjs?v=79');
       data={...sampleWeek(),feedback:[]};
       if(query.get('recall')==='1')data=(await import('../school/review-sample.mjs?v=34')).reviewWeek(data.now);
       simulate=sampleFollowUp;

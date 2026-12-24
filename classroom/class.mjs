@@ -1,4 +1,4 @@
-import {focusTask,markDot,coachHint,coachWin,recapVoice} from './focus.mjs?v=77';
+import {focusTask,markDot,coachHint,coachWin,recapVoice} from './focus.mjs?v=79';
 import {completeLink,todayHeader} from '../world/trip-links.mjs?v=77';
 import {english} from './english.mjs?v=20';
 import {math} from './math.mjs?v=20';

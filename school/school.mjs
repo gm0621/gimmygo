@@ -1,4 +1,4 @@
-import {focusTask,markDot,coachHint,coachWin,coachOrder,recapVoice} from '../classroom/focus.mjs?v=77';
+import {focusTask,markDot,coachHint,coachWin,coachOrder,recapVoice} from '../classroom/focus.mjs?v=79';
 import {project,onSite} from '../world/repairs.mjs?v=75';
 import {classroomRepair} from '../world/repair-ui.mjs?v=77';
 import {completeLink,todayHeader} from '../world/trip-links.mjs?v=77';
@@ -8,7 +8,7 @@ import {names,stages,journey,storylines,schoolKey,catalogue,findUnits,progress,a
 import {dayNumber,dayLabel} from '../classroom/plan.mjs?v=20';
 import {model} from '../classroom/tools.mjs?v=20';
 import {bookKey,publishersFor} from './books.mjs?v=26';
-import {openReader} from './reader.mjs?v=77';
+import {openReader} from './reader.mjs?v=79';
 import {openExam} from './exam-ui.mjs?v=26';
 
 const $=id=>document.getElementById(id);

@@ -69,7 +69,7 @@ test('web and both email formats agree on fictional evidence and home checks wit
   const r=report(s.events,now,'','all',[],s.state);
   const old=report(s.events,now);
   assert.deepEqual({...r,trail:[]},old);
-  assert.deepEqual(r.trail.map(t=>t.kind),['gain','help','watch']);
+  assert.deepEqual(r.trail.map(t=>t.kind),['gain','help','help']);
   assert.deepEqual(r.trail.map(t=>t.method),[undefined,'v','s']);
   assert.deepEqual(mailCards({children:[s],now}),mailCards({children:[{...s,state:null}],now}));
   const {html,text,subject}=weeklyEmail({children:[s],now,demo:true,test:true});
