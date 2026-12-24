@@ -174,3 +174,20 @@ footer{padding:4px 8px}
 .recallStats b{display:block;font-size:24px}
 .recall p{margin:7px 0;line-height:1.6}
 @media(max-width:400px){.recallStats{grid-template-columns:repeat(2,1fr)}}
+
+#footprints{margin:22px 0 25px;scroll-margin-top:12px}
+#footprints a{font-size:15px;font-weight:850;color:#00695f}
+.stepCard{--deep:#345888;--pale:#e7f1ff;min-width:0;display:flex;flex-direction:column;background:white;box-shadow:var(--shadow);border-radius:23px;padding:18px 20px;overflow-wrap:anywhere;line-height:1.62;break-inside:avoid}
+.stepCard.gain,.stepCard.steady{--deep:#006859;--pale:#daf7eb}
+.stepCard.help{--deep:#8a4806;--pale:#fff0ce}
+.stepCard h4{font-size:21px;margin:10px 0}
+.stepKind{background:var(--pale);border-radius:14px;padding:3px 12px;font-weight:900;font-size:15px}
+.stepKind,.stepScore,.stepHome summary{color:var(--deep)}
+.stepCard strong{font-size:14px;color:var(--soft)}
+.stepScore{font-size:16px;line-height:1.5;font-weight:950;margin:1px 0 5px}
+.stepMethod{border-top:1px dashed var(--line);margin:13px 0;padding-top:11px}
+.stepMethod b{display:block;margin-bottom:3px}
+.stepHome{background:var(--pale);border-radius:15px;padding:12px 14px;margin-top:auto}
+.stepHome b{color:var(--deep)}
+.stepHome summary{margin-top:7px;font-weight:850}
+@media(max-width:395px){.stepCard{padding:15px}.stepHome{padding:10px 12px}}

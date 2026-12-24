@@ -32,6 +32,14 @@ export function mergeMemory(local,cloud){
   }
   return result;
 }
+// The first eight base-36 digits are the turn's start in milliseconds.
+// Expose no random turn IDs to reports.
+export function observations(row){
+  return combine([],row?.trail).map(s=>{
+    const [,id,outcome,check]=decode(s);
+    return {time:parseInt(id.slice(0,8),36),outcome,check};
+  });
+}
 export function analyze(row){
   const turns=combine([],row?.trail).map(decode);
   const outcomes=turns.map(t=>t[2]),n=turns.length;

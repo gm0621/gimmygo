@@ -1,5 +1,6 @@
+import {footprints} from './footprints.mjs?v=78';
 import {reviewSummary} from './review-summary.mjs?v=34';
-import {guides,ratings} from './coach.mjs?v=34';
+import {guides,ratings} from './coach.mjs?v=78';
 import {isEvent,summarize,byTime,unitKey,scopeKey} from '../school/exam-history.mjs?v=34';
 
 const day=86400000,shift=8*3600000;
@@ -10,7 +11,7 @@ export const monday=n=>n-((n+3)%7+7)%7;
 export const short=n=>{const d=new Date(n*day);return (d.getUTCMonth()+1)+'/'+d.getUTCDate()};
 export const subjects={english:'英文',math:'數學'};
 export const areas={school:'學校同步',book:'課本練習',story:'故事任務',review:'智慧複習',teach:'換你當老師',daily:'每日任務'};
-const grades=['','小一','小二','小三','小四','小五','小六','國一銜接'];
+export const grades=['','小一','小二','小三','小四','小五','小六','國一銜接'];
 const editions={kang:'康軒',hanlin:'翰林',nani:'南一',hess:'何嘉仁',free:'自主學習'};
 function book(r){
   return grades[r.grade]+(['','上','下'][r.term]||'')+(Object.hasOwn(editions,r.publisher)?' · '+editions[r.publisher]:'');
@@ -170,7 +171,7 @@ function followUps(feedback,range,valid,here,answers,subject){
   }
   return [...result.values()];
 }
-export function report(events,now=Date.now(),requested='',subject='all',feedback=[]){
+export function report(events,now=Date.now(),requested='',subject='all',feedback=[],state){
   const range=period(now,requested),{start,end,from,to}=range;
   const seen=new Set(),scoped=events.filter(r=>{
     if(!isEvent(r)||r.legacy||r.time>=to||seen.has(r.id)||(subject!=='all'&&subject!==r.subject))return false;
@@ -180,7 +181,8 @@ export function report(events,now=Date.now(),requested='',subject='all',feedback
   const accepted=new Set(history.reviews.map(item=>item.event));
   const valid=scoped.filter(r=>r.task!=='spaced'||accepted.has(r));
   const here=valid.filter(r=>r.time>=from);
-  const previous=valid.filter(r=>r.time>=midnight(start-7)&&r.time<midnight(end-6));
+  const priorFrom=midnight(start-7),priorTo=midnight(end-6);
+  const previous=valid.filter(r=>r.time>=priorFrom&&r.time<priorTo);
   const answers=new Map();
   for(const r of valid)for(const m of (r.task==='mail-miss'?[r.item]:r.kind==='exam'||r.kind==='redo'?r.mistakes:[]))
     answers.set(scopeKey(r)+'/'+m.key,m);
@@ -197,7 +199,8 @@ export function report(events,now=Date.now(),requested='',subject='all',feedback
     return {subject:s,topics,comparison:examComparison(rows,before),improved:improvement(rows,before),diff,baseline:before.some(r=>r.kind==='activity'),
       activities:rows.filter(r=>r.kind==='activity').length,corrections:rows.filter(r=>r.kind==='drill'&&!['mail-miss','spaced'].includes(r.task)||r.kind==='redo').length};
   });
-  return {range,days,current,prior,courses,reviews:reviewSummary(history,range),...priority(valid,from,history),followUps:followUps(feedback,range,valid,here,answers,subject),
+  const trail=footprints(state,courses.map(c=>c.subject),from,to,priorFrom,priorTo);
+  return {range,days,current,prior,courses,trail,reviews:reviewSummary(history,range),...priority(valid,from,history),followUps:followUps(feedback,range,valid,here,answers,subject),
     hasPrior:!!previous.length,empty:!here.length,
     earlier:valid.some(r=>r.time<from),unknown:events.some(r=>r.legacy&&(subject==='all'||r.subject===subject))};
 }

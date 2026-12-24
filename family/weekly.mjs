@@ -1,5 +1,7 @@
-import {report,subjects,iso,short,civil,feedbackDeadline,quizSummary} from './week.mjs?v=34';
-import {guides,ratings,signal,diagram} from './coach.mjs?v=34';
+import {footprintNote,noFootprints} from './footprints.mjs?v=78';
+import {memoryKey,readLearning} from '../tutor/memory.mjs?v=78';
+import {report,subjects,grades,iso,short,civil,feedbackDeadline,quizSummary} from './week.mjs?v=78';
+import {guides,ratings,signal,diagram} from './coach.mjs?v=78';
 import {readEntries,recoverSessions} from '../school/exam-history.mjs?v=34';
 
 const $=id=>document.getElementById(id);
@@ -175,15 +177,16 @@ $('report').addEventListener('click',async e=>{
   if(e.target.closest('#rateLast')){go(range.start-7);$('nextWeek').scrollIntoView();return}
   if(!demo||!e.target.closest('[data-preview]'))return;
   const next=simulate(data,scenarios);
-  const {weeklyEmail}=await import('./mail.mjs?v=34');
+  const {weeklyEmail}=await import('./mail.mjs?v=78');
   $('nextLetter').srcdoc=weeklyEmail({children:[next],now:next.now,demo:true}).html;
   $('previewMail').showModal();
 });
 $('closePreview').onclick=()=>$('previewMail').close();
 function advice(r){
   const cards=guides(r,subject),remaining=r.units.filter(t=>!cards.some(g=>g.key===t.key));
-  const intro=r.followUps.length?(r.empty?'本週還沒作答，先依上份週報的回饋安排練習。':'已參考上份週報的陪學回饋和本週作答。'):r.units.length?
-    (r.pending?`共 ${r.pending} 題待訂正。`:'已完成練習，這次試著不看提示。'):r.empty?'':'這週沒有待訂正或需要提示的單元。';
+  if(!cards[0].key&&r.trail.length)return '<section id="nextWeek" class="advice"><h3>下週陪孩子試試看</h3><p>挑一張學習腳印，照著「在家試一試」陪練。隔天換一題，讓孩子自己說出做法。</p></section>';
+  const intro=r.followUps.length?(r.empty&&!r.trail.length?'本週還沒作答，先依上份週報的回饋安排練習。':'已參考上份週報的陪學回饋和本週作答。'):r.units.length?
+    (r.pending?`共 ${r.pending} 題待訂正。`:'已完成練習，這次試著不看提示。'):r.empty?'':'這週的活動和考卷沒有待訂正的項目。';
   return `<section class="advice" id="nextWeek">
     <div class="row"><h3>下週陪孩子試試看</h3><b>${dateRange(range.start+7,range.start+13)}</b></div>
     <p class="sub">${intro}先做第一張，讓孩子先回答，再打開提示或答案。</p>
@@ -237,9 +240,31 @@ function reviewPanel(r){
     <a class="jump" href="../school/progress.html?${esc(params)}">${child?'查看孩子最新錯題本':demo?'試玩到期複習':due?'去做到期複習':'去看最新錯題本'} ›</a>
   </section>`;
 }
+function footprintCard(t){
+  return `<article class="stepCard ${t.kind}">
+    <div class="row"><span class="stepKind">${t.label}</span><small>${subjects[t.subject]} · ${grades[t.grade]}</small></div>
+    <h4>${esc(t.title)}</h4>
+    <strong>自己答對</strong>
+    <div class="stepScore">${t.comparison}</div>
+    <p>${esc(t.evidence)}</p>
+    <p class="stepMethod"><b>怎麼說比較好懂？</b>${esc(t.teaching)}</p>
+    <div class="stepHome"><b>在家試一試</b><p>${esc(t.home[0])}</p>${diagram(t.picture)}
+      <details><summary>怎麼知道學會了？</summary><p>${esc(t.home[1])}</p></details></div>
+  </article>`;
+}
+function footprintPanel({trail}){
+  return `<section id="footprints">
+    <div class="row"><h3>學習腳印</h3>${trail.length?'<a href="#nextWeek">看下週陪練 ↓</a>':''}</div>
+    ${trail.length?`<p class="sub">先肯定孩子做得到的地方，再挑一個觀念陪他練。</p>
+      <div class="guideGrid" data-count="${Math.min(3,trail.length)}">${trail.slice(0,3).map(footprintCard).join('')}</div>
+      ${trail.length>3?`<details class="rest"><summary>看其他 ${trail.length-3} 個觀念</summary>
+        <div class="guideGrid" data-count="${Math.min(3,trail.length-3)}">${trail.slice(3).map(footprintCard).join('')}</div></details>`:''}
+      <p class="sub">${footprintNote}</p>`:`<p class="sub">${noFootprints}</p>`}
+  </section>`;
+}
 function draw(){
   stopVoice();
-  const r=report(data.events,data.now||Date.now(),requested,subject,data.feedback);
+  const r=report(data.events,data.now||Date.now(),requested,subject,data.feedback,data.state);
   range=r.range;
   const {current,start,end}=range,{activities,days,exams}=r.current;
   const period=iso(start).slice(0,4)+' / '+dateRange(start,start+6);
@@ -255,8 +280,9 @@ function draw(){
   $('tools').hidden=false;
   $('status').hidden=true;
   const extra=activities-r.prior.activities;
-  const headline=r.empty?'這週還沒有學習紀錄':`這週學了 ${r.current.topics.length} 個主題`;
-  const desc=!r.empty&&r.prior.activities?`和上週同期比，完成的活動${extra?delta(extra)+' 次':'次數持平'}。`:
+  const onlyTrail=r.empty&&r.trail.length;
+  const headline=onlyTrail?`這週留下 ${r.trail.length} 個觀念的腳印`:r.empty?'這週還沒有學習紀錄':`這週學了 ${r.current.topics.length} 個主題`;
+  const desc=onlyTrail?'腳印也會記下還在練習的題目。下方數字只計已完成的活動和考卷。':!r.empty&&r.prior.activities?`和上週同期比，完成的活動${extra?delta(extra)+' 次':'次數持平'}。`:
     r.empty?'可以切換週次，或從下方的學習建議開始。':'已完成的活動與交卷成果都會列在下方。';
   $('report').innerHTML=`<section class="hero">
     <img src="../brand/guide.webp" alt="">
@@ -264,9 +290,10 @@ function draw(){
     <h2>${headline}</h2><p>${desc}</p></div>
     <div class="metrics">${[[days,'學習天數'],[activities,'完成活動'],[exams,'模擬考卷'],[r.fixed,'訂正題數']].map(([v,k])=>`<div><b>${v}</b>${k}</div>`).join('')}</div>
     </section>
+    ${footprintPanel(r)}
     ${reviewPanel(r)}
     ${advice(r)}
-    ${r.empty&&!demo?`<div class="empty">${child?'請確認孩子的裝置已完成同步。':'完成課程或交卷後就能看到這週的成果。'}<a href="weekly.html?v=34&demo=1">試看範例報告</a></div>`:''}
+    ${r.empty&&!onlyTrail&&!demo?`<div class="empty">${child?'請確認孩子的裝置已完成同步。':'完成課程或交卷後就能看到這週的成果。'}<a href="weekly.html?v=78&demo=1">試看範例報告</a></div>`:''}
     <div class="grid">${calendar(r)}${comparisons(r)}</div>
     <div class="grid ${r.courses.length===1?'single':''}">${r.courses.map(course).join('')}</div>
     <footer>${period} · 台灣時間週一至週日${start===current?'，統計至 '+short(end):''}。${data.updated?'上次雲端同步 '+esc(new Date(data.updated).toLocaleString('zh-TW',{timeZone:'Asia/Taipei'}))+'。':''}
@@ -290,7 +317,7 @@ async function load(){
   try{
     if(demo){
       $('demo').hidden=false;
-      const {sampleWeek,sampleFollowUp}=await import('./sample-week.mjs?v=34');
+      const {sampleWeek,sampleFollowUp}=await import('./sample-week.mjs?v=78');
       data={...sampleWeek(),feedback:[]};
       if(query.get('recall')==='1')data=(await import('../school/review-sample.mjs?v=34')).reviewWeek(data.now);
       simulate=sampleFollowUp;
@@ -299,11 +326,14 @@ async function load(){
       data=await parent('view',{child});
     }else{
       await recoverSessions();
-      data={name:device?.name||'本機訪客',events:await readEntries(true)};
+      const events=await readEntries(true),store=window.GimmyStore;
+      if(store?.same()===false)throw Error('changed');
+      const state=Object.fromEntries(Object.keys(subjects).map(s=>[memoryKey(s),readLearning(store,s)]));
+      data={name:device?.name||'本機訪客',events,state};
     }
     const first=!range;
     draw();
-    if(first&&location.hash==='#nextWeek')$('nextWeek').scrollIntoView({block:'start'});
+    if(first&&['#nextWeek','#footprints'].includes(location.hash))$(location.hash.slice(1)).scrollIntoView({block:'start'});
   }catch{
     $('report').replaceChildren();$('tools').hidden=true;$('status').hidden=false;
     $('status').innerHTML=`<h2>無法讀取這份週報</h2><p>${child?'請回家庭中心確認已登入這位孩子的家長帳號。':'請檢查網路與瀏覽器儲存設定。'}</p><a href="${back}">回家庭中心</a>`;

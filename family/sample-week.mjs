@@ -1,5 +1,6 @@
 import {sampleHistory} from '../school/sample-history.mjs?v=26';
-import {midnight,monday,civil,iso} from './week.mjs?v=34';
+import {midnight,monday,civil,iso} from './week.mjs?v=78';
+import {memoryKey} from '../tutor/memory.mjs?v=78';
 import {unitKey} from '../school/exam-history.mjs?v=34';
 
 // A self-contained example from two complete weeks. No real profile is read.
@@ -37,7 +38,23 @@ export function sampleWeek(now=Date.now()){
   solve(en,0,4);
   practice(5,'math','review','41','找出圖形的規律');
   paper('math',6,5);
-  return {name:'小橘子',events:rows,now:when(6,23)};
+  // A full week of fictional classroom turns. Checks after teaching are
+  // distinct from the independent exercise and exam statistics above.
+  function topic(grade,title,schedule){
+    const trail=schedule.map(([day,code],i)=>
+      (when(day,15)+i*60000).toString(36).padStart(8,'0')+'demo'+i+'.'+code);
+    return {grade,title,trail};
+  }
+  const state={
+    [memoryKey('english')]:{tutorMemory:{
+      'b3.age':topic(3,'詢問年齡',[[-7,'w'],[-7,'h'],[-3,'c'],[-3,'w'],[0,'we1'],[0,'c'],[4,'c'],[4,'c']]),
+      'b3.height':topic(3,'身高與外表',[[1,'ws1'],[1,'hs1'],[1,'c']])
+    }},
+    [memoryKey('math')]:{tutorMemory:{
+      'b4.m95':topic(4,'長方形周長與面積',[[-6,'c'],[-5,'w'],[0,'wv1'],[4,'c'],[5,'ws0'],[5,'hv1']])
+    }}
+  };
+  return {name:'小橘子',events:rows,state,now:when(6,23)};
 }
 
 // Only used by the public sandbox. Simulate synced practice and corrections

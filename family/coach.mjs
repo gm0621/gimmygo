@@ -139,9 +139,10 @@ export function diagram(picture){
   if(!picture)return '';
   const grid=(cols,rows,filled)=>{
     const cells=Array.from({length:cols},(_,j)=>`<td height="${rows===3?30:22}" bgcolor="${j<filled?'#96ded1':'#ffffff'}" style="border:1px solid #386c8c;font-size:1px;line-height:1px">&nbsp;</td>`).join('');
-    return `<table role="presentation" width="160" cellspacing="0" cellpadding="0" style="border-collapse:collapse;table-layout:fixed;border:2px solid #31568d;margin:6px auto">${('<tr>'+cells+'</tr>').repeat(rows)}</table>`;
+    return `<table role="presentation" width="${cols===4&&rows===3?120:160}" cellspacing="0" cellpadding="0" style="border-collapse:collapse;table-layout:fixed;border:2px solid #31568d;margin:6px auto">${('<tr>'+cells+'</tr>').repeat(rows)}</table>`;
   };
-  const content=picture==='rectangle'?`${grid(5,3,5)}外框是一圈，裡面有 3 排，每排 5 格。`:
+  const content=picture==='footprintRectangle'?`${grid(4,3,4)}每格邊長 1 公分。手指沿深色外框走一圈，再數裡面的格子。`:
+    picture==='rectangle'?`${grid(5,3,5)}外框是一圈，裡面有 3 排，每排 5 格。`:
     `${grid(2,1,1)}2 格塗 1 格${grid(4,1,2)}4 格塗 2 格，塗色範圍相同。`;
   return `<div style="font-size:14px;text-align:center;line-height:1.5;color:#30536c;margin:8px 0 14px">${content}</div>`;
 }

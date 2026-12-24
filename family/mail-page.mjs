@@ -198,7 +198,7 @@ async function start(){
       frame.srcdoc=practice?(await import('./practice-sample.mjs?v=40')).sampleGuidedEmail().html:
         (await import('./result-sample.mjs?v=40')).sampleResultEmail().html;
     }else{
-      const [{weeklyEmail},{sampleWeek}]=await Promise.all([import('./mail.mjs?v=36'),import('./sample-week.mjs?v=34')]);
+      const [{weeklyEmail},{sampleWeek}]=await Promise.all([import('./mail.mjs?v=78'),import('./sample-week.mjs?v=78')]);
       const sample=sampleWeek();
       frame.srcdoc=weeklyEmail({children:[sample],now:sample.now-3*3600000,demo:true}).html;
     }
