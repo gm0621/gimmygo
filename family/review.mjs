@@ -16,7 +16,7 @@ const resume=params.get('resume')==='1';
 const receipt=params.get('receipt'),trialMarks=[];
 const demoSteps=!key&&!boost&&params.get('demo')==='steps';
 const demo=demoSteps||!key&&params.get('demo')==='1';
-if(demoSteps)$('again').href='review.html?v=87&demo=steps';
+if(demoSteps)$('again').href='review.html?v=88&demo=steps';
 if(boost){
   document.title='加強練習｜GimmyGo 吉米果';
   say('modeLabel','加強練習');
@@ -26,8 +26,8 @@ const endpoint='https://eahzxmrtifkamcgeavpf.supabase.co/functions/v1/weekly-mai
 let local,answered=0,right=0,continued=resume,showGuide=guided;
 
 async function preview(){
-  if(boost&&(receipt==='basics'||receipt==='adaptive'||receipt==='progress'||receipt==='sample'||/^[01]{2}$/.test(receipt)))return (await import('./recall-sample.mjs?v=87')).demoRecallBoost(receipt,slot);
-  if(demoSteps)return (await import('./recall-sample.mjs?v=87')).demoRecall();
+  if(boost&&(receipt==='outcome'||receipt==='basics'||receipt==='adaptive'||receipt==='progress'||receipt==='sample'||/^[01]{2}$/.test(receipt)))return (await import('./recall-sample.mjs?v=88')).demoRecallBoost(receipt,slot);
+  if(demoSteps)return (await import('./recall-sample.mjs?v=88')).demoRecall();
   if(boost&&resume)return (await import('./practice-sample.mjs?v=40')).demoContinue(slot,guided);
   if(boost)return (await import('./result-sample.mjs?v=40')).demoBoost(slot);
   const [{buildSheets},{recallDemo},{reviewDate,taiwanDay}]=await Promise.all([
@@ -122,7 +122,7 @@ function allowReport(){
       doc.body.replaceWith(doc.importNode(sample.body,true));
       dialog.showModal();
     };
-    frame.src='coach-preview.html?v=87';
+    frame.src='coach-preview.html?v=88';
   };
 }
 function boostFeedback(q,ok,round){
@@ -168,7 +168,7 @@ async function submit(q,input){
     say('reason',result.reason);
     if(q.teaching){
       steps(q,ok?'pass':'miss');
-      say('later',result.finished?'3 步都會了！換你自己練 3 題。':ok?'接下來換下一步。':'不扣分。照上面的做法再試一次。');
+      say('later',result.finished?(q.coach?.foundation?'3 步完成！再自己試 3 題，就能看到這次的學習成果。':'3 步都會了！換你自己練 3 題。'):ok?'接下來換下一步。':'不扣分。照上面的做法再試一次。');
       button(result.finished?'開始獨立練習 ›':ok?'下一步 ›':'再試這一步 ›',openSheet);
     }else if(boost)boostFeedback(q,ok,result.round);
     else say('later',ok?(result.next?result.next+' 再試一次，看看還記不記得！':'連續兩次複習都答對，這個觀念過關！'):
@@ -208,7 +208,7 @@ async function openSheet(){
         '目前沒有需要再答的題目，已完成的題目會自動略過。');
       show('again',q.sample);
       if(demoSteps&&trialMarks.length===2)button('看家長會收到的成果信 ›',
-        ()=>location.assign('mail.html?v=87&demo=retention&trial='+trialMarks.join('')));
+        ()=>location.assign('mail.html?v=88&demo=retention&trial='+trialMarks.join('')));
       return;
     }
     if(!boost){

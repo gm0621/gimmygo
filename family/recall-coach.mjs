@@ -1,5 +1,5 @@
-import {foundation,guideKind} from './foundations.mjs?v=87';
-import {independent as soloCount,methodReport} from './coach-results.mjs?v=87';
+import {foundation,guideKind} from './foundations.mjs?v=88';
+import {independent as soloCount,methodReport} from './coach-results.mjs?v=88';
 import {validRetries} from '../school/guidance.mjs?v=40';
 import {methods,observations} from '../tutor/memory.mjs?v=78';
 import {cues} from '../tutor/teaching.mjs?v=79';

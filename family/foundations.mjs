@@ -26,6 +26,11 @@ const stages={
   calc:['選出第一個算式','算出題目要的量','自己重做整題'],
   clue:['找出題目線索','用線索選答案','自己重做整題']
 };
+export function lessonLabel({path,basic}){
+  if(typeof path==='string'&&Object.hasOwn(stages,path)&&[1,2,3].includes(basic))
+    return stages[path][basic-1];
+}
+
 const questions={
   strip:['孩子能分清原本有幾大格，以及每一大格又被切成幾小格嗎？',
     '孩子可能數了原來塗色的欄數。紙帶切細後，黃色的部分也要一格一格重新數。',
@@ -217,5 +222,5 @@ export function foundation(rows,kind,q,pool,math){
   const focus=step?(questions[kind]?.[step-1]||'請先陪孩子練「'+label+'」，再把這一步放回原題試試。'):'目前還看不出固定卡點，先從「'+label+'」確認。';
   const lesson=kind==='strip'?fractions(step):kind==='person'?people(step,q):
     kind==='garden'?garden(step,/圍網|柵欄/.test(q.prompt)):basics(q,math,step);
-  return {...lesson,step:step||1,label,observed,focus};
+  return {...lesson,step:step||1,label,observed,focus,identified:!!step};
 }

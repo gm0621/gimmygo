@@ -1,6 +1,6 @@
-import {advanceBoost} from '../school/boost.mjs?v=87';
-import {demoCoachContext} from './recall-sample.mjs?v=87';
-import {collectPractice,practiceEmail} from './practice-report.mjs?v=87';
+import {advanceBoost} from '../school/boost.mjs?v=88';
+import {demoCoachContext} from './recall-sample.mjs?v=88';
+import {collectPractice,practiceEmail} from './practice-report.mjs?v=88';
 
 function play(ctx,input,now){
   ctx.now=now;
@@ -21,10 +21,10 @@ function sequence(trial,patterns,start,method='s',interval=3000,retryStep=-1){
   for(const attempt of info.attempts)attempt.method=method;
   let time=start;
   const run=input=>play(ctx,input,time+=interval);
-  for(const marks of patterns){
+  for(const [round,marks] of patterns.entries()){
     for(const [index,mark] of [...('111'+marks)].entries()){
       // A real first-try slip during guidance. It must never add a round.
-      if(retryStep===index){
+      if(retryStep===index&&round<3){
         const check=run({action:'boost_open'});
         if(check.teaching){
           const t=ctx.state.session.guide.steps[retryStep];
@@ -88,8 +88,26 @@ export function basicsJob(now=Date.now()){
 export function sampleBasicsReport(now=Date.now()){
   return practiceEmail(collectPractice(basicsJob(now)).summary,{sample:true,preview:'basics'});
 }
+// Only the two new checks are queued. Earlier attempts remain available to
+// the report as history, as they would be after an earlier notification.
+export function outcomeSample(slot,now=Date.now()){
+  const ctx=slot===0?sequence('sample',['110','010','010','111'],now-256000,'v',1800,1):
+    sequence('10',['110','100','010','11h'],now-130000,'e',1800,0);
+  const summary=collectPractice({...job(ctx.events,now),ids:[ctx.events.at(-1).id]}).summary;
+  if(summary.topics[0].scope)ctx.scope=summary.topics[0].scope;
+  ctx.state={};ctx.now=now;
+  return ctx;
+}
+export function outcomeJob(now=Date.now()){
+  const groups=[0,1].map(i=>outcomeSample(i,now).events);
+  return {...job(groups.flat(),now),ids:groups.map(es=>es.at(-1).id)};
+}
+export function sampleOutcomeReport(now=Date.now()){
+  return practiceEmail(collectPractice(outcomeJob(now)).summary,{sample:true,preview:'outcome'});
+}
+
 export function playCoach(trial,slot){
-  const ctx=trial==='basics'?basicsSample(slot):trial==='adaptive'?resumeSample(slot):trial==='progress'?sequence('10',['11h'],Date.now()-42000):demoCoachContext(trial,slot);
+  const ctx=trial==='outcome'?outcomeSample(slot):trial==='basics'?basicsSample(slot):trial==='adaptive'?resumeSample(slot):trial==='progress'?sequence('10',['11h'],Date.now()-42000):demoCoachContext(trial,slot);
   if(!ctx)return ()=>({sample:true,unavailable:true});
   const respond=input=>play(ctx,input,Date.now());
   respond.report=()=>{
