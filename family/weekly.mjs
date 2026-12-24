@@ -1,6 +1,6 @@
 import {footprintNote,noFootprints} from './footprints.mjs?v=79';
 import {memoryKey,readLearning} from '../tutor/memory.mjs?v=78';
-import {report,subjects,grades,iso,short,civil,feedbackDeadline,quizSummary} from './week.mjs?v=79';
+import {report,subjects,grades,iso,short,civil,feedbackDeadline,quizSummary} from './week.mjs?v=82';
 import {guides,ratings,signal,diagram} from './coach.mjs?v=78';
 import {readEntries,recoverSessions} from '../school/exam-history.mjs?v=34';
 
@@ -227,9 +227,10 @@ $('report').addEventListener('click',event=>{
 });
 window.addEventListener('pagehide',stopVoice);
 function reviewPanel(r){
-  const {lines,count,passed,returned,due}=r.reviews;
+  const {lines,count,passed,returned,due,dueSteps}=r.reviews;
+  const notebookDue=due>dueSteps;
   if(!lines.length)return '';
-  const params=new URLSearchParams({v:34,tab:'mistakes',view:due?'review':returned?'pending':'resolved'});
+  const params=new URLSearchParams({v:34,tab:'mistakes',view:notebookDue?'review':returned?'pending':'resolved'});
   if(child)params.set('child',child);
   if(subject!=='all')params.set('subject',subject);
   if(demo){params.set('demo','1');params.set('recall','1');params.set('view','review')}
@@ -237,7 +238,7 @@ function reviewPanel(r){
     <h3>隔幾天，還記得嗎？</h3>
     <div class="recallStats">${[[count,'本週複習'],[passed,'獨立答對'],[returned,'答錯回練'],[due,'到期未做']].map(([v,label])=>`<div><b>${v}</b>${label}</div>`).join('')}</div>
     ${lines.slice(count?1:0).map(l=>`<p>${esc(l)}</p>`).join('')}
-    <a class="jump" href="../school/progress.html?${esc(params)}">${child?'查看孩子最新錯題本':demo?'試玩到期複習':due?'去做到期複習':'去看最新錯題本'} ›</a>
+    <a class="jump" href="../school/progress.html?${esc(params)}">${child?'查看孩子最新錯題本':demo?'試玩到期複習':notebookDue?'去做到期複習':'去看最新錯題本'} ›</a>
   </section>`;
 }
 function footprintCard(t){

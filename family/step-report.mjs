@@ -65,7 +65,7 @@ function topic(rows,recent){
   const comparison=compare(history);
   const state=last.solo<2?'help':history.at(-2)?.solo===2?'mastered':'check';
   const next=comparison.leader||(last.solo?last.method:last.method==='v'?'s':'v');
-  const when=state==='help'?'今天陪練 3 分鐘':state==='check'?'明天換一題':'隔兩天再試';
+  const when=state==='help'?'今天陪練 3 分鐘':state==='check'?'明天換一題':'隔 3 天再試';
   const action=state==='mastered'?'先不提示，請孩子教你怎麼想。':
     state==='check'?'這回兩題都自己答對了。下一次先把提示收起來。':
     last.solo===0?'先示範一小步，再讓孩子接手。':'先肯定他自己答對的那一題，再找另一題的線索。';
@@ -77,13 +77,13 @@ function topic(rows,recent){
     state,evidence,when,action,comparison,picture,home:home(subject,grade,id,next),
     ...(state==='help'?{scope:{subject,grade,id}}:{})};
 }
-export function collectSteps({name,events,ids,stepSince,now}){
+export function collectSteps({name,events,ids,stepSince,now,missed={}}){
   if(!Number.isFinite(now)||!Number.isFinite(stepSince)||!Array.isArray(ids)||!Array.isArray(events))return {skip:true};
   const selected=new Set(ids),seen=new Set(),all=[],chosen=[];
   const since=Math.max(stepSince,now-30*86400000);
   for(const e of events){
     const r=attempt(e,since,now);
-    if(!r||seen.has(e.id))continue;
+    if(!r||seen.has(e.id)||r.at<=missed[r.key])continue;
     seen.add(e.id);all.push(r);
     if(selected.has(e.id))chosen.push(r);
   }
@@ -166,8 +166,8 @@ export function stepEmail(summary,{pause,keys=[],demo=false,test=false}={}){
     text.push(privacy);
     body+=`<p style="color:#506478;font-size:14px">${privacy}</p>`;
   }
-  const note='「這次已掌握」表示同一觀念連續兩回都自己答對兩題。隔幾天再換一題，看看還記不記得。';
-  const manage=root+'mail.html?v=81';
+  const note='「這次已掌握」表示同一觀念連續兩回都自己答對兩題。系統會在 3 天後安排複習，第一次答對再隔 7 天確認。想收到「立即複習」連結，請在週報信箱開啟「到期複習提醒」。';
+  const manage=root+'mail.html?v=82';
   const stop=manage+'#stepResults='+encodeURIComponent(pause);
   const footer=demo?'這是虛構的學習紀錄，沒有變更訂閱或孩子的進度。':'這封信只寄給已開啟學習腳印成果通知的家長。';
   text.push('',note,footer);

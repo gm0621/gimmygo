@@ -68,13 +68,16 @@ test('web and both email formats agree on fictional evidence and home checks wit
   const s=sampleWeek(when),now=s.now-10800000;
   const r=report(s.events,now,'','all',[],s.state);
   const old=report(s.events,now);
-  assert.deepEqual({...r,trail:[]},old);
+  assert.deepEqual({...r,trail:[],reviews:{...r.reviews,lines:[],upcoming:0}},old);
+  assert.equal(r.reviews.upcoming,1);
+  assert.match(r.reviews.lines[0],/學習腳印下次複習.*英文 · 年齡/);
   assert.deepEqual(r.trail.map(t=>t.kind),['gain','help','help']);
   assert.deepEqual(r.trail.map(t=>t.method),[undefined,'v','s']);
   assert.deepEqual(mailCards({children:[s],now}),mailCards({children:[{...s,state:null}],now}));
   const {html,text,subject}=weeklyEmail({children:[s],now,demo:true,test:true});
   assert.doesNotMatch(subject,/小橘子|長方形/);
   for(const body of [html,text]){
+    assert.ok(body.includes(r.reviews.lines[0]));
     assert.match(body,/虛構紀錄示範/);
     assert.doesNotMatch(body,/沒有實際寄出|tutorMemory|demo0\.|b4\.m95/);
     for(const t of r.trail)for(const line of [t.label,t.comparison,t.evidence,t.teaching,...t.home])assert.ok(body.includes(line),line);

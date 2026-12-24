@@ -1,5 +1,5 @@
 import {gradeRound,lessonFor,stepSpec} from './step-lesson.mjs?v=81';
-import {collectSteps,stepEmail} from './step-report.mjs?v=81';
+import {collectSteps,stepEmail} from './step-report.mjs?v=82';
 
 // Exercise the same two-question scorer and report builder as a real delivery.
 export function sampleJob(now=Date.now()){

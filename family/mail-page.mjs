@@ -93,6 +93,7 @@ function update(status){
     $(id).className=enabled?'secondary':'primary';
     show(id,enabled||ready);
   }
+  show('demoRecall',!active);
   show('demoSteps',!active);
   show('demoPractice',!active);
   show('demoResults',!active);
@@ -181,11 +182,12 @@ async function start(){
     }
     show('cancel');message('');return;
   }
+  show('demoRecall',demo!=='recall');
   show('demoSteps',demo!=='steps');
   show('demoPractice',demo!=='practice');
   show('demoReview',demo!=='results'&&demo!=='practice');
   show('demoResults',demo!=='results');
-  if(['1','results','practice','steps'].includes(demo)){
+  if(['1','results','practice','steps','recall'].includes(demo)){
     const frame=$('letter');
     const resize=()=>{if(frame.contentDocument?.body)frame.style.height=Math.ceil(frame.contentDocument.body.getBoundingClientRect().height)+'px'};
     frame.onload=()=>{
@@ -207,7 +209,7 @@ async function start(){
           if(href.pathname.endsWith('/steps.html'))location.assign('steps.html?v=79&demo='+(href.searchParams.get('demo')==='english'?'english':'1'));
         });
       });
-      if(demo==='results'||demo==='practice')body.querySelectorAll('a').forEach(link=>{
+      if(demo==='results'||demo==='practice'||demo==='recall')body.querySelectorAll('a').forEach(link=>{
         link.addEventListener('click',e=>{
           e.preventDefault();
           const preview=new URL(link.href);
@@ -215,12 +217,18 @@ async function start(){
         });
       });
     };
-    if(demo==='steps'){
+    if(demo==='recall'){
+      $('sampleTitle').textContent='學習腳印到期提醒';
+      $('sampleInfo').textContent='按「立即複習」試玩兩題。這是虛構的學習紀錄，不會寄信。';
+      show('tryFeedback',false);
+      frame.title=$('sampleTitle').textContent;
+      frame.srcdoc=(await import('./recall-sample.mjs?v=82')).sampleReminder().html;
+    }else if(demo==='steps'){
       $('sampleTitle').textContent='學習腳印成果通知';
       $('sampleInfo').textContent='看看怎麼比較教法、陪孩子練下一題。按「繼續練習」試玩，使用虛構紀錄，不會寄信。';
       show('tryFeedback',false);
       frame.title=$('sampleTitle').textContent;
-      frame.srcdoc=(await import('./step-sample.mjs?v=81')).sampleSteps().html;
+      frame.srcdoc=(await import('./step-sample.mjs?v=82')).sampleSteps().html;
     }else if(demo==='results'||demo==='practice'){
       const practice=demo==='practice';
       $('sampleTitle').textContent=practice?'加強練習成果信':'複習成果通知範例';
@@ -230,7 +238,7 @@ async function start(){
       frame.srcdoc=practice?(await import('./practice-sample.mjs?v=40')).sampleGuidedEmail().html:
         (await import('./result-sample.mjs?v=40')).sampleResultEmail().html;
     }else{
-      const [{weeklyEmail},{sampleWeek}]=await Promise.all([import('./mail.mjs?v=79'),import('./sample-week.mjs?v=79')]);
+      const [{weeklyEmail},{sampleWeek}]=await Promise.all([import('./mail.mjs?v=82'),import('./sample-week.mjs?v=79')]);
       const sample=sampleWeek();
       frame.srcdoc=weeklyEmail({children:[sample],now:sample.now-3*3600000,demo:true,demoActions:true}).html;
     }

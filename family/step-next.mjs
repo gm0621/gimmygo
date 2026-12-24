@@ -21,12 +21,12 @@ function nextPair(lesson,last,previous,focus){
   return best;
 }
 
-export function resumePlan({scope,events,stepSince,now}){
+export function resumePlan({scope,events,stepSince,now,missed={}}){
   if(!scope||!Array.isArray(events)||!Number.isFinite(now)||!Number.isFinite(stepSince))return;
   const since=Math.max(stepSince,now-30*86400000),seen=new Set(),rows=[];
   for(const e of events){
     const row=attempt(e,since,now);
-    if(!row||row.subject!==scope.subject||row.grade!==scope.grade||row.id!==scope.id||seen.has(e.id))continue;
+    if(!row||row.subject!==scope.subject||row.grade!==scope.grade||row.id!==scope.id||row.at<=missed[row.key]||seen.has(e.id))continue;
     seen.add(e.id);rows.push(row);
   }
   const history=rows.sort((a,b)=>a.at-b.at).slice(-10);

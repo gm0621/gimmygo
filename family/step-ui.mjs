@@ -70,7 +70,7 @@ export function openSteps(scope,onClose){
   function begin(guide){
     if(!guide)throw Error('expired');
     if(guide.complete){
-      frame(title('兩回都自己答對了！')+mascot('你已經收下這枚腳印了。隔兩天，試著把方法教給家人吧！')+progress(2)+button('close','完成'));
+      frame(title('兩回都自己答對了！')+mascot('你已經收下這枚腳印了。隔 3 天，再來試一題吧！')+progress(2)+button('close','完成'));
       return;
     }
     current=guide;spec=guide.lesson;round=guide.round;
@@ -143,7 +143,7 @@ export function openSteps(scope,onClose){
       gradeRound(spec,{round,attempt,choices,hints},answeredAt))[0]:'';
     const independent=count===2&&!hints.some(Boolean);
     const headline=next?.complete?'過關！連續兩回都靠自己':continuing&&independent?'兩題都自己答對了！':'答對 '+count+' / 2 題';
-    const praise=next?.complete?'你收下這枚腳印了！休息一下，過兩天再把方法教給家人。':
+    const praise=next?.complete?'你收下這枚腳印了！隔 3 天再複習，看看還記不記得。':
       continuing&&independent?'再來一回，看看換題後你是不是也會！':
       continuing&&count===2?'你會用線索找答案了！下一回試著先不看提示。':
       continuing?'有勇氣試就很棒！下一回先陪你弄懂卡住的地方。':

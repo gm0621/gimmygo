@@ -1,4 +1,4 @@
-import {period,iso,report,short,subjects,grades,quizSummary} from './week.mjs?v=79';
+import {period,iso,report,short,subjects,grades,quizSummary} from './week.mjs?v=82';
 import {footprintNote,noFootprints} from './footprints.mjs?v=79';
 import {guides,diagram,ratings} from './coach.mjs?v=78';
 

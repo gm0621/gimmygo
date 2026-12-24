@@ -1,8 +1,9 @@
+import {lessonFor} from './step-lesson.mjs?v=81';
 import {scheduled,dueNow,reviewDate} from '../school/retention.mjs?v=34';
 
 // Keep explanations and answers in the notebook. Reports contain unit names,
 // counts and dated next steps, calculated at the selected week's cutoff.
-export function reviewSummary(history,range){
+export function reviewSummary(history,range,events=[],scheduledSteps=[]){
   const checks=history.reviews.filter(r=>r.event.time>=range.from&&r.event.time<range.to);
   const queue=scheduled(history.notebook),ready=queue.filter(n=>dueNow(n,range.end));
   const upcoming=queue.filter(n=>!dueNow(n,range.end));
@@ -30,5 +31,24 @@ export function reviewSummary(history,range){
       (sameDay>1?'等 '+sameDay+' 題':'')+'。');
   }
   if(queue.length)lines.push('請孩子在自己的裝置打開冒險島首頁的「到期複習」。掌握後隔 3 天試一次，答對再隔 7 天。');
-  return {count,passed,returned:count-passed,graduated,due:ready.length,upcoming:upcoming.length,lines};
+  const steps=events.filter(e=>e.kind==='activity'&&e.task==='footprint-review'&&[0,1].includes(e.review?.stage)&&typeof e.success==='boolean');
+  const wins=steps.filter(e=>e.success).length;
+  if(steps.length){
+    const summary='本週複習 '+(count+steps.length)+' 題，獨立答對 '+(passed+wins)+' 題，答錯 '+(count-passed+steps.length-wins)+' 題。';
+    if(count)lines[0]=summary;else lines.unshift(summary);
+  }
+  for(const e of steps){
+    lines.push('學習腳印 · '+label(e.subject,e.title)+'｜第 '+(e.review.stage+1)+' 次複習'+
+      (!e.success?'答錯，已加入錯題本。':e.review.stage===1?'答對，兩次間隔複習都過關了！':'自己答對。'));
+  }
+  const dueSteps=scheduledSteps.filter(n=>n.plan.due<=range.end).length;
+  if(dueSteps)lines.push('學習腳印有 '+dueSteps+' 個到期觀念。請從家長的到期提醒信按「立即複習」。');
+  const next=scheduledSteps[dueSteps];
+  if(next){
+    const title=lessonFor(next.spec)?.title||'學過的觀念';
+    lines.push('學習腳印下次複習在 '+reviewDate(next.plan.due)+'，換題確認「'+label(next.spec.subject,title)+'」。');
+  }
+  if(scheduledSteps.length)lines.push('在週報信箱開啟「到期複習提醒」，有新到期的題目時，台灣時間傍晚 6 點起寄信。');
+  return {count:count+steps.length,passed:passed+wins,returned:count-passed+steps.length-wins,
+    graduated:graduated+steps.filter(e=>e.success&&e.review.stage===1).length,due:ready.length+dueSteps,dueSteps,upcoming:upcoming.length+scheduledSteps.length-dueSteps,lines};
 }

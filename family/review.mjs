@@ -11,7 +11,9 @@ const params=new URLSearchParams(location.search),boost=params.get('mode')==='bo
 const slot=params.get('slot')==='1'?1:0;
 const guided=params.get('guide')==='1';
 const resume=params.get('resume')==='1';
-const demo=!key&&params.get('demo')==='1';
+const demoSteps=!key&&!boost&&params.get('demo')==='steps';
+const demo=demoSteps||!key&&params.get('demo')==='1';
+if(demoSteps)$('again').href='review.html?v=82&demo=steps';
 if(boost){
   document.title='加強練習｜GimmyGo 吉米果';
   say('modeLabel','加強練習');
@@ -21,6 +23,7 @@ const endpoint='https://eahzxmrtifkamcgeavpf.supabase.co/functions/v1/weekly-mai
 let local,answered=0,right=0,continued=resume,showGuide=guided;
 
 async function preview(){
+  if(demoSteps)return (await import('./recall-sample.mjs?v=82')).demoRecall();
   if(boost&&resume)return (await import('./practice-sample.mjs?v=40')).demoContinue(slot,guided);
   if(boost)return (await import('./result-sample.mjs?v=40')).demoBoost(slot);
   const [{buildSheets},{recallDemo},{reviewDate,taiwanDay}]=await Promise.all([
@@ -65,7 +68,7 @@ function problem(err,retry){
     message('這題已經更新囉','這次沒有重複計分，繼續看看還有哪些題目。');
     button(boost?'繼續練習 ›':'繼續複習 ›',openSheet);
   }else if(['410','400'].includes(err.message)){
-    message('這個連結已失效',boost?'請從最新的成果信開啟，或在配對裝置的「錯題本 → 待訂正」練類似題。':'請用最新的提醒信，或在孩子已配對的裝置打開「錯題本 → 到期複習」。');
+    message('這個連結已失效',boost?'請從最新的成果信開啟，或在配對裝置的「錯題本 → 待訂正」練類似題。':'請從最新的提醒信進入。錯題本的到期題目也能在孩子已配對的裝置複習。');
     say('note',boost?'連結 7 天內有效，關閉對應的成果通知後也會失效。':'連結依寄出日期保留 7 天，關閉提醒後也會失效。');
   }else{
     say('status',err.message==='429'?'先休息一分鐘，再按重試就好。':'還沒收到確認。請檢查網路，按下重試就能接著做。');
@@ -141,7 +144,7 @@ async function submit(q,input){
       button(result.finished?'開始獨立練習 ›':ok?'下一步 ›':'再試這一步 ›',openSheet);
     }else if(boost)boostFeedback(q,ok,result.round);
     else say('later',ok?(result.next?result.next+' 再試一次，看看還記不記得！':'連續兩次複習都答對，這個觀念過關！'):
-      (q.sample?'正式練習時，這題會回到錯題本。':'已回到「待訂正」。請在配對裝置開啟錯題本，練 3 題類似題。'));
+      (q.sample?'正式練習時，這題會回到錯題本。':q.footprint?'已加入錯題本。跟家人說說哪裡卡住了，再到「待訂正」練習。':'已回到「待訂正」。請在配對裝置開啟錯題本，練 3 題類似題。'));
     say('status','');show('result');
     if(!boost)button(q.remaining>1?'下一題 ›':'看成果 ›',openSheet);
     $('result').focus({preventScroll:true});
@@ -176,6 +179,12 @@ async function openSheet(){
       show('again',q.sample);
       return;
     }
+    if(!boost){
+      say('modeLabel',q.footprint?'學習腳印複習':'到期複習');
+      say('level',q.stage?'再隔 7 天':'掌握後隔 3 天');
+      say('goal','先自己試一題，再一起看解析。');
+      show('plan',!!q.footprint);
+    }
     if(!boost)say('step',(q.subject==='math'?'數學':'英文')+' · 第 '+(q.stage+1)+' 次複習 · 還有 '+q.remaining+' 題');
     if(boost){
       say('step',(q.subject==='math'?'數學':'英文')+(q.teaching?' · 吉米果陪你學 · 第 '+(q.index+1)+' 步':' · 加強練習 · 第 '+q.round+' 回'));
@@ -188,7 +197,7 @@ async function openSheet(){
       say('tip',q.help||'');show('tip',!!q.help);
     }
     say('topic',q.title);
-    say('ask',q.prompt);
+    say('ask',q.footprint&&q.voice?q.voice+'\n'+q.prompt:q.prompt);
     show('speak',!!q.voice&&!!window.speechSynthesis&&!!window.SpeechSynthesisUtterance);
     $('speak').onclick=()=>{
       speechSynthesis.cancel();

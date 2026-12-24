@@ -1,7 +1,8 @@
 import {footprints} from './footprints.mjs?v=79';
 import {stepSpec} from './step-lesson.mjs?v=79';
-import {methods} from '../tutor/memory.mjs?v=78';
-import {reviewSummary} from './review-summary.mjs?v=34';
+import {recallQueue} from './step-recall.mjs?v=82';
+import {methods,memoryKey} from '../tutor/memory.mjs?v=78';
+import {reviewSummary} from './review-summary.mjs?v=82';
 import {guides,ratings} from './coach.mjs?v=78';
 import {isEvent,summarize,byTime,unitKey,scopeKey} from '../school/exam-history.mjs?v=34';
 
@@ -228,9 +229,11 @@ export function report(events,now=Date.now(),requested='',subject='all',feedback
     return {subject:s,topics,comparison:examComparison(rows,before),improved:improvement(rows,before),diff,baseline:before.some(r=>r.kind==='activity'),
       activities:rows.filter(r=>r.kind==='activity').length,corrections:rows.filter(r=>r.kind==='drill'&&!['mail-miss','spaced'].includes(r.task)||r.kind==='redo').length};
   });
+  const memory=Object.fromEntries(courses.map(({subject:s})=>[s,state?.[memoryKey(s)]?.tutorMemory]));
+  const scheduledSteps=recallQueue({memory,events:scoped},range.to-1,range.to-1);
   const trail=footprints(state,courses.map(c=>c.subject),from,to,priorFrom,priorTo);
   for(const t of trail)if(t.kind==='help')t.lesson=stepSpec(t,current.topics);
-  return {range,days,current,prior,courses,trail,stepResults:stepResults(here),reviews:reviewSummary(history,range),...priority(valid,from,history),followUps:followUps(feedback,range,valid,here,answers,subject),
+  return {range,days,current,prior,courses,trail,stepResults:stepResults(here),reviews:reviewSummary(history,range,here,scheduledSteps),...priority(valid,from,history),followUps:followUps(feedback,range,valid,here,answers,subject),
     hasPrior:!!previous.length,empty:!here.length,
     earlier:valid.some(r=>r.time<from),unknown:events.some(r=>r.legacy&&(subject==='all'||r.subject===subject))};
 }

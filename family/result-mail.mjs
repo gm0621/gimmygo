@@ -1,3 +1,4 @@
+import {recallQueue} from './step-recall.mjs?v=82';
 import {readable,summarize} from '../school/exam-history.mjs?v=34';
 import {scheduled,taiwanDay} from '../school/retention.mjs?v=34';
 import {scene,questMathSkill} from '../school/quest-bank.mjs?v=34';
@@ -28,7 +29,7 @@ export {topic as resultTopic,date as resultDate};
 
 // Only accepted reviews in the current batch count. Replay the entire notebook
 // to reject stale syncs and to reflect later corrections and other due dates.
-export function collectResults({name,events,ids,now,anchors=[]}){
+export function collectResults({name,events,ids,now,anchors=[],recall}){
   const rows=events.filter(readable),selected=new Set(ids);
   // A late device can upload the same check with a different id, even an
   // earlier timestamp. Do not re-announce a stage already applied in cloud.
@@ -36,8 +37,20 @@ export function collectResults({name,events,ids,now,anchors=[]}){
   const seen=new Set(prior.reviews.map(c=>c.event.review.anchor));
   const history=summarize(rows);
   const checks=history.reviews.filter(c=>selected.has(c.event.id)&&!seen.has(c.event.review.anchor));
+  if(recall)for(const event of recall.events){
+    if(event.task==='footprint-review'&&selected.has(event.id)&&anchors.includes(event.review?.anchor)&&!seen.has(event.review.anchor)){
+      seen.add(event.review.anchor);checks.push({event,unit:event.mailUnit});
+    }
+  }
   if(!checks.length)return {skip:true};
   const queue=scheduled(history.notebook),targets=new Set(anchors);
+  if(recall){
+    for(const {spec,plan} of recallQueue(recall,now)){
+      if(targets.has(plan.anchor)||checks.some(c=>c.unit===spec.unit))
+        queue.push({plan,unit:spec.unit,exam:{subject:spec.subject},footprint:true});
+    }
+    queue.sort((a,b)=>a.plan.due-b.plan.due);
+  }
   if(queue.some(n=>targets.has(n.plan.anchor)))return {hold:true};
   const grouped=new Map(),today=taiwanDay(now);
   for(const {event,unit} of checks){
@@ -66,7 +79,7 @@ export function collectResults({name,events,ids,now,anchors=[]}){
       groups.strengthen.push({title,detail,scope:{unit,refs}});
       if(!practice)practice={title,...(example||resultExample(course,today))};
     }else if(!next&&rows.every(r=>r.success&&r.review.stage===1)&&
-      rows.every(r=>notes.some(n=>n.retained&&n.lastReview?.id===r.id))){
+      rows.every(r=>r.task==='footprint-review'||notes.some(n=>n.retained&&n.lastReview?.id===r.id))){
       groups.mastered.push({title,detail:score+'兩次間隔複習都能自己答對，這輪已完成，暫時不用再排複習。'});
     }else{
       const progress=misses?'這次有答錯的題目，後來已訂正。':
@@ -78,7 +91,7 @@ export function collectResults({name,events,ids,now,anchors=[]}){
   const due=queue.filter(n=>n.plan.due<=today).length;
   const first=queue.find(n=>n.plan.due>today);
   const next=first?{date:date(first.plan.due),title:topic(first.unit,first.exam.subject).title,
-    count:queue.filter(n=>n.plan.due===first.plan.due).length}:null;
+    count:queue.filter(n=>n.plan.due===first.plan.due).length,...(first.footprint?{footprint:true}:{})}:null;
   const last=Math.max(...checks.map(c=>c.event.answeredAt));
   return {summary:{name,day:date(taiwanDay(last)),total:checks.length,right:checks.filter(c=>c.event.success).length,
     groups,practice,due,next}};
@@ -98,7 +111,7 @@ export function resultEmail(data,{pause,sample=false,keys=[]}={}){
   const intro=sample?'這是小橘子的試玩範例，不會寫入家庭紀錄。':'';
   const text=[subject,'最後作答 · '+day,headline,score,intro];
   const when=next?next.date:due?'今天可以繼續':'目前沒有排定日期';
-  const what=next?'當天 00:00 起開放。從孩子裝置首頁的「到期複習」開始，先練「'+next.title+'」'+(next.count>1?'等 '+next.count+' 題':'')+'。':
+  const what=next?.footprint?'學習腳印將再次確認「'+next.title+'」。保持到期複習提醒開啟，當天傍晚 6 點起從信裡練習。':next?'當天 00:00 起開放。從孩子裝置首頁的「到期複習」開始，先練「'+next.title+'」'+(next.count>1?'等 '+next.count+' 題':'')+'。':
     due?'請從孩子裝置首頁打開「到期複習」。':
     practice?'完成待訂正的類似題後，系統會重新安排。':'這輪已完成，今天可以休息了！';
   const pending=due?'還有 '+due+' 題到期未做，不算答錯。':'';

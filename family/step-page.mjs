@@ -1,4 +1,4 @@
-import {openSteps} from './step-ui.mjs?v=81';
+import {openSteps} from './step-ui.mjs?v=82';
 const params=new URLSearchParams(location.search),sample=params.get('demo');
 const demo=['1','english','continue'].includes(sample);
 const resume=sample==='continue'||params.get('mode')==='continue';
