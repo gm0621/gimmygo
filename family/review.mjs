@@ -1,4 +1,4 @@
-import {drawBoard} from './play-board.mjs?v=89';
+import {drawBoard} from './play-board.mjs?v=91';
 import {drawCoach} from './recall-picture.mjs?v=84';
 import {methods} from '../tutor/memory.mjs?v=78';
 import {drawLesson} from '../school/teaching-art.mjs?v=40';
@@ -17,7 +17,7 @@ const resume=params.get('resume')==='1';
 const receipt=params.get('receipt'),trialMarks=[];
 const demoSteps=!key&&!boost&&params.get('demo')==='steps';
 const demo=demoSteps||!key&&params.get('demo')==='1';
-if(demoSteps)$('again').href='review.html?v=89&demo=steps';
+if(demoSteps)$('again').href='review.html?v=91&demo=steps';
 if(boost){
   document.title='加強練習｜GimmyGo 吉米果';
   say('modeLabel','加強練習');
@@ -27,8 +27,8 @@ const endpoint='https://eahzxmrtifkamcgeavpf.supabase.co/functions/v1/weekly-mai
 let local,answered=0,right=0,continued=resume,showGuide=guided;
 
 async function preview(){
-  if(boost&&(receipt==='games'||receipt==='play'||receipt==='outcome'||receipt==='basics'||receipt==='adaptive'||receipt==='progress'||receipt==='sample'||/^[01]{2}$/.test(receipt)))return (await import('./recall-sample.mjs?v=90')).demoRecallBoost(receipt,slot);
-  if(demoSteps)return (await import('./recall-sample.mjs?v=90')).demoRecall();
+  if(boost&&(receipt==='replay'||receipt==='games'||receipt==='play'||receipt==='outcome'||receipt==='basics'||receipt==='adaptive'||receipt==='progress'||receipt==='sample'||/^[01]{2}$/.test(receipt)))return (await import('./recall-sample.mjs?v=91')).demoRecallBoost(receipt,slot);
+  if(demoSteps)return (await import('./recall-sample.mjs?v=91')).demoRecall();
   if(boost&&resume)return (await import('./practice-sample.mjs?v=40')).demoContinue(slot,guided);
   if(boost)return (await import('./result-sample.mjs?v=40')).demoBoost(slot);
   const [{buildSheets},{recallDemo},{reviewDate,taiwanDay}]=await Promise.all([
@@ -125,7 +125,7 @@ function allowReport(){
       doc.body.replaceWith(doc.importNode(sample.body,true));
       dialog.showModal();
     };
-    frame.src='coach-preview.html?v=89';
+    frame.src='coach-preview.html?v=91';
   };
 }
 function boostFeedback(q,ok,round){
@@ -215,7 +215,7 @@ async function openSheet(){
         '目前沒有需要再答的題目，已完成的題目會自動略過。');
       show('again',q.sample);
       if(demoSteps&&trialMarks.length===2)button('看家長會收到的成果信 ›',
-        ()=>location.assign('mail.html?v=89&demo=retention&trial='+trialMarks.join('')));
+        ()=>location.assign('mail.html?v=91&demo=retention&trial='+trialMarks.join('')));
       return;
     }
     if(!boost){
@@ -235,7 +235,10 @@ async function openSheet(){
         const focus=coach.focus==='hint'?'一起看上次用過提示的題目。':coach.focus==='miss'?'一起解開上次卡住的題目。':'一起解開上次那題。';
         const goal={rebuild:'先練兩題二選一，再試最後一關。',steady:'先暖身一題，再自己挑戰。',transfer:'試試新題目，這次先不看提示。'};
         if(coach.game){
-          say('approach',q.teaching?(q.index?'第 '+(q.index+1)+' 顆星 · '+q.step:'換個玩法，一起練「'+coach.foundation+'」！'):
+          const pace={rebuild:'我先示範',steady:'暖身一下',transfer:'你來找線索'}[coach.level];
+          const intro=pace?(coach.focus==='hint'?'上次用了提示，':'上回卡住，')+pace+'！練「'+coach.foundation+'」。':
+            '換個玩法，一起練「'+coach.foundation+'」！';
+          say('approach',q.teaching?(q.index?'第 '+(q.index+1)+' 顆星 · '+q.step:intro):
             '自己答對 3 題，就能安排下次複習。');
         }else say('approach',q.teaching?(coach.foundation?
           (q.index?method+' · '+q.step:'我們先練「'+coach.foundation+'」。跟我一起試試！'):

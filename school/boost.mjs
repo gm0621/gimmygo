@@ -1,9 +1,9 @@
 import {trackRounds} from '../family/foundations.mjs?v=89';
-import {recallCoach,practiceVote} from '../family/recall-coach.mjs?v=89';
+import {recallCoach,practiceVote} from '../family/recall-coach.mjs?v=91';
 import {needsGuide,guidePlan,startGuide,answerGuide} from './guidance.mjs?v=40';
 import {readable,summarize,trainingEntry} from './exam-history.mjs?v=40';
 import {similarPool} from './similar.mjs?v=39';
-import {nextSet,continuationSet,easeNext} from './adaptive.mjs?v=89';
+import {nextSet,continuationSet,easeNext} from './adaptive.mjs?v=91';
 import {gradeSet} from './training-core.mjs?v=39';
 import {scheduleAfter,taiwanDay} from './retention.mjs?v=34';
 import {lessonTitle} from '../family/coach.mjs?v=36';
@@ -101,7 +101,16 @@ export function advanceBoost(ctx,input){
   }
   if(input.action!=='boost_answer'||!Number.isInteger(input.choice)||input.choice<0||input.choice>=q.choices.length)
     return {error:'invalid'};
-  if(teaching)return {response:{sample,...answerGuide(g,input.choice)},change:{state}};
+  if(teaching){
+    const checked=answerGuide(g,input.choice);
+    // If the full model was still too hard, compare the chosen distractor
+    // with the right answer. Keep the original receipt and rotate the qid.
+    if(run.coach?.game&&checked.correct!==input.choice&&q.choices.length>2){
+      const choices=[q.choices[q.correct],q.choices[input.choice]];
+      g.steps[index]=question({...g.steps[index],choices,correct:0,goal:'先比一比這兩個選項，再試一次。'});
+    }
+    return {response:{sample,...checked},change:{state}};
+  }
   run.choices.push(input.choice);
   const response={saved:true,sample,correct:q.correct,reason:q.reason};
   if(index<2){

@@ -625,7 +625,13 @@
 3. 服務入口為 [weekly-mail](supabase/functions/weekly-mail/index.ts)，部署時將它和共用的 [週報計算](family/week.mjs) 及 [郵件範本](family/mail.mjs) 用 esbuild 的 `--bundle --format=esm --platform=neutral --target=es2022` 打包。在獨立的 CLI 工作目錄放入產出的 `supabase/functions/weekly-mail/index.ts`，執行 `supabase functions deploy weekly-mail --use-api --no-verify-jwt --project-ref <專案代號>`。只有此函式自行驗證家長的 Supabase Auth 工作階段，背景寄送和信末退訂各自使用用途受限的隨機憑證。瀏覽器無權直接讀寫寄送佇列。
 4. 以 `node --test test/*.test.mjs` 執行測試。測試用模擬郵件服務，不會向真實信箱發信。
 
-### [互動小遊戲成果通知範例](https://gm0621.github.io/gimmygo/family/mail.html?v=90&demo=games)
+### [從成果信換個遊戲再挑戰](https://gm0621.github.io/gimmygo/family/mail.html?v=91&demo=replay)
+
+- 試玩信裡有兩個「繼續加強練習」按鈕。數學從「果凍切切樂」換到「星星巧克力」，用錯題的數字裝盒、數小格。英文從「小小郵差」換到「名牌偵探」，把人名、單字和意思配成一組。範例使用虛構資料，不會改動家庭紀錄或寄出後續通知。
+- 正式連結只開放信中待加強的題組。開始新一回時，吉米果先找上回答錯的題目，再看用過提示的題目。能獨立答對 0～1 題時先示範。能獨立答對 2 題、另 1 題答錯時先暖身再二選一。若 3 題全對但其中 1 題用了提示，就收起線索重試原題。引導中同一步重試多次會增加協助。
+- 遊戲中答錯可以重試。接下來的 3 題不含剛示範的原題，會優先複習同一組的其他錯題或提示題。答錯或用了提示可立即換另一款遊戲。獨立全對才安排 3 天後複習，既有學習進度、成果通知和退訂方式不變。
+
+### [互動小遊戲成果通知範例](https://gm0621.github.io/gimmygo/family/mail.html?v=91&demo=games)
 
 - 家長在[週報信箱](https://gm0621.github.io/gimmygo/family/mail.html?v=90)驗證信箱後開啟「加強練習成果通知」。已開啟的家庭無須重新設定。學習腳印的遊戲完成 3 步引導和後續 3 題挑戰後，即使有答錯或用提示，也會記錄這一回。只集滿星星、尚未答完 3 題時不寄信。
 - 同一位孩子接連完成的練習會合併，通常在最後一回同步後 5～6 分鐘寄出。信中列出玩過的遊戲和補練步驟。同一遊戲、同一步驟重玩多回會列出次數和最後一回的表現。上回分數只採用同一組錯題、同一次訂正、開啟通知後近 30 天的可比較紀錄。

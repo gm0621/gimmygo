@@ -95,11 +95,112 @@ function tiles(board,art){
   }
 }
 
+// Matching and packing are local teaching aids. Keyboard and touch users
+// can make and undo a choice without submitting an answer to the lesson.
+function pairs(board,{cards,assist}){
+  const grid=el('div','badge-pairs');
+  const left=el('div'),right=el('div');
+  const start='先選左邊，再找右邊的搭檔。';
+  let active=-1,matched=0;
+  grid.append(left,right);board.append(grid);
+  const live=info(board,start);
+  const order=Math.random()<.5?[0,1]:[1,0];
+  function choose(i){
+    active=i;
+    for(const [j,b] of [...left.children].entries())b.setAttribute('aria-pressed',String(j===i));
+    for(const b of right.children){
+      b.disabled=i<0||b.classList.contains('paired');
+      b.classList.toggle('clue',assist&&Number(b.dataset.pair)===i);
+    }
+  }
+  for(const [i,[label]] of cards.entries()){
+    const b=button('badge-name',String(label));
+    b.textContent=label;
+    b.onclick=()=>{
+      choose(i===active?-1:i);
+      live.textContent=active<0?start:'「'+label+'」和哪一張是一組？';
+    };
+    left.append(b);
+  }
+  for(const i of order){
+    const b=button('badge-word',String(cards[i][1]));
+    b.textContent=cards[i][1];b.dataset.pair=String(i);b.disabled=true;
+    b.onclick=()=>{
+      if(i!==active){
+        live.textContent='還差一點！再看看「'+cards[active][0]+'」的線索。';
+        return;
+      }
+      const name=left.children[i];
+      b.classList.add('paired');name.classList.add('paired');name.disabled=true;
+      if(right.firstChild!==b&&i===0)right.prepend(b);
+      else if(right.lastChild!==b&&i===1)right.append(b);
+      choose(-1);
+      matched++;
+      live.textContent=matched===cards.length?'兩組都配對了！換你回答下面的問題。':
+        cards[i].join(' → ')+'，配對成功！再找一組。';
+      left.querySelector('button:enabled')?.focus({preventScroll:true});
+    };
+    right.append(b);
+  }
+}
+
+function pack(board,{d,n,k,assist}){
+  const grid=el('div','choco-box');
+  const count=el('b','choco-label');
+  board.append(count,grid);
+  const live=info(board,'');
+  let packed=0;
+  function refresh(){
+    count.textContent='星星巧克力　'+packed+' / '+n+' 條';
+    live.textContent=packed===n?(assist?'裝好了！'+n+' × '+k+' ＝ '+(n*k)+' 格。':'裝好了！數數星星，挑戰下面的題目。'):
+      packed?'還差 '+(n-packed)+' 條。點已裝好的可以取回。':'點空位，放入一整條巧克力。';
+  }
+  for(let i=0;i<d;i++){
+    const b=button('choco-bar','第 '+(i+1)+' 條，共 '+k+' 格');
+    for(let j=0;j<k;j++)b.append(el('span','',''));
+    b.onclick=()=>{
+      const add=b.getAttribute('aria-pressed')==='false';
+      if(add&&packed===n){live.textContent='已經裝滿訂單囉！點巧克力可以取回。';return}
+      packed+=add?1:-1;
+      for(const piece of b.children)piece.textContent=add?'★':'';
+      b.setAttribute('aria-pressed',String(add));refresh();
+    };
+    grid.append(b);
+  }
+  refresh();
+}
+
+function trail(board,{edge}){
+  const route=edge?[0,1,2,3]:[0,1,2,5,4,3];
+  const values=edge?[3,2,3,2]:[1,1,1,1,1,1];
+  const grid=el('div','play-grid lawn'+(edge?' edge':'')+' treasure');
+  board.append(grid);
+  const live=info(board,'從旗子出發，沿著數字找寶藏！');
+  let index=0,sum=0;
+  for(const [i,value] of values.entries()){
+    const stop=route.indexOf(i)+1;
+    const b=button('play-piece','第 '+stop+' 站');
+    b.textContent=stop===1?'⚑ 1':String(stop);
+    b.onclick=()=>{
+      if(route[index]!==i){live.textContent='下一站是 '+(index+1)+' 號。';return}
+      b.disabled=true;b.setAttribute('aria-pressed','true');
+      b.textContent=edge?value+'m':'★';
+      sum+=value;index++;
+      live.textContent=(index===route.length?'找到寶藏！':'下一站 '+(index+1)+' 號。')+
+        (edge?'走了 '+sum+' 公尺。':'找到 '+sum+' 格草皮。');
+    };
+    grid.append(b);
+  }
+}
+
 export function drawBoard(box,art,game){
-  if(!art||!['flip','post','jelly','tiles'].includes(art.kind))return false;
+  if(!art||!['flip','post','jelly','tiles','pairs','chocolate','trail'].includes(art.kind))return false;
   const board=el('div','play-board');
   board.setAttribute('role','group');board.setAttribute('aria-label',game);
-  if(art.kind==='jelly'||art.kind==='tiles')tiles(board,art);
+  if(art.kind==='pairs')pairs(board,art);
+  else if(art.kind==='chocolate')pack(board,art);
+  else if(art.kind==='trail')trail(board,art);
+  else if(art.kind==='jelly'||art.kind==='tiles')tiles(board,art);
   else cards(board,art,game);
   box.replaceChildren(board);box.hidden=false;
   return true;

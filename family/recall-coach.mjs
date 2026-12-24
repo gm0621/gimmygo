@@ -1,4 +1,4 @@
-import {playLesson} from './reteach.mjs?v=89';
+import {gameName,playLesson} from './reteach.mjs?v=91';
 import {foundation,guideKind,lessonLabel} from './foundations.mjs?v=89';
 import {independent as soloCount,methodReport} from './coach-results.mjs?v=89';
 import {validRetries} from '../school/guidance.mjs?v=40';
@@ -205,6 +205,16 @@ export function nextLevel(practice){
   return solo==null||solo<=1?'rebuild':practice.right<3?'steady':'transfer';
 }
 
+// Use the same decision for the mail preview and the next unopened lesson.
+// A completed first game unlocks the adaptive replay. Stars never count as
+// independent answers. Repeated retries in the tutorial warrant more help.
+export function gameLevel(p){
+  if(!gameName(p?.coach)||!validRetries(p.guideRetries))return 'challenge';
+  const level=nextLevel(p);
+  if(p.guideRetries.some(n=>n>=2))return level==='transfer'?'steady':'rebuild';
+  return level;
+}
+
 function standardSteps(spec,q,picked,focus){
   const math=spec.subject==='math';
   const steps=math&&spec.id.endsWith('.m96')?fraction(q,picked,focus):
@@ -236,7 +246,8 @@ export function recallCoach(note,info,pool,now,history){
   let strategy=methodFor(note,info,now,history);
   const steps=standardSteps(spec,q,picked,focus);
   const path=guideKind(steps);
-  const game=playLesson(note.practice,model,steps,path,history?.eligible?.has(note.practice));
+  const replayLevel=gameLevel(note.practice);
+  const game=playLesson(note.practice,model,steps,path,history?.eligible?.has(note.practice),replayLevel);
   if(game&&strategy.method===note.practice.coach.method)
     strategy=chooseMethod(info,spec.subject,now,note.practice);
   const {method}=strategy;
@@ -249,7 +260,9 @@ export function recallCoach(note,info,pool,now,history){
     steps[2].goal='把剛學的方法用一次。'+steps[2].goal;
   }
   const [first,second]=steps;
-  if(method==='e'){
+  if(game&&replayLevel!=='challenge'){
+    if(replayLevel==='rebuild')first.goal=first.reason+' '+first.goal;
+  }else if(method==='e'){
     first.goal='看我示範。'+first.goal+' '+first.reason;
     second.goal='換你接手。'+second.goal;
   }else if(method==='s'){
@@ -265,7 +278,7 @@ export function recallCoach(note,info,pool,now,history){
   const independent=pool.filter(v=>v.prompt!==q.prompt);
   if(independent.length<3&&!independent.some(v=>v.prompt===source.prompt))independent.push(source);
   if(independent.length<3)return;
-  const level=game?'challenge':basic?'rebuild':nextLevel(note.practice);
+  const level=game?replayLevel:basic?'rebuild':nextLevel(note.practice);
   return {steps,independent,model:q,coach:{...strategy,focus,topic:spec.id,level,path:basic?.path||path,
     ...(game?{basic:game.stage,game:game.game,gameTitle:game.title,label:lessonLabel({path,basic:game.stage})}:
       basic?{basic:basic.step,label:basic.label}:{})}};

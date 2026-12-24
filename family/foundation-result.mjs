@@ -1,7 +1,7 @@
-import {gameName} from './reteach.mjs?v=89';
+import {gameName} from './reteach.mjs?v=91';
 import {lessonLabel} from './foundations.mjs?v=89';
 import {independent} from './coach-results.mjs?v=89';
-import {recoveryLesson} from './recall-coach.mjs?v=89';
+import {recoveryLesson} from './recall-coach.mjs?v=91';
 import {similarPool} from '../school/similar.mjs?v=39';
 
 // Keep the names of completed games separate from the *next* suggestion.

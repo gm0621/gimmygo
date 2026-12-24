@@ -37,6 +37,27 @@ function cut(step,game){
   return [count,pieces];
 }
 
+// Pack whole columns into a box. The dimensions come from the teaching
+// problem in the question bank, never from a submitted label or answer.
+function chocolate(q,level){
+  const paper=q.prompt.match(/分成 (\d+) 等份，塗了 (\d+) 份。每份再平分成 (\d+)/);
+  const old=q.prompt.match(/和 (\d+)\/(\d+)/);
+  if(!paper&&!old)return;
+  const d=Number(paper?.[1]||old[2]),n=Number(paper?.[2]||old[1]);
+  const k=Number(q.choices[q.correct].split('/')[1])/d;
+  if(!Number.isInteger(k)||k<2||k>6||d<2||d>12||n<1||n>=d||n*k+'/'+(d*k)!==q.choices[q.correct])return;
+  const box=(columns,target)=>({kind:'chocolate',d:columns,n:target,k,assist:level==='rebuild'});
+  const order='每條有 '+k+' 格，請裝 '+n+' 條巧克力。';
+  const one=task('試裝一條','先裝一條，數數上面的星星。','一條巧克力有幾格？',
+    k,k+1,'每條有 '+k+' 格。','從上往下數，一顆星算一格。',box(2,1));
+  const pack=task('星星訂單',order,'裝好的巧克力共有幾格？',n*k,n,
+    n+' 條各有 '+k+' 格，共 '+(n*k)+' 格。','把每一條的星星都算進去。',box(d,n));
+  const label=task('貼上盒標',order,'整盒有 '+(d*k)+' 格，裝好的部分占整盒多少？',
+    n*k+'/'+(d*k),n+'/'+(d*k),'上下都要算小格，裝了 '+(n*k)+' 格，整盒有 '+(d*k)+' 格。',
+    '先數星星，再看整個盒子。',box(d,n));
+  return level==='rebuild'?[one,pack]:[pack,label];
+}
+
 function post(q,step,game){
   const pair=q.voice?.match(/^Ben is (tall|short|strong|thin)\. Lily is (tall|short|strong|thin)\.$/);
   const word=pair?.[2]||q.voice?.match(/(tall|short|strong|thin)\.$/)?.[1];
@@ -67,9 +88,9 @@ function post(q,step,game){
   return [find,link];
 }
 
-function garden(q,step){
+function garden(q,step,game){
   const edge=/圍網|柵欄/.test(q.prompt);
-  const art={kind:'tiles',edge};
+  const art={kind:game===2?'trail':'tiles',edge};
   const a=task('走一走',edge?'小花園要圍籬笆。手指沿著橘色的邊走一圈。':'小花園要鋪草皮。點亮每一塊地。',
     edge?'量籬笆要看哪裡？':'鋪草皮要看哪裡？',edge?'外圍':'裡面',edge?'裡面':'外圍',
     edge?'籬笆沿著外框，算周長。':'草皮鋪滿裡面，算面積。','想想要繞一圈，還是填滿？',art);
@@ -119,8 +140,9 @@ function detective(q,steps,step,math){
 
 // The game is a server decision. The saved attempt chooses a bank item or
 // one of its distractors, never the copy shown on a card.
-export function playLesson(p,model,steps,path,eligible){
+export function playLesson(p,model,steps,path,eligible,level='challenge'){
   if(!eligible||!p||p.success||!lessonLabel(p.coach||{})||model.focus==='review')return;
+  if(p.coach.game!=null&&!gameName(p.coach))return;
   const {q,picked,focus,spec}=model;
   if(p.coach.topic!==spec.id)return;
   const math=spec.subject==='math';
@@ -146,12 +168,38 @@ export function playLesson(p,model,steps,path,eligible){
     }
   }
   let actions;
-  if(path==='strip')actions=cut(step,game);
+  if(path==='strip')actions=(game===2&&chocolate(q,level))||cut(step,game);
   if(path==='person')actions=post(q,step,game);
-  if(path==='garden')actions=garden(q,step);
+  if(path==='garden')actions=garden(q,step,game);
   if(path==='calc'||path==='numbers')actions=fruit(steps,q,step,game);
   actions??=detective(q,steps,step,math);
+  if(game===2){
+    // The second game is a two-sided matching board, not another deck
+    // of reveal cards. A name and its attribute must be matched together.
+    for(const t of actions){
+      const art=t.art;
+      if(!['post','flip'].includes(art?.kind))continue;
+      t.art={kind:'pairs',cards:art.cards,assist:level==='rebuild'};
+      if(path==='person'){
+        t.goal=t.name==='動作密碼'?'配對單字和動作，做做看。':t.name==='名字配單字'?
+          (q.voice||t.goal):'把英文和中文配在一起。';
+        if(t.name==='名字配單字'&&q.voice)t.voice=q.voice;
+        if(t.name==='翻出意思')t.name='配對意思';
+        t.retry='先選左邊的名牌，再找右邊的搭檔。';
+      }else{
+        t.goal=t.goal.replace('翻開兩個工具箱，看看各有什麼用。','把工具和用途配在一起。');
+        t.retry=t.retry.replace('先翻卡','先配對').replace('翻開第二張卡','配好第二組');
+      }
+    }
+  }
   const third={...steps[2],name:'最後一顆星',goal:'把剛才的方法用在這一題，選出最合適的答案。',
     choices:[q.choices[q.correct],picked]};
+  if(level==='transfer'){
+    third.choices=q.choices.slice();
+    third.correct=q.correct;
+    third.retryArt=third.art;
+    third.art=null;
+    third.goal='收起線索，自己再試上次那一題。';
+  }
   return {steps:[...actions,third],stage:step,game,title:gameName({path,basic:step,game})};
 }

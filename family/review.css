@@ -91,7 +91,24 @@ section:has(#approach:not([hidden])) #ask{font-size:20px;margin-top:14px}
 .edge .play-piece:nth-child(3){grid-area:3/1/4/4}
 .edge .play-piece:nth-child(4){grid-area:2/1}
 #steps .pass.star{color:#794309;background:#fff1bf}
+.play-board:has(.choco-box){background:#fff4dd;border-color:#efd6aa}
+.choco-label{display:block;color:#77451c;font-size:16px}
+.choco-box{display:flex;justify-content:center;gap:4px;margin:10px auto 0;max-width:368px;border:5px solid #9c5845;background:#f9cc91;border-radius:15px;padding:7px;box-shadow:0 4px #6d3828}
+.choco-bar{flex:1 1 0;min-width:0;max-width:62px;display:grid;gap:3px;background:#ffe7bb;border:1px dashed #a36534;border-radius:7px;padding:2px}
+.choco-bar span{display:grid;place-items:center;color:transparent;border-radius:4px;background:#f7d4a1;font-size:15px;height:26px;line-height:1}
+.choco-bar[aria-pressed=true]{background:#552119;border:1px solid #5f241a}
+.choco-bar[aria-pressed=true] span{color:#ffe090;background:#91432a;box-shadow:inset 0 3px #ca8056,inset 0 -3px #70301c;border-radius:4px}
+.badge-pairs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.badge-pairs>div{display:grid;grid-template-rows:1fr 1fr;gap:10px}
+.badge-pairs button{padding:10px 4px;overflow-wrap:anywhere;font-weight:800;line-height:1.35;font-size:17px;border-radius:12px;border:2px solid #9ab4df;color:#224f85;background:white;box-shadow:0 3px #bad1e9}
+.badge-pairs .badge-name{background:#e8e4ff;color:#54358b;border-color:#afa3de;box-shadow:0 3px #b5aae1}
+.badge-pairs .badge-name[aria-pressed=true],.badge-pairs .clue{background:#ffeab0;color:#743c03;border-color:#eb9f24;box-shadow:0 3px #d79833}
+.badge-pairs button:disabled,.treasure .play-piece:disabled{opacity:1;cursor:default}
+.badge-pairs .paired,.treasure .play-piece[aria-pressed=true]{color:#005c4c;background:#c7f8e2;border-color:#42b090;box-shadow:0 3px #8ed6bc}
+.badge-pairs .paired:before{content:"✓ "}
+@media(max-width:380px){.choco-box{padding:4px;gap:2px}.choco-bar{padding:1px}.choco-bar span{font-size:12px}.badge-pairs button{font-size:15px}}
 @media(prefers-reduced-motion:no-preference){
+  .choco-bar[aria-pressed=true],.badge-pairs .paired,.treasure .play-piece[aria-pressed=true]{animation:gg-pop .24s ease-out}
   .play-card[aria-pressed=true] .play-hidden,.play-piece[aria-pressed=true],#steps .pass.star{animation:gg-pop .25s ease-out}
   @keyframes gg-pop{from{transform:scale(.9)}60%{transform:scale(1.05)}to{transform:scale(1)}}
 }

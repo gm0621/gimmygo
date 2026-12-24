@@ -37,7 +37,7 @@ test('sample letter contains two playable links, while real reports issue scoped
   assert.match(mail.text,/完成了 8 回/);
   for(const [slot,label] of ['圖卡拆解','例題示範'].entries()){
     assert.ok(mail.text.includes('優先用「'+label+'」'));
-    assert.ok(mail.text.includes('review.html?v=90&mode=boost&demo=1&receipt=adaptive&slot='+slot));
+    assert.ok(mail.text.includes('review.html?v=91&mode=boost&demo=1&receipt=adaptive&slot='+slot));
   }
   assert.doesNotMatch(mail.html,/#practice=|fr-|attempts|selected/);
   const since=now-86400000;

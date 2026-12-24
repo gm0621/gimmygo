@@ -75,10 +75,23 @@ export function continuationSet(lesson,offset,practice){
   if(coach.game){
     const pair=q=>Number(!!q.voice?.includes('Lily is '));
     const target=q=>coach.path==='person'&&pair(model)?pair(q)*5+affinity(q):affinity(q);
-    const items=rotated.sort((a,b)=>target(b)-target(a)||newFirst(a,b)||weight(a)-weight(b)).slice(0,3);
+    const replay=coach.level!=='challenge';
+    const difficulty=(a,b)=>weight(a)-weight(b);
+    // Teach the most recent error in the game, revisit a second weak
+    // question if present, and leave room for transfer to a fresh example.
+    const items=rotated.sort((a,b)=>target(b)-target(a)||newFirst(a,b)||
+      (replay&&coach.level==='transfer'&&!model.voice?-difficulty(a,b):difficulty(a,b))).slice(0,3);
+    if(replay&&focus.length){
+      const other=focus[0].q;
+      if(!items.includes(other))items[1]=other;
+    }
     items.sort((a,b)=>weight(a)-weight(b));
-    return items.map((q,i)=>({...q,step:['自己試試','換個例子','最後一關'][i],
-      goal:['用剛才的方法，自己試一道類似題。','換個情境，把方法再用一次。','先想一想，再選出你的答案。'][i]}));
+    return items.map((q,i)=>{
+      const retry=replay&&focus.find(t=>t.q===q);
+      const goal=retry?(retry.kind==='hint'?'上次用了提示，這次先自己想想。':'再來解開上次卡住的另一題。'):
+        ['用剛才的方法，自己試一道類似題。','換個情境，把方法再用一次。','先想一想，再選出你的答案。'][i];
+      return {...q,step:['自己試試','換個例子','最後一關'][i],goal};
+    });
   }
   const plan=[{q:rest.shift()},...focus];
   rest.sort((a,b)=>newFirst(a,b)||weight(a)-weight(b));
