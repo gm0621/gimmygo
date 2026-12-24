@@ -93,6 +93,7 @@ function update(status){
     $(id).className=enabled?'secondary':'primary';
     show(id,enabled||ready);
   }
+  show('demoRetention',!active);
   show('demoRecall',!active);
   show('demoSteps',!active);
   show('demoPractice',!active);
@@ -182,12 +183,13 @@ async function start(){
     }
     show('cancel');message('');return;
   }
+  show('demoRetention',demo!=='retention');
   show('demoRecall',demo!=='recall');
   show('demoSteps',demo!=='steps');
   show('demoPractice',demo!=='practice');
   show('demoReview',demo!=='results'&&demo!=='practice');
   show('demoResults',demo!=='results');
-  if(['1','results','practice','steps','recall'].includes(demo)){
+  if(['1','results','practice','steps','recall','retention'].includes(demo)){
     const frame=$('letter');
     const resize=()=>{if(frame.contentDocument?.body)frame.style.height=Math.ceil(frame.contentDocument.body.getBoundingClientRect().height)+'px'};
     frame.onload=()=>{
@@ -209,7 +211,7 @@ async function start(){
           if(href.pathname.endsWith('/steps.html'))location.assign('steps.html?v=79&demo='+(href.searchParams.get('demo')==='english'?'english':'1'));
         });
       });
-      if(demo==='results'||demo==='practice'||demo==='recall')body.querySelectorAll('a').forEach(link=>{
+      if(demo==='results'||demo==='practice'||demo==='recall'||demo==='retention')body.querySelectorAll('a').forEach(link=>{
         link.addEventListener('click',e=>{
           e.preventDefault();
           const preview=new URL(link.href);
@@ -217,12 +219,20 @@ async function start(){
         });
       });
     };
-    if(demo==='recall'){
+    if(demo==='retention'){
+      const trial=new URLSearchParams(location.search).get('trial');
+      $('sampleTitle').textContent='學習腳印複習成果';
+      $('sampleInfo').textContent=/^[01]{2}$/.test(trial)?
+        '這是剛才兩題的試玩結果，不會真的寄信。':'看看小橘子記住了什麼。按「立即加強練習」試玩類似題，不會寫入家庭紀錄。';
+      show('tryFeedback',false);
+      frame.title=$('sampleTitle').textContent;
+      frame.srcdoc=(await import('./recall-sample.mjs?v=83')).sampleReceipt(Date.now(),trial).html;
+    }else if(demo==='recall'){
       $('sampleTitle').textContent='學習腳印到期提醒';
       $('sampleInfo').textContent='按「立即複習」試玩兩題。這是虛構的學習紀錄，不會寄信。';
       show('tryFeedback',false);
       frame.title=$('sampleTitle').textContent;
-      frame.srcdoc=(await import('./recall-sample.mjs?v=82')).sampleReminder().html;
+      frame.srcdoc=(await import('./recall-sample.mjs?v=83')).sampleReminder().html;
     }else if(demo==='steps'){
       $('sampleTitle').textContent='學習腳印成果通知';
       $('sampleInfo').textContent='看看怎麼比較教法、陪孩子練下一題。按「繼續練習」試玩，使用虛構紀錄，不會寄信。';

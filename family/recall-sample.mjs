@@ -1,10 +1,11 @@
+import {collectResults,resultEmail} from './result-mail.mjs?v=83';
 import {recallAnswer,addRecallSheets} from './step-recall.mjs?v=82';
 import {stepSpec,gradeRound,lessonFor} from './step-lesson.mjs?v=81';
 import {reminderEmail} from './reminder-email.mjs?v=82';
 
 // One first check, one second check. All scores and dates use the same
 // replay code as a real child. Nothing is written to the device or cloud.
-export function exampleRecall(now=Date.now()){
+function scenario(now,extra=false){
   const child={id:'demo',name:'小橘子',events:[]},day=86400000;
   function pair(subject,grade,id,ago){
     const lesson=stepSpec({subject,grade,id});
@@ -18,10 +19,12 @@ export function exampleRecall(now=Date.now()){
   const first=addRecallSheets({children:[child],now:now-7*day},[])[0].targets[0];
   child.events.push(recallAnswer(first,first.question.correct,now-7*day).entry);
   pair('math',4,'b4.m95',3);
+  if(extra)pair('math',4,'b4.m96',3);
   const sheets=addRecallSheets({children:[child],now},[]);
   sheets[0].targets.sort((a,b)=>a.stage-b.stage);
-  return sheets;
+  return {child,sheets};
 }
+export function exampleRecall(now=Date.now()){return scenario(now).sheets}
 export const sampleReminder=()=>reminderEmail(exampleRecall(),{},true);
 
 export function demoRecall(){
@@ -34,4 +37,32 @@ export function demoRecall(){
     targets.shift();
     return {...recallAnswer(target,input.choice,Date.now()).result,sample:true};
   };
+}
+
+// The static example covers all three outcomes. After a demo review, use
+// only its two pass/fail marks to replay the very same fictional sheet.
+export function sampleReceiptJob(now=Date.now(),trial='sample'){
+  const extra=!/^[01]{2}$/.test(trial);
+  const {child,sheets}=scenario(now,extra),targets=sheets[0].targets;
+  const events=[],ids=[];
+  for(const [i,t] of targets.entries()){
+    const pass=extra?t.footprint.topic!=='b4.m96':trial[i]==='1';
+    const {entry,miss}=recallAnswer(t,pass?t.question.correct:(t.question.correct+1)%t.question.choices.length,now);
+    child.events.push(entry);
+    if(miss)events.push(miss);
+    ids.push(entry.id);
+  }
+  return {name:child.name,events,ids,anchors:targets.map(t=>t.anchor),now,
+    recall:{events:child.events,remindersEnabled:true}};
+}
+export function sampleReceipt(now=Date.now(),trial='sample'){
+  return resultEmail(collectResults(sampleReceiptJob(now,trial)).summary,{sample:true,trial});
+}
+export async function demoRecallBoost(trial,slot){
+  const [{advanceBoost},{demoSession}]=await Promise.all([
+    import('../school/boost.mjs?v=40'),import('./result-sample.mjs?v=40')
+  ]);
+  const job=sampleReceiptJob(Date.now(),trial);
+  const scope=collectResults(job).summary.groups.strengthen[slot]?.scope;
+  return scope?demoSession(advanceBoost,scope,job.events):()=>({sample:true,unavailable:true});
 }

@@ -11,9 +11,10 @@ const params=new URLSearchParams(location.search),boost=params.get('mode')==='bo
 const slot=params.get('slot')==='1'?1:0;
 const guided=params.get('guide')==='1';
 const resume=params.get('resume')==='1';
+const receipt=params.get('receipt'),trialMarks=[];
 const demoSteps=!key&&!boost&&params.get('demo')==='steps';
 const demo=demoSteps||!key&&params.get('demo')==='1';
-if(demoSteps)$('again').href='review.html?v=82&demo=steps';
+if(demoSteps)$('again').href='review.html?v=83&demo=steps';
 if(boost){
   document.title='加強練習｜GimmyGo 吉米果';
   say('modeLabel','加強練習');
@@ -23,7 +24,8 @@ const endpoint='https://eahzxmrtifkamcgeavpf.supabase.co/functions/v1/weekly-mai
 let local,answered=0,right=0,continued=resume,showGuide=guided;
 
 async function preview(){
-  if(demoSteps)return (await import('./recall-sample.mjs?v=82')).demoRecall();
+  if(boost&&(receipt==='sample'||/^[01]{2}$/.test(receipt)))return (await import('./recall-sample.mjs?v=83')).demoRecallBoost(receipt,slot);
+  if(demoSteps)return (await import('./recall-sample.mjs?v=83')).demoRecall();
   if(boost&&resume)return (await import('./practice-sample.mjs?v=40')).demoContinue(slot,guided);
   if(boost)return (await import('./result-sample.mjs?v=40')).demoBoost(slot);
   const [{buildSheets},{recallDemo},{reviewDate,taiwanDay}]=await Promise.all([
@@ -125,6 +127,7 @@ async function submit(q,input){
     const result=await request(input);
     if(!result.saved)throw Error('retry');
     const ok=result.correct===input.choice;
+    if(demoSteps)trialMarks.push(ok?'1':'0');
     const buttons=$('answers').children;
     if(!q.teaching||ok){
       if(!q.teaching){answered++;if(ok)right++}
@@ -158,7 +161,8 @@ async function openSheet(){
     const q=await request({action:boost?'boost_open':'review_open'});
     if(q.sample&&q.teaching)showGuide=true;
     if(showGuide||(q.sample&&q.step&&q.subject==='english'))continued=true;
-    if(boost&&q.sample&&continued)$('again').href='review.html?v=40&mode=boost&demo=1&resume=1&slot='+(q.subject==='math'?0:1)+(showGuide?'&guide=1':'');
+    if(boost&&q.sample&&receipt)$('again').href='review.html'+location.search;
+    else if(boost&&q.sample&&continued)$('again').href='review.html?v=40&mode=boost&demo=1&resume=1&slot='+(q.subject==='math'?0:1)+(showGuide?'&guide=1':'');
     else if(boost&&q.sample&&q.subject)$('again').href='review.html?v=40&mode=boost&demo=1&slot='+(q.subject==='english'?1:0);
     say('note',q.sample?'小橘子的試玩題組 · 不會寫入家庭紀錄':boost?'每題自動儲存。答完一回就會更新錯題本和週報，請勿轉寄。':'僅限這封信的到期題目，作答會自動儲存並納入週報。請勿轉寄。');
     if(boost&&q.unavailable){
@@ -177,6 +181,8 @@ async function openSheet(){
         '這次完成 '+answered+' 題，答對 '+right+' 題。'+(answered>right?'選一題再說說看，你會怎麼算或怎麼判斷？':'試著把解題方法教給家人吧！'):
         '目前沒有需要再答的題目，已完成的題目會自動略過。');
       show('again',q.sample);
+      if(demoSteps&&trialMarks.length===2)button('看家長會收到的成果信 ›',
+        ()=>location.assign('mail.html?v=83&demo=retention&trial='+trialMarks.join('')));
       return;
     }
     if(!boost){

@@ -1,3 +1,4 @@
+import {verifiedRecall,recallTitle,summarizeRecall,recallReceiptEmail} from './recall-result.mjs?v=83';
 import {recallQueue} from './step-recall.mjs?v=82';
 import {readable,summarize} from '../school/exam-history.mjs?v=34';
 import {scheduled,taiwanDay} from '../school/retention.mjs?v=34';
@@ -37,21 +38,25 @@ export function collectResults({name,events,ids,now,anchors=[],recall}){
   const seen=new Set(prior.reviews.map(c=>c.event.review.anchor));
   const history=summarize(rows);
   const checks=history.reviews.filter(c=>selected.has(c.event.id)&&!seen.has(c.event.review.anchor));
-  if(recall)for(const event of recall.events){
-    if(event.task==='footprint-review'&&selected.has(event.id)&&anchors.includes(event.review?.anchor)&&!seen.has(event.review.anchor)){
-      seen.add(event.review.anchor);checks.push({event,unit:event.mailUnit});
-    }
-  }
-  if(!checks.length)return {skip:true};
   const queue=scheduled(history.notebook),targets=new Set(anchors);
+  const steps=[];
   if(recall){
+    for(const event of recall.events){
+      if(!selected.has(event.id)||seen.has(event.review?.anchor))continue;
+      const check=verifiedRecall(event,targets,now);
+      if(!check)continue;
+      steps.push(check);
+      seen.add(event.review.anchor);
+    }
     for(const {spec,plan} of recallQueue(recall,now)){
-      if(targets.has(plan.anchor)||checks.some(c=>c.unit===spec.unit))
-        queue.push({plan,unit:spec.unit,exam:{subject:spec.subject},footprint:true});
+      if(!steps.length&&!targets.has(plan.anchor))continue;
+      const title=recallTitle(spec);
+      if(title)queue.push({plan,unit:spec.unit,exam:{subject:spec.subject},title,footprint:true});
     }
     queue.sort((a,b)=>a.plan.due-b.plan.due);
   }
   if(queue.some(n=>targets.has(n.plan.anchor)))return {hold:true};
+  if(!checks.length&&!steps.length)return {skip:true};
   const grouped=new Map(),today=taiwanDay(now);
   for(const {event,unit} of checks){
     if(!grouped.has(unit))grouped.set(unit,[]);
@@ -59,11 +64,17 @@ export function collectResults({name,events,ids,now,anchors=[],recall}){
   }
   const groups={mastered:[],strengthen:[],confirm:[]};
   let practice;
+  const handled=new Set();
+  for(const check of steps){
+    const {group,item}=summarizeRecall(check,recall,history,queue,date);
+    groups[group].push(item);
+    if(item.scope)handled.add(item.scope.refs[0].parent);
+  }
   for(const [unit,rows] of grouped){
     const {title,course,example}=topic(unit,rows[0].subject);
-    const notes=history.notebook.filter(n=>n.unit===unit);
+    const notes=history.notebook.filter(n=>n.unit===unit&&!handled.has(n.exam.id));
     const pending=notes.filter(n=>!n.resolved).length;
-    const next=queue.find(n=>n.unit===unit);
+    const next=queue.find(n=>!n.footprint&&n.unit===unit);
     const misses=rows.filter(r=>!r.success).length;
     const score=rows.length>1?'這次答對 '+(rows.length-misses)+'／'+rows.length+' 題。':'';
     const when=next?(next.plan.due<=today?'仍有到期題目，可以今天複習。':
@@ -79,7 +90,7 @@ export function collectResults({name,events,ids,now,anchors=[],recall}){
       groups.strengthen.push({title,detail,scope:{unit,refs}});
       if(!practice)practice={title,...(example||resultExample(course,today))};
     }else if(!next&&rows.every(r=>r.success&&r.review.stage===1)&&
-      rows.every(r=>r.task==='footprint-review'||notes.some(n=>n.retained&&n.lastReview?.id===r.id))){
+      rows.every(r=>notes.some(n=>n.retained&&n.lastReview?.id===r.id))){
       groups.mastered.push({title,detail:score+'兩次間隔複習都能自己答對，這輪已完成，暫時不用再排複習。'});
     }else{
       const progress=misses?'這次有答錯的題目，後來已訂正。':
@@ -88,13 +99,15 @@ export function collectResults({name,events,ids,now,anchors=[],recall}){
       groups.confirm.push({title,detail:score+progress+(when||'目前沒有已排定的日期。')});
     }
   }
+  checks.push(...steps);
   const due=queue.filter(n=>n.plan.due<=today).length;
   const first=queue.find(n=>n.plan.due>today);
-  const next=first?{date:date(first.plan.due),title:topic(first.unit,first.exam.subject).title,
+  const next=first?{date:date(first.plan.due),title:first.title||topic(first.unit,first.exam.subject).title,
     count:queue.filter(n=>n.plan.due===first.plan.due).length,...(first.footprint?{footprint:true}:{})}:null;
   const last=Math.max(...checks.map(c=>c.event.answeredAt));
   return {summary:{name,day:date(taiwanDay(last)),total:checks.length,right:checks.filter(c=>c.event.success).length,
-    groups,practice,due,next}};
+    groups,practice,due,next,...(steps.length?{footprintCount:steps.length,remindersEnabled:recall.remindersEnabled!==false,
+      clock:new Date(last+28800000).toISOString().slice(11,16)}:{})}};
 }
 
 const labels=[
@@ -102,7 +115,8 @@ const labels=[
   ['confirm','待確認','#295b9b','#eff6ff'],
   ['strengthen','還需加強','#964509','#fff5e7']
 ];
-export function resultEmail(data,{pause,sample=false,keys=[]}={}){
+export function resultEmail(data,{pause,sample=false,keys=[],trial=''}={}){
+  if(data.footprintCount)return recallReceiptEmail(data,{pause,sample,keys,trial});
   const {day,name,total,right,groups,practice,next,due}=data;
   const subject='GimmyGo｜'+(sample?'試寄 · ':'')+
     (practice&&(keys.length||sample)?'孩子的複習成果與加強練習':'孩子的複習成果與下次安排');
