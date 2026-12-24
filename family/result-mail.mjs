@@ -1,4 +1,4 @@
-import {verifiedRecall,recallTitle,summarizeRecall,recallReceiptEmail} from './recall-result.mjs?v=88';
+import {verifiedRecall,recallTitle,summarizeRecall,recallReceiptEmail} from './recall-result.mjs?v=89';
 import {recallQueue} from './step-recall.mjs?v=82';
 import {readable,summarize} from '../school/exam-history.mjs?v=34';
 import {scheduled,taiwanDay} from '../school/retention.mjs?v=34';

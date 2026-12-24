@@ -1,6 +1,6 @@
 import {collectSteps,stepEmail} from '../../../family/step-report.mjs?v=81';
-import {collectPractice,practiceEmail} from '../../../family/practice-report.mjs?v=88';
-import {collectResults,resultEmail} from '../../../family/result-mail.mjs?v=88';
+import {collectPractice,practiceEmail} from '../../../family/practice-report.mjs?v=89';
+import {collectResults,resultEmail} from '../../../family/result-mail.mjs?v=89';
 
 export async function sendResults(ticket,{admin,deliver,sleep,uuid}){
   for(let i=0;i<8;i++){

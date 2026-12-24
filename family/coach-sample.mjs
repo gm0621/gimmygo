@@ -1,6 +1,6 @@
-import {advanceBoost} from '../school/boost.mjs?v=88';
-import {demoCoachContext} from './recall-sample.mjs?v=88';
-import {collectPractice,practiceEmail} from './practice-report.mjs?v=88';
+import {advanceBoost} from '../school/boost.mjs?v=89';
+import {demoCoachContext} from './recall-sample.mjs?v=89';
+import {collectPractice,practiceEmail} from './practice-report.mjs?v=89';
 
 function play(ctx,input,now){
   ctx.now=now;
@@ -90,8 +90,8 @@ export function sampleBasicsReport(now=Date.now()){
 }
 // Only the two new checks are queued. Earlier attempts remain available to
 // the report as history, as they would be after an earlier notification.
-export function outcomeSample(slot,now=Date.now()){
-  const ctx=slot===0?sequence('sample',['110','010','010','111'],now-256000,'v',1800,1):
+export function outcomeSample(slot,now=Date.now(),playAgain=false){
+  const ctx=slot===0?sequence('sample',['110','010','010',playAgain?'110':'111'],now-256000,'v',1800,1):
     sequence('10',['110','100','010','11h'],now-130000,'e',1800,0);
   const summary=collectPractice({...job(ctx.events,now),ids:[ctx.events.at(-1).id]}).summary;
   if(summary.topics[0].scope)ctx.scope=summary.topics[0].scope;
@@ -106,8 +106,15 @@ export function sampleOutcomeReport(now=Date.now()){
   return practiceEmail(collectPractice(outcomeJob(now)).summary,{sample:true,preview:'outcome'});
 }
 
+export function gameJob(now=Date.now()){
+  const groups=[0,1].map(i=>outcomeSample(i,now,true).events);
+  return {...job(groups.flat(),now),ids:groups.map(es=>es.at(-1).id)};
+}
+export function sampleGameReport(now=Date.now()){
+  return practiceEmail(collectPractice(gameJob(now)).summary,{sample:true,preview:'play'});
+}
 export function playCoach(trial,slot){
-  const ctx=trial==='outcome'?outcomeSample(slot):trial==='basics'?basicsSample(slot):trial==='adaptive'?resumeSample(slot):trial==='progress'?sequence('10',['11h'],Date.now()-42000):demoCoachContext(trial,slot);
+  const ctx=trial==='play'?outcomeSample(slot,Date.now(),true):trial==='outcome'?outcomeSample(slot):trial==='basics'?basicsSample(slot):trial==='adaptive'?resumeSample(slot):trial==='progress'?sequence('10',['11h'],Date.now()-42000):demoCoachContext(trial,slot);
   if(!ctx)return ()=>({sample:true,unavailable:true});
   const respond=input=>play(ctx,input,Date.now());
   respond.report=()=>{

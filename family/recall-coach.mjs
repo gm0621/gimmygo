@@ -1,5 +1,6 @@
-import {foundation,guideKind} from './foundations.mjs?v=88';
-import {independent as soloCount,methodReport} from './coach-results.mjs?v=88';
+import {playLesson} from './reteach.mjs?v=89';
+import {foundation,guideKind,lessonLabel} from './foundations.mjs?v=89';
+import {independent as soloCount,methodReport} from './coach-results.mjs?v=89';
 import {validRetries} from '../school/guidance.mjs?v=40';
 import {methods,observations} from '../tutor/memory.mjs?v=78';
 import {cues} from '../tutor/teaching.mjs?v=79';
@@ -232,12 +233,17 @@ export function recallCoach(note,info,pool,now,history){
   const model=pickQuestion(note,info,pool);
   if(!model)return;
   const {spec,q,picked,source,focus}=model,math=spec.subject==='math';
-  const strategy=methodFor(note,info,now,history);
-  const {method}=strategy;
+  let strategy=methodFor(note,info,now,history);
   const steps=standardSteps(spec,q,picked,focus);
   const path=guideKind(steps);
-  const basic=recoveryLesson(note,note.practice,history?.struggles?.get(note.unit),pool);
-  if(basic){
+  const game=playLesson(note.practice,model,steps,path,history?.eligible?.has(note.practice));
+  if(game&&strategy.method===note.practice.coach.method)
+    strategy=chooseMethod(info,spec.subject,now,note.practice);
+  const {method}=strategy;
+  const basic=!game&&recoveryLesson(note,note.practice,history?.struggles?.get(note.unit),pool);
+  if(game){
+    steps.splice(0,3,...game.steps);
+  }else if(basic){
     steps.splice(0,2,...basic.steps);
     steps[2].name='回到上次那題';
     steps[2].goal='把剛學的方法用一次。'+steps[2].goal;
@@ -247,9 +253,9 @@ export function recallCoach(note,info,pool,now,history){
     first.goal='看我示範。'+first.goal+' '+first.reason;
     second.goal='換你接手。'+second.goal;
   }else if(method==='s'){
-    if(!basic){first.retryArt=first.art;first.art=null}
+    if(!basic&&!game){first.retryArt=first.art;first.art=null}
     if(second.art?.kind==='tags'){second.retryArt=second.art;second.art=null}
-    if(!basic&&first.retryArt?.kind==='strip')first.goal='先想一想，怎麼把大格分成一樣多的小格？';
+    if(!basic&&!game&&first.retryArt?.kind==='strip')first.goal='先想一想，怎麼把大格分成一樣多的小格？';
   }else{
     first.art??=tags(cues(q,math));
     second.art??=first.art;
@@ -259,9 +265,10 @@ export function recallCoach(note,info,pool,now,history){
   const independent=pool.filter(v=>v.prompt!==q.prompt);
   if(independent.length<3&&!independent.some(v=>v.prompt===source.prompt))independent.push(source);
   if(independent.length<3)return;
-  const level=basic?'rebuild':nextLevel(note.practice);
+  const level=game?'challenge':basic?'rebuild':nextLevel(note.practice);
   return {steps,independent,model:q,coach:{...strategy,focus,topic:spec.id,level,path:basic?.path||path,
-    ...(basic?{basic:basic.step,label:basic.label}:{})}};
+    ...(game?{basic:game.stage,game:game.game,gameTitle:game.title,label:lessonLabel({path,basic:game.stage})}:
+      basic?{basic:basic.step,label:basic.label}:{})}};
 }
 
 export function coachingSummary(note,practice){

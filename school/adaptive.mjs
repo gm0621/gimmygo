@@ -69,6 +69,17 @@ export function continuationSet(lesson,offset,practice){
   const newFirst=(a,b)=>Number(previous.has(a.prompt))-Number(previous.has(b.prompt));
   rest.sort((a,b)=>affinity(b)-affinity(a)||newFirst(a,b)||
     (coach.level==='transfer'?weight(b)-weight(a):weight(a)-weight(b)));
+  // After hands-on teaching, give unassisted transfer problems. The model
+  // has already been removed. Prefer new situations, including two names
+  // when the learner missed who a description belonged to.
+  if(coach.game){
+    const pair=q=>Number(!!q.voice?.includes('Lily is '));
+    const target=q=>coach.path==='person'&&pair(model)?pair(q)*5+affinity(q):affinity(q);
+    const items=rotated.sort((a,b)=>target(b)-target(a)||newFirst(a,b)||weight(a)-weight(b)).slice(0,3);
+    items.sort((a,b)=>weight(a)-weight(b));
+    return items.map((q,i)=>({...q,step:['自己試試','換個例子','最後一關'][i],
+      goal:['用剛才的方法，自己試一道類似題。','換個情境，把方法再用一次。','先想一想，再選出你的答案。'][i]}));
+  }
   const plan=[{q:rest.shift()},...focus];
   rest.sort((a,b)=>newFirst(a,b)||weight(a)-weight(b));
   if(plan.length===1)plan.push({q:rest.shift()});

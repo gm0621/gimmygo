@@ -625,7 +625,13 @@
 3. 服務入口為 [weekly-mail](supabase/functions/weekly-mail/index.ts)，部署時將它和共用的 [週報計算](family/week.mjs) 及 [郵件範本](family/mail.mjs) 用 esbuild 的 `--bundle --format=esm --platform=neutral --target=es2022` 打包。在獨立的 CLI 工作目錄放入產出的 `supabase/functions/weekly-mail/index.ts`，執行 `supabase functions deploy weekly-mail --use-api --no-verify-jwt --project-ref <專案代號>`。只有此函式自行驗證家長的 Supabase Auth 工作階段，背景寄送和信末退訂各自使用用途受限的隨機憑證。瀏覽器無權直接讀寫寄送佇列。
 4. 以 `node --test test/*.test.mjs` 執行測試。測試用模擬郵件服務，不會向真實信箱發信。
 
-### [基礎引導教學成果通知範例](https://gm0621.github.io/gimmygo/family/mail.html?v=88&demo=outcome)
+### [基礎引導教學成果信與遊戲式續練](https://gm0621.github.io/gimmygo/family/mail.html?v=89&demo=play)
+
+- 按「繼續加強練習」可試玩[果凍切切樂](https://gm0621.github.io/gimmygo/family/review.html?v=89&mode=boost&demo=1&receipt=play&slot=0)或[小小郵差](https://gm0621.github.io/gimmygo/family/review.html?v=89&mode=boost&demo=1&receipt=play&slot=1)。點選切開的果凍計數，或翻開信封找對應的形容詞。全部使用虛構紀錄。
+- 正式連結會確認孩子在這組題目的最新進度。完成基礎引導後若仍有錯題，或答對時用過提示，吉米果會根據可核對的題目、選項及重試步驟換一種教法。其他單元也有花園、配對與翻卡任務。舊資料不足時沿用一般引導。
+- 兩個小任務和回到上次那題各一顆星，答錯可在同一步重試。遊戲不計分，驗收時收起道具，從同一單元另選 3 道類似題。答錯或使用提示會換個方式再練，獨立全對才安排複習。保留原有成果通知和寄送設定。
+
+### [基礎引導教學成果通知範例](https://gm0621.github.io/gimmygo/family/mail.html?v=89&demo=outcome)
 
 - 家長在[週報信箱](https://gm0621.github.io/gimmygo/family/mail.html?v=88)驗證信箱並開啟「加強練習成果通知」即可。已開啟的家庭無須再設定。孩子完成 3 步引導和 3 題獨立練習後，沿用原寄信流程，同一位孩子的連續練習合併成一封，通常在最後一回同步後 5～6 分鐘寄出。
 - 信中先列本次已理解與還要加強的單元，再分別說明卡住的步驟、基礎教學過程、獨立答對題數和在家可以怎麼問。只看同一組錯題、同一次訂正，從本封信第一次基礎引導前一回，比到最後一回。開啟通知前或近 30 天以外的舊紀錄不當作起點。資料不足時只列本次結果。

@@ -1,20 +1,23 @@
-import {lessonLabel} from './foundations.mjs?v=88';
-import {independent} from './coach-results.mjs?v=88';
-import {recoveryLesson} from './recall-coach.mjs?v=88';
+import {gameName} from './reteach.mjs?v=89';
+import {lessonLabel} from './foundations.mjs?v=89';
+import {independent} from './coach-results.mjs?v=89';
+import {recoveryLesson} from './recall-coach.mjs?v=89';
 import {similarPool} from '../school/similar.mjs?v=39';
 
 // Snapshot the point immediately BEFORE the intervention, even if earlier
 // ordinary rounds are in this same email. The vote window is consent-bound.
 // note.practice is still the last attempt for this exact notebook item.
-export function teachingResult(note,p,prior,coaching,existing){
+export function teachingResult(note,p,prior,coaching,existing,lastEligible){
   const label=lessonLabel(p.coach);
   if(!label)return;
   const prev=note.practice;
-  const comparable=prev&&prior?.includes(prev)&&prev.coach.topic===p.coach.topic&&prev.right<3;
-  const source=comparable&&recoveryLesson(note,prev,prior,similarPool(note.unit,note.item));
+  const game=gameName(p.coach);
+  const comparable=prev&&prev.coach?.topic===p.coach.topic&&!prev.success&&
+    (game?prev===lastEligible:prior?.includes(prev)&&prev.right<3);
+  const source=!game&&comparable&&recoveryLesson(note,prev,prior,similarPool(note.unit,note.item));
   const match=source&&source.path===p.coach.path&&source.step===p.coach.basic;
   const before=comparable?independent(prev):null;
-  const names=match?[...source.steps.map(t=>t.name),'回到原題']:['第一個小任務','第二個小任務','回到原題'];
+  const names=game?['第一顆星','第二顆星','回到原題']:match?[...source.steps.map(t=>t.name),'回到原題']:['第一個小任務','第二個小任務','回到原題'];
   const retries=p.guideRetries;
   const index=retries.indexOf(Math.max(...retries));
   const guide=retries[index]?'「'+names[index]+'」重試了 '+retries[index]+' 次，最後完成 3 步。':
@@ -22,12 +25,13 @@ export function teachingResult(note,p,prior,coaching,existing){
   const first=existing||{
     before,
     label,
-    original:match&&source.identified?source.observed:
+    original:game&&comparable?(prev.right<3?'上回還有 '+(3-prev.right)+' 題答錯，這次換個方法練。':
+      '上回有 '+prev.hints+' 題用過提示，這次換個玩法試試。'):match&&source.identified?source.observed:
       match?'先前沒有固定出錯的步驟，這次從基礎確認。':'先前的步驟紀錄不足，這次先看實際作答。',
     identified:!!(match&&source.identified)
   };
   return {...first,rounds:(existing?.rounds||0)+1,guide,
-    lesson:match?'「'+names[0]+'」→「'+names[1]+'」→ 回到原題。':'先練「'+label+'」，再回到原題。',
+    lesson:game?'玩「'+game+'」拆解「'+label+'」，再挑戰 3 道類似題。':match?'「'+names[0]+'」→「'+names[1]+'」→ 回到原題。':'先練「'+label+'」，再回到原題。',
     home:match?{ask:source.ask,help:source.help,check:source.check}:{ask:coaching.ask,check:coaching.check}};
 }
 

@@ -50,3 +50,48 @@ section:has(#approach:not([hidden])) #ask{font-size:20px;margin-top:14px}
 #previewReport form{display:flex;justify-content:space-between;align-items:center;padding:10px 14px}
 #previewReport button{background:#00695f;color:white;border-radius:12px;padding:10px 14px}
 #previewReport iframe{display:block;border:0;width:100%;height:73vh;height:73dvh}
+
+/* A hands-on prompt replaces the usual illustration during teaching. */
+.play-board{padding:15px 12px 10px;margin:13px 0 0;background:#f2f8ff;border:1px solid #dcebf6;border-radius:20px;text-align:center}
+.play-board button{touch-action:manipulation;cursor:pointer;min-height:44px;line-height:1.3}
+.play-board button:focus-visible{outline:3px solid #07508a;outline-offset:3px}
+.play-hint{margin:12px 0 0;font-size:14px;font-weight:700;line-height:1.5;color:#30557a}
+.play-hint:empty{display:none}
+.play-pair,.play-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:360px;margin:auto}
+.play-card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;border-radius:14px;min-width:0;padding:12px 6px;border:2px solid #fbba63;background:#fff2c6;color:#793609;box-shadow:0 4px #f3c17a;overflow-wrap:anywhere}
+.play-card[data-slot="1"]{border-color:#65cabe;box-shadow:0 4px #8cdbca;background:#c7f5ed;color:#005955}
+.play-card .play-face{font-weight:800;font-size:16px;z-index:1}
+.play-seal{display:grid;place-items:center;border-radius:50%;background:#ffb643;color:#81410e;width:30px;height:30px;font-size:18px;z-index:1}
+.play-card[data-slot="1"] .play-seal{background:#1b8b7b;color:#fff}
+.play-post .play-card{min-height:98px;overflow:hidden;justify-content:space-between;padding-bottom:10px}
+.play-post .play-card[aria-pressed=false]:before{content:"";position:absolute;inset:0;background:#fff9;clip-path:polygon(0 0,100% 0,100% 20%,50% 75%,0 20%)}
+.play-post .play-face{font-size:20px}
+.play-card[aria-pressed=true]{background:#fff;box-shadow:0 2px currentColor}
+.play-card[aria-pressed=true] .play-face{font-size:14px}
+.play-hidden{font-size:16px;text-align:center;font-weight:750}
+.play-post .play-hidden{font-size:20px;border-radius:9px;background:#e7f7fd;padding:6px 4px;width:100%}
+.play-grid{position:relative;max-width:242px;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.play-grid.half{grid-template-columns:repeat(2,minmax(0,1fr));max-width:177px}
+.play-board .play-piece,.play-blank{position:relative;background:#ffcf42;border:2px solid #e9a32d;border-radius:12px;box-shadow:inset 0 -5px #f3ae32,inset 0 5px #ffea86;height:45px;padding:0;color:#8b4212;font-size:21px}
+.play-blank,.play-piece.plain{background:#fff;border-color:#b3c6d5;box-shadow:inset 0 -4px #e0ebf4}
+.play-board .play-piece[aria-pressed=true]{background:#087766;border-color:#04564c;color:#fff;box-shadow:inset 0 -4px #005345}
+.uncut .play-piece:disabled{opacity:1;cursor:default}
+.play-board .play-grid:not(.lawn) .play-piece:not(.plain)[aria-pressed=true]{background:#ffcf42;color:#74400c;box-shadow:inset 0 0 0 3px #ffe883;border-color:#ab6712}
+.play-grid.uncut{row-gap:0}
+.uncut:not(.half)>:nth-child(-n+3),.uncut.half>:nth-child(-n+2){border-bottom:0;border-radius:12px 12px 0 0;box-shadow:none}
+.uncut:not(.half)>:nth-child(n+4),.uncut.half>:nth-child(n+3){border-top:0;border-radius:0 0 12px 12px;box-shadow:none}
+.play-grid.uncut:after{content:"";position:absolute;top:50%;left:-3%;width:106%;border-top:2px dashed #73461e}
+.play-cut{display:block;background:#00695f;color:white;font-weight:800;margin:10px auto 0;border:0;border-radius:24px;padding:9px 18px;font-size:16px}
+.play-grid.lawn{background:#def8ca;border-radius:12px}
+.lawn .play-piece{border-color:#45a966;box-shadow:inset 0 -4px #77cc84;background:#a9ea96;color:#11603c}
+.play-grid.edge{grid-template-columns:44px 1fr 44px;grid-template-rows:44px 44px 44px;gap:0}
+.edge .play-piece{background:#ffd7a0;border-color:#db8b2f;box-shadow:none;color:#743d00;font-size:17px}
+.edge .play-piece:nth-child(1){grid-area:1/1/2/4}
+.edge .play-piece:nth-child(2){grid-area:2/3}
+.edge .play-piece:nth-child(3){grid-area:3/1/4/4}
+.edge .play-piece:nth-child(4){grid-area:2/1}
+#steps .pass.star{color:#794309;background:#fff1bf}
+@media(prefers-reduced-motion:no-preference){
+  .play-card[aria-pressed=true] .play-hidden,.play-piece[aria-pressed=true],#steps .pass.star{animation:gg-pop .25s ease-out}
+  @keyframes gg-pop{from{transform:scale(.9)}60%{transform:scale(1.05)}to{transform:scale(1)}}
+}
