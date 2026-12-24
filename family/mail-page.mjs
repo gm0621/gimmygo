@@ -184,14 +184,14 @@ async function start(){
     }
     show('cancel');message('');return;
   }
-  show('demoCoached',demo!=='coached');
+  show('demoCoached',demo!=='coached'&&demo!=='adaptive');
   show('demoRetention',demo!=='retention');
   show('demoRecall',demo!=='recall');
   show('demoSteps',demo!=='steps');
   show('demoPractice',demo!=='practice');
   show('demoReview',demo!=='results'&&demo!=='practice');
   show('demoResults',demo!=='results');
-  if(['1','results','practice','steps','recall','retention','coached'].includes(demo)){
+  if(['1','results','practice','steps','recall','retention','coached','adaptive'].includes(demo)){
     const frame=$('letter');
     const resize=()=>{if(frame.contentDocument?.body)frame.style.height=Math.ceil(frame.contentDocument.body.getBoundingClientRect().height)+'px'};
     frame.onload=()=>{
@@ -213,7 +213,7 @@ async function start(){
           if(href.pathname.endsWith('/steps.html'))location.assign('steps.html?v=79&demo='+(href.searchParams.get('demo')==='english'?'english':'1'));
         });
       });
-      if(demo==='results'||demo==='practice'||demo==='recall'||demo==='retention'||demo==='coached')body.querySelectorAll('a').forEach(link=>{
+      if(demo==='results'||demo==='practice'||demo==='recall'||demo==='retention'||demo==='coached'||demo==='adaptive')body.querySelectorAll('a').forEach(link=>{
         link.addEventListener('click',e=>{
           e.preventDefault();
           const preview=new URL(link.href);
@@ -221,12 +221,14 @@ async function start(){
         });
       });
     };
-    if(demo==='coached'){
+    if(demo==='coached'||demo==='adaptive'){
       $('sampleTitle').textContent='學習腳印加強練習成果';
       $('sampleInfo').textContent='看看小橘子練了幾回、哪種教法比較有幫助。按「繼續加強練習」試答英文，不會寄信或寫入家庭紀錄。';
       show('tryFeedback',false);
       frame.title=$('sampleTitle').textContent;
-      frame.srcdoc=(await import('./coach-sample.mjs?v=85')).sampleCoachReport().html;
+      const samples=await import('./coach-sample.mjs?v=86');
+      if(demo==='adaptive')$('sampleInfo').textContent='選數學，試試圖卡和二選一暖身。選英文，從上次用過提示的例句開始。試玩不會寄信或更動家庭紀錄。';
+      frame.srcdoc=(demo==='adaptive'?samples.sampleAdaptiveReport():samples.sampleCoachReport()).html;
     }else if(demo==='retention'){
       const trial=new URLSearchParams(location.search).get('trial');
       $('sampleTitle').textContent='學習腳印複習成果';
@@ -234,13 +236,13 @@ async function start(){
         '這是剛才兩題的試玩結果，不會真的寄信。':'按「立即加強練習」，跟吉米果看圖解開小橘子上次的分數題。試玩不會寫入家庭紀錄。';
       show('tryFeedback',false);
       frame.title=$('sampleTitle').textContent;
-      frame.srcdoc=(await import('./recall-sample.mjs?v=85')).sampleReceipt(Date.now(),trial).html;
+      frame.srcdoc=(await import('./recall-sample.mjs?v=86')).sampleReceipt(Date.now(),trial).html;
     }else if(demo==='recall'){
       $('sampleTitle').textContent='學習腳印到期提醒';
       $('sampleInfo').textContent='按「立即複習」試玩兩題。這是虛構的學習紀錄，不會寄信。';
       show('tryFeedback',false);
       frame.title=$('sampleTitle').textContent;
-      frame.srcdoc=(await import('./recall-sample.mjs?v=85')).sampleReminder().html;
+      frame.srcdoc=(await import('./recall-sample.mjs?v=86')).sampleReminder().html;
     }else if(demo==='steps'){
       $('sampleTitle').textContent='學習腳印成果通知';
       $('sampleInfo').textContent='看看怎麼比較教法、陪孩子練下一題。按「繼續練習」試玩，使用虛構紀錄，不會寄信。';

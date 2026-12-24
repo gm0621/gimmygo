@@ -625,12 +625,14 @@
 3. 服務入口為 [weekly-mail](supabase/functions/weekly-mail/index.ts)，部署時將它和共用的 [週報計算](family/week.mjs) 及 [郵件範本](family/mail.mjs) 用 esbuild 的 `--bundle --format=esm --platform=neutral --target=es2022` 打包。在獨立的 CLI 工作目錄放入產出的 `supabase/functions/weekly-mail/index.ts`，執行 `supabase functions deploy weekly-mail --use-api --no-verify-jwt --project-ref <專案代號>`。只有此函式自行驗證家長的 Supabase Auth 工作階段，背景寄送和信末退訂各自使用用途受限的隨機憑證。瀏覽器無權直接讀寫寄送佇列。
 4. 以 `node --test test/*.test.mjs` 執行測試。測試用模擬郵件服務，不會向真實信箱發信。
 
-### [學習腳印加強練習成果信範例](https://gm0621.github.io/gimmygo/family/mail.html?v=85&demo=coached)
+### [學習腳印加強練習成果信範例](https://gm0621.github.io/gimmygo/family/mail.html?v=86&demo=adaptive)
 
-- 在[週報信箱](https://gm0621.github.io/gimmygo/family/mail.html?v=85)驗證家長信箱並開啟「加強練習成果通知」。已開啟的家庭沿用原設定。正式練習完成整回 3 題並同步後才會寄信，同一位孩子的連續回合合併，通常在最後一回同步後 5～6 分鐘寄出。
+- 在[週報信箱](https://gm0621.github.io/gimmygo/family/mail.html?v=86)驗證家長信箱並開啟「加強練習成果通知」。已開啟的家庭沿用原設定。正式練習完成整回 3 題並同步後才會寄信，同一位孩子的連續回合合併，通常在最後一回同步後 5～6 分鐘寄出。
 - 每組錯題分別列出進步和提示情況。比較開啟通知後近 30 天同一觀念的陪練紀錄，每種教法至少要有兩回、至少兩種教法且獨立答對率有唯一最高值，才建議優先試用該教法。三步引導不計分，提示過的題目不算獨立答對。
 - 整回獨立全對才算本次掌握，信中會列出已排定的複習日期和台灣時間。未通過可按「繼續加強練習」從最近一次錯題或提示開始，正式連結 7 天內免登入，請勿轉寄。可在信末單獨關閉這項通知。
-- [試玩一回](https://gm0621.github.io/gimmygo/family/review.html?v=85&mode=boost&demo=1&receipt=sample&slot=0)後，按「看看家長會收到的成果信」預覽剛才的結果。公開試玩只用虛構紀錄，不會寫入家庭進度或寄出後續信件。
+- 每回開始時重新看最新紀錄，優先用過去獨立答對率最高的方式帶孩子拆解錯題，沒有錯題時改用提示題。若同一題組用這個方式連續兩回仍未過關且沒有進步，就換一種教法。紀錄不足時，參考課堂解說與兩題小測的表現。
+- 剛帶過的例題不列入這回的 3 題。上回獨立答對 0～1 題，前兩題先做二選一。獨立答對 2 題且有錯題，先暖身一題。全對但有一題用提示，就直接換情境試試。這回又答錯或用提示，下一題就減少選項。
+- 試玩[數學分數圖卡](https://gm0621.github.io/gimmygo/family/review.html?v=86&mode=boost&demo=1&receipt=adaptive&slot=0)或[英文外表例句](https://gm0621.github.io/gimmygo/family/review.html?v=86&mode=boost&demo=1&receipt=adaptive&slot=1)，按「看看家長會收到的成果信」預覽剛才的結果。公開試玩只用虛構紀錄，不會寫入家庭進度或寄出後續信件。
 
 ### [學習腳印複習成果信範例](https://gm0621.github.io/gimmygo/family/mail.html?v=85&demo=retention)
 

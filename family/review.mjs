@@ -16,7 +16,7 @@ const resume=params.get('resume')==='1';
 const receipt=params.get('receipt'),trialMarks=[];
 const demoSteps=!key&&!boost&&params.get('demo')==='steps';
 const demo=demoSteps||!key&&params.get('demo')==='1';
-if(demoSteps)$('again').href='review.html?v=84&demo=steps';
+if(demoSteps)$('again').href='review.html?v=86&demo=steps';
 if(boost){
   document.title='加強練習｜GimmyGo 吉米果';
   say('modeLabel','加強練習');
@@ -26,8 +26,8 @@ const endpoint='https://eahzxmrtifkamcgeavpf.supabase.co/functions/v1/weekly-mai
 let local,answered=0,right=0,continued=resume,showGuide=guided;
 
 async function preview(){
-  if(boost&&(receipt==='progress'||receipt==='sample'||/^[01]{2}$/.test(receipt)))return (await import('./recall-sample.mjs?v=85')).demoRecallBoost(receipt,slot);
-  if(demoSteps)return (await import('./recall-sample.mjs?v=85')).demoRecall();
+  if(boost&&(receipt==='adaptive'||receipt==='progress'||receipt==='sample'||/^[01]{2}$/.test(receipt)))return (await import('./recall-sample.mjs?v=86')).demoRecallBoost(receipt,slot);
+  if(demoSteps)return (await import('./recall-sample.mjs?v=86')).demoRecall();
   if(boost&&resume)return (await import('./practice-sample.mjs?v=40')).demoContinue(slot,guided);
   if(boost)return (await import('./result-sample.mjs?v=40')).demoBoost(slot);
   const [{buildSheets},{recallDemo},{reviewDate,taiwanDay}]=await Promise.all([
@@ -122,7 +122,7 @@ function allowReport(){
       doc.body.replaceWith(doc.importNode(sample.body,true));
       dialog.showModal();
     };
-    frame.src='coach-preview.html?v=85';
+    frame.src='coach-preview.html?v=86';
   };
 }
 function boostFeedback(q,ok,round){
@@ -135,8 +135,8 @@ function boostFeedback(q,ok,round){
   if(q.sample&&q.coach)allowReport();
   const score='這回答對 '+round.right+' / 3 題';
   if(round.guideNext){
-    say('later',score+(q.coach?(round.right<3?'。換個說法，先看卡住的那一題。':
-      '，有 '+round.hints+' 題用了提示。換個方式一起做，再自己答 3 題！'):'。先跟吉米果一起拆成 3 步，想通了再來！'));
+    say('later',score+(q.coach?(round.right<3?'。下回先一起拆解卡住的那題，再把步驟慢慢收起來。':
+      '，有 '+round.hints+' 題用了提示。跟我再看一次，換題試試！'):'。先跟吉米果一起拆成 3 步，想通了再來！'));
     button('跟吉米果一步步學 ›',openSheet);
   }else if(round.passed){
     say('later',score+'，三題都靠自己完成！\n'+(q.sample?'試玩排程':'已訂正，下次複習')+' · '+round.next);
@@ -208,7 +208,7 @@ async function openSheet(){
         '目前沒有需要再答的題目，已完成的題目會自動略過。');
       show('again',q.sample);
       if(demoSteps&&trialMarks.length===2)button('看家長會收到的成果信 ›',
-        ()=>location.assign('mail.html?v=84&demo=retention&trial='+trialMarks.join('')));
+        ()=>location.assign('mail.html?v=86&demo=retention&trial='+trialMarks.join('')));
       return;
     }
     if(!boost){
@@ -222,16 +222,19 @@ async function openSheet(){
       const coach=q.coach;
       show('approach',!!coach);
       if(coach){
-        const strategy=coach.change?'這回換成':coach.supported?'再用一次':'一起試試';
-        const focus=coach.focus==='hint'?'從用過提示的題目開始。':coach.focus==='miss'?'看看剛才卡住的地方。':'一起解開上次那題。';
-        say('approach',q.teaching?(strategy+'「'+methods[coach.method]+'」'+(q.index?'': '，'+focus)):
-          '換你試試！這 3 題都自己答對，就能安排下次複習。');
+        const method='「'+methods[coach.method]+'」';
+        const why=coach.stalled?'這次換個方法，試試'+method+'。':coach.preferred?'之前用'+method+'最順手。':
+          (coach.change?'這回換成':coach.supported?'再用一次':'一起試試')+method+'。';
+        const focus=coach.focus==='hint'?'一起看上次用過提示的題目。':coach.focus==='miss'?'一起解開上次卡住的題目。':'一起解開上次那題。';
+        const goal={rebuild:'先練兩題二選一，再試最後一關。',steady:'先暖身一題，再自己挑戰。',transfer:'試試新題目，這次先不看提示。'};
+        say('approach',q.teaching?(q.index?method+' · '+q.step:why+focus):
+          (q.index===0&&goal[coach.level]||'這 3 題都自己答對，就能安排下次複習。'));
       }
       say('step',(q.subject==='math'?'數學':'英文')+(q.teaching?' · 吉米果陪你學 · 第 '+(q.index+1)+' 步':' · 加強練習 · 第 '+q.round+' 回'));
       say('modeLabel',q.teaching?'一步步學':coach?'自己挑戰':'加強練習');
       if(coach)drawCoach($('picture'),q.art);
       else drawLesson($('picture'),q.art);
-      say('level',q.step||'');say('goal',q.goal||'');show('plan',!!q.step);
+      say('level',coach&&q.teaching&&q.index?'':q.step||'');say('goal',q.goal||'');show('plan',!!q.step);
       steps(q);
       $('boostHint').onclick=()=>hint(q);
       show('boostHint',!q.teaching&&!q.help);

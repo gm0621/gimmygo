@@ -1,3 +1,5 @@
+import {independent as soloCount,methodReport} from './coach-results.mjs?v=86';
+import {validRetries} from '../school/guidance.mjs?v=40';
 import {methods,observations} from '../tutor/memory.mjs?v=78';
 import {cues} from '../tutor/teaching.mjs?v=79';
 import {stepSpec,lessonFor} from './step-lesson.mjs?v=81';
@@ -44,7 +46,7 @@ const strip=(n,d,k,paint)=>({kind:'strip',n,d,k,paint});
 const tags=words=>({kind:'tags',words});
 
 // Work from the missed ratio, including later paper-strip questions.
-function fraction(q,picked){
+function fraction(q,picked,focus){
   const old=q.prompt.match(/和 (\d+)\/(\d+)/);
   const paper=q.prompt.match(/紙帶分成 (\d+) 等份，塗了 (\d+) 份。每份再平分成 (\d+)/);
   if(!old&&!paper)return;
@@ -52,7 +54,7 @@ function fraction(q,picked){
   const [top,total]=answer(q).split('/').map(Number);
   const k=total/d;
   if(!Number.isInteger(k)||k<2||n*k!==top||total>48)return;
-  const unchanged=q.prompt.startsWith('哪個分數')&&picked===n+'/'+total;
+  const unchanged=focus==='miss'&&picked===n+'/'+total;
   const how='每一大格分成 '+k+' 小格。';
   return [
     card('看整條','上次要把 '+n+'/'+d+' 換成分母是 '+total+' 的分數。'+
@@ -143,6 +145,40 @@ function general(q,picked,math){
       [correct,...q.choices],q.reason,hint,null,q.voice)];
 }
 
+// Both the result email and the next lesson use the same independent
+// evidence. A URL cannot prescribe a method, a grade, or a difficulty.
+function coachSpec(note,c){
+  if(!c||!methodKey(c.method)||!/^fr-[a-f0-9-]{36}-0$/.test(note.exam.id))return;
+  const {subject,grade}=note.exam;
+  const spec=stepSpec({subject,grade,id:c.topic},[{key:note.unit}]);
+  if(spec?.unit===note.unit)return spec;
+}
+export function practiceVote(note,event,now,since=0){
+  const p=event.practice,at=event.answeredAt;
+  if(note.lastReview||!Number.isSafeInteger(at)||at<Math.max(since,now-30*day)||
+    at>event.time||at>now+300000||!validRetries(p.guideRetries)||!coachSpec(note,p.coach))return;
+  const solo=soloCount(p);
+  if(solo===null)return;
+  return {method:p.coach.method,solo};
+}
+
+// The strongest supported method gets another chance even after one miss.
+// If this learner stalls twice on it for this specific note, change tack.
+function methodFor(note,info,now,history){
+  const previous=note.practice;
+  const fallback=chooseMethod(info,note.exam.subject,now,previous);
+  if(!previous||previous.success||!history?.votes.length)return fallback;
+  const report=methodReport(history.votes);
+  const key=Object.keys(methods).find(k=>methods[k]===report.leader);
+  if(!key)return fallback;
+  const last=previous.coach?.method;
+  const [a,b]=history.recent.get(note)||[];
+  if(last===key&&a?.method===key&&b?.method===key&&a.solo<3&&b.solo<=a.solo){
+    return {...fallback,stalled:true};
+  }
+  return {method:key,supported:true,preferred:true,change:last!==key};
+}
+
 function pickQuestion(note,info,pool){
   const {subject,grade}=note.exam;
   const spec=stepSpec({subject,grade,id:info.topic},[{key:note.unit}]);
@@ -152,21 +188,29 @@ function pickQuestion(note,info,pool){
   // A synced answer is never instructional text. Look it up in the public bank.
   const source={...original,prompt:full(original)};
   const p=note.practice;
-  const miss=p?.mistakes.find(m=>pool.some(v=>v.prompt===m.prompt));
+  const choices=[...pool,source];
+  const miss=p?.mistakes.find(m=>choices.some(v=>v.prompt===m.prompt));
   const hint=p?.hints&&Array.isArray(p.prompts)&&Array.isArray(p.hinted)?
-    p.prompts.find((prompt,i)=>p.hinted[i]&&pool.some(v=>v.prompt===prompt)):null;
-  const q=pool.find(v=>v.prompt===(miss?.prompt||hint))||source;
+    p.prompts.slice(0,3).find((prompt,i)=>p.hinted[i]===true&&choices.some(v=>v.prompt===prompt)):null;
+  const q=choices.find(v=>v.prompt===(miss?.prompt||hint))||source;
   const options=q.choices.filter(x=>x!==answer(q));
   const picked=options.find(x=>x===(miss?.selected??note.item.selected))??options[0];
   return {spec,q,picked,source,focus:miss?'miss':hint?'hint':'review'};
 }
-export function recallCoach(note,info,pool,now){
+export function nextLevel(practice){
+  if(!practice||practice.success)return null;
+  const solo=soloCount(practice);
+  return solo==null||solo<=1?'rebuild':practice.right<3?'steady':'transfer';
+}
+
+export function recallCoach(note,info,pool,now,history){
   if(!info||note.lastReview||!/^fr-[a-f0-9-]{36}-0$/.test(note.exam.id))return;
   const model=pickQuestion(note,info,pool);
   if(!model)return;
   const {spec,q,picked,source,focus}=model,math=spec.subject==='math';
-  const {method,change,supported}=chooseMethod(info,spec.subject,now,note.practice);
-  let steps=math&&spec.id.endsWith('.m96')?fraction(q,picked):
+  const strategy=methodFor(note,info,now,history);
+  const {method}=strategy;
+  let steps=math&&spec.id.endsWith('.m96')?fraction(q,picked,focus):
     math&&spec.id.endsWith('.m95')?rectangle(q,picked):
     !math&&spec.id.endsWith('.height')?height(q,picked):null;
   if(!steps)steps=general(q,picked,math);
@@ -188,19 +232,19 @@ export function recallCoach(note,info,pool,now){
   const independent=pool.filter(v=>v.prompt!==q.prompt);
   if(independent.length<3&&!independent.some(v=>v.prompt===source.prompt))independent.push(source);
   if(independent.length<3)return;
-  return {steps,independent,coach:{method,change,supported,focus,topic:spec.id}};
+  const level=nextLevel(note.practice);
+  return {steps,independent,model:q,coach:{...strategy,focus,topic:spec.id,level}};
 }
 
 export function coachingSummary(note,practice){
   const c=practice.coach;
-  if(!c||!methodKey(c.method)||!/^fr-[a-f0-9-]{36}-0$/.test(note.exam.id))return;
+  const spec=coachSpec(note,c);
+  if(!spec)return;
   const {subject,grade}=note.exam;
-  const spec=stepSpec({subject,grade,id:c.topic},[{key:note.unit}]);
-  if(!spec||spec.unit!==note.unit)return;
   const [ask,check]=home(subject,grade,c.topic,c.method);
   const max=Math.max(...practice.guideRetries);
   const i=practice.guideRetries.indexOf(max);
   return {ask,check,upcoming:!practice.success,observed:'吉米果用「'+methods[c.method]+'」陪孩子完成 3 步。'+
     (max?'第 '+(i+1)+' 步重試了 '+max+' 次。':'每一步都一次答對。'),
-    focus:practice.success?'孩子已能不靠提示完成同觀念的 3 題。':'下回先換個方式，從答錯或用過提示的題目開始。'};
+    focus:practice.success?'孩子已能不靠提示完成同觀念的 3 題。':'下回從答錯或用過提示的題目開始。連續卡住會換個方式教。'};
 }

@@ -53,3 +53,42 @@ export function nextSet(pool,offset,p){
     return {...(easy?warmup(q,selected):q),step,goal};
   });
 }
+
+// The guided problem is excluded from the graded set. Look for its closest
+// curriculum sibling, and preserve the other missed or hinted questions.
+// Prefer smaller quantities or shorter utterances when starting gently.
+export function continuationSet(lesson,offset,practice){
+  const {independent:pool,model,coach}=lesson;
+  const rotated=pool.map((_,i)=>pool[(offset+i)%pool.length]);
+  const focus=targets(pool,practice).slice(0,2);
+  const previous=new Set(Array.isArray(practice.prompts)?practice.prompts.slice(0,3):[]);
+  const rest=rotated.filter(q=>!focus.some(f=>f.q===q));
+  const affinity=q=>model.voice?Number(q.choices[q.correct]===model.choices[model.correct]):match(q,model);
+  const weight=q=>q.voice?q.voice.split(/\s+/).length:
+    Math.max(0,...(q.prompt.match(/\d{1,6}/g)||[]).map(Number));
+  const newFirst=(a,b)=>Number(previous.has(a.prompt))-Number(previous.has(b.prompt));
+  rest.sort((a,b)=>affinity(b)-affinity(a)||newFirst(a,b)||
+    (coach.level==='transfer'?weight(b)-weight(a):weight(a)-weight(b)));
+  const plan=[{q:rest.shift()},...focus];
+  rest.sort((a,b)=>newFirst(a,b)||weight(a)-weight(b));
+  if(plan.length===1)plan.push({q:rest.shift()});
+  if(plan.length===2){
+    const fresh=rest.filter(q=>!previous.has(q.prompt));
+    plan.push({q:(fresh.length?fresh:rest).at(-1)});
+  }
+  return plan.map(({q,kind,selected},i)=>{
+    const goal=kind==='hint'?'上次有提示，這回先試著自己想。':
+      kind==='miss'?'上次這題有點難。用剛學到的方法再試一次。':
+      i===0?'換一道類似題，把剛才的方法用一次。':
+      i===1?'換個例子，說說你找到的線索。':'最後一題，試著把你的方法說給家人聽。';
+    // Store two choices only when we actually need to simplify this task.
+    const easy=coach.level==='rebuild'?i<2:coach.level==='steady'&&i===0;
+    const task=easy?warmup(q,selected):q;
+    return {...task,goal,step:easy?'暖身 · 二選一':i===2?'換題挑戰':'自己試試'};
+  });
+}
+
+export function easeNext(q){
+  const easier=q.choices.length>2?warmup(q):q;
+  return {...easier,step:'再暖身 · 二選一',goal:'慢慢來，先比較這兩個選項，再選一個。'};
+}
