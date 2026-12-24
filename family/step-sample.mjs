@@ -1,8 +1,8 @@
-import {gradeRound,lessonFor,stepSpec} from './step-lesson.mjs?v=79';
-import {collectSteps,stepEmail} from './step-report.mjs?v=80';
+import {gradeRound,lessonFor,stepSpec} from './step-lesson.mjs?v=81';
+import {collectSteps,stepEmail} from './step-report.mjs?v=81';
 
 // Exercise the same two-question scorer and report builder as a real delivery.
-export function sampleSteps({test=false,now=Date.now()}={}){
+export function sampleJob(now=Date.now()){
   const events=[],ids=[],day=86400000;
   function add(subject,grade,id,method,ago,marks,hints=[false,false]){
     const spec=stepSpec({subject,grade,id,method});
@@ -23,6 +23,9 @@ export function sampleSteps({test=false,now=Date.now()}={}){
   add('math',4,'b4.m95','v',235000,both);
   add('math',4,'b4.m96','e',130000,both);
   add('english',3,'b3.height','s',15000,[true,false]);
-  const {summary}=collectSteps({name:'小橘子',events,ids,stepSince:now-10*day,now});
+  return {name:'小橘子',events,ids,stepSince:now-10*day,now};
+}
+export function sampleSteps({test=false,now=Date.now()}={}){
+  const {summary}=collectSteps(sampleJob(now));
   return stepEmail(summary,{demo:true,test});
 }

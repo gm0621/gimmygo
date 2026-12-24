@@ -38,3 +38,16 @@
 #stepTutor .stStatus:not(:empty),#stepTutor .stSolution{margin:10px 0 4px;background:#edf5ff;color:#214880;border-radius:15px;padding:12px 15px;scroll-margin-bottom:15px}
 #stepTutor .stSave{font-size:15px;color:#276456;margin:13px 0}
 @media(max-width:380px){#stepTutor .stContent{padding:13px 14px}#stepTutor .stSay img{width:58px}#stepTutor .stPrompt{font-size:18px}}
+#stepTutor .stStreak{margin:10px 0 12px;display:flex;align-items:center;gap:8px;background:#ebf9f4;border-radius:14px;padding:8px 12px;color:#07574b;font-size:15px}
+#stepTutor .stStreak span{display:flex;gap:5px}
+#stepTutor .stStreak b{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;border:1px dashed #488674}
+@media(max-width:360px){#stepTutor .stStreak{font-size:14px;padding:8px;gap:6px}}
+#stepTutor .stStreak .earned{background:#00755f;color:#fff;border:1px solid #00755f}
+#stepTutor .stClue{padding-top:6px;color:#285f78}
+#stepTutor .stGarden.grid-5{grid-template-columns:repeat(5,1fr)}
+#stepTutor .stGarden.grid-6{grid-template-columns:repeat(6,1fr)}
+#stepTutor .stGarden.grid-7{grid-template-columns:repeat(7,1fr)}
+#stepTutor .stGarden.grid-8{grid-template-columns:repeat(8,1fr)}
+#stepTutor .stGarden.outline i{background:white;border-color:#d6ead9}
+#stepTutor .stGarden.filled{border:1px solid #84b683;box-shadow:none}
+#stepTutor .stGarden.filled i{background:#bde99b}

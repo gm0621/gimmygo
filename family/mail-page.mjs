@@ -194,6 +194,12 @@ async function start(){
       resize();new ResizeObserver(resize).observe(body);
       // Keep the mail preview sandboxed. Open only the local fictional
       // exercise in the parent so the child can interact with it.
+      if(demo==='steps')body.querySelectorAll('a').forEach(link=>{
+        link.addEventListener('click',e=>{
+          e.preventDefault();
+          if(new URL(link.href).searchParams.get('demo')==='continue')location.assign('steps.html?v=81&demo=continue');
+        });
+      });
       if(demo==='1')body.querySelectorAll('a').forEach(link=>{
         link.addEventListener('click',e=>{
           e.preventDefault();
@@ -211,10 +217,10 @@ async function start(){
     };
     if(demo==='steps'){
       $('sampleTitle').textContent='學習腳印成果通知';
-      $('sampleInfo').textContent='看看怎麼比較教法、陪孩子練下一題。範例使用虛構紀錄，不會寄信。';
+      $('sampleInfo').textContent='看看怎麼比較教法、陪孩子練下一題。按「繼續練習」試玩，使用虛構紀錄，不會寄信。';
       show('tryFeedback',false);
       frame.title=$('sampleTitle').textContent;
-      frame.srcdoc=(await import('./step-sample.mjs?v=80')).sampleSteps().html;
+      frame.srcdoc=(await import('./step-sample.mjs?v=81')).sampleSteps().html;
     }else if(demo==='results'||demo==='practice'){
       const practice=demo==='practice';
       $('sampleTitle').textContent=practice?'加強練習成果信':'複習成果通知範例';

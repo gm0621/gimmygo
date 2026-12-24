@@ -1,4 +1,4 @@
-import {collectSteps,stepEmail} from '../../../family/step-report.mjs?v=80';
+import {collectSteps,stepEmail} from '../../../family/step-report.mjs?v=81';
 import {collectPractice,practiceEmail} from '../../../family/practice-report.mjs?v=40';
 import {collectResults,resultEmail} from '../../../family/result-mail.mjs?v=37';
 
@@ -21,7 +21,7 @@ export async function sendResults(ticket,{admin,deliver,sleep,uuid}){
         const {summary,keys=[]}=ready;
         const practice=summary.kind==='practice',steps=summary.kind==='steps';
         if(steps!==!!job.isStep||practice!==!!job.isPractice)throw Error('wrong_report');
-        const topics=steps?[]:practice?summary.topics:summary.groups.strengthen;
+        const topics=steps||practice?summary.topics:summary.groups.strengthen;
         const issued=topics.flatMap((t,i)=>t.scope?[keys[i]]:[]);
         if(!issued.every(uuid)||new Set(issued).size!==issued.length)throw Error('missing_links');
         const mail=(steps?stepEmail:practice?practiceEmail:resultEmail)(summary,{pause:ready.pause,keys});

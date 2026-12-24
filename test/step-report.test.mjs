@@ -56,7 +56,7 @@ test('limits the method comparison to ten rounds, avoids ranking sparse, tied or
   // A delayed batch stops at the selected round, even if newer rounds exist.
   assert.deepEqual(collectSteps(batch(events,[events.at(-2)])).summary.topics[0].comparison.scores,[{key:'v',solo:4,total:4},{key:'s',solo:2,total:2}]);
 });
-test('each sample concept has evidence and an actionable home check, no live actions in the demo',()=>{
+test('each sample concept has evidence and an actionable home check, only fictional continuation in the demo',()=>{
   const m=sampleSteps({test:true,now});
   assert.match(m.subject,/試寄.*學習腳印練習成果/);
   for(const body of [m.html,m.text]){
@@ -67,7 +67,9 @@ test('each sample concept has evidence and an actionable home check, no live act
     assert.match(body,/自己答對/);
     assert.equal(body.split('怎麼知道會了？').length,4);
     assert.ok(body.indexOf('身高與外表')<body.indexOf('等值分數'));
-    assert.doesNotMatch(body,/href=|https:|undefined|NaN|#stepResults/);
+    assert.equal(body.split('繼續練習').length,2);
+    assert.match(body,/steps\.html\?v=81&(amp;)?demo=continue/);
+    assert.doesNotMatch(body,/mode=continue|undefined|NaN|#stepResults/);
   }
 });
 test('summary never repeats raw event labels, arbitrary question text, wrong answers or identifiers',()=>{

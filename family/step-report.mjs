@@ -1,5 +1,5 @@
 import {methods} from '../tutor/memory.mjs?v=78';
-import {lessonFor,stepSpec} from './step-lesson.mjs?v=79';
+import {lessonFor,stepSpec} from './step-lesson.mjs?v=81';
 import {home} from './footprints.mjs?v=80';
 import {diagram} from './coach.mjs?v=78';
 
@@ -15,7 +15,7 @@ const date=ms=>{
 
 // Only two completed transfer questions qualify. The Sunday reporting
 // timestamp may be in the future. Use the actual submission for this notice.
-function attempt(e,since,now){
+export function attempt(e,since,now){
   const q=e?.mailQuiz;
   if(e?.kind!=='activity'||e.task!=='mail-quiz'||!/^fp-[a-f0-9-]{36}$/.test(e.id)||
     typeof q?.footprint!=='string'||!Object.hasOwn(methods,q.footprint)||
@@ -28,10 +28,14 @@ function attempt(e,since,now){
   if(!id||!['math','english'].includes(subject)||!Number.isInteger(grade)||grade<1||grade>7)return;
   const key=[subject,grade,id].join('/');
   const solo=q.marks.filter((right,i)=>right&&!q.hinted[i]).length;
-  return {key,id,subject,grade,at:q.answeredAt,method:q.footprint,solo,right:q.right,hints:q.hints};
+  const round=Number.isInteger(q.round)&&q.round>=0&&q.round<100?q.round:null;
+  const book=area==='book'&&[1,2].includes(e.term)&&typeof e.publisher==='string'?
+    [subject,grade,e.term,e.publisher,unit].join('.'):'';
+  return {key,id,subject,grade,at:q.answeredAt,method:q.footprint,solo,right:q.right,hints:q.hints,
+    marks:q.marks,hinted:q.hinted,round,swap:[1,2].includes(q.swap)?q.swap:0,book};
 }
 
-function compare(rows){
+export function compare(rows){
   const byMethod=new Map();
   for(const r of rows){
     const tally=byMethod.get(r.method)||{key:r.method,solo:0,total:0};
@@ -70,7 +74,8 @@ function topic(rows,recent){
     (last.hints?'有 '+last.hints+' 題用過提示。':'沒用提示。');
   const picture=subject==='math'?({'b4.m95':'footprintRectangle','b4.m96':'halves'})[id]:undefined;
   return {title:(subject==='math'?'數學':'英文')+' · '+(grade===7?'國一銜接':'小'+'一二三四五六'[grade-1])+' · '+lesson.title,
-    state,evidence,when,action,comparison,picture,home:home(subject,grade,id,next)};
+    state,evidence,when,action,comparison,picture,home:home(subject,grade,id,next),
+    ...(state==='help'?{scope:{subject,grade,id}}:{})};
 }
 export function collectSteps({name,events,ids,stepSince,now}){
   if(!Number.isFinite(now)||!Number.isFinite(stepSince)||!Array.isArray(ids)||!Array.isArray(events))return {skip:true};
@@ -101,7 +106,7 @@ export function collectSteps({name,events,ids,stepSince,now}){
   return {summary:{kind:'steps',name:String(name||'小冒險家').slice(0,16),latest,count,solo,topics}};
 }
 
-export function stepEmail(summary,{pause,demo=false,test=false}={}){
+export function stepEmail(summary,{pause,keys=[],demo=false,test=false}={}){
   const {name,count,solo,latest,topics}=summary;
   const subject='GimmyGo｜'+(test?'試寄 · ':'')+'學習腳印練習成果';
   const meta=(demo?'虛構範例 · ':'')+date(latest)+' 完成（台灣時間）';
@@ -124,7 +129,8 @@ export function stepEmail(summary,{pause,demo=false,test=false}={}){
   const guidance='自己答對只計沒用提示就答對的題目。教法只比較同一觀念，採用開啟通知後近 30 天內最近 10 回的練習。題目難度可能不同，適合當作下次陪練的參考。';
   text.push(guidance);
   body+=`<p style="color:#506478;font-size:14px">${guidance}</p>`;
-  for(const t of topics){
+  let linked=false;
+  for(const [i,t] of topics.entries()){
     const [ink,bg]=colors[t.state];
     const scores=t.comparison.scores.map(s=>methods[s.key]+'　'+s.solo+'/'+s.total+' 題');
     const [ask,check]=t.home;
@@ -142,9 +148,26 @@ export function stepEmail(summary,{pause,demo=false,test=false}={}){
       <div style="padding:13px;background:${bg};border-radius:12px"><b style="color:${ink}">${t.when}</b>
       <p style="margin:5px 0 10px">${esc(t.action)}</p><b>照著問</b><br>${esc(ask)}
       ${diagram(t.picture)}<p style="margin:10px 0 0"><b>怎麼知道會了？</b><br>${esc(check)}</p></div></div>`;
+    const target=demo&&t.scope?.id==='b3.height'?'demo=continue':
+      !demo&&/^[a-f0-9-]{36}$/.test(keys[i])?'mode=continue#'+keys[i]:'';
+    if(t.state==='help'&&t.scope&&target){
+      const href=root+'steps.html?v=81&'+target;
+      const intro='先一起看上次答錯或用過提示的地方，再換兩題自己試。連續兩回都自己答對就過關。';
+      linked=true;
+      text.push(intro,'繼續練習　'+href);
+      body+=`<div style="border-radius:14px;background:#e6f7f1;padding:14px;margin:-8px 0 22px;color:#124941">
+        <b>吉米果陪你練 · ${esc(t.title.split(' · ').at(-1))}</b>
+        <p style="margin:6px 0 12px;font-size:15px">${intro}</p>
+        <a href="${esc(href)}" style="display:block;background:#00675b;color:white;text-align:center;border-radius:12px;font-size:18px;font-weight:bold;text-decoration:none;padding:13px">繼續練習</a></div>`;
+    }
+  }
+  if(linked){
+    const privacy=demo?'試玩連結只使用虛構紀錄，不會寄出另一封信。':'練習連結 7 天內免登入，作答會記入孩子的學習紀錄，請勿轉寄。關閉學習腳印成果通知後，連結就會失效。';
+    text.push(privacy);
+    body+=`<p style="color:#506478;font-size:14px">${privacy}</p>`;
   }
   const note='「這次已掌握」表示同一觀念連續兩回都自己答對兩題。隔幾天再換一題，看看還記不記得。';
-  const manage=root+'mail.html?v=80';
+  const manage=root+'mail.html?v=81';
   const stop=manage+'#stepResults='+encodeURIComponent(pause);
   const footer=demo?'這是虛構的學習紀錄，沒有變更訂閱或孩子的進度。':'這封信只寄給已開啟學習腳印成果通知的家長。';
   text.push('',note,footer);

@@ -9,13 +9,13 @@
 <link rel="icon" href="../brand/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../classroom/class.css?v=20">
 <link rel="stylesheet" href="family.css?v=36">
-<link rel="stylesheet" href="mail.css?v=80">
-<script type="module" src="mail-page.mjs?v=80"></script>
+<link rel="stylesheet" href="mail.css?v=81">
+<script type="module" src="mail-page.mjs?v=81"></script>
 </head>
 <body>
 <header>
   <a href="../?v=36"><img src="../brand/wordmark.svg" alt="GimmyGo"></a>
-  <h1>週報信箱</h1><a class="back" href="./?v=80">家庭中心</a>
+  <h1>週報信箱</h1><a class="back" href="./?v=81">家庭中心</a>
 </header>
 <main>
   <section id="settings" class="card" hidden>
@@ -36,11 +36,11 @@
       <div id="familyInfo" hidden>
         <b id="names"></b>
         <p id="syncHint"></p>
-        <a href="./?v=80" id="pairLink">到家庭中心管理孩子與配對 ›</a>
+        <a href="./?v=81" id="pairLink">到家庭中心管理孩子與配對 ›</a>
       </div>
       <p class="notice" id="offline" hidden>寄信服務尚未設定完成。現在可以先預覽範例，完成設定後再回來訂閱或試寄。</p>
       <div id="guest" hidden>
-        <a href="./?v=80&return=mail" class="launch">家長登入後設定</a>
+        <a href="./?v=81&return=mail" class="launch">家長登入後設定</a>
         <p>請用家長自己的裝置。每個家庭只要設定一次。</p>
       </div>
       <form id="verify" hidden>
@@ -55,8 +55,9 @@
         <div class="reminder-settings step-results">
           <h3>學習腳印成果通知 <span id="stepResultState"></span></h3>
           <p>孩子答完一回 2 題後，看看哪種教法最有幫助、哪些觀念能自己答對，還有在家可以怎麼問。</p>
+          <p>需要加強的觀念可從信裡「繼續練習」。連結 7 天內免登入，請勿轉寄。關閉這項通知後，連結會失效。</p>
           <p>同一位孩子 5 分鐘內接連完成的練習會合併，通常在最後一回同步後 5～6 分鐘寄出。每位孩子分開寄。試玩和未同步的練習不寄信。</p>
-          <a class="peek" href="mail.html?v=80&demo=steps">看看學習腳印成果信 ›</a>
+          <a class="peek" href="mail.html?v=81&demo=steps">看看學習腳印成果信 ›</a>
           <button id="stepResultSwitch" class="primary">開啟學習腳印成果通知</button>
         </div>
         <div class="reminder-settings">
@@ -70,7 +71,7 @@
           <p>孩子完成到期複習後，收一封成果信。看看哪些觀念已掌握、還能怎麼陪練，以及下次複習日期。</p>
           <p>提醒信的題組會等整組做完。配對裝置上接連做的題目會合併，通常在最後一次同步後 2～3 分鐘寄出。每位孩子分開寄。</p>
           <p>孩子能從信中練習類似題，連結 7 天內免登入，請勿轉寄。關閉成果通知後，先前的加強練習連結會失效。</p>
-          <a class="peek" href="mail.html?v=80&demo=results">看看成果通知範例 ›</a>
+          <a class="peek" href="mail.html?v=81&demo=results">看看成果通知範例 ›</a>
           <button id="resultSwitch" class="primary">開啟複習成果通知</button>
         </div>
         <div class="reminder-settings practice">
@@ -78,7 +79,7 @@
           <p>孩子答完一回 3 題，就能看到練了幾回、答對幾題、用了多少提示，還有已掌握的觀念與下次複習日期。</p>
           <p>同一位孩子在 5 分鐘內接連完成的練習會合併，通常在最後一回同步後 5～6 分鐘寄出。</p>
           <p>點「繼續加強練習」，會依上次答錯或用過提示的題目調整難度。同一組連續兩回都有答錯時，先用 3 步引導拆解，再獨立練習。信中也會附上陪學方法。連結 7 天內免登入，請勿轉寄。關閉這項通知後，這些連結也會失效。</p>
-          <a class="peek" href="mail.html?v=80&demo=practice">看看加強練習成果信 ›</a>
+          <a class="peek" href="mail.html?v=81&demo=practice">看看加強練習成果信 ›</a>
           <button id="practiceSwitch" class="primary">開啟加強練習成果通知</button>
         </div>
         <button id="stop" class="text danger">取消週報與所有學習通知</button>
@@ -96,18 +97,18 @@
   <section id="sample" hidden>
     <div class="top">
       <div><h2 id="sampleTitle">週報範例信</h2><p id="sampleInfo">範例使用虛構紀錄。網頁版還能聽英文和試做訂正。</p></div>
-      <a class="launch" id="manage" href="mail.html?v=80">訂閱設定</a>
+      <a class="launch" id="manage" href="mail.html?v=81">訂閱設定</a>
     </div>
     <a class="secondary try" id="tryFeedback" href="weekly.html?v=79&demo=1#nextWeek">試玩家長陪學回饋 ›</a>
     <iframe id="letter" title="每週學習報告範例信" sandbox="allow-same-origin" referrerpolicy="no-referrer"></iframe>
     <div class="more"><a class="secondary" href="weekly.html?v=79&demo=1">查看完整報告範例</a>
-      <a class="launch" href="mail.html?v=80">訂閱設定</a></div>
+      <a class="launch" href="mail.html?v=81">訂閱設定</a></div>
   </section>
-  <a class="secondary try" id="demoSteps" href="mail.html?v=80&demo=steps" hidden>預覽學習腳印成果通知 ›</a>
-  <a class="secondary try" id="demoPractice" href="mail.html?v=80&demo=practice" hidden>預覽孩子的加強練習成果通知 ›</a>
-  <a class="secondary try" id="demoResults" href="mail.html?v=80&demo=results" hidden>預覽孩子的複習成果通知 ›</a>
+  <a class="secondary try" id="demoSteps" href="mail.html?v=81&demo=steps" hidden>預覽學習腳印成果通知 ›</a>
+  <a class="secondary try" id="demoPractice" href="mail.html?v=81&demo=practice" hidden>預覽孩子的加強練習成果通知 ›</a>
+  <a class="secondary try" id="demoResults" href="mail.html?v=81&demo=results" hidden>預覽孩子的複習成果通知 ›</a>
   <a class="secondary try" id="demoReview" href="review.html?v=35&demo=1" hidden>試玩提醒信裡的「立即複習」 ›</a>
-  <a class="secondary" id="preview" href="mail.html?v=80&demo=1" hidden>預覽週報範例信</a>
+  <a class="secondary" id="preview" href="mail.html?v=81&demo=1" hidden>預覽週報範例信</a>
 </main>
 <noscript>請開啟 JavaScript 以使用週報信箱。</noscript>
 </body>

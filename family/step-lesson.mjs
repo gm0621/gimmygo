@@ -99,10 +99,18 @@ export function lessonFor(spec,round=0){
   if(pair[1].prompt===pair[0].prompt&&pair[1].voice===pair[0].voice){
     pair[1]=rest.find(q=>q.prompt!==pair[0].prompt||q.voice!==pair[0].voice)||pair[1];
   }
-  const model=makeQuestion(demo,1);
+  // Tiny banks have just three distinct items. Rotate the spare example
+  // into the quiz when the previous transfer question becomes the warm-up.
+  let example=demo;
+  if(spec.swap===1||spec.swap===2){
+    const i=spec.swap-1;
+    example=pair[i];
+    pair[i]=demo;
+  }
+  const model=makeQuestion(example,1);
   const mathClass=subject==='math';
   const clue=shapes?'圍柵欄看外框，鋪草皮看裡面。':model.hint;
-  const cards=shapes?['長 4 公尺','寬 3 公尺','圍一圈']:cues(demo,mathClass);
+  const cards=shapes?['長 4 公尺','寬 3 公尺','圍一圈']:cues(example,mathClass);
   const height=id.endsWith('.height')&&subject==='english';
   const first=height?'聽我念一遍。把手舉高，跟著我說 tall！':mathClass?'先找題目要我們算什麼。':'先讀一遍，找出最重要的字。';
   const steps={
@@ -127,7 +135,7 @@ export function gradeRound(spec,{round,attempt,choices,hints},time,answeredAt=ti
   const marks=lesson.questions.map((q,i)=>choices[i]===q.correct);
   const right=marks.filter(Boolean).length,help=hints.filter(Boolean).length;
   const id='fp-'+attempt;
-  const mailQuiz={right,hints:help,marks,hinted:hints,answeredAt,footprint:spec.method};
+  const mailQuiz={right,hints:help,marks,hinted:hints,answeredAt,footprint:spec.method,round,swap:spec.swap||0};
   const events=[{...base,id,area,unit,kind:'activity',task:'mail-quiz',title:lesson.title,helped:right<2||help>0,mailQuiz}];
   lesson.questions.forEach((q,i)=>{
     if(marks[i])return;
