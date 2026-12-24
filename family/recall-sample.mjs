@@ -1,4 +1,4 @@
-import {collectResults,resultEmail} from './result-mail.mjs?v=84';
+import {collectResults,resultEmail} from './result-mail.mjs?v=85';
 import {recallAnswer,addRecallSheets} from './step-recall.mjs?v=82';
 import {stepSpec,gradeRound,lessonFor} from './step-lesson.mjs?v=81';
 import {reminderEmail} from './reminder-email.mjs?v=82';
@@ -58,17 +58,18 @@ export function sampleReceiptJob(now=Date.now(),trial='sample'){
 export function sampleReceipt(now=Date.now(),trial='sample'){
   return resultEmail(collectResults(sampleReceiptJob(now,trial)).summary,{sample:true,trial});
 }
-export async function demoRecallBoost(trial,slot){
-  const [{advanceBoost},{demoSession}]=await Promise.all([
-    import('../school/boost.mjs?v=84'),import('./result-sample.mjs?v=84')
-  ]);
-  const job=sampleReceiptJob(Date.now(),trial);
+export function demoCoachContext(trial,slot,now=Date.now()){
+  const job=sampleReceiptJob(now,trial);
   const scope=collectResults(job).summary.groups.strengthen[slot]?.scope;
-  if(!scope)return ()=>({sample:true,unavailable:true});
+  if(!scope)return;
   const parent=scope.refs[0].parent;
   const check=job.recall.events.find(e=>e.id+'-0'===parent);
   const attempts=job.recall.events.filter(e=>e.mailQuiz&&e.subject===check.subject&&
     e.grade===check.grade&&e.area===check.area&&e.unit===check.unit).map(({mailQuiz:q})=>
     ({method:q.footprint,at:q.answeredAt,marks:q.marks,hinted:q.hinted}));
-  return demoSession(advanceBoost,scope,job.events,{[parent]:{...check.review,attempts}});
+  return {scope,events:job.events,coaching:{[parent]:{...check.review,attempts}},sample:true,now,state:{}};
+}
+export async function demoRecallBoost(trial,slot){
+  const {playCoach}=await import('./coach-sample.mjs?v=85');
+  return playCoach(trial,slot);
 }

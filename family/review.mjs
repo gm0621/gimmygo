@@ -26,8 +26,8 @@ const endpoint='https://eahzxmrtifkamcgeavpf.supabase.co/functions/v1/weekly-mai
 let local,answered=0,right=0,continued=resume,showGuide=guided;
 
 async function preview(){
-  if(boost&&(receipt==='sample'||/^[01]{2}$/.test(receipt)))return (await import('./recall-sample.mjs?v=84')).demoRecallBoost(receipt,slot);
-  if(demoSteps)return (await import('./recall-sample.mjs?v=84')).demoRecall();
+  if(boost&&(receipt==='progress'||receipt==='sample'||/^[01]{2}$/.test(receipt)))return (await import('./recall-sample.mjs?v=85')).demoRecallBoost(receipt,slot);
+  if(demoSteps)return (await import('./recall-sample.mjs?v=85')).demoRecall();
   if(boost&&resume)return (await import('./practice-sample.mjs?v=40')).demoContinue(slot,guided);
   if(boost)return (await import('./result-sample.mjs?v=40')).demoBoost(slot);
   const [{buildSheets},{recallDemo},{reviewDate,taiwanDay}]=await Promise.all([
@@ -61,7 +61,7 @@ function button(label,fn){
   show('go');
 }
 function message(title,note){
-  for(const id of ['quiz','go','result','again'])show(id,false);
+  for(const id of ['quiz','go','result','again','viewReport'])show(id,false);
   say('step',boost?'吉米果 · 加強練習':'吉米果 · 記憶挑戰');
   say('topic',title);
   say('status',note);
@@ -104,6 +104,27 @@ async function hint(q){
     lockAnswers(false);
   }catch(err){problem(err,()=>hint(q))}
 }
+function allowReport(){
+  if(!demo||typeof local?.report!=='function')return;
+  show('viewReport');
+  $('viewReport').onclick=()=>{
+    const mail=local.report();
+    if(!mail)return;
+    const dialog=$('previewReport');
+    // Only the in-memory fixture supplies this HTML. Keep email-specific
+    // styling isolated in a script-free frame, outside the practice page.
+    const frame=dialog.querySelector('iframe');
+    frame.onload=()=>{
+      const doc=frame.contentDocument;
+      if(!doc?.body)return;
+      const sample=new frame.contentWindow.DOMParser().parseFromString(mail.html,'text/html');
+      for(const link of [...sample.links])link.removeAttribute('href');
+      doc.body.replaceWith(doc.importNode(sample.body,true));
+      dialog.showModal();
+    };
+    frame.src='coach-preview.html?v=85';
+  };
+}
 function boostFeedback(q,ok,round){
   steps(q,!ok?'miss':q.help?'hint':'pass');
   if(!round){
@@ -111,6 +132,7 @@ function boostFeedback(q,ok,round){
     button('下一題 ›',openSheet);
     return;
   }
+  if(q.sample&&q.coach)allowReport();
   const score='這回答對 '+round.right+' / 3 題';
   if(round.guideNext){
     say('later',score+(q.coach?(round.right<3?'。換個說法，先看卡住的那一題。':
@@ -177,6 +199,7 @@ async function openSheet(){
         (q.mastered?'你已經獨立完成 '+q.mastered+' 組練習。':'這個連結已沒有待練的題目。')+
         (q.next?(q.sample?'試玩排程':'下次複習')+'是 '+q.next+'。':''));
       show('again',q.sample);
+      if(q.sample&&q.mastered)allowReport();
       return;
     }
     if(q.done){
