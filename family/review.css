@@ -37,3 +37,10 @@ section{background:white;border-radius:28px;box-shadow:var(--shadow);padding:cla
 #plan{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:12px;color:#164c58;background:#edf9f6;border-radius:14px;padding:11px 14px;font-size:15px;line-height:1.55}
 #level{color:#00695f}
 #plan:not([hidden])+#ask{margin-top:14px}
+#approach{margin:14px 2px 0;line-height:1.5;font-size:15px;color:#176353}
+#picture svg{display:block;max-height:130px;width:100%;margin:16px auto 4px}
+#picture>p{text-align:center;font-size:14px;color:#36596c}
+.clue-cards{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+.clue-cards span{font-size:18px;color:#164c58;border:1px solid #b5dedd;background:#f3fcf9;border-radius:14px;padding:8px 12px;box-shadow:0 2px #d6ece7;max-width:100%}
+section:has(#approach:not([hidden])) #ask{font-size:20px;margin-top:14px}
+@media(max-width:380px){#picture svg{max-height:105px}#plan,#approach{font-size:14px}}

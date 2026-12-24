@@ -1,4 +1,4 @@
-import {advanceBoost} from '../../../school/boost.mjs?v=40';
+import {advanceBoost} from '../../../school/boost.mjs?v=84';
 
 export async function boostRequest(input,{admin,uuid,reply}){
   const {action,key,qid,choice}=input;
@@ -7,7 +7,7 @@ export async function boostRequest(input,{admin,uuid,reply}){
     (action==='boost_answer'&&(!uuid(attempt)||!Number.isInteger(choice)||choice<0||choice>2)))
     return reply({error:'bad_request'},400);
   for(let retry=0;retry<3;retry++){
-    const ctx=await admin('boost_context',{key,attempt});
+    const ctx=await admin('boost_context',{key,attempt,opening:action==='boost_open'});
     if(ctx.error)return reply({error:'expired'},410);
     if(ctx.receipt)return reply(ctx.receipt);
     const {change,response,error}=advanceBoost(ctx,{action,qid,choice});

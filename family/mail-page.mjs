@@ -223,16 +223,16 @@ async function start(){
       const trial=new URLSearchParams(location.search).get('trial');
       $('sampleTitle').textContent='學習腳印複習成果';
       $('sampleInfo').textContent=/^[01]{2}$/.test(trial)?
-        '這是剛才兩題的試玩結果，不會真的寄信。':'看看小橘子記住了什麼。按「立即加強練習」試玩類似題，不會寫入家庭紀錄。';
+        '這是剛才兩題的試玩結果，不會真的寄信。':'按「立即加強練習」，跟吉米果看圖解開小橘子上次的分數題。試玩不會寫入家庭紀錄。';
       show('tryFeedback',false);
       frame.title=$('sampleTitle').textContent;
-      frame.srcdoc=(await import('./recall-sample.mjs?v=83')).sampleReceipt(Date.now(),trial).html;
+      frame.srcdoc=(await import('./recall-sample.mjs?v=84')).sampleReceipt(Date.now(),trial).html;
     }else if(demo==='recall'){
       $('sampleTitle').textContent='學習腳印到期提醒';
       $('sampleInfo').textContent='按「立即複習」試玩兩題。這是虛構的學習紀錄，不會寄信。';
       show('tryFeedback',false);
       frame.title=$('sampleTitle').textContent;
-      frame.srcdoc=(await import('./recall-sample.mjs?v=83')).sampleReminder().html;
+      frame.srcdoc=(await import('./recall-sample.mjs?v=84')).sampleReminder().html;
     }else if(demo==='steps'){
       $('sampleTitle').textContent='學習腳印成果通知';
       $('sampleInfo').textContent='看看怎麼比較教法、陪孩子練下一題。按「繼續練習」試玩，使用虛構紀錄，不會寄信。';

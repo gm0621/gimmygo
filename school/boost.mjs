@@ -1,3 +1,4 @@
+import {recallCoach} from '../family/recall-coach.mjs?v=84';
 import {needsGuide,guidePlan,startGuide,answerGuide} from './guidance.mjs?v=40';
 import {readable,summarize,trainingEntry} from './exam-history.mjs?v=40';
 import {similarPool} from './similar.mjs?v=39';
@@ -18,13 +19,16 @@ function question(q){
   }
   return {...q,id:crypto.randomUUID(),choices,correct:choices.indexOf(q.choices[q.correct])};
 }
-function makeSession(note,slot){
+function makeSession(note,slot,ctx){
   const pool=similarPool(note.unit,note.item);
   if(pool.length<3)return null;
   // Rotate through the same curriculum bank, starting past the delayed
   // question that just reopened this note.
   const offset=3*(note.rounds||0)+(note.lastReview?1+note.lastReview.review.stage:0);
-  const questions=nextSet(pool,offset,note.practice).map(question);
+  const lesson=recallCoach(note,ctx.coaching?.[note.exam.id],pool,ctx.now);
+  const questions=nextSet(lesson?.independent||pool,offset,note.practice).map(question);
+  if(lesson)return {slot,rounds:note.rounds||0,choices:[],hints:[false,false,false],
+    questions,guide:startGuide(lesson),coach:lesson.coach};
   const guide=needsGuide(note.streak)?startGuide(guidePlan(pool,note.practice,questions.map(q=>q.prompt))):null;
   return {slot,rounds:note.rounds||0,choices:[],hints:[false,false,false],questions,guide};
 }
@@ -51,7 +55,7 @@ export function advanceBoost(ctx,input){
   const fresh=!run||run.slot!==slot||run.rounds!==(note.rounds||0);
   if(fresh){
     if(!opening)return {error:'changed'};
-    run=makeSession(note,slot);
+    run=makeSession(note,slot,ctx);
     if(!run)return {response:{unavailable:true,sample}};
     state.session=run;
   }
@@ -60,7 +64,8 @@ export function advanceBoost(ctx,input){
   if(opening){
     const subject=note.exam.subject;
     const response={sample,qid:q.id,title:lessonTitle({subject,key:note.unit}),subject,
-      ...(teaching?{teaching:true,step:q.name,goal:q.goal,art:q.art}:
+      ...(run.coach?{coach:{method:run.coach.method,change:run.coach.change,supported:run.coach.supported,focus:run.coach.focus}}:{}),
+      ...(teaching?{teaching:true,step:q.name,goal:q.goal,art:g.retries[index]&&q.retryArt?q.retryArt:q.art}:
         q.step?{step:q.step,goal:q.goal}:{}),
       prompt:q.prompt,voice:q.voice,choices:q.choices,index,round:(state.redos||0)+1,
       remaining:remaining.length,help:!teaching&&run.hints[index]?q.hint:null,
@@ -82,6 +87,7 @@ export function advanceBoost(ctx,input){
   if(index<2)return {response,change:{state}};
   const practice=gradeSet(run.questions,run.choices,run.hints);
   if(g)practice.guideRetries=g.retries;
+  if(run.coach)practice.coach={method:run.coach.method,topic:run.coach.topic};
   const entry=trainingEntry(note,practice);
   entry.answeredAt=now;
   entry.time=Math.max(now,note.exam.time,note.lastReview?.time||0);
@@ -94,7 +100,7 @@ export function advanceBoost(ctx,input){
     state.redos=0;
   }else state.redos=(state.redos||0)+1;
   response.round={right:practice.right,hints:practice.hints,passed:practice.success,
-    guideNext:practice.right<3&&needsGuide((note.streak||0)+1),
+    guideNext:run.coach?!practice.success:practice.right<3&&needsGuide((note.streak||0)+1),
     more:remaining.length>1,next:practice.success?stamp(scheduleAfter(entry).due):null};
   return {response,change:{state,entry}};
 }

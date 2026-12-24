@@ -50,7 +50,7 @@ export function summarizeRecall(check,recall,history,queue,date){
     if(own&&!corrected)item.scope={unit,refs:[{parent:own.exam.id,number:own.item.number,review:own.lastReview?.id||null}]};
     const [ask,answer]=home(spec.subject,spec.grade,spec.id,spec.method);
     return {group:corrected?'confirm':'strengthen',item:{...item,
-      detail:evidence+(corrected?'後來已經訂正。'+retry:own?'已放入錯題本。獨立答對一組 3 題後，隔 3 天再複習。':'先陪孩子再試一題。')+note,
+      detail:evidence+(corrected?'後來已經訂正。'+retry:own?'已放入錯題本，先一起找出哪一步卡住了。':'先陪孩子再試一題。')+note,
       ask,answer}};
   }
   if(stage===1){
@@ -71,7 +71,8 @@ const labels=[
 export function recallReceiptEmail(summary,{pause,keys=[],sample=false,trial=''}={}){
   const {groups,name,day,total,right,next,due,footprintCount,clock,remindersEnabled}=summary;
   if(!/^[01]{2}$/.test(trial))trial='sample';
-  const subject='GimmyGo｜'+(sample?'試寄 · ':'')+'學習腳印複習成果';
+  const subject='GimmyGo｜'+(sample?'試寄 · ':'')+'學習腳印複習成果'+
+    (groups.strengthen.some(row=>row.footprint&&row.scope)?'與吉米果陪練':'');
   const title=name+'完成複習了！';
   const score='這次共 '+total+' 題，自己答對 '+right+' 題。';
   const types=footprintCount===total?'學習腳印':'學習腳印 '+footprintCount+' 題 ＋ 錯題本 '+(total-footprintCount)+' 題';
@@ -106,7 +107,12 @@ export function recallReceiptEmail(summary,{pause,keys=[],sample=false,trial=''}
         <b>在家可以這樣問</b><br>${esc(ask)}<p style="margin:8px 0 0"><b>怎麼知道會了？</b><br>${esc(answer)}</p></div>`;
     }
     if(key==='strengthen'&&row.scope&&(keys[i]||sample)){
-      const href=root+'review.html?v=83&mode=boost'+(sample?'&demo=1&receipt='+trial+'&slot='+i:'#'+keys[i]);
+      const href=root+'review.html?v=84&mode=boost'+(sample?'&demo=1&receipt='+trial+'&slot='+i:'#'+keys[i]);
+      if(row.footprint){
+        const path='吉米果會從這次錯題開始，參考孩子的作答紀錄，陪孩子練 3 個步驟。接著獨立答對一組 3 題，隔 3 天再複習。';
+        text.push(path);
+        guide+='<p style="margin:12px 0 0;font-size:15px">'+path+'</p>';
+      }
       text.push('立即加強練習 '+href);
       button=`<a href="${esc(href)}" style="display:block;text-align:center;background:#ffcf54;color:#482e00;font-size:18px;text-decoration:none;border-radius:12px;padding:13px;margin-top:14px;font-weight:bold">立即加強練習 ›</a>`;
       hasPractice=true;
@@ -116,7 +122,7 @@ export function recallReceiptEmail(summary,{pause,keys=[],sample=false,trial=''}
       <h2 style="font-size:20px;line-height:1.45;margin:5px 0">${esc(title)}</h2>${esc(detail)}${guide}${button}</div>`;
   }).join('')).join('');
   const privacy=hasPractice&&!sample?'加強練習連結 7 天內免登入，請勿轉寄。':'';
-  const manage=root+'mail.html?v=83',stop=manage+'#results='+pause;
+  const manage=root+'mail.html?v=84',stop=manage+'#results='+pause;
   const footer='「兩次都記得」代表孩子在兩次間隔複習都能獨立答對。第一次答對後，再隔 7 天確認。';
   text.push('',footer,privacy);
   if(!sample)text.push('家庭中心 '+root,'管理訂閱 '+manage,'關閉複習成果通知 '+stop);

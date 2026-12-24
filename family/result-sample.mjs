@@ -37,8 +37,8 @@ export async function demoBoost(slot=0){
   const scope=collectResults(job).summary.groups.strengthen[slot].scope;
   return demoSession(advanceBoost,scope,job.events);
 }
-export function demoSession(advanceBoost,scope,events){
-  const ctx={scope,events,sample:true,state:{}};
+export function demoSession(advanceBoost,scope,events,coaching){
+  const ctx={scope,events,coaching,sample:true,state:{}};
   return input=>{
     const {response,change,error}=advanceBoost({...ctx,now:Date.now()},input);
     if(error)throw Error('409');

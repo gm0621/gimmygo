@@ -1,3 +1,5 @@
+import {drawCoach} from './recall-picture.mjs?v=84';
+import {methods} from '../tutor/memory.mjs?v=78';
 import {drawLesson} from '../school/teaching-art.mjs?v=40';
 const $=id=>document.getElementById(id);
 const show=(id,yes=true)=>$(id).hidden=!yes;
@@ -14,7 +16,7 @@ const resume=params.get('resume')==='1';
 const receipt=params.get('receipt'),trialMarks=[];
 const demoSteps=!key&&!boost&&params.get('demo')==='steps';
 const demo=demoSteps||!key&&params.get('demo')==='1';
-if(demoSteps)$('again').href='review.html?v=83&demo=steps';
+if(demoSteps)$('again').href='review.html?v=84&demo=steps';
 if(boost){
   document.title='加強練習｜GimmyGo 吉米果';
   say('modeLabel','加強練習');
@@ -24,8 +26,8 @@ const endpoint='https://eahzxmrtifkamcgeavpf.supabase.co/functions/v1/weekly-mai
 let local,answered=0,right=0,continued=resume,showGuide=guided;
 
 async function preview(){
-  if(boost&&(receipt==='sample'||/^[01]{2}$/.test(receipt)))return (await import('./recall-sample.mjs?v=83')).demoRecallBoost(receipt,slot);
-  if(demoSteps)return (await import('./recall-sample.mjs?v=83')).demoRecall();
+  if(boost&&(receipt==='sample'||/^[01]{2}$/.test(receipt)))return (await import('./recall-sample.mjs?v=84')).demoRecallBoost(receipt,slot);
+  if(demoSteps)return (await import('./recall-sample.mjs?v=84')).demoRecall();
   if(boost&&resume)return (await import('./practice-sample.mjs?v=40')).demoContinue(slot,guided);
   if(boost)return (await import('./result-sample.mjs?v=40')).demoBoost(slot);
   const [{buildSheets},{recallDemo},{reviewDate,taiwanDay}]=await Promise.all([
@@ -111,7 +113,8 @@ function boostFeedback(q,ok,round){
   }
   const score='這回答對 '+round.right+' / 3 題';
   if(round.guideNext){
-    say('later',score+'。先跟吉米果一起拆成 3 步，想通了再來！');
+    say('later',score+(q.coach?(round.right<3?'。換個說法，先看卡住的那一題。':
+      '，有 '+round.hints+' 題用了提示。換個方式一起做，再自己答 3 題！'):'。先跟吉米果一起拆成 3 步，想通了再來！'));
     button('跟吉米果一步步學 ›',openSheet);
   }else if(round.passed){
     say('later',score+'，三題都靠自己完成！\n'+(q.sample?'試玩排程':'已訂正，下次複習')+' · '+round.next);
@@ -182,7 +185,7 @@ async function openSheet(){
         '目前沒有需要再答的題目，已完成的題目會自動略過。');
       show('again',q.sample);
       if(demoSteps&&trialMarks.length===2)button('看家長會收到的成果信 ›',
-        ()=>location.assign('mail.html?v=83&demo=retention&trial='+trialMarks.join('')));
+        ()=>location.assign('mail.html?v=84&demo=retention&trial='+trialMarks.join('')));
       return;
     }
     if(!boost){
@@ -193,9 +196,18 @@ async function openSheet(){
     }
     if(!boost)say('step',(q.subject==='math'?'數學':'英文')+' · 第 '+(q.stage+1)+' 次複習 · 還有 '+q.remaining+' 題');
     if(boost){
+      const coach=q.coach;
+      show('approach',!!coach);
+      if(coach){
+        const strategy=coach.change?'這回換成':coach.supported?'再用一次':'一起試試';
+        const focus=coach.focus==='hint'?'從用過提示的題目開始。':coach.focus==='miss'?'看看剛才卡住的地方。':'一起解開上次那題。';
+        say('approach',q.teaching?(strategy+'「'+methods[coach.method]+'」'+(q.index?'': '，'+focus)):
+          '換你試試！這 3 題都自己答對，就能安排下次複習。');
+      }
       say('step',(q.subject==='math'?'數學':'英文')+(q.teaching?' · 吉米果陪你學 · 第 '+(q.index+1)+' 步':' · 加強練習 · 第 '+q.round+' 回'));
-      say('modeLabel',q.teaching?'一步步學':'加強練習');
-      drawLesson($('picture'),q.art);
+      say('modeLabel',q.teaching?'一步步學':coach?'自己挑戰':'加強練習');
+      if(coach)drawCoach($('picture'),q.art);
+      else drawLesson($('picture'),q.art);
       say('level',q.step||'');say('goal',q.goal||'');show('plan',!!q.step);
       steps(q);
       $('boostHint').onclick=()=>hint(q);

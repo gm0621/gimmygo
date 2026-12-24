@@ -1,3 +1,4 @@
+import {coachingSummary} from './recall-coach.mjs?v=84';
 import {guidePlan,needsGuide,streakAfter,validRetries} from '../school/guidance.mjs?v=40';
 import {similarPool} from '../school/similar.mjs?v=39';
 import {readable,summarize} from '../school/exam-history.mjs?v=40';
@@ -27,7 +28,11 @@ export function collectPractice({name,now,ids,events,practiceSince=0}){
       series={anchor,note,rounds:[]};
       cycles.set(note,series);
     }
-    if(selected.has(r.id)&&needsGuide(series.streak)&&validRetries(r.practice.guideRetries)){
+    const guided=selected.has(r.id)&&validRetries(r.practice.guideRetries);
+    const coaching=guided&&coachingSummary(note,r.practice);
+    if(coaching){
+      series.guided=coaching;
+    }else if(guided&&needsGuide(series.streak)){
       const guide=guidePlan(similarPool(note.unit,note.item),note.practice);
       if(guide){
         const retries=r.practice.guideRetries;
@@ -64,7 +69,7 @@ export function collectPractice({name,now,ids,events,practiceSince=0}){
       const first=rounds.length>1?score(rounds[0]):previous||null;
       const comparable=first?(rounds.length>1?'第 1 回':'上次'):'';
       let support=guided;
-      if(needsGuide(streak)&&!note.resolved&&notes.includes(note)&&note.practice===last.practice){
+      if(!last.practice.coach&&needsGuide(streak)&&!note.resolved&&notes.includes(note)&&note.practice===last.practice){
         const guide=guidePlan(similarPool(unit,note.item),last.practice);
         if(guide)support={...guide.parent,upcoming:true,
           observed:'同一組練習連續 '+streak+' 回都有答錯。'+(guided?.observed||'')};
@@ -156,7 +161,7 @@ export function practiceEmail(data,{pause,sample=false,keys=[],guided=false}={})
     const advice=guidance(t);
     const dates=t.dates.map(d=>(d.due?'已到期 · ':'下次複習 · ')+d.date);
     text.push(advice,...dates);
-    const path=url+'review.html?v=40&mode=boost';
+    const path=url+'review.html?v=84&mode=boost';
     const link=t.status==='practice'&&t.scope&&(keys[slot]?path+'#'+keys[slot]:
       sample?path+'&demo=1&resume=1&slot='+slot+(guided?'&guide=1':''):null);
     const cta=t.sets.some(s=>s.support?.upcoming)?'繼續加強練習 · 先學 3 步':'繼續加強練習';
