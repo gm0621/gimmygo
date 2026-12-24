@@ -56,6 +56,7 @@ function answerLead(b){
     $('feedback').scrollIntoView({block:'nearest'});
     return;
   }
+  caseCare?.win();
   const unlocked=!available(id),before=growth().level;
   const fresh=solveLead(id,n);
   info=caseFile(id);

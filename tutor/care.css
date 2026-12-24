@@ -1,3 +1,4 @@
+@import url("./journal.css?v=77");
 /* Compact invitation on the desk. The lesson underneath stays interactive. */
 .careInvite,dialog.careRoom{
   color:#163958;font:650 16px/1.5 system-ui,"PingFang TC","Noto Sans TC",sans-serif;
@@ -78,3 +79,17 @@ dialog.careRoom button:focus-visible,.careInvite button:focus-visible{outline:3p
 /* The fruit market is a fixed-size stage. Keep the cards and audio controls free. */
 #lesson>.careInvite{position:absolute;inset:auto 0 0;margin:auto;z-index:4;width:fit-content;max-width:100%;padding:5px 10px;gap:3px 10px;box-shadow:0 2px 12px #72572022}
 #lesson>.careInvite.careQuiet{left:auto;right:3px;background:#fff;padding:3px}
+dialog.careRoom.careWelcome{position:relative;inset:auto;width:min(100%,533px);max-width:100%;max-height:none;margin:0 auto 22px;box-shadow:0 5px 0 #b3ddd3,0 14px 34px #12496d14;border:1px solid #c0ded6;overflow:visible}
+dialog.careWelcome[open]+#desk,.careRoom .carePath[hidden],.careRoom .careWhy[hidden],.careRoom .careWhy:empty,.careRoom .careMethod:empty{display:none!important}
+.careWhy{font-size:16px;text-align:center;background:#fff4cd;border-radius:15px;margin:11px 0 8px;padding:9px 12px;color:#765221}
+.careMethod,.careTiles{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap}
+.careMethod{justify-content:space-between;margin:9px 0;font-size:15px;color:#066655}
+.careMethod span::before{content:"✦";color:#e09b20;margin-right:6px}
+dialog.careRoom button.careSwitch{appearance:none;padding:6px 11px;min-height:36px;font:inherit;color:#29577a;background:white;border-radius:14px;border:1px solid #bfd6e2;box-shadow:none;cursor:pointer;width:auto}
+.careTiles{margin:12px 0 6px}
+.careTiles span{color:#51408f;background:#f0ebff;border-radius:12px;border-bottom:3px solid #cabaf3;padding:7px 10px;font-size:17px;min-width:24px}
+.careTiles span:nth-child(even){color:#105c66;background:#d9f6f8;border-color:#92d8da}
+dialog.careRoom[data-method=s] .careNote{background:#edf2ff;color:#284480}
+dialog.careRoom[data-method=e] .careNote{background:#ecf9f3;color:#175b42}
+dialog.careRoom[data-level=up] .careWhy{background:#f1eaff;color:#553495}
+.careRoom .careChoices[hidden]{display:none}

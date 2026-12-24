@@ -156,7 +156,7 @@ function help(wrong){
   });
 }
 function pass(b){
-  storyCare.end();
+  storyCare.win();
   solved=true;
   stage.querySelector('.goTalk')?.remove();
   const bit=1<<idx,q=lesson.tasks[idx];

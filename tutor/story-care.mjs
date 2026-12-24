@@ -1,5 +1,5 @@
-import {watchCare} from './care.mjs?v=76';
-import {fromReview} from './care-plan.mjs?v=76';
+import {watchCare} from './care.mjs?v=77';
+import {fromReview} from './care-plan.mjs?v=77';
 import {english} from '../classroom/english.mjs?v=20';
 import {math} from '../classroom/math.mjs?v=20';
 import {solution} from '../classroom/tools.mjs?v=20';
@@ -12,5 +12,5 @@ export function storyCare(anchor,context,id,stop){
   const [,topic,hint,why,,...examples]=row;
   const current={prompt:context.prompt,voice:context.english,tip:context.rule||hint,pieces:context.pieces};
   const others=fromReview({examples,why},numbers?i=>solution(id,i):null);
-  return watchCare(anchor,{...context,topic},{current,others},stop);
+  return watchCare(anchor,{...context,topic,skill:'r'+id},{current,others},stop);
 }

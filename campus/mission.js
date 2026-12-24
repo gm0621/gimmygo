@@ -150,7 +150,7 @@ function assist(){
 }
 function finish(title,detail){
   if(answered)return;
-  caseCare?.end();
+  caseCare?.win();
   answered=true;stopVoice();clearTake();
   globalThis.GimmyStore?.learn?.('english','story',7,'7'+(id+1),info.title,idx,failed);
   if(idx<6){

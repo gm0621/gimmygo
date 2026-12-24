@@ -1,4 +1,4 @@
-import {fromDrill} from '../tutor/care-plan.mjs?v=76';
+import {fromDrill} from '../tutor/care-plan.mjs?v=77';
 import {needsGuide,guidePlan,streakAfter,startGuide,answerGuide} from './guidance.mjs?v=40';
 import {drawLesson} from './teaching-art.mjs?v=40';
 import {setQuestions,gradeSet} from './training-core.mjs?v=39';
@@ -139,7 +139,7 @@ export function openTraining({watchCare,context,title,pool,round=0,streak=0,prev
         if(choices.length!==i)return;
         stop();choices.push(n);
         const right=n===q.correct;
-        if(right)care?.end();else care?.help(true);
+        if(right)care?.win();else care?.help(true);
         [...picks.children].forEach((btn,k)=>{
           btn.disabled=true;
           if(order[k]===q.correct)btn.className='pass';
@@ -163,7 +163,7 @@ export function openTraining({watchCare,context,title,pool,round=0,streak=0,prev
       };
     });
     const remaining=pool.filter(v=>!questions.includes(v));
-    care=remaining.length&&watchCare?watchCare(msg,{grade:context.grade,subject:context.subject,topic:title,settled:()=>choices.length>i},
+    care=remaining.length&&watchCare?watchCare(msg,{skill:context.memorySkill,grade:context.grade,subject:context.subject,topic:title,settled:()=>choices.length>i},
       {current:fromDrill(q),others:remaining.map(fromDrill),accept:()=>{
         // Opening the walkthrough before a graded choice counts as help, just like the hint button.
         if(choices.length===i){hints[i]=true;note.textContent='這題已用提示。跟著練習，下一回再自己挑戰！'}

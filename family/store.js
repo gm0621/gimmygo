@@ -48,5 +48,5 @@
   try{sessionStorage.removeItem('gimmygo.parent.v1')}catch{}
   const query=new URLSearchParams(location.search);
   if((query.get('demo')==='1'||query.has('child'))&&/\/(progress|weekly)\.html$/.test(location.pathname))return;
-  store.ready=import(new URL('sync.mjs?v=34',base)).then(m=>m.watch(store));
+  store.ready=import(new URL('sync.mjs?v=77',base)).then(m=>m.watch(store));
 })();

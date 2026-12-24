@@ -169,7 +169,7 @@ const SummerGame=(()=>{
     if(!summerMatch(q,t.v)){
       t.care.help(true);notifyHelp();feedback(false,'再試試看',seaLab.feedback(q,t.v));return;
     }
-    silence();t.correct=true;t.care.end();
+    silence();t.correct=true;t.care.win();
     document.querySelector('.seaTask .goTalk')?.remove();
     globalThis.GimmyStore?.learn?.('math','story',grade(k>>1),''+grade(k>>1)+part(k>>1),list[k>>1].topic,i,t.helped);
     if(mode==='story'||mode==='review'){summerPass(s,k,i,t.helped);saveBook()}

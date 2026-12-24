@@ -1,6 +1,8 @@
 // Keep the existing lesson controls and their event handlers. Only the
 // question changes between turns; the notebook stays mounted in the drawer.
-import {watchCare} from '../tutor/care.mjs?v=76';
+import {readLearning,memoryRows} from '../tutor/memory.mjs?v=77';
+import {journal} from '../tutor/teaching.mjs?v=77';
+import {watchCare} from '../tutor/care.mjs?v=77';
 import {choiceTalk} from '../speech/answer.mjs?v=75';
 const $=id=>document.getElementById(id);
 function drawer(stop){
@@ -21,7 +23,18 @@ function drawer(stop){
     open.setAttribute('aria-haspopup','dialog');
     open.innerHTML='<svg aria-hidden="true" class="icon"><use href="#book"/></svg>課程';
     header.querySelector('.back').before(open);
-    open.onclick=()=>{stop();menu.showModal();menu.scrollTop=0};
+    open.onclick=()=>{
+      stop();
+      const info=menu.querySelector('.lessonInfo');
+      info.querySelector('.memoryBook')?.remove();
+      const book=journal(info,memoryRows(readLearning(window.GimmyStore,turn.subject)));
+      const status=document.createElement('small');
+      status.textContent=window.GimmyStore?.device?
+        '已配對 · '+window.GimmyStore.device.name+' 的學習腳印，與家庭中心同步。':
+        '訪客模式 · 同一瀏覽器會共用這份紀錄。多人使用時，請在家庭中心配對各自的孩子檔案。';
+      book.querySelector('summary').after(status);
+      menu.showModal();menu.scrollTop=0;
+    };
     menu.querySelector('button').onclick=()=>menu.close();
   }
   const info=$('lessonMenu').querySelector('.lessonInfo');
@@ -116,14 +129,14 @@ export function focusTask({label,step,stop,teaching,order,src,english,tip,contex
   const task=teaching?words(bubble).slice(name.textContent.length):order?'點卡片排順序。排好了，按確認順序。':
     words(board.querySelector('.instruction'))||'選一個答案。';
   const table=words(board.querySelector('.schedule'));
-  turn={english,src,teaching,wrong:0,hints:0,pair:!!board.querySelector('.model.pair')};
+  turn={english,src,teaching,subject:context?.subject,wrong:0,hints:0,pair:!!board.querySelector('.model.pair')};
   const prompt=question==='吉米果在做什麼？'?GimmyLines.listen:question+(table?'。'+table:'');
   const after=task==='選一個答案。'?GimmyLines[pick('pick-you','pick-try','invite')]:task;
   const intro=teaching&&step.endsWith('1/3')?'job-35':
     !recorded(prompt)&&!recorded(after)?pick('team','now-try'):undefined;
   repeat=silent=>tell(prompt,{src,english,after,intro,mood:teaching?'teach':'ask',fallback:reveal,silent});
   if(context)GimmyGuide.ask(bubble,stop,{...context,english,prompt:question+(table?'。'+table:'')+(teaching?'。'+task:'')});
-  if(deck)turn.care=watchCare($('feedback'),context,deck,stop);
+  if(deck)turn.care=watchCare($('feedback'),{...context,resume:()=>repeat(false)},deck,stop);
   repeat(false);
 }
 // Board manipulatives do not count as hints or attempts.
@@ -171,7 +184,7 @@ export function coachOrder(ready){
   else{GimmyGuide.stop();repeat(true)}
 }
 export function coachWin(next=$('next'),assisted=false){
-  turn.care?.end();
+  turn.care?.win();
   $('desk').classList.add('answered');
   $('desk').querySelector('.goTalk')?.remove();
   const action=words(next).replace(/[›✓]/g,'').trim();

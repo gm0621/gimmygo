@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>吉米果記得我｜GimmyGo 課堂試玩</title>
+<link rel="icon" href="../brand/icon.svg">
+<link rel="stylesheet" href="../classroom/focus.css?v=75">
+<link rel="stylesheet" href="../classroom/teacher.css?v=75">
+<link rel="stylesheet" href="../speech/answer.css?v=77">
+<link rel="stylesheet" href="preview.css?v=77">
+<script src="../world/state.js?v=68"></script>
+<script src="../world/art.js?v=68"></script>
+<script src="../classroom/lines.js?v=75"></script>
+<script src="../classroom/mouth-tracks.js?v=75"></script>
+<script src="../classroom/teacher.js?v=75"></script>
+<script src="../classroom/guide.js?v=77"></script>
+<script type="module" src="preview.mjs?v=77"></script>
+</head>
+<body>
+<main class="memoryLab">
+  <header><a href="../?v=77"><img src="../brand/wordmark.svg" alt="回到 GimmyGo"></a><span>體驗課 · 不存檔</span></header>
+  <h1>吉米果記得我</h1>
+  <p class="intro">同一堂課，換個孩子，看看吉米果怎麼教。</p>
+  <nav aria-label="示範孩子"><button data-kid="0"><span>🌱</span>小芽</button><button data-kid="1"><span>🐳</span>小海</button></nav>
+  <div class="subjects" role="group" aria-label="課程"><button data-subject="math">數學</button><button data-subject="english">英文</button></div>
+  <p class="now" id="now" role="status"></p>
+  <section id="desk" tabindex="-1"></section>
+  <div id="log"></div>
+  <footer>兩位孩子使用虛構紀錄。試玩只保留到離開或重新整理此頁，正式課程和家庭帳號不受影響。</footer>
+</main>
+</body>
+</html>

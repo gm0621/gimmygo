@@ -1,5 +1,5 @@
 import {rpc,problem} from './api.mjs?v=26';
-import {merge,collect,allowed,equal,safeState,resumePath} from './merge.mjs?v=26';
+import {merge,collect,allowed,equal,safeState,resumePath} from './merge.mjs?v=77';
 import {historyDB,readEntries,saveEntry,isEvent} from '../school/exam-history.mjs?v=34';
 
 const home=new URL('../',import.meta.url);
@@ -91,7 +91,7 @@ export function watch(s){
         return true;
       }catch(e){
         if(e.message==='device_expired'){
-          clearDevice(s);location.replace(new URL('family/?v=26&expired=1',home));
+          clearDevice(s);location.replace(new URL('family/?v=77&expired=1',home));
         }
         status(problem(e)+' 目前進度保留在這台裝置。','error');
         return false;

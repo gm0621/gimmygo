@@ -1,0 +1,42 @@
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 70% 0,#cefaec,transparent 62%),#f3fafc;color:#173854;font:650 16px/1.5 system-ui,"PingFang TC",sans-serif}
+.memoryLab{width:min(94%,542px);margin:auto;padding:14px 0 45px}
+.memoryLab header,.memoryLab nav,.subjects{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.memoryLab header img{display:block;width:118px}
+.memoryLab header span{background:white;border-radius:15px;padding:6px 12px;font-size:13px;color:#147065}
+.memoryLab h1{font-size:clamp(25px,5vw,32px);margin:12px 0 0;letter-spacing:.03em}
+.memoryLab .intro,.memoryLab footer{color:#456078;font-size:15px;margin:2px 0 14px}
+.memoryLab footer{margin:14px 0;font-size:13px}
+.memoryLab nav button,.subjects button,.labChoices button,.labNext{font:inherit;font-weight:800;color:#244b68;background:white;border-radius:17px;border:2px solid #dce7ed;box-shadow:0 3px #d5e6e9;padding:9px 8px;cursor:pointer;flex:1}
+.memoryLab nav span{font-size:20px;margin-right:7px}
+.memoryLab nav button[aria-pressed=true],button.labNext{background:#007969;border-color:#007969;color:white;box-shadow:0 3px #015449}
+.memoryLab .subjects{width:155px;margin:15px auto 5px;background:#dceae9;border-radius:20px;padding:3px;gap:3px}
+.memoryLab .subjects button{font-size:15px;border:none;background:transparent;box-shadow:none;padding:6px}
+.memoryLab .subjects button[aria-pressed=true]{background:white;color:#006356;box-shadow:0 2px 6px #31506717}
+.memoryLab .now{font-size:15px;text-align:center;color:#095f61;margin:7px 0 13px}
+.memoryLab #desk{background:white;padding:18px;border-radius:25px;text-align:center;box-shadow:0 4px 0 #badfd9;outline:0}
+.memoryLab #desk .ggTeacher{width:104px;margin:auto}
+.memoryLab #desk h2{font-size:20px;margin:10px auto}
+.labChoices{display:flex;flex-wrap:wrap;gap:10px;margin:15px 0}
+.labChoices button{flex:1 1 auto;background:#f5faff;min-height:48px}
+.labChoices button:disabled{opacity:.6;cursor:default}
+.labChoices button.pass{background:#ccf7e8;border-color:#47b49e;opacity:1}
+button.labNext{display:block;margin:12px auto;padding:12px 23px}
+.labFeedback{color:#076052}
+.memoryLab button:focus-visible{outline:3px solid #ef8229;outline-offset:3px}
+.memoryLab dialog.careRoom.careWelcome{max-width:100%}
+@media(max-width:590px){
+  .memoryLab{padding-top:10px}
+  .memoryLab header img{width:102px}
+  .memoryLab h1{margin:7px 0 0;font-size:22px}
+  .memoryLab .intro{margin-bottom:8px;font-size:14px}
+  .memoryLab nav button{padding:6px 10px}
+  .memoryLab .subjects{margin:12px auto 2px}
+  .memoryLab .now{margin:4px 0 8px}
+  .memoryLab .careWelcome{padding:11px 14px}
+  .memoryLab .careStage{min-height:62px}
+  .memoryLab .careFace .ggTeacher{width:62px;height:62px}
+  .memoryLab .careWhy{font-size:15px;margin-top:6px;padding:7px}
+  .memoryLab .carePath{margin:6px 0}
+  .memoryLab .careBody{padding:10px}
+  .memoryLab dialog.careRoom .careNote{font-size:16px;margin-top:9px;padding:8px 10px}
+}

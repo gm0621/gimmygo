@@ -1,4 +1,4 @@
-import {mostMissed} from './trip-links.mjs?v=76';
+import {mostMissed} from './trip-links.mjs?v=77';
 import {catalogue,schoolKey,progress,pending,stages} from '../school/course.mjs?v=20';
 import {englishUnits} from '../school/english.mjs?v=20';
 import {mathUnits} from '../school/math.mjs?v=20';
@@ -31,7 +31,7 @@ function level(read,rows,profile){
 }
 const label=s=>s==='english'?'英文':'數學';
 function course(subject,grade,term,publisher,detail){
-  return 'school/?v=76&subject='+subject+'&grade='+grade+'&term='+term+'&publisher='+publisher+detail;
+  return 'school/?v=77&subject='+subject+'&grade='+grade+'&term='+term+'&publisher='+publisher+detail;
 }
 
 // The same book resolver powers school mode, including teacher pins,
@@ -79,7 +79,7 @@ function lesson(subject,grade,term,read,day,localDay){
     const warm=t.priority>=4;
     reviews.push({subject,title:t.name,why:warm?'同年級暖身':t.reason,minutes:2,
       priority:[3,4,4,5,6,7,7][t.priority],due:t.saved.due,
-      path:'classroom/?v=76&subject='+subject+'&mode=review&grade='+grade+'&lesson='+t.id});
+      path:'classroom/?v=77&subject='+subject+'&mode=review&grade='+grade+'&lesson='+t.id});
   }
   return {task,reviews};
 }
@@ -88,7 +88,7 @@ function notebookMission(n,due){
   const subject=n.exam.subject;
   return {subject,title:n.item.title,why:due?'到期複習 · 1 題':n.streak>=2?'一步步學 · 再練 3 題':'錯題本 · 練 3 題',
     minutes:due?2:n.streak>=2?6:4,
-    path:'school/progress.html?v=76&tab=mistakes&subject='+subject+'&view='+(due?'review':'pending')+'&unit='+encodeURIComponent(n.unit)};
+    path:'school/progress.html?v=77&tab=mistakes&subject='+subject+'&view='+(due?'review':'pending')+'&unit='+encodeURIComponent(n.unit)};
 }
 
 // Rebuild complete days from the same evidence as the three cards, including

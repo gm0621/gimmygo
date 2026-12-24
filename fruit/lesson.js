@@ -226,7 +226,7 @@ function pick(card){
 function win(audio,en,zh){
   if(success)return;
   success=true;
-  fruitCare?.end();
+  fruitCare?.win();
   banner.querySelector('.goTalk')?.remove();
   globalThis.GimmyStore?.learn?.('english','story',1,'fruit','水果市集',stage,plan.helped);
   stars++;

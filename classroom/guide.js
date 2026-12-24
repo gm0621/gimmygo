@@ -228,15 +228,17 @@
   // Classic story pages keep their synchronous scoring handlers. Queue only
   // help signals while the matching review bank loads, and drop stale turns.
   function story(anchor,interrupt,context,id){
-    let care,ended=false;
+    let care,ended=false,passed=false;
     const pending=[];
-    import(new URL('../tutor/story-care.mjs?v=76',base).href).then(({storyCare})=>{
-      if(ended||!anchor.isConnected)return;
+    import(new URL('../tutor/story-care.mjs?v=77',base).href).then(({storyCare})=>{
+      if(!passed&&(ended||!anchor.isConnected))return;
       care=storyCare(anchor,context,id,interrupt);
       for(const wrong of pending)care?.help(wrong);
+      if(passed)care?.win();
     }).catch(()=>{}); // A missed module must not prevent the lesson from running.
     return {
       help(wrong){if(!ended){if(care)care.help(wrong);else pending.push(wrong)}},
+      win(){passed=true;ended=true;care?.win()},
       end(){ended=true;care?.end()}
     };
   }

@@ -1,8 +1,8 @@
 import {request,siteId,project,cargo,signal,ready,restored,recordRepair,islandState} from './repairs.mjs?v=75';
 import {paintIsland,crate,supply,panorama,helper} from './repair-art.mjs?v=75';
-import {home} from './trip-links.mjs?v=76';
+import {home} from './trip-links.mjs?v=77';
 
-import {watchCare} from '../tutor/care.mjs?v=76';
+import {watchCare} from '../tutor/care.mjs?v=77';
 import {mountTalk} from '../speech/answer.mjs?v=75';
 import {boxAnswers,choicesFor} from '../speech/dialogue.mjs?v=75';
 const subjects=['english','math'];
@@ -81,7 +81,7 @@ function mission(p,slot,grade,entry,{trial=false,school=false,assisted=false,ans
     else tell(job.hint,{mood:'hint',intro:'tip'});
   };
   function finish(){
-    care.end();
+    care.win();
     let saved;
     if(trial)saved={...entry,[slot]:{grade,step:2}};
     else{
@@ -115,7 +115,7 @@ function mission(p,slot,grade,entry,{trial=false,school=false,assisted=false,ans
   }
   const talk=dialog.querySelector('.goVoice');
   const context={
-    grade,subject:slot,topic:p.island+' · '+assignment(p,slot),
+    grade,subject:slot,skill:trial?null:'d'+grade,topic:p.island+' · '+assignment(p,slot),
     prompt:english?'根據英文找出正確的箱子。':job.question,english:job.line,
     rule:job.hint,work:job.work,choices:job.choices?.map(s=>s.label)
   };

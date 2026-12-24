@@ -1,6 +1,6 @@
-import {focusTask,coachHint,coachWin} from '../classroom/focus.mjs?v=76';
-import {classroomRepair} from '../world/repair-ui.mjs?v=76';
-import {completeLink} from '../world/trip-links.mjs?v=76';
+import {focusTask,coachHint,coachWin} from '../classroom/focus.mjs?v=77';
+import {classroomRepair} from '../world/repair-ui.mjs?v=77';
+import {completeLink} from '../world/trip-links.mjs?v=77';
 import {getBook,bookKey,publishersFor,practiceBank,selectChapter,matchChapter,practiceStatus,updatePractice,drawRound} from './books.mjs?v=26';
 import {explain} from './exam-notes.mjs?v=26';
 import {shuffle} from './course.mjs?v=20';
@@ -216,7 +216,7 @@ export function openReader(context){
         work:explain({...q,skill,id:skill+'-'+active.items.indexOf(q)})});
       focusTask({label:semesterLabel,step:'第 '+(i+1)+' / 2 題',stop:pause,
         deck:{current:card(item),others:active.items.filter(q=>!items.includes(q)).map(card)},
-        context:{subject:math?'math':'english',grade,topic:active.title,choices,rule:tip},
+        context:{subject:math?'math':'english',grade,skill:'b'+grade+'.'+skill,topic:active.title,choices,rule:tip},
         english:item.voice,src:item.voice?'listen/'+item.clip+'.mp3':null});
       desk.focus({preventScroll:true});
       if(desk.getBoundingClientRect().top<0)desk.scrollIntoView({block:'start'});

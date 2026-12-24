@@ -1,4 +1,4 @@
-@import url("../tutor/care.css?v=76");
+@import url("../tutor/care.css?v=77");
 @import url("../tutor/room.css?v=75");
 /* The lesson keeps one microphone entry. Only an explicit press opens a turn. */
 .goVoice button.goTalk,#fruitVoice .goVoice button.goTalk{

@@ -1,3 +1,4 @@
+import {mergeMemory} from '../tutor/memory.mjs?v=77';
 export const allowed=/^(buddy1\.(fruit|campus|cases|lastCase|lastStation|detective|fairStory|fairEnglish[1-6](-[2-4])?|summers|math)|gimmygo\.((world|post)\.v1|(learning|books|school)\.(math|english)\.v1|school\.(math|english)\.v1\.(selection|last)|resume\.v1))$/;
 const plain=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 export function safeState(v,depth=0){
@@ -18,6 +19,7 @@ export function equal(a,b){
 export function merge(base,local,cloud,field=''){
   if(equal(local,base)||local===undefined)return cloud;
   if(equal(cloud,base)||cloud===undefined||equal(local,cloud))return local;
+  if(field==='tutorMemory')return mergeMemory(local,cloud);
   if(plain(local)&&plain(cloud)){
     const result={...cloud};
     for(const k of Object.keys(local)){

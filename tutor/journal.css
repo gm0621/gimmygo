@@ -1,0 +1,6 @@
+details.memoryBook{margin:15px 0 8px;padding:12px 14px;border-radius:16px;background:#ecf9f5;color:#153e50;text-align:left;font:600 15px/1.55 system-ui,"PingFang TC",sans-serif;overflow-wrap:anywhere}
+details.memoryBook summary{font:800 16px/1.45 system-ui,sans-serif;cursor:pointer;color:#026958}
+details.memoryBook small{display:block;color:#48637a;font-size:14px;margin-top:8px}
+details.memoryBook b{display:block;margin:10px 0 4px;padding-top:11px;border-top:1px solid #b5dbd4;font-size:17px}
+details.memoryBook strong{display:block;margin:5px 0;color:#006050;font-size:15px}
+details.memoryBook p,.lessonInfo details.memoryBook p{font:600 14px/1.6 system-ui,sans-serif;margin:3px 0;background:none;padding:0;color:#31566b}

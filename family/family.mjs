@@ -1,7 +1,9 @@
+import {memoryKey,memoryRows} from '../tutor/memory.mjs?v=77';
+import {journal} from '../tutor/teaching.mjs?v=77';
 import {dueNow} from '../school/retention.mjs?v=34';
 import {auth,parent,problem,rpc} from './api.mjs?v=26';
-import {connect,disconnect} from './sync.mjs?v=34';
-import {collect,resumePath} from './merge.mjs?v=26';
+import {connect,disconnect} from './sync.mjs?v=77';
+import {collect,resumePath} from './merge.mjs?v=77';
 import {readable,summarize} from '../school/exam-history.mjs?v=34';
 
 const $=id=>document.getElementById(id), params=new URLSearchParams(location.search);
@@ -148,6 +150,10 @@ async function load(id){
       <button class="secondary" id="forget${i}">解除配對</button></li>`).join('')}</ul>
       <p>解除後，該裝置再次連線時會登出。刪除檔案將一併刪除此孩子的雲端進度、成績與錯題。</p>
       <button class="text danger" id="remove">刪除這位孩子的雲端檔案</button></details>`;
+  for(const subject of ['english','math']){
+    const area=$('board').querySelector('.subject.'+subject);
+    journal(area,memoryRows(r.state?.[memoryKey(subject)]));
+  }
   bind('generate',()=>makeCode(id));bind('refresh',()=>load(id));
   r.devices.forEach((d,i)=>bind('forget'+i,async()=>{
     if(!confirm('解除這台裝置的配對？雲端進度會保留。'))return;
@@ -195,7 +201,7 @@ bind('pair',async()=>{
   $('code').value='';
   $('approval').innerHTML=`<h2>是「${esc(pending.name)}」的裝置嗎？</h2>
     <p>確認後，這台裝置的學習會同步到家長帳號。未來 90 天可直接進入，請使用自己的裝置。</p>
-    <label class="check"><input type="checkbox" id="import">我和家長確認過，要把這個瀏覽器的訪客進度、成績與錯題一起匯入。</label>
+    <label class="check"><input type="checkbox" id="import">我和家長確認過，要把這個瀏覽器的訪客進度、學習腳印、成績與錯題一起匯入。</label>
     <p>共用裝置請勿勾選。原有訪客紀錄會留在本機。</p>
     <button class="primary" id="confirmPair">是，連接裝置</button><button class="text" id="cancelPair">不是我的暱稱，取消</button>`;
   role(true);
