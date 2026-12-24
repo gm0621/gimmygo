@@ -1,5 +1,6 @@
 // Keep the existing lesson controls and their event handlers. Only the
 // question changes between turns; the notebook stays mounted in the drawer.
+import {watchCare} from '../tutor/care.mjs?v=76';
 import {choiceTalk} from '../speech/answer.mjs?v=75';
 const $=id=>document.getElementById(id);
 function drawer(stop){
@@ -37,7 +38,8 @@ function reveal(){
 const words=el=>el?.innerText.trim().replace(/\s*\n\s*/g,'。')||'';
 let tell,repeat,turn,streak=0;
 const {pick,recorded}=GimmyGuide;
-export function focusTask({label,step,stop,teaching,order,src,english,tip,context}){
+export function focusTask({label,step,stop,teaching,order,src,english,tip,context,deck}){
+  turn?.care?.end();
   const desk=$('desk'),board=desk.querySelector('.board');
   desk.classList.remove('answered');
   const info=drawer(stop);
@@ -121,6 +123,7 @@ export function focusTask({label,step,stop,teaching,order,src,english,tip,contex
     !recorded(prompt)&&!recorded(after)?pick('team','now-try'):undefined;
   repeat=silent=>tell(prompt,{src,english,after,intro,mood:teaching?'teach':'ask',fallback:reveal,silent});
   if(context)GimmyGuide.ask(bubble,stop,{...context,english,prompt:question+(table?'。'+table:'')+(teaching?'。'+task:'')});
+  if(deck)turn.care=watchCare($('feedback'),context,deck,stop);
   repeat(false);
 }
 // Board manipulatives do not count as hints or attempts.
@@ -147,6 +150,11 @@ export function coachHint(wrong=false){
   const intro=wrong?(++turn.wrong===1?pick('retry','retry2'):pick('retry3','retry4')):
     (++turn.hints>1&&/等於|=/.test(tip)?'worked':pick('tip','tip2'));
   const mood=wrong?'retry':'hint';
+  const care=turn.care?.help(wrong);
+  if(care){
+    tell(care.text,{mood,intro:care.intro});
+    return;
+  }
   if(/^(Hello|Goodbye)!$/.test(turn.english)&&/打招呼/.test(tip)&&!turn.teaching){
     const clue=turn.wrong>1||turn.hints>1?(turn.english==='Hello!'?'say-hi':'bye'):'letter';
     tell('',{mood,intro,src:turn.src,english:turn.english,slow:true,outro:clue,fallback:reveal});
@@ -163,6 +171,7 @@ export function coachOrder(ready){
   else{GimmyGuide.stop();repeat(true)}
 }
 export function coachWin(next=$('next'),assisted=false){
+  turn.care?.end();
   $('desk').classList.add('answered');
   $('desk').querySelector('.goTalk')?.remove();
   const action=words(next).replace(/[›✓]/g,'').trim();

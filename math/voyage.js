@@ -48,10 +48,11 @@ function listenPulse(button){
 }
 document.addEventListener('report-open',stopPulse);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopPulse()});
-let tellMath;
+let tellMath,mathCare;
 function page(body,title='星鯨回航計畫'){
   stopPulse();
   GimmyGuide.stop();
+  mathCare?.end();
   tellMath=null;
   app.innerHTML=body;
   document.body.classList.toggle('storyTask',!!app.querySelector('.seaTask,.question form'));
@@ -62,7 +63,9 @@ function page(body,title='星鯨回航計畫'){
     row.innerHTML='<img class="guidePortrait" src="../brand/guide.webp" alt="吉米果">';
     prompt.after(row);
     tellMath=GimmyGuide.mount(row,stopPulse);
-    GimmyGuide.ask(app.querySelector('.question'),stopPulse,{grade:7,subject:'math',topic:title,prompt:prompt.textContent});
+    const context={grade:7,subject:'math',topic:title,prompt:prompt.textContent};
+    GimmyGuide.ask(app.querySelector('.question'),stopPulse,context);
+    if($('exercise'))mathCare=GimmyGuide.story($('feedback'),stopPulse,{...context,rule:question.tip},'7'+((routeId>>1)+1));
     tellMath(prompt.textContent+'。'+($('finish')?'填入時間，再送小澄回家。':'試一試，再按確認答案。'));
   }
   app.focus({preventScroll:true});window.scrollTo(0,0);
@@ -162,12 +165,14 @@ function submit(){
   if(answer===null)return message('hint','先試試看','在題目下方選一個答案。');
   if(!matches(q,answer)){
     markHelp();
+    mathCare.help(true);
     message('wrong','再試一次',labResponse(q,answer));
     $('actions').innerHTML=btn('hint','看提示','plain')+btn('worked','看解法','plain')+'<button type="submit" class="primary">再確認</button>';
     return;
   }
   const before=progress().rank;
   checked=true;
+  mathCare.end();
   const gained=complete(logbook,routeId,step,helped);
   globalThis.GimmyStore?.learn?.('math','story',7,'7'+((routeId>>1)+1),islands[routeId>>1].topic,step,helped);
   save();
@@ -321,6 +326,7 @@ app.addEventListener('click',event=>{
   }
   if(d.action==='hint'||d.action==='worked'){
     markHelp();
+    mathCare.help(false);
     if(d.action==='hint')message('hint','先想這一步',question.tip);
     else message('hint','一起算一次，再自己填答',question.explain);
   }

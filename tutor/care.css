@@ -1,0 +1,80 @@
+/* Compact invitation on the desk. The lesson underneath stays interactive. */
+.careInvite,dialog.careRoom{
+  color:#163958;font:650 16px/1.5 system-ui,"PingFang TC","Noto Sans TC",sans-serif;
+  text-align:left;letter-spacing:0;box-sizing:border-box;overflow-wrap:anywhere;
+}
+.careInvite{
+  margin:12px 0 6px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 14px;
+  padding:11px 12px;background:#fffae8;border:1.5px solid #ebcc75;border-radius:18px;
+}
+.careInvite{scroll-margin-block:12px}
+.careInvite strong{font:inherit;font-weight:800;color:#714310;text-align:center}
+.careInvite strong::before{content:"♥";color:#dc5837;margin-right:7px}
+.careInvite>div,.careActions,.careTools,.careTop{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
+body .careInvite button,#repairs .careInvite button,dialog.careRoom :is(.careExit,.careGo,.carePrev,.carePick){
+  appearance:none;display:inline-flex;align-items:center;justify-content:center;min-height:43px;border:0;
+  background:#e7f2f4;color:#214660;font:inherit;font-weight:850;line-height:1.4;padding:9px 14px;
+  box-shadow:none;border-radius:15px;width:auto;margin:0;cursor:pointer;white-space:normal;text-align:center;
+}
+body .careInvite button.careGo,#repairs .careInvite button.careGo,dialog.careRoom button.careGo{
+  color:white;background:#007866;box-shadow:0 3px 0 #005846;
+}
+body .careInvite button.careLater,#repairs .careInvite button.careLater{background:transparent;color:#765127}
+body .careInvite.careQuiet{margin:0;padding:4px;background:none;border:none}
+body .careInvite.careQuiet strong,body .careInvite.careQuiet button.careLater,#repairs .careInvite.careQuiet button.careLater{display:none}
+body .careInvite.careQuiet button.careGo,#repairs .careInvite.careQuiet button.careGo{background:#dbf6ed;color:#006457;min-height:36px;padding:5px 14px;font-size:14px;box-shadow:none}
+dialog.careRoom{
+  position:fixed;inset:0;margin:auto;padding:16px 20px 18px;border:0;border-radius:27px;
+  width:min(94vw,466px);max-width:94vw;height:fit-content;max-height:94vh;max-height:94dvh;overflow:auto;
+  overscroll-behavior:contain;background:linear-gradient(156deg,#e3fbf4,#fbfffe 65%);
+  box-shadow:0 6px 0 #99d8ca,0 24px 84px #11274466;
+}
+dialog.careRoom::backdrop{background:#08283aac;backdrop-filter:blur(3px)}
+.careTop{justify-content:space-between;flex-wrap:nowrap;font-size:14px;color:#426579}
+.careTop span{line-height:1.4}
+dialog.careRoom button.careExit{font-size:14px;white-space:nowrap;background:#ffffffbf;padding:6px 11px;min-height:38px}
+.carePath{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0}
+.carePath span{color:#4e6b80;background:#d8ebed;font-size:14px;border-radius:14px;padding:6px 0;text-align:center}
+.carePath span[aria-current=step]{color:white;background:#007466}
+.careStage{display:flex;align-items:center;gap:12px;justify-content:center;min-height:82px}
+.careStage strong{outline:0;font-size:clamp(18px,5vw,22px);color:#07584f;line-height:1.35}
+.careFace .ggTeacher{width:83px;height:83px}
+.careBody{background:white;border:1px solid #cde6de;border-radius:20px;padding:16px;text-align:center;box-shadow:0 3px #367c6610}
+dialog.careRoom .careProblem,.careEnglish{font:830 19px/1.5 system-ui,sans-serif;color:#183853;margin:0;padding:0}
+.careEnglish{color:#0a685e;margin-bottom:8px;font-size:21px}
+dialog.careRoom .careNote,.careResponse:not(:empty){font:700 17px/1.65 system-ui,sans-serif;text-align:left;color:#714310;background:#fff6dc;margin:14px 0 0;padding:12px 14px;border-radius:14px}
+.careResponse.careYes:not(:empty){background:#def9ef;color:#045b50;text-align:center}
+.careResponse.careYes p{margin:6px 0 0;font:inherit;color:inherit}
+.carePair{display:flex;gap:5px;justify-content:center;margin:12px 0 2px}
+.carePair span{display:flex;flex-direction:column;gap:7px;padding:4px;border-radius:18px}
+.carePair span.paired{background:#dfeeed;outline:1px dashed #5d9391}
+.carePair i{width:clamp(14px,4.6vw,22px);aspect-ratio:1;background:radial-gradient(circle at 35% 25%,#ffea75,#ff9716 70%);border-radius:50%;box-shadow:0 2px 0 #cf7106}
+.carePair i+i{background:#27b4a6;box-shadow:0 2px 0 #088e80}
+.careGrid{display:grid;grid-template-columns:repeat(var(--cols),1fr);margin:13px auto 0;width:min(96%,calc(var(--cols)*24px));gap:2px}
+.careGrid i{aspect-ratio:1;background:#c9f3ec;outline:1px solid #479584}
+.careGrid .fill{background:#ffbf46}
+.careActions{margin:16px 0 14px}
+dialog.careRoom .careActions button{min-height:49px;flex:auto;font-size:17px}
+.careTools{gap:6px}
+.careTools .goVoice{gap:4px}
+dialog.careRoom .careTools button{font-size:14px;margin:0;padding:8px 10px}
+.careChoices{display:flex;gap:9px;flex-wrap:wrap}
+.careChoices:not(:empty){margin:16px 0 3px}
+dialog.careRoom button.carePick{background:#f7faff;color:#244965;border:2px solid #c8deef;box-shadow:0 3px #c8deef;flex:1 1 auto;padding:10px;min-height:52px;font-size:18px;max-width:100%}
+dialog.careRoom button.carePick:disabled{background:#fff0db;border-color:#efcca9;box-shadow:none;opacity:.72;cursor:default}
+dialog.careRoom button:focus-visible,.careInvite button:focus-visible{outline:3px solid #de7900;outline-offset:2px}
+@media(hover:hover){dialog.careRoom button:enabled:hover,.careInvite button:hover{filter:brightness(.95);transform:translateY(-1px)}}
+@media(max-width:360px),(max-height:660px){
+  dialog.careRoom{padding:10px 12px 12px}
+  .careStage{min-height:62px}
+  .careFace .ggTeacher{width:60px;height:60px}
+  .carePath{margin:6px 0}
+  .carePath span{font-size:13px}
+  .careBody{padding:10px}
+  dialog.careRoom .careNote,.careResponse:not(:empty){font-size:16px;padding:8px 10px}
+  .careActions{margin:12px 0}
+  dialog.careRoom .careActions button{font-size:16px}
+}
+/* The fruit market is a fixed-size stage. Keep the cards and audio controls free. */
+#lesson>.careInvite{position:absolute;inset:auto 0 0;margin:auto;z-index:4;width:fit-content;max-width:100%;padding:5px 10px;gap:3px 10px;box-shadow:0 2px 12px #72572022}
+#lesson>.careInvite.careQuiet{left:auto;right:3px;background:#fff;padding:3px}

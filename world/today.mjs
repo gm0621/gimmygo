@@ -1,9 +1,9 @@
 import {nextAction,onward,subjects} from './adventure.mjs?v=75';
-import {repairJournal,assignment} from './repair-ui.mjs?v=75';
+import {repairJournal,assignment} from './repair-ui.mjs?v=76';
 import {createVoyage} from './voyage-ui.mjs?v=75';
 import {createHarbour} from './harbour.mjs?v=75';
 import {createLanding} from './landing.mjs?v=75';
-import {itinerary} from './itinerary.mjs?v=75';
+import {itinerary} from './itinerary.mjs?v=76';
 import {readEntries} from '../school/exam-history.mjs?v=41';
 import {taiwanDay} from '../school/retention.mjs?v=34';
 
@@ -89,7 +89,7 @@ function render(log){
   const links=$('tripLinks').querySelectorAll('a');
   for(const [i,subject] of ['english','math'].entries()){
     links[i].href=subject+'/?v=41&grade='+grade+(i===0?'#chapters':'');
-    $(subject+'Edition').href=links[i+2].href='school/?v=75&subject='+subject+'&grade='+grade+'&term='+term;
+    $(subject+'Edition').href=links[i+2].href='school/?v=76&subject='+subject+'&grade='+grade+'&term='+term;
   }
   $('today').hidden=false;
   harbour.render(plan,log);

@@ -49,7 +49,7 @@ function guide(text){
   return '<div class="coachLine"><img src="../brand/guide.webp" alt="吉米果"><p>'+text+'</p>'+
     (speechAvailable?btn('read',ico('speaker')+'<span>聽題目</span>','readPrompt'):'')+'</div>';
 }
-let tellStory;
+let tellStory,storyCare;
 function storyCue(container,text,options){
   const row=document.createElement('div');
   row.className='storyCue';
@@ -133,8 +133,11 @@ function round(i){
       if(row.isConnected&&!solved)choiceTalk(row.querySelector('.goVoice'),buttons,{stop,hint:row.querySelector('[data-go=hint]')});
     });
   }
-  GimmyGuide.ask(stage.querySelector('.coachLine p'),stop,{grade:n,subject:'english',topic:stamp.name,
-    prompt:q.ask,english:q.audio||q.text,rule:q.hint,choices:q.options||q.pictures||q.amounts});
+  const context={grade:n,subject:'english',topic:stamp.name,
+    prompt:q.ask,english:q.audio||q.text,rule:q.hint,choices:q.options||q.pictures||q.amounts};
+  GimmyGuide.ask(stage.querySelector('.coachLine p'),stop,context);
+  storyCare?.end();
+  storyCare=GimmyGuide.story($('feedback'),stop,{...context,pieces:q.order},''+n+part);
   storyCue(stage.querySelector('.coachLine'),q.ask,{
     english:q.audio,src:q.audio?clip(idx+1):null,
     after:q.order?'點字卡排出句子，再按確認句子。':'',
@@ -142,6 +145,7 @@ function round(i){
   });
 }
 function help(wrong){
+  storyCare.help(!!wrong);
   tried=true;
   if(!review&&!freePlay){progress.assisted|=1<<idx;save()}
   $('feedback').className='hintBox';
@@ -152,6 +156,7 @@ function help(wrong){
   });
 }
 function pass(b){
+  storyCare.end();
   solved=true;
   stage.querySelector('.goTalk')?.remove();
   const bit=1<<idx,q=lesson.tasks[idx];

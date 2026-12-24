@@ -1,9 +1,11 @@
+import {watchCare} from '../tutor/care.mjs?v=76';
+import {fromDrill} from '../tutor/care-plan.mjs?v=76';
 import {choiceTalk} from '../speech/answer.mjs?v=75';
-import {home,todayHeader,mostMissed} from '../world/trip-links.mjs?v=75';
+import {home,todayHeader,mostMissed} from '../world/trip-links.mjs?v=76';
 import {needsGuide} from './guidance.mjs?v=40';
 import {reviewDate,taiwanDay,dueNow,scheduled,reviewQuestion,reviewEntry} from './retention.mjs?v=34';
 import {similarPool} from './similar.mjs?v=34';
-import {openTraining,openCheck,reviewMiss} from './training.mjs?v=75';
+import {openTraining,openCheck,reviewMiss} from './training.mjs?v=76';
 import {publishersFor} from './books.mjs?v=26';
 import {names,shuffle} from './course.mjs?v=20';
 import {newID,summarize,trainingEntry,readEntries,correction,saveEntry,recoverSessions,readable} from './exam-history.mjs?v=41';
@@ -353,7 +355,7 @@ function train(index){
   if(pool.length<3){drill(index);return}
   silence();
   const saved=new Map();
-  openTraining({context:note.exam,back,title:note.item.title,pool,round:note.rounds||0,previous:note.practice,streak:note.streak,sample:demo,
+  openTraining({watchCare,context:note.exam,back,title:note.item.title,pool,round:note.rounds||0,previous:note.practice,streak:note.streak,sample:demo,
     save:async({attempt,result})=>{
       if(!saved.has(attempt))saved.set(attempt,trainingEntry(note,result));
       const entry=saved.get(attempt);
@@ -399,6 +401,8 @@ function drill(index){
     silence();
     talk?.remove();
     const choice=choices[+button.dataset.choose],entry=correction(exam,item,choice);
+    settled=true;
+    if(entry.success)care.end();else care.help(true);
     dialog.querySelectorAll('[data-choose]').forEach(b=>b.disabled=true);
     $('checked').textContent='正在檢查…';
     let saved=true;
@@ -415,6 +419,9 @@ function drill(index){
     $('doneDrill').focus();
   });
   dialog.showModal();
+  let settled=false;
+  const care=watchCare($('checked'),{grade:exam.grade,subject:exam.subject,topic:item.title,settled:()=>settled},
+    {current:fromDrill(item),others:similarPool(stats.notebook[index].unit,item).map(fromDrill)},silence);
   tell(item.prompt,{english:item.voice,src:/^(audio|listen)\/[a-z0-9-]+\.mp3$/i.test(item.src)?item.src:null});
 }
 function silence(){

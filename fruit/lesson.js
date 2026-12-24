@@ -18,6 +18,7 @@ const requests = {
   AO: ['an apple and an orange','一顆蘋果和一顆橘子']
 };
 const total = 6;
+let fruitCare;
 let stage, stars, keys, chosen, shown, fave, misses, phrase, shopping, plan, success;
 let playingId=0, noticeTimer, applauding, recordingMode, recordedURL, recordingSession, recordTimer, media;
 let speakingRoute, words, progress, practiceNote, recordedBlob;
@@ -98,8 +99,11 @@ function start(resuming=false){
   plan=prepareDialogue();
   phrase=plan;
   banner.querySelector('.askGimmy')?.remove();
-  GimmyGuide.ask(banner,stopAudio,{grade:1,subject:'english',topic:'水果市集',prompt:plan.task?.[1]||'挑一種喜歡的水果',
-    english:plan.en.replace(/<\/?em>/g,''),rule:plan.zh,choices:decks[stage]});
+  const context={grade:1,subject:'english',topic:'水果市集',prompt:plan.task?.[1]||'挑一種喜歡的水果',
+    english:plan.en.replace(/<\/?em>/g,''),rule:plan.zh,choices:decks[stage]};
+  GimmyGuide.ask(banner,stopAudio,context);
+  fruitCare?.end();
+  if(stage<3||stage===5)fruitCare=GimmyGuide.story(footer,stopAudio,context,'fruit');
   setHeader();
   drawBubble();
   if(stage===4){
@@ -186,6 +190,7 @@ function play(clip,slow=false,source=null){
   voice.play().catch(failed);
 }
 function wrong(card,f){
+  fruitCare?.help(true);
   plan.helped=true;
   if(stage<3&&!misses.includes(plan.fruit))misses.push(plan.fruit);
   card.classList.remove('tried');
@@ -221,6 +226,7 @@ function pick(card){
 function win(audio,en,zh){
   if(success)return;
   success=true;
+  fruitCare?.end();
   banner.querySelector('.goTalk')?.remove();
   globalThis.GimmyStore?.learn?.('english','story',1,'fruit','水果市集',stage,plan.helped);
   stars++;
@@ -415,7 +421,7 @@ document.addEventListener('click',event=>{
     case 'pick': pick(b);break;
     case 'listen': play(phrase.audio);break;
     case 'slower': play(phrase.audio,true);break;
-    case 'translate': shown=!shown;drawBubble();break;
+    case 'translate': shown=!shown;if(shown)fruitCare?.help(false);drawBubble();break;
     case 'next': if(success){stage++;stage===total?summary():start()}break;
     case 'restart': pauseMenu.close();reset();break;
     case 'resume': pauseMenu.close();break;

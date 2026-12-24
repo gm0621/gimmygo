@@ -43,12 +43,15 @@ function interview(n){
     '<p lang="en">'+p.line+'</p></div><h2 lang="en">'+p.question+'</h2><div class="options">'+p.options.map((o,i)=>
     '<button data-answer="'+i+'" class="choice"><span>'+'ABC'[i]+'</span><b lang="en">'+o+'</b></button>').join('')+'</div>'+
     '<div id="feedback" role="status"></div><div class="buttons">'+button('story','改查另一條','link','restart')+'</div></section>');
+  caseCare=GimmyGuide.story($('feedback'),stopVoice,{grade:7,subject:'english',topic:p.label,
+    prompt:p.question,english:p.line,rule:p.hint},'7'+(id+1));
   notify('聽聽 '+p.speaker+' 怎麼說，再選出合理的回答。','答錯可以再試，不會扣分。');
 }
 function answerLead(b){
   const n=pendingLead,p=storyPaths[id][n];
   if(+b.dataset.answer!==p.answer){
     b.disabled=true;b.classList.add('wrong');
+    caseCare?.help(true);
     notify('先別急著下結論。',p.hint,'help');
     $('feedback').scrollIntoView({block:'nearest'});
     return;

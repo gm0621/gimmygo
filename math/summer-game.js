@@ -129,7 +129,9 @@ const SummerGame=(()=>{
     $('seaRead').parentElement.after(row);
     const instruction=q.kind==='number'?'填入答案':q.kind==='pick'||q.kind==='compare'?'點選你的答案':'動手試一試';
     current.tell=GimmyGuide.mount(row,silence);
-    GimmyGuide.ask(row,silence,{grade:grade(g),subject:'math',topic:c.routes[r][0],prompt:q.ask,rule:q.hint,choices:q.opts});
+    const context={grade:grade(g),subject:'math',topic:c.routes[r][0],prompt:q.ask,rule:q.hint,choices:q.opts};
+    GimmyGuide.ask(row,silence,context);
+    current.care=GimmyGuide.story($('seaFeedback'),silence,context,''+grade(g)+part(g));
     const round=current;
     if(['pick','compare','stars','teams'].includes(q.kind)){
       import('../speech/answer.mjs?v=75').then(({mountTalk,choicesFor})=>{
@@ -165,9 +167,9 @@ const SummerGame=(()=>{
     if(q.kind==='number')t.v=$('seaNum').value.trim();
     if(t.v===null||t.v==='')return feedback(false,'還沒作答喔',q.kind==='number'?'先填入你的答案。':'先選一個答案。');
     if(!summerMatch(q,t.v)){
-      notifyHelp();feedback(false,'再試試看',seaLab.feedback(q,t.v));return;
+      t.care.help(true);notifyHelp();feedback(false,'再試試看',seaLab.feedback(q,t.v));return;
     }
-    silence();t.correct=true;
+    silence();t.correct=true;t.care.end();
     document.querySelector('.seaTask .goTalk')?.remove();
     globalThis.GimmyStore?.learn?.('math','story',grade(k>>1),''+grade(k>>1)+part(k>>1),list[k>>1].topic,i,t.helped);
     if(mode==='story'||mode==='review'){summerPass(s,k,i,t.helped);saveBook()}
@@ -257,7 +259,7 @@ const SummerGame=(()=>{
     if(action==='try'||action==='review')return trial(i,+z,action);
     if(action==='replay')return trial(i,0,'replay');
     if(!current)return;
-    if(action==='tip'&&!current.correct){notifyHelp();feedback(false,'想一想',current.q.hint)}
+    if(action==='tip'&&!current.correct){current.care.help(false);notifyHelp();feedback(false,'想一想',current.q.hint)}
     if(action==='next'&&current.correct){
       const {k,i,mode}=current;
       current=null;

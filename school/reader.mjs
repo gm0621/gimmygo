@@ -1,7 +1,8 @@
-import {focusTask,coachHint,coachWin} from '../classroom/focus.mjs?v=75';
-import {classroomRepair} from '../world/repair-ui.mjs?v=75';
-import {completeLink} from '../world/trip-links.mjs?v=75';
+import {focusTask,coachHint,coachWin} from '../classroom/focus.mjs?v=76';
+import {classroomRepair} from '../world/repair-ui.mjs?v=76';
+import {completeLink} from '../world/trip-links.mjs?v=76';
 import {getBook,bookKey,publishersFor,practiceBank,selectChapter,matchChapter,practiceStatus,updatePractice,drawRound} from './books.mjs?v=26';
+import {explain} from './exam-notes.mjs?v=26';
 import {shuffle} from './course.mjs?v=20';
 
 const $=id=>document.getElementById(id);
@@ -211,7 +212,10 @@ export function openReader(context){
           <div id="feedback" role="status"></div><div id="advance"></div></section>`;
       const deliver=classroomRepair(params,subject,grade,i+1,2);
       shelf();
+      const card=q=>({...q,src:q.voice?'listen/'+q.clip+'.mp3':null,
+        work:explain({...q,skill,id:skill+'-'+active.items.indexOf(q)})});
       focusTask({label:semesterLabel,step:'第 '+(i+1)+' / 2 題',stop:pause,
+        deck:{current:card(item),others:active.items.filter(q=>!items.includes(q)).map(card)},
         context:{subject:math?'math':'english',grade,topic:active.title,choices,rule:tip},
         english:item.voice,src:item.voice?'listen/'+item.clip+'.mp3':null});
       desk.focus({preventScroll:true});

@@ -1,8 +1,9 @@
-import {focusTask,markDot,coachHint,coachWin,recapVoice} from './focus.mjs?v=75';
-import {completeLink,todayHeader} from '../world/trip-links.mjs?v=75';
+import {focusTask,markDot,coachHint,coachWin,recapVoice} from './focus.mjs?v=76';
+import {completeLink,todayHeader} from '../world/trip-links.mjs?v=76';
 import {english} from './english.mjs?v=20';
 import {math} from './math.mjs?v=20';
 import {topics,grades,storageKey,recommend,history,finish,dayLabel,dayNumber} from './plan.mjs?v=20';
+import {fromReview} from '../tutor/care-plan.mjs?v=76';
 import {model,solution} from './tools.mjs?v=20';
 
 const $=id=>document.getElementById(id);
@@ -17,7 +18,7 @@ const grade=pinned?.grade||(/^[1-7]$/.test(query.get('grade'))?+query.get('grade
 const key=storageKey(subject);
 const icon=name=>`<svg class="icon" aria-hidden="true"><use href="#${name}"/></svg>`;
 const link=(s=subject,teach=teaching,g=grade,id='')=>
-  `?v=75&subject=${s}&mode=${teach?'teach':'review'}${g?'&grade='+g:''}${id?'&lesson='+id:''}`;
+  `?v=76&subject=${s}&mode=${teach?'teach':'review'}${g?'&grade='+g:''}${id?'&lesson='+id:''}`;
 
 let blocked=false;
 function read(key){
@@ -58,7 +59,7 @@ $('grade').value=grade;
 $('grade').onchange=()=>location.href=link(subject,teaching,+$('grade').value);
 $('hall').href='../'+subject+'/?v=26'+(grade&&grade<7?'&grade='+grade:'')+(grade===7&&isMath?'#port':'');
 $('hall').innerHTML=icon('book')+' 回'+subjectName+'館選課 <span>›</span>';
-$('syncMode').href='../school/?v=75&subject='+subject+(grade&&grade<7?'&grade='+grade:'');
+$('syncMode').href='../school/?v=76&subject='+subject+(grade&&grade<7?'&grade='+grade:'');
 $('syncMode').innerHTML=icon('book')+' 學校同步 · '+subjectName+' ›';
 const desk=$('desk');
 const split=(a,b)=>Math.random()<.5?[a,b]:[b,a];
@@ -186,7 +187,9 @@ function show(){
     <div class="why"><span>${icon('repeat')}${query.has('today')?'今日冒險':pinned?'自己選的題目':reason}</span><a href="${current.link}">回原課堂 ›</a></div>`;
   $('bubble').querySelector('small').textContent=nickname;
   shelf();
+  const cards=fromReview(current,isMath?i=>solution(current.id,i):null);
   focusTask({step:teaching?'小老師 '+(step+1)+'/3':'複習 '+(round+1)+'/'+queue.length,stop:silence,teaching,
+    deck:{current:cards[variant],others:cards.filter((_,i)=>i!==variant)},
     context:{grade:year,subject,topic:name,rule:why,choices,example:examples[(variant+1)%examples.length][0]}});
   desk.focus({preventScroll:true});
 }
@@ -203,7 +206,6 @@ function help(button){
   if(button){button.classList.add('try');button.disabled=true}
   $('feedback').className='hint';
   $('feedback').textContent=(button?'再想一想。':'小提示　')+current.hint;
-  if(!button)$('help').disabled=true;
   coachHint(!!button);
   reveal($('feedback'));
 }

@@ -1,7 +1,8 @@
 import {request,siteId,project,cargo,signal,ready,restored,recordRepair,islandState} from './repairs.mjs?v=75';
 import {paintIsland,crate,supply,panorama,helper} from './repair-art.mjs?v=75';
-import {home} from './trip-links.mjs?v=75';
+import {home} from './trip-links.mjs?v=76';
 
+import {watchCare} from '../tutor/care.mjs?v=76';
 import {mountTalk} from '../speech/answer.mjs?v=75';
 import {boxAnswers,choicesFor} from '../speech/dialogue.mjs?v=75';
 const subjects=['english','math'];
@@ -74,11 +75,13 @@ function mission(p,slot,grade,entry,{trial=false,school=false,assisted=false,ans
   else tell(job.question,{...welcome,after:'點格子裝貨，再按送出。'});
   $('repairHelp').onclick=()=>{
     helped=true;
+    care.help(false);
     tip.textContent=job.hint;
     if(english&&grade===1)tell('',{mood:'hint',intro:'tip',english:job.line,after:job.target.zh+'色。'});
     else tell(job.hint,{mood:'hint',intro:'tip'});
   };
   function finish(){
+    care.end();
     let saved;
     if(trial)saved={...entry,[slot]:{grade,step:2}};
     else{
@@ -111,11 +114,23 @@ function mission(p,slot,grade,entry,{trial=false,school=false,assisted=false,ans
     window.dispatchEvent(new Event('gimmy-chime'));
   }
   const talk=dialog.querySelector('.goVoice');
-  GimmyGuide.ask(dialog.querySelector('.repairWork h2'),stop,{
+  const context={
     grade,subject:slot,topic:p.island+' · '+assignment(p,slot),
     prompt:english?'根據英文找出正確的箱子。':job.question,english:job.line,
     rule:job.hint,work:job.work,choices:job.choices?.map(s=>s.label)
+  };
+  GimmyGuide.ask(dialog.querySelector('.repairWork h2'),stop,context);
+  const card=j=>english?{
+    prompt:context.prompt,voice:j.line,tip:j.hint,
+    answers:[j.target.label,...j.choices.filter(s=>s!==j.target).map(s=>s.label)]
+  }:{
+    prompt:j.question,tip:j.hint,work:j.work,answers:[j.need,j.need-1,j.need+1]
+  };
+  const others=Array.from({length:12},(_,i)=>{
+    const sample={...p,seed:p.seed+i+1};
+    return card(english?signal(sample,grade):cargo(sample,grade));
   });
+  const care=watchCare(dialog.querySelector('.repairHelp'),context,{current:card(job),others},stop);
   if(english){
     const boxes=dialog.querySelectorAll('[data-box]');
     mountTalk(talk,{stop,trial,box:true,prompt:p.friend+'說「'+job.line+'」',repeat:()=>speak(job.line),hint:$('repairHelp'),options:boxAnswers(job.choices,grade),
@@ -124,6 +139,7 @@ function mission(p,slot,grade,entry,{trial=false,school=false,assisted=false,ans
     boxes.forEach((b,i)=>b.onclick=()=>{
       stop();
       if(i===job.answer)return finish();
+      care.help(true);
       b.classList.add('wrongBox');
       helped=true;
       misses++;
@@ -157,6 +173,7 @@ function mission(p,slot,grade,entry,{trial=false,school=false,assisted=false,ans
     });
     $('sendCargo').onclick=()=>{
       if(amount===job.need)return finish();
+      care.help(true);
       const clue=amount>job.need?'多裝了，點一下取回。':'還不夠，再裝一點。';
       helped=true;
       misses++;

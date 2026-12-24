@@ -25,7 +25,7 @@ function persist(){
   canSave=putLocal('cases',saved);
   if(!canSave&&$('warn'))$('warn').textContent='這個瀏覽器無法保存進度，關掉分頁會重設。';
 }
-let tellCase;
+let tellCase,caseCare;
 function stopVoice(){
   GimmyGuide.stop();
   ++audioId;
@@ -74,6 +74,7 @@ function leave(){
   stopVoice();clearTake();
 }
 function page(name,body){
+  caseCare?.end();
   leave();view=name;tellCase=null;
   document.body.classList.toggle('storyTask',view==='task');
   // Keep refresh and shared links on the right case after changing screens.
@@ -149,6 +150,7 @@ function assist(){
 }
 function finish(title,detail){
   if(answered)return;
+  caseCare?.end();
   answered=true;stopVoice();clearTake();
   globalThis.GimmyStore?.learn?.('english','story',7,'7'+(id+1),info.title,idx,failed);
   if(idx<6){
@@ -233,9 +235,15 @@ function task(){
     }
   });
   const src=idx===0?'listen':idx===7?'ask':'';
-  GimmyGuide.ask(row,stopVoice,{grade:7,subject:'english',topic:steps[idx],
+  const context={grade:7,subject:'english',topic:steps[idx],
     prompt:idx===0?c.listen[0]:box.innerText,english:idx===0?c.dialogue.join(' '):idx===7?c.talk[0]:'',
-    choices:Array.from(picks,b=>b.textContent)});
+    choices:Array.from(picks,b=>b.textContent)};
+  GimmyGuide.ask(row,stopVoice,context);
+  if(idx<6){
+    const q=[c.listen,null,c.read,c.grammar,c.order,c.write][idx];
+    caseCare=GimmyGuide.story($('feedback'),stopVoice,{...context,
+      prompt:q?.[0]||steps[idx],rule:idx===5?q[2]:q?.[3]},'7'+(id+1));
+  }
   tellCase($('feedback').querySelector('b').textContent,{
     src:src?'clips/'+id+'-'+src+'.mp3':null,
     english:idx===0?c.dialogue.join(' '):idx===7?c.talk[0]:null,
@@ -245,7 +253,7 @@ function task(){
 function editWord(b){
   const [sentence,at,replacement,why]=info.edit;
   if(+b.dataset.error!==at){
-    b.disabled=true;assist();notify('這個字可以保留。',why,'help');return;
+    b.disabled=true;caseCare?.help(true);assist();notify('這個字可以保留。',why,'help');return;
   }
   const tokens=sentence.replace(/\.$/,'').split(' ');
   const previous=tokens[at];
@@ -274,7 +282,7 @@ function pair(b){
   if(!chosen||b.dataset.side===chosen.dataset.side){chosen=b===chosen?null:b;updatePairs();return}
   const i=Number(b.dataset.pair);
   if(chosen.dataset.pair!==b.dataset.pair){
-    assist();notify('這兩個意思不一樣。','保留第一張，再選一個配對。','help');return
+    caseCare?.help(true);assist();notify('這兩個意思不一樣。','保留第一張，再選一個配對。','help');return
   }
   matched.push(i);chosen=null;updatePairs();
   if(mode==='normal'){state.pairs=[...matched];persist()}
@@ -291,7 +299,7 @@ function choose(b){
   if(view==='quiz')return answerQuiz(b);
   const q=[info.listen,null,info.read,info.grammar][idx];
   if(+b.dataset.option!==q[2]){
-    b.disabled=true;b.classList.add('wrong');assist();notify('再想一想。',q[3],'help');return;
+    b.disabled=true;b.classList.add('wrong');caseCare?.help(true);assist();notify('再想一想。',q[3],'help');return;
   }
   document.querySelector('.storyCue .goTalk')?.remove();
   b.classList.add('right');
@@ -310,7 +318,7 @@ function choose(b){
 }
 function cite(b){
   if(!proof)return;
-  if(+b.dataset.section!==info.proof[0]){assist();b.classList.add('miss');notify('這一段少了關鍵線索。',info.read[3],'help');return}
+  if(+b.dataset.section!==info.proof[0]){caseCare?.help(true);assist();b.classList.add('miss');notify('這一段少了關鍵線索。',info.read[3],'help');return}
   b.classList.add('found');
   finish('證據吻合！',info.read[4]);
 }
@@ -325,7 +333,7 @@ function check(){
     if(parts.length<order.length)return notify('還缺幾張字卡。','選到只剩下多餘的那一張。','help');
     if(parts.map(i=>deck[i]).join(' ')===order.join(' '))return finish('改寫成功！',why);
     const bad=parts.findIndex((v,i)=>deck[v]!==order[i]);
-    assist();notify('從第 '+(bad+1)+' 張字卡再看看。',help,'help');return;
+    caseCare?.help(true);assist();notify('從第 '+(bad+1)+' 張字卡再看看。',help,'help');return;
   }
   const input=$('writing').value.trim();
   if(!input)return notify('先試著寫一句吧！');
@@ -333,7 +341,7 @@ function check(){
     $('challenge').insertAdjacentHTML('beforeend','<div class="rule" lang="en">'+info.write[1][0]+'</div>');
     finish('寫對了！',info.write[3]);
   }else{
-    assist();notify('這個寫法和題庫不同。',info.write[2]+' 如果意思相同，可點「對照範例」。','help');
+    caseCare?.help(true);assist();notify('這個寫法和題庫不同。',info.write[2]+' 如果意思相同，可點「對照範例」。','help');
     if(!stage.querySelector('[data-act=compare]'))$('foot').insertAdjacentHTML('afterbegin',button('compare','對照範例','link'));
   }
 }
@@ -351,6 +359,7 @@ function reflect(){
   $('foot').innerHTML=button('reflect','再檢查','link')+button('noteDone','我已核對內容','cta','check');
 }
 function hint(){
+  caseCare?.help(false);
   assist();hints++;
   const q=[info.listen,null,info.read,info.grammar,info.order,info.write][idx];
   if($('editLine')){

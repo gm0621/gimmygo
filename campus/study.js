@@ -13,7 +13,7 @@ function persist(){
   savedCampus[stationId]=session;
   canSave=putLocal('campus',savedCampus);
 }
-let tellBasic;
+let tellBasic,basicCare;
 function stopSound(){
   GimmyGuide.stop();
   audioRequest++;
@@ -179,8 +179,11 @@ function renderTask(){
     }
   });
   const audio=idx===0?0:idx===5?1:null;
-  GimmyGuide.ask(row,stopSound,{grade:7,subject:'english',topic:skills[idx],prompt:$('q').textContent,
-    english:audio===null?'':audioLines[stationId][audio],rule:hints[idx],choices:Array.from(picks,b=>b.textContent)});
+  const context={grade:7,subject:'english',topic:skills[idx],prompt:$('q').textContent,
+    english:audio===null?'':audioLines[stationId][audio],rule:hints[idx],choices:Array.from(picks,b=>b.textContent)};
+  GimmyGuide.ask(row,stopSound,context);
+  basicCare?.end();
+  if(idx<5)basicCare=GimmyGuide.story($('actions'),stopSound,{...context,rule:questionData()[3]},'b'+(stationId+1));
   tellBasic(hints[idx],{
     english:audio===null?null:audioLines[stationId][audio],
     src:audio===null?null:'audio/'+stationId+'-'+audio+'.mp3',
@@ -191,6 +194,7 @@ function renderTask(){
 }
 function stationIdLabel(){return '第 '+(stationId+1)+' 站 · '+current.title}
 function explain(msg,kind='',hint=false){
+  if(kind==='help')basicCare?.help(!hint);
   $('explain').textContent=msg;
   if(!micSession){
     const mood=kind==='success'?(firstTry?'win':'proud'):kind==='help'?(hint?'hint':'retry'):'ask';
@@ -264,6 +268,7 @@ function checkChoice(button){
 function succeed(message){
   if(finished)return;
   document.querySelector('.storyCue .goTalk')?.remove();
+  basicCare?.end();
   finished=true;
   globalThis.GimmyStore?.learn?.('english','story',7,'b'+(stationId+1),stationNames[stationId],idx,!firstTry);
   cleanUp();

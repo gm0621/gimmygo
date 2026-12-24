@@ -1,3 +1,4 @@
+import {fromDrill} from '../tutor/care-plan.mjs?v=76';
 import {needsGuide,guidePlan,streakAfter,startGuide,answerGuide} from './guidance.mjs?v=40';
 import {drawLesson} from './teaching-art.mjs?v=40';
 import {setQuestions,gradeSet} from './training-core.mjs?v=39';
@@ -30,7 +31,7 @@ export function reviewMiss(parent,m){
   add(d,'p',null,'你選了「'+m.selected+'」，答案是「'+m.answer+'」。');
   add(d,'p',null,m.reason);
 }
-export function openTraining({context,title,pool,round=0,streak=0,previous,save,onClose,back='回錯題本',sample=false}){
+export function openTraining({watchCare,context,title,pool,round=0,streak=0,previous,save,onClose,back='回錯題本',sample=false}){
   if(!pool||pool.length<3)return;
   const dialog=add(document.body,'dialog','training');
   dialog.setAttribute('aria-label',title+' · 類似題');
@@ -46,7 +47,7 @@ export function openTraining({context,title,pool,round=0,streak=0,previous,save,
   const stop=()=>{window.GimmyGuide?.stop();window.speechSynthesis?.cancel()};
   const tell=window.GimmyGuide?.mount(dialog.insertBefore(document.createElement('div'),body),stop);
   const focus=el=>{el.tabIndex=-1;el.focus({preventScroll:true});dialog.scrollTop=0};
-  let session,busy=false;
+  let session,care,busy=false;
   const dismiss=()=>{if(!busy)dialog.close()};
   close.onclick=dismiss;
   dialog.oncancel=e=>{if(busy)e.preventDefault()};
@@ -98,6 +99,7 @@ export function openTraining({context,title,pool,round=0,streak=0,previous,save,
     tell?.(q.goal+'。'+q.prompt,{english:q.voice});
   }
   function show(){
+    care?.end();
     stop();body.replaceChildren();
     const {choices,questions,hints}=session;
     const i=choices.length,q=questions[i];
@@ -119,7 +121,7 @@ export function openTraining({context,title,pool,round=0,streak=0,previous,save,
     const help=add(controls,'button','hint','給我提示');
     const tip=add(body,'p','train-msg retry',q.hint);
     tip.hidden=true;
-    help.onclick=()=>{hints[i]=true;tip.hidden=false;help.hidden=true;tell?.(q.hint,{mood:'hint',intro:'tip'})};
+    help.onclick=()=>{hints[i]=true;tip.hidden=false;help.hidden=!care;help.textContent='再聽提示';care?.help(false);tell?.(q.hint,{mood:'hint',intro:'tip'})};
     const picks=add(body,'div','train-picks');
     const order=q.choices.map((_,j)=>j);
     for(let n=order.length-1;n>0;n--){
@@ -137,6 +139,7 @@ export function openTraining({context,title,pool,round=0,streak=0,previous,save,
         if(choices.length!==i)return;
         stop();choices.push(n);
         const right=n===q.correct;
+        if(right)care?.end();else care?.help(true);
         [...picks.children].forEach((btn,k)=>{
           btn.disabled=true;
           if(order[k]===q.correct)btn.className='pass';
@@ -159,6 +162,12 @@ export function openTraining({context,title,pool,round=0,streak=0,previous,save,
         }
       };
     });
+    const remaining=pool.filter(v=>!questions.includes(v));
+    care=remaining.length&&watchCare?watchCare(msg,{grade:context.grade,subject:context.subject,topic:title,settled:()=>choices.length>i},
+      {current:fromDrill(q),others:remaining.map(fromDrill),accept:()=>{
+        // Opening the walkthrough before a graded choice counts as help, just like the hint button.
+        if(choices.length===i){hints[i]=true;note.textContent='這題已用提示。跟著練習，下一回再自己挑戰！'}
+      }},stop):null;
     trainVoice(dialog,picks,order.map(n=>q.choices[n]),stop,help,context,q,title);
     focus(promptHeading);
     tell?.(q.prompt,{english:q.voice,after:'選一個答案。'});
@@ -177,6 +186,7 @@ export function openTraining({context,title,pool,round=0,streak=0,previous,save,
     if(session.finished)finish();
   }
   function finish(){
+    care?.end();
     stop();session.finished=true;
     const {state,result,error}=session;
     step.textContent='類似題 · 第 '+(round+1)+' 回成果';
