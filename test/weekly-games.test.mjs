@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {report,period} from '../family/week.mjs';
-import {weeklyEmail,mailCards,stepCards} from '../family/mail.mjs';
+import {weeklyEmail,mailCards,stepCards,gameCards} from '../family/mail.mjs';
 import {gameWeek} from '../family/sample-week.mjs';
 import {comparisonSample} from '../family/coach-sample.mjs';
 import {advanceBoost} from '../school/boost.mjs';
@@ -108,7 +108,7 @@ test('HTML, text and web agree, isolate siblings and never put the fictional gam
   }
   for(const body of [demo.html,demo.text]){
     assert.match(body,/試玩小橘子下週的英文遊戲/);
-    assert.match(body,/receipt=personal/);
+    assert.match(body,/receipt=weekly/);
     assert.doesNotMatch(body,/#stop=|fr-/);
   }
 });
@@ -118,7 +118,10 @@ test('long reports preserve every feedback and practice link while keeping game 
     const children=Array.from({length:n},(_,i)=>({...sample,id:uuid(),name:'小橘子'+i}));
     const input={children,now,key:uuid()};
     const cardKeys=mailCards(input).map(uuid),stepKeys=stepCards(input).map(uuid);
-    const mail=weeklyEmail({...input,cardKeys,stepKeys});
+    const gameKeys=gameCards(input).map(uuid);
+    const mail=weeklyEmail({...input,cardKeys,stepKeys,gameKeys});
+    assert.equal(gameKeys.length,n);
+    for(const key of gameKeys)assert.equal(mail.html.split('weekly=mail#'+key).length,2);
     assert.ok(Buffer.byteLength(mail.html)<100000);
     assert.equal(mail.html.split('個人化遊戲 · 本週成果').length,n+1);
     for(const key of cardKeys)assert.equal(mail.html.split('#'+key+'.').length,4);

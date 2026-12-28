@@ -3,7 +3,7 @@ import {stepSpec} from './step-lesson.mjs?v=79';
 import {recallQueue} from './step-recall.mjs?v=82';
 import {methods,memoryKey} from '../tutor/memory.mjs?v=78';
 import {reviewSummary} from './review-summary.mjs?v=82';
-import {weeklyGames} from './weekly-games.mjs?v=94';
+import {weeklyGames} from './weekly-games.mjs?v=95';
 import {guides,ratings} from './coach.mjs?v=78';
 import {isEvent,summarize,byTime,unitKey,scopeKey} from '../school/exam-history.mjs?v=34';
 
@@ -202,13 +202,13 @@ function followUps(feedback,range,valid,here,answers,subject){
   }
   return [...result.values()];
 }
-export function report(events,now=Date.now(),requested='',subject='all',feedback=[],state){
+export function report(events,now=Date.now(),requested='',subject='all',feedback=[],state,gameAnchors){
   const range=period(now,requested),{start,end,from,to}=range;
   const seen=new Set(),scoped=events.filter(r=>{
     if(!isEvent(r)||r.legacy||r.time>=to||seen.has(r.id)||(subject!=='all'&&subject!==r.subject))return false;
     seen.add(r.id);return true;
   }).sort(byTime);
-  const games=weeklyGames(range,book);
+  const games=weeklyGames(range,book,gameAnchors);
   const history=summarize(scoped.filter(r=>r.kind!=='activity'),{onPractice:games.observe});
   const accepted=new Set(history.reviews.map(item=>item.event));
   const valid=scoped.filter(r=>r.task!=='spaced'||accepted.has(r));

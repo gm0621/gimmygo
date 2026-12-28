@@ -201,3 +201,5 @@ footer{padding:4px 8px}
 .gameWeekGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));column-gap:16px}
 .gameWeekCard{min-width:0;overflow-wrap:anywhere;break-inside:avoid}
 @media print{.gameWeekGrid{display:block}}
+.weeklyPlay:hover{filter:brightness(1.08)}
+@media print{.weeklyPlay{display:none!important}}

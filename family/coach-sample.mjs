@@ -1,4 +1,4 @@
-import {advanceBoost} from '../school/boost.mjs?v=94';
+import {advanceBoost} from '../school/boost.mjs?v=95';
 import {demoCoachContext} from './recall-sample.mjs?v=93';
 import {collectPractice,practiceEmail} from './practice-report.mjs?v=93';
 
@@ -157,6 +157,22 @@ export function sampleComparisonReport(now=Date.now()){
 }
 export function samplePersonalReport(now=Date.now()){
   return practiceEmail(collectPractice(comparisonJob(now,true)).summary,{sample:true,preview:'personal'});
+}
+// Use the same exercise, grading and report code as a real link. No
+// practice data or demo answers leave this tab.
+export async function weeklyTrial(now=Date.now()){
+  const [{practiceWeek,midnight},{weeklyEmail}]=await Promise.all([import('./week.mjs?v=95'),import('./mail.mjs?v=95')]);
+  const start=midnight(practiceWeek(now));
+  const ctx=comparisonSample(1,start-6*3600000,true);
+  ctx.scope.weeklyFrom=start;
+  const before=ctx.events.length;
+  const respond=input=>play(ctx,input,Math.max(now,Date.now()));
+  respond.report=()=>{
+    if(ctx.events.length===before)return;
+    const child={name:'小橘子',events:ctx.events};
+    return weeklyEmail({children:[child],now:start+7*86400000-4*3600000,demo:true});
+  };
+  return respond;
 }
 export function playCoach(trial,slot){
   const ctx=trial==='personal'?comparisonSample(slot,Date.now(),true):trial==='compare'?comparisonSample(slot):

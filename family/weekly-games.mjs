@@ -66,16 +66,18 @@ function nextSteps(rows,index,live,range){
   }
   if(!actions.length)actions.push(notes.some(n=>n.retained)?'兩次複習都答對了。下週換個例子，讓孩子教家長怎麼做。':
     '這組紀錄已更新，請先看錯題本的最新進度。');
-  return {next:actions.join(''),replay};
+  return {next:actions.join(''),replay,attempt:replay?pending.practice:null};
 }
 
 // One index per learner and selected report cutoff. The report week uses
 // posted time (including Sunday's rollover). Game ranking for the next
 // lesson uses the same rolling evidence as an unopened practice link.
-export function weeklyGames(range,book){
-  const index=new Map();
+export function weeklyGames(range,book,anchors){
+  const index=new Map(),attempts=new WeakMap();
   function observe(event,note){
-    if(event.practice.coach?.game)practiceVote(note,event,range.to-1,0,index);
+    if(!event.practice.coach?.game)return;
+    const vote=practiceVote(note,event,range.to-1,0,index);
+    if(vote&&anchors)attempts.set(event.practice,event.id);
   }
   function finish(history){
     const live=new Set(history.notebook),groups=new Map(),items=[];
@@ -99,9 +101,12 @@ export function weeklyGames(range,book){
       if(!title)continue;
       const stats=compareGames(rows);
       const prior=group.findLast(r=>r.time<range.from);
-      items.push({subject,title:subjectName[subject]+' · '+title,book:book(note.exam),
-        rounds:rows.length,trend:trend(rows,prior),comparison:comparison(stats),...stats,
-        ...nextSteps(rows,index,live,range)});
+      const {attempt,...plan}=nextSteps(rows,index,live,range);
+      const item={subject,title:subjectName[subject]+' · '+title,book:book(note.exam),
+        rounds:rows.length,trend:trend(rows,prior),comparison:comparison(stats),...stats,...plan};
+      // Do not put event identifiers into report text, serialized items or email URLs.
+      if(attempt&&anchors&&attempts.has(attempt))anchors.set(item,attempts.get(attempt));
+      items.push(item);
     }
     return items.sort((a,b)=>Number(b.replay)-Number(a.replay));
   }
@@ -110,7 +115,8 @@ export function weeklyGames(range,book){
 
 export const gameHeading='個人化遊戲 · 本週成果';
 export const gameRule='每回挑戰 3 題，答對且沒用提示才算獨立答對。每款至少 2 回才比較，結果供陪練參考。這些挑戰也計入類似題回數。';
-export const gameFollowUp='請從最新的遊戲成果信按「繼續加強練習」。連結若已失效，可從錯題本練類似題。3 題都能自己答對才安排 3 天後複習。';
+export const gameFollowUp='完成遊戲後，請孩子自己挑戰 3 題。答完一整回才會記入下週週報，獨立全對會安排 3 天後複習。';
+export const weeklyDemo='review.html?v=95&mode=boost&demo=1&receipt=weekly&slot=1';
 export function gameTotal(items){
   const games=new Set(items.flatMap(t=>t.games.map(g=>g.name)));
   return games.size+' 款遊戲 · '+items.reduce((sum,t)=>sum+t.rounds,0)+' 回挑戰 · '+items.length+' 個觀念';

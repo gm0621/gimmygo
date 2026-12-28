@@ -1,5 +1,5 @@
 import {sampleHistory} from '../school/sample-history.mjs?v=26';
-import {midnight,monday,civil,iso} from './week.mjs?v=94';
+import {midnight,monday,civil,iso} from './week.mjs?v=95';
 import {memoryKey} from '../tutor/memory.mjs?v=78';
 import {unitKey} from '../school/exam-history.mjs?v=34';
 
@@ -60,7 +60,7 @@ export function sampleWeek(now=Date.now()){
 // The weekly preview and test delivery use the same fictional completed
 // rounds as the real practice engine, posted before Sunday's cutoff.
 export async function gameWeek(now=Date.now()){
-  const {comparisonSample}=await import('./coach-sample.mjs?v=94');
+  const {comparisonSample}=await import('./coach-sample.mjs?v=95');
   const sample=sampleWeek(now);
   const practice=sample.now-5*3600000;
   sample.events.push(...comparisonSample(0,practice).events,...comparisonSample(1,practice,true).events);

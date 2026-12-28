@@ -4,7 +4,7 @@ import {sendResults} from './results.mjs';
 import {sendReminders,reviewRequest} from './reminders.mjs';
 import {similarPool} from '../../../school/similar.mjs?v=34';
 import {handleStep} from './steps.mjs';
-import {codeEmail,mailCards,stepCards,weeklyEmail} from '../../../family/mail.mjs';
+import {codeEmail,mailCards,stepCards,gameCards,weeklyEmail} from '../../../family/mail.mjs';
 import {previewFor} from './preview.mjs';
 import {exercises} from './exercises.mjs';
 
@@ -64,7 +64,13 @@ export function createHandler({env,fetcher=fetch,sleep=ms=>new Promise(resolve=>
            new Set([...keys,...stepKeys]).size!==keys.length+stepKeys.length)throw Error('incomplete_steps');
         if(!Array.isArray(keys)||keys.length!==cards.length||!keys.every(uuid)||new Set(keys).size!==keys.length)
           throw Error('incomplete_cards');
-        result=await deliver(job.address,weeklyEmail({...job,cardKeys:keys,stepKeys}),'weekly/'+job.id);
+        const games=gameCards(job);
+        const {gameKeys}=games.length?await admin('issue_weekly_games',{job:job.id,games}):{gameKeys:[]};
+        if(!Array.isArray(gameKeys)||gameKeys.length!==games.length||!gameKeys.every(k=>k===null||uuid(k)))
+          throw Error('incomplete_games');
+        const issued=[...keys,...stepKeys,...gameKeys.filter(Boolean)];
+        if(new Set(issued).size!==issued.length)throw Error('duplicate_game');
+        result=await deliver(job.address,weeklyEmail({...job,cardKeys:keys,stepKeys,gameKeys}),'weekly/'+job.id);
       }
       catch{/* Do not log a family's records, address or unsubscribe link. */}
       await admin('settle',{id:job.id,result});
@@ -91,7 +97,19 @@ export function createHandler({env,fetcher=fetch,sleep=ms=>new Promise(resolve=>
     const action=input?.action;
     try{
       if(action==='step_open'||action==='step_submit')return await handleStep(input,{admin,reply,uuid,owner,request});
-      if(['boost_open','boost_hint','boost_answer'].includes(action))return await boostRequest(input,{admin,uuid,reply});
+      if(action==='weekly_launch'){
+        const {child,anchor}=input;
+        if(!uuid(child)||!uuid(anchor))return invalid();
+        const user=await owner(request);
+        if(!user)return reply({error:'login'},401);
+        const result=await admin('issue_weekly_games',{owner:user,games:[{child,anchor}]});
+        return uuid(result.gameKeys?.[0])?reply({key:result.gameKeys[0]}):reply({error:'expired'},410);
+      }
+      if(['boost_open','boost_hint','boost_answer'].includes(action)){
+        const user=input.dashboard===true?await owner(request):undefined;
+        if(input.dashboard===true&&!user)return reply({error:'login'},401);
+        return await boostRequest(input,{admin,uuid,reply,user});
+      }
       if(action==='review_open'||action==='review_answer')return await reviewRequest(input,{admin,uuid,reply});
       if(action==='pause_reminders'||action==='pause_results'||action==='pause_practice_results'||action==='pause_step_results'){
         if(!uuid(input.key))return invalid();

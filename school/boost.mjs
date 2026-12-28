@@ -74,7 +74,7 @@ export function advanceBoost(ctx,input){
   if(fresh){
     if(!opening)return {error:'changed'};
     run=makeSession(note,slot,ctx,history);
-    if(!run)return {response:{unavailable:true,sample}};
+    if(!run||ctx.scope.weeklyFrom&&!run.coach?.game)return {response:{unavailable:true,sample}};
     state.session=run;
   }
   const g=run.guide,teaching=g&&g.index<g.steps.length;
@@ -131,7 +131,9 @@ export function advanceBoost(ctx,input){
   }
   const entry=trainingEntry(note,practice);
   entry.answeredAt=now;
-  entry.time=Math.max(now,note.exam.time,note.lastReview?.time||0);
+  // A midweek preview and a Sunday-night launch both go to the report
+  // following the source week. Keep actual answer time for spaced review.
+  entry.time=Math.max(now,note.exam.time,note.lastReview?.time||0,ctx.scope.weeklyFrom||0);
   const local=new Date(now+8*3600000);
   if(local.getUTCDay()===0&&local.getUTCHours()>=20)
     entry.time=Math.max(entry.time,(taiwanDay(now)+1)*86400000-8*3600000);
@@ -141,6 +143,7 @@ export function advanceBoost(ctx,input){
     state.redos=0;
   }else state.redos=(state.redos||0)+1;
   response.round={right:practice.right,hints:practice.hints,passed:practice.success,
+    ...(ctx.scope.weeklyFrom?{report:stamp(taiwanDay(ctx.scope.weeklyFrom)+6)}:{}),
     guideNext:run.coach?!practice.success:practice.right<3&&needsGuide((note.streak||0)+1),
     more:remaining.length>1,next:practice.success?stamp(scheduleAfter(entry).due):null};
   return {response,change:{state,entry}};

@@ -17,6 +17,7 @@ const resume=params.get('resume')==='1';
 const receipt=params.get('receipt'),trialMarks=[];
 const demoSteps=!key&&!boost&&params.get('demo')==='steps';
 const demo=demoSteps||!key&&params.get('demo')==='1';
+const weekly=boost&&(demo?receipt==='weekly'?'demo':'':params.get('weekly'));
 if(demoSteps)$('again').href='review.html?v=91&demo=steps';
 if(boost){
   document.title='加強練習｜GimmyGo 吉米果';
@@ -27,6 +28,7 @@ const endpoint='https://eahzxmrtifkamcgeavpf.supabase.co/functions/v1/weekly-mai
 let local,answered=0,right=0,continued=resume,showGuide=guided;
 
 async function preview(){
+  if(weekly==='demo')return (await import('./coach-sample.mjs?v=95')).weeklyTrial();
   if(boost&&(receipt==='personal'||receipt==='compare'||receipt==='replay'||receipt==='games'||receipt==='play'||receipt==='outcome'||receipt==='basics'||receipt==='adaptive'||receipt==='progress'||receipt==='sample'||/^[01]{2}$/.test(receipt)))return (await import('./recall-sample.mjs?v=93')).demoRecallBoost(receipt,slot);
   if(demoSteps)return (await import('./recall-sample.mjs?v=93')).demoRecall();
   if(boost&&resume)return (await import('./practice-sample.mjs?v=40')).demoContinue(slot,guided);
@@ -49,8 +51,19 @@ async function request(input){
     local??=await preview();
     return local(input);
   }
+  if(weekly==='local'){
+    local??=await (await import('./weekly-device.mjs?v=95')).deviceGame(key);
+    return local(input);
+  }
+  const headers={'Content-Type':'application/json'};
+  if(weekly==='parent'){
+    const {auth}=await import('./api.mjs?v=26');
+    const {data:{session}}=await (await auth()).getSession();
+    if(!session)throw Error('401');
+    headers.Authorization='Bearer '+session.access_token;
+  }
   const response=await fetch(endpoint,{
-    method:'POST',body:JSON.stringify({...input,key}),headers:{'Content-Type':'application/json'},
+    method:'POST',body:JSON.stringify({...input,key,...(weekly==='parent'?{dashboard:true}:{})}),headers,
     credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(20000)
   });
   if(!response.ok)throw Error(String(response.status));
@@ -72,6 +85,11 @@ function problem(err,retry){
   if(err.message==='409'){
     message('這題已經更新囉','這次沒有重複計分，繼續看看還有哪些題目。');
     button(boost?'繼續練習 ›':'繼續複習 ›',openSheet);
+  }else if(err.message==='401'){
+    message('請家長重新登入','請從家庭中心登入，開啟孩子的每週學習報告。');
+  }else if(weekly&&['410','400'].includes(err.message)){
+    message('這次練習連結已失效','請回到最新的週報，或從錯題本的「待訂正」練習。');
+    say('note','週報連結有效至下個週日晚上 8 點。取消週報後，信裡的連結也會失效。');
   }else if(['410','400'].includes(err.message)){
     message('這個連結已失效',boost?'請從最新的成果信開啟，或在配對裝置的「錯題本 → 待訂正」練類似題。':'請從最新的提醒信進入。錯題本的到期題目也能在孩子已配對的裝置複習。');
     say('note',boost?'連結 7 天內有效，關閉對應的成果通知後也會失效。':'連結依寄出日期保留 7 天，關閉提醒後也會失效。');
@@ -109,6 +127,12 @@ async function hint(q){
 }
 function allowReport(){
   if(!demo||typeof local?.report!=='function')return;
+  if(weekly==='demo'){
+    say('viewReport','看看下週的週報 ›');
+    $('previewReport').setAttribute('aria-label','下一份週報範例');
+    $('previewReport').querySelector('b').textContent='下週的學習報告 · 試玩';
+    $('previewReport').querySelector('iframe').title='下一份週報範例';
+  }
   show('viewReport');
   $('viewReport').onclick=()=>{
     const mail=local.report();
@@ -136,7 +160,9 @@ function boostFeedback(q,ok,round){
     return;
   }
   if(q.sample&&q.coach)allowReport();
-  if(q.coach?.game&&!q.sample)say('note','這回已儲存。家長有開啟加強練習成果通知，就會收到遊戲成果信。');
+  if(round.report)say('note',q.sample?'試玩完成！按「看看下週的週報」就能看到這一回。':
+    '已儲存，'+(weekly==='local'?'同步後':'')+'會列入 '+round.report+' 的週報。');
+  else if(q.coach?.game&&!q.sample)say('note','這回已儲存。家長有開啟加強練習成果通知，就會收到遊戲成果信。');
   const score='這回答對 '+round.right+' / 3 題';
   if(round.guideNext&&q.coach?.game){
     say('later',score+(round.hints?'，有 '+round.hints+' 題用了提示。':'。')+'下一回，我們先練剛才需要幫忙的地方！');
@@ -196,12 +222,14 @@ async function openSheet(){
     if(boost&&q.sample&&receipt)$('again').href='review.html'+location.search;
     else if(boost&&q.sample&&continued)$('again').href='review.html?v=40&mode=boost&demo=1&resume=1&slot='+(q.subject==='math'?0:1)+(showGuide?'&guide=1':'');
     else if(boost&&q.sample&&q.subject)$('again').href='review.html?v=40&mode=boost&demo=1&slot='+(q.subject==='english'?1:0);
-    say('note',q.sample?'小橘子的試玩題組 · 不會寫入家庭紀錄':boost?'每題自動儲存。答完一回就會更新錯題本和週報，請勿轉寄。':'僅限這封信的到期題目，作答會自動儲存並納入週報。請勿轉寄。');
+    say('note',q.sample?'小橘子的試玩題組 · 不會寫入家庭紀錄':weekly?'完成遊戲和 3 題挑戰，成果就會記入下週週報。請勿轉寄。':boost?'每題自動儲存。答完一回就會更新錯題本和週報，請勿轉寄。':'僅限這封信的到期題目，作答會自動儲存並納入週報。請勿轉寄。');
     if(boost&&q.unavailable){
       message('這一組暫時無法開啟','請在已配對裝置的「錯題本 → 待訂正」練習。');
       return;
     }
     if(boost&&q.done){
+      if(weekly==='demo')say('note','這回是試玩紀錄，點「看看下週的週報」可以查看成果。');
+      else if(weekly)say('note','這組練習不需要再做一次。回到每週學習報告就能查看其他安排。');
       message(q.mastered?'加強練習過關了！':'這封信的題目已更新',
         (q.mastered?'你已經獨立完成 '+q.mastered+' 組練習。':'這個連結已沒有待練的題目。')+
         (q.next?(q.sample?'試玩排程':'下次複習')+'是 '+q.next+'。':''));

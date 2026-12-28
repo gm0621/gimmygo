@@ -1,5 +1,6 @@
-import {period,iso,report,short,subjects,grades,quizSummary} from './week.mjs?v=94';
-import {gameWeekPanel} from './game-week-panel.mjs?v=94';
+import {period,iso,report,short,subjects,grades,quizSummary} from './week.mjs?v=95';
+import {gameWeekPanel} from './game-week-panel.mjs?v=95';
+import {weeklyDemo,gameFollowUp} from './weekly-games.mjs?v=95';
 import {footprintNote,noFootprints} from './footprints.mjs?v=79';
 import {guides,diagram,ratings} from './coach.mjs?v=78';
 
@@ -84,6 +85,13 @@ export function mailCards({children,now}){
     .filter(g=>g.key).map(g=>({child:id,unit:g.key,title:g.title})));
 }
 const trailLimit=children=>children.length<=4?3:2;
+export function gameCards({children,now}){
+  return children.flatMap(({id,events})=>{
+    const anchors=new Map();
+    const {games}=report(events,now,'','all',[],null,anchors);
+    return games.filter(g=>anchors.has(g)).map(g=>({child:id,anchor:anchors.get(g)}));
+  });
+}
 export function stepCards({children,now}){
   return children.flatMap(({id,events,feedback,state})=>report(events,now,'','all',feedback,state).trail
     .slice(0,trailLimit(children)).filter(t=>t.lesson)
@@ -127,7 +135,8 @@ function footprintBlock({trail,stepResults},text,limit,links,compact){
 }
 
 function section({name,events,feedback,state,gamePreview},now,pictures,tokens,limit,links){
-  const r=report(events,now,'','all',feedback,state),{days,activities,exams}=r.current;
+  const anchors=new Map();
+  const r=report(events,now,'','all',feedback,state,anchors),{days,activities,exams}=r.current;
   const metrics=[['學習天數',days],['完成練習',activities],['模擬考',exams],['訂正成功',r.fixed]];
   const cards=guides(r),first=cards[0];
   const onlyTrail=!first.key&&r.trail.length;
@@ -143,13 +152,16 @@ function section({name,events,feedback,state,gamePreview},now,pictures,tokens,li
     html+=`<h3 style="color:${color};font-size:18px;margin:18px 0 4px">${escape(title)}</h3>`+
       lines.map(line=>`<p style="margin:3px 0">${escape(line)}</p>`).join('');
   }
-  html+=gameWeekPanel(r.games,escape,{text,compact:!pictures,limit:links.gameLimit});
-  if(links.demo&&gamePreview&&r.games.some(g=>g.replay&&g.subject==='english')){
-    const preview=root+'review.html?v=94&mode=boost&demo=1&receipt=personal&slot=1';
-    const label='試玩小橘子下週的英文遊戲';
-    text.push(label+'　'+preview);
-    html+='<a style="display:block;color:white;background:#00695f;border-radius:12px;text-align:center;padding:12px" href="'+escape(preview)+'">'+label+' ›</a>';
-  }
+  const notice=links.demo?'試玩小橘子下週的英文遊戲，完成後可以預覽下週週報。試玩不寫入家庭紀錄。':
+    gameFollowUp+'連結到 '+short(r.range.start+13)+'（日）晚上 8 點有效，請勿轉寄。';
+  html+=gameWeekPanel(r.games,escape,{text,compact:!pictures,limit:links.gameLimit,notice,launch:item=>{
+    if(links.demo)return gamePreview&&item.subject==='english'?root+weeklyDemo:null;
+    if(!anchors.has(item)||!links.games)return;
+    const token=links.games.shift();
+    if(token===null)return;
+    if(!token)throw Error('missing_game');
+    return root+'review.html?v=95&mode=boost&weekly=mail#'+token;
+  }});
   if(r.stepResults.length)block('學習腳印 · 加強練習成果',r.stepResults);
   html+=footprintBlock(r,text,limit,links,!pictures);
   if(r.empty&&!r.trail.length)block('本週還沒有同步紀錄',['可以和孩子確認裝置是否已連線，再一起選一個喜歡的主題。']);
@@ -184,7 +196,7 @@ function section({name,events,feedback,state,gamePreview},now,pictures,tokens,li
   return {html:html+'</div>',text:text.join('\n'),hasGames:!!r.games.length};
 }
 
-export function weeklyEmail({children,now,test=false,demo=false,key,cardKeys=[],stepKeys=[],demoActions=false}){
+export function weeklyEmail({children,now,test=false,demo=false,key,cardKeys=[],stepKeys=[],gameKeys,demoActions=false}){
   const {start,end}=period(now);
   const dates=short(start)+' – '+short(end);
   const time=new Date(now+8*3600000).toISOString().slice(11,16);
@@ -192,9 +204,9 @@ export function weeklyEmail({children,now,test=false,demo=false,key,cardKeys=[],
   const subtitle=`${dates}　截至台灣時間 ${short(end)} ${time}`;
   const demoLinks=demo&&(test||demoActions);
   const render=(pictures,gameLimit=Infinity)=>{
-    const tokens=cardKeys.slice(),launches={keys:stepKeys.slice(),demo:demoLinks,gameLimit};
+    const tokens=cardKeys.slice(),launches={keys:stepKeys.slice(),games:gameKeys?.slice(),demo:demoLinks,gameLimit};
     const parts=children.map(child=>section(child,now,pictures,tokens,trailLimit(children),launches));
-    if(launches.keys.length||tokens.length)throw Error('unexpected_cards');
+    if(launches.keys.length||tokens.length||launches.games?.length)throw Error('unexpected_cards');
     return parts;
   };
   // Include every concept when possible. Only shorten HTML if it still
@@ -204,9 +216,9 @@ export function weeklyEmail({children,now,test=false,demo=false,key,cardKeys=[],
   if(children.length<=4&&!fits(sections))sections=render(false);
   if(!fits(sections)&&sections.some(s=>s.hasGames))sections=render(false,2);
   const subject=`GimmyGo｜${title} ${dates}`+(demo&&test?
-    (sections.some(s=>s.hasGames)?' · 個人化遊戲成果':' · 學習腳印立即練習'):'');
-  const target=root+'?v=94&report='+iso(start);
-  const stop=root+'mail.html?v=94#stop='+encodeURIComponent(key);
+    (sections.some(s=>s.hasGames)?' · 個人化遊戲成果與下週安排｜立即練習':' · 學習腳印立即練習'):'');
+  const target=root+'?v=95&report='+iso(start);
+  const stop=root+'mail.html?v=95#stop='+encodeURIComponent(key);
   const hasCards=cardKeys.length||children.some(c=>c.events?.length||c.feedback?.length);
   const stepNote=stepKeys.length?'學習腳印的「立即練習」不用填回饋。完成兩題後會自動納入下週週報。'+short(start+13)+'（日）晚上 8 點前有效，請勿轉寄。':demoLinks?'學習腳印可直接試玩，成果僅在範例中預覽。':'';
   const note=stepNote+(!hasCards?'下次上課時，記得讓孩子使用配對的裝置，完成練習後確認已同步。':cardKeys.length?`點選按鈕後會自動儲存家長回饋。按「立即練習」完成兩題。答錯會自動加入錯題本，按「練類似題」再挑戰 3 題。${demo?'作答只記在試玩範例。':'作答會納入下一份週報。'}${short(start+13)}（日）晚上 8 點（台灣時間）截止。按鈕免登入，請勿轉寄這封信。`:

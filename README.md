@@ -598,7 +598,7 @@
 - 也可登入家庭中心，選孩子和該份週報，在網頁陪練卡填寫、修改或清除。從本週週報按「回上週填寫」可回到上一期。公開範例預覽不含正式回饋連結。
 - 下一份週報使用上份回饋和這週同科、同冊、同版本、同單元的練習、模擬考與訂正。相同活動步驟採最近一次結果。依紀錄選「一起拆小步」「留一個提示」「換題確認」或「進階挑戰」。只有家長回報已學會，且本週有獨立完成或答對的新題、無待訂正和其他需協助的紀錄時才加深。只做過訂正或尚無作答時不會直接升級。每週最多安排三張卡，先顧及需要協助的單元。未填回饋時依原週報選題。
 
-### [週報範例信](https://gm0621.github.io/gimmygo/family/mail.html?v=94&demo=1) · [訂閱設定](https://gm0621.github.io/gimmygo/family/mail.html?v=40)
+### [週報範例信](https://gm0621.github.io/gimmygo/family/mail.html?v=95&demo=1) · [訂閱設定](https://gm0621.github.io/gimmygo/family/mail.html?v=40)
 
 - 預覽使用虛構紀錄，不會寄出郵件。每個家庭預設未訂閱。家長建立孩子檔案後，到「家庭中心 → 週報信箱 → 訂閱設定」寄送驗證碼。輸入 6 位數驗證碼並確認訂閱後，可以立即試寄本週週報。註冊帳號本身不會開啟寄信。
 - **到期複習提醒**預設關閉。家長完成週報信箱驗證後，在同頁按「開啟複習提醒」。以台灣時間每天 18:00 為準，依已同步的進度產生題目。同一家每天至多一封，新到期且尚未提醒過的複習才會寄出。沒有新題不寄，未完成的題目仍在錯題本。18:00 後開啟從隔天開始檢查。
@@ -621,7 +621,7 @@
 #### 管理員設定
 
 1. 在 [Resend](https://resend.com/domains) 完成寄件網域驗證，建議使用僅允許該網域發信的 [API 金鑰](https://resend.com/api-keys)。在 [Supabase Edge Function Secrets](https://supabase.com/dashboard/project/eahzxmrtifkamcgeavpf/functions/secrets) 設定 `RESEND_API_KEY` 與 `WEEKLY_FROM`，後者只填該網域的完整寄件地址，勿加名稱或尖括號。不要將憑證貼進聊天、前端或 Git。設定後重新整理訂閱頁，從自己的家長帳號完成驗證及試寄。介面顯示交給郵件服務代表 Resend 已接受，請另確認送達。
-2. 新環境先依「雲端實作與維護」建立家庭資料庫，再套用[週報訂閱與排程](supabase/migrations/20261221000300_weekly_mail.sql) 與[家長陪學回饋](supabase/migrations/20261221000400_parent_feedback.sql)、[週報信件按鈕](supabase/migrations/20261221000500_mail_responses.sql) 與[回饋後的練習預覽](supabase/migrations/20261221000600_mail_preview.sql)、[週報立即練習](supabase/migrations/20261221000700_mail_practice.sql)、[錯題本與類似題](supabase/migrations/20261221000800_mail_notebook.sql) 和[到期提醒](supabase/migrations/20261221000900_review_reminders.sql) 及[複習成果通知](supabase/migrations/20261221001000_review_results.sql) 及[信中加強練習](supabase/migrations/20261221001100_result_practice.sql) 和[加強練習成果通知](supabase/migrations/20261221001200_practice_reports.sql) 和[成果信續練](supabase/migrations/20261221001300_adaptive_practice.sql) 和[引導步驟紀錄](supabase/migrations/20261221001400_teaching_steps.sql)，最後套用[週報學習腳印](supabase/migrations/20261224000100_weekly_footprints.sql)及[學習腳印立即練習](supabase/migrations/20261224000200_footprint_practice.sql)與[學習腳印成果通知](supabase/migrations/20261224000300_step_results.sql)、[成果信繼續練習](supabase/migrations/20261224000400_continue_steps.sql)、[學習腳印間隔複習](supabase/migrations/20261224000500_footprint_reviews.sql)、[學習腳印複習成果信](supabase/migrations/20261224000600_footprint_receipts.sql)、[錯題引導與教法調整](supabase/migrations/20261224000700_footprint_coaching.sql)。若更換專案或站址，請更新 SQL 的函式網址、前端專案設定、服務允許來源與信件連結。每週日 UTC 12:00 至 14:55 每 5 分鐘檢查一次，每批至多 8 戶，暫時失敗最多嘗試 3 次。以家庭與週次避免重複建立週報，再以固定寄件識別碼要求 Resend 去重。到期提醒共用 weekly-mail，每天 UTC 10:00 至 11:55 每 5 分鐘處理最多 8 戶，暫時失敗最多嘗試 3 次。依家庭、日期與複習階段去重。每個孩子每封上限 100 題，超過時留到下次檢查。過期的正式題組只保留去重所需的紀錄。三類成果通知共用既有排程，由完成的正式複習、加強練習或學習腳印紀錄觸發，每分鐘只在有工作時呼叫寄送服務，每批最多 8 位孩子，暫時失敗最多嘗試 3 次。每次送出前重新核對信箱及同意狀態。成果寄送紀錄保留 8 天。上線前請確認寄送額度能容納訂閱數。
+2. 新環境先依「雲端實作與維護」建立家庭資料庫，再套用[週報訂閱與排程](supabase/migrations/20261221000300_weekly_mail.sql) 與[家長陪學回饋](supabase/migrations/20261221000400_parent_feedback.sql)、[週報信件按鈕](supabase/migrations/20261221000500_mail_responses.sql) 與[回饋後的練習預覽](supabase/migrations/20261221000600_mail_preview.sql)、[週報立即練習](supabase/migrations/20261221000700_mail_practice.sql)、[錯題本與類似題](supabase/migrations/20261221000800_mail_notebook.sql) 和[到期提醒](supabase/migrations/20261221000900_review_reminders.sql) 及[複習成果通知](supabase/migrations/20261221001000_review_results.sql) 及[信中加強練習](supabase/migrations/20261221001100_result_practice.sql) 和[加強練習成果通知](supabase/migrations/20261221001200_practice_reports.sql) 和[成果信續練](supabase/migrations/20261221001300_adaptive_practice.sql) 和[引導步驟紀錄](supabase/migrations/20261221001400_teaching_steps.sql)，最後套用[週報學習腳印](supabase/migrations/20261224000100_weekly_footprints.sql)及[學習腳印立即練習](supabase/migrations/20261224000200_footprint_practice.sql)與[學習腳印成果通知](supabase/migrations/20261224000300_step_results.sql)、[成果信繼續練習](supabase/migrations/20261224000400_continue_steps.sql)、[學習腳印間隔複習](supabase/migrations/20261224000500_footprint_reviews.sql)、[學習腳印複習成果信](supabase/migrations/20261224000600_footprint_receipts.sql)、[錯題引導與教法調整](supabase/migrations/20261224000700_footprint_coaching.sql)、[週報個人化遊戲連結](supabase/migrations/20261228000100_weekly_game_links.sql)。若更換專案或站址，請更新 SQL 的函式網址、前端專案設定、服務允許來源與信件連結。每週日 UTC 12:00 至 14:55 每 5 分鐘檢查一次，每批至多 8 戶，暫時失敗最多嘗試 3 次。以家庭與週次避免重複建立週報，再以固定寄件識別碼要求 Resend 去重。到期提醒共用 weekly-mail，每天 UTC 10:00 至 11:55 每 5 分鐘處理最多 8 戶，暫時失敗最多嘗試 3 次。依家庭、日期與複習階段去重。每個孩子每封上限 100 題，超過時留到下次檢查。過期的正式題組只保留去重所需的紀錄。三類成果通知共用既有排程，由完成的正式複習、加強練習或學習腳印紀錄觸發，每分鐘只在有工作時呼叫寄送服務，每批最多 8 位孩子，暫時失敗最多嘗試 3 次。每次送出前重新核對信箱及同意狀態。成果寄送紀錄保留 8 天。上線前請確認寄送額度能容納訂閱數。
 3. 服務入口為 [weekly-mail](supabase/functions/weekly-mail/index.ts)，部署時將它和共用的 [週報計算](family/week.mjs) 及 [郵件範本](family/mail.mjs) 用 esbuild 的 `--bundle --format=esm --platform=neutral --target=es2022` 打包。在獨立的 CLI 工作目錄放入產出的 `supabase/functions/weekly-mail/index.ts`，執行 `supabase functions deploy weekly-mail --use-api --no-verify-jwt --project-ref <專案代號>`。只有此函式自行驗證家長的 Supabase Auth 工作階段，背景寄送和信末退訂各自使用用途受限的隨機憑證。瀏覽器無權直接讀寫寄送佇列。
 4. 以 `node --test test/*.test.mjs` 執行測試。測試用模擬郵件服務，不會向真實信箱發信。
 
@@ -697,11 +697,13 @@
 - 孩子完成兩題並同步後，同一位孩子 5 分鐘內接續的練習合併寄送，通常在最後一次同步後 5～6 分鐘寄出。試玩、未完成或開啟前的作答不寄。週日作答依真正完成時間通知，週報原有的分週規則不變。
 - 每個觀念比較開啟後近 30 天最多 10 回的獨立答對比例。至少兩種教法各練兩回，且最高比例超過一半、沒有並列、領先教法也練滿兩回，才指出目前哪種教法表現最好。不同題目難度可能不同。最近一回全對且沒用提示會建議再確認一次，連續兩回都做到才列為「這次已掌握」。有錯題或使用提示會優先列出具體問法與判斷標準。
 
-### [每週學習報告範例](https://gm0621.github.io/gimmygo/family/weekly.html?v=94&demo=1)
+### [每週學習報告範例](https://gm0621.github.io/gimmygo/family/weekly.html?v=95&demo=1)
 
-- [個人化遊戲成果](https://gm0621.github.io/gimmygo/family/weekly.html?v=94&demo=1#games)同時出現在網頁週報和週日信件。只統計這週入帳、完成 3 題挑戰的遊戲。每位孩子與每個觀念單獨計算，不重複計入同一回作答。遊戲後的挑戰也是類似題練習的一部分。週日晚上 8 點後完成的挑戰沿用原有規則列入下一週。
+- [個人化遊戲成果](https://gm0621.github.io/gimmygo/family/weekly.html?v=95&demo=1#games)同時出現在網頁週報和週日信件。只統計這週入帳、完成 3 題挑戰的遊戲。每位孩子與每個觀念單獨計算，不重複計入同一回作答。遊戲後的挑戰也是類似題練習的一部分。週日晚上 8 點後完成的挑戰沿用原有規則列入下一週。
 - 進步幅度比較本週第一回和最近一回的獨立答對題數。僅練一次時可對照上週最後一回，沒有起點就只列本次成績。這週每款至少完成 2 回，有足夠紀錄且沒有平手才列出獨立答對率最高的遊戲。這是觀察結果，題目難度和遊玩順序也可能影響答對率。
-- 下週安排會參考近 30 天的個人紀錄，和實際續練共用選遊戲、調整難度的規則。已通過的題組列出複習日期，複習再次答錯會改為建議訂正。正式續練請用孩子最新的遊戲成果信，實際開始新回合時仍會依最新作答調整。範例信的英文試玩只用小橘子的虛構資料。
+- 下週安排會參考近 30 天的個人紀錄，和實際續練共用選遊戲、調整難度的規則。已通過的題組列出複習日期，複習再次答錯會改為建議訂正。需要再練的遊戲會在「下週安排」提供「立即練習」。開始新回合時會重新確認孩子的進度，已過關就不必重做。
+- 從[範例信](https://gm0621.github.io/gimmygo/family/mail.html?v=95&demo=1)點「英文 · 身高與外表」的「立即練習」，玩完「小小郵差」和 3 題挑戰後，點「看看下週的週報」。這份預覽只用小橘子的虛構紀錄，關閉頁面即結束。
+- 正式週報信中的遊戲連結只開啟指定孩子的一組練習，免登入，請勿轉寄。連結有效至下個週日台灣時間晚上 8 點，取消訂閱後失效。家庭中心另以家長帳號授權，配對裝置只讀寫當前孩子的紀錄。完成 3 題挑戰後，成果自動計入來源週報的下一週，是否使用提示會影響獨立答對題數。全部獨立答對後，從實際作答日起算 3 天再複習。
 - 長信會自動改用精簡排版。若精簡後仍太長，HTML 信件先列每位孩子最多 2 個遊戲觀念。完整內容見網頁週報和純文字信件。沒有完成遊戲的週次不會出現這一區。
 
 - 在需要加強的觀念按「立即練習」，吉米果會優先用孩子換題表現較好的說法。可以在暖身階段「換個說法」，答完兩題才會儲存，錯題自動加入錯題本。試玩[數學圖卡](https://gm0621.github.io/gimmygo/family/steps.html?v=79&demo=1)和[英文分步教學](https://gm0621.github.io/gimmygo/family/steps.html?v=79&demo=english)會顯示這一回的下週週報預覽，不寫入真實紀錄。
