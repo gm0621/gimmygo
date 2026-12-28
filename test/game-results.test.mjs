@@ -97,7 +97,7 @@ test('a wrong check invites more practice without a false date, missing baseline
   assert.equal(collectPractice({...job,practiceSince:r.answeredAt+1}).skip,true);
 });
 
-test('the in-game preview includes only newly finished games and no notifications for partial runs',()=>{
+test('the in-game preview counts only newly finished games and compares previous ones separately',()=>{
   const demo=playCoach('games',1);
   for(const answer of ['short','矮個子','矮個子','矮個子','瘦瘦的','強壯的']){
     const q=demo({action:'boost_open'});
@@ -108,7 +108,10 @@ test('the in-game preview includes only newly finished games and no notification
   const mail=demo.report();
   assert.match(mail.text,/完成了 1 回小遊戲/);
   assert.match(mail.text,/遊戲後 3\/3/);
-  assert.doesNotMatch(mail.text,/小小郵差|#practice=/);
+  assert.match(mail.text,/這次玩的遊戲　名牌偵探\n/);
+  assert.match(mail.text,/共練 2 回，這次新增 1 回/);
+  assert.match(mail.text,/小小郵差 · 1 回/);
+  assert.doesNotMatch(mail.text,/#practice=/);
 });
 
 test('worker reuses the same game summary, consent, single pending link and delivery key on retry',async()=>{

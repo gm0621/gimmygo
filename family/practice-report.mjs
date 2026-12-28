@@ -1,4 +1,5 @@
 import {teachingResult,finishResult,resultPanel} from './foundation-result.mjs?v=91';
+import {gameProgress,progressPanel} from './game-progress.mjs?v=92';
 import {independent,methodReport,changeInSolo,methodCard} from './coach-results.mjs?v=89';
 import {gameName} from './reteach.mjs?v=91';
 import {trackRounds} from './foundations.mjs?v=89';
@@ -30,12 +31,18 @@ export function collectPractice({name,now,ids,events,practiceSince=0}){
     const anchor=note.lastReview?.id;
     let series=cycles.get(note);
     if(!series||series.anchor!==anchor){
-      series={anchor,note,rounds:[]};
+      series={anchor,note,rounds:[],games:[]};
       cycles.set(note,series);
     }
     const guided=validRetries(r.practice.guideRetries);
     const coaching=guided&&!anchor&&coachingSummary(note,r.practice);
     const vote=practiceVote(note,r,now,practiceSince);
+    // The selected IDs control notifications and practice links. Other
+    // eligible games are context only, even when already reported.
+    const played=coaching&&gameName(r.practice.coach);
+    if(played&&Number.isSafeInteger(r.answeredAt)&&r.answeredAt>=now-30*86400000){
+      series.games.push({name:played,solo:vote?.solo??null,selected:selected.has(r.id)});
+    }
     if(coaching&&selected.has(r.id)&&r.practice.coach.basic){
       const outcome=teachingResult(note,r.practice,struggles.get(note.unit),coaching,series.outcome,series.lastEligible);
       if(outcome)series.outcome=outcome;
@@ -86,7 +93,7 @@ export function collectPractice({name,now,ids,events,practiceSince=0}){
     const pending=notes.filter(n=>!n.resolved).length;
     const title=resultTopic(unit,series.values().next().value.note.exam.subject).title;
     const sets=[];
-    for(const {note,rounds,previous,streak,guided,outcome} of series){
+    for(const {note,rounds,previous,streak,guided,outcome,games} of series){
       const last=rounds.at(-1);
       latest=Math.max(latest,last.answeredAt);
       const first=rounds.length>1?score(rounds[0]):previous||null;
@@ -98,7 +105,9 @@ export function collectPractice({name,now,ids,events,practiceSince=0}){
           observed:'同一組練習連續 '+streak+' 回都有答錯。'+(guided?.observed||'')};
       }
       const counts=rounds.map(r=>independent(r.practice));
+      const progress=outcome?.games&&gameProgress(games);
       sets.push({...(outcome?{outcome:finishResult(outcome,note,last.practice,support)}:{}),
+        ...(progress?{progress}:{}),
         ...(counts.every(Number.isInteger)?{solo:counts.reduce((sum,n)=>sum+n,0)}:{}),
         ...(support?{support}:{}),...(coached?{hints:rounds.reduce((n,r)=>n+r.practice.hints,0)}:{}),count:rounds.length,right:rounds.reduce((n,r)=>n+r.practice.right,0),
         first,last:score(last),comparable,
@@ -170,25 +179,32 @@ export function practiceEmail(data,{pause,sample=false,keys=[],guided=false,prev
   const sets=topics.flatMap(t=>t.sets);
   const games=sets.flatMap(s=>s.outcome?.games||[]);
   const played=games.length>0;
+  const compared=sets.some(s=>s.progress);
   const gameNames=[...new Set(games.map(g=>g.name))].join('、');
   const gameCount=total(games,'count');
   const basicMode=footprint&&topics.some(t=>t.basic&&t.scope);
   const continuing=footprint&&topics.some(t=>t.teaching&&t.scope);
   const category=played?'學習腳印 · 互動小遊戲成果':taught?'學習腳印 · 基礎引導教學成果':footprint?'學習腳印加強練習成果':'孩子的加強練習成果與下次複習';
   const subject='GimmyGo｜'+(sample?'試寄 · ':'')+category+
-    (played?(preview==='replay'?' · 換個遊戲再挑戰':'與下次複習'):taught?(preview==='play'?' · 換個玩法再試試':''):basicMode?' · 從基礎再試一次':continuing?' · 繼續加強練習':'');
-  const title=name+'完成了 '+rounds+' 回'+(played&&gameCount===rounds?'小遊戲挑戰':'加強練習');
+    (compared?' · 換遊戲後的進步':played?(preview==='replay'?' · 換個遊戲再挑戰':'與下次複習'):taught?(preview==='play'?' · 換個玩法再試試':''):basicMode?' · 從基礎再試一次':continuing?' · 繼續加強練習':'');
+  const title=name+'完成了 '+rounds+' 回'+(played&&gameCount===rounds?(compared?'小遊戲':'小遊戲挑戰'):'加強練習');
+  const combined=compared&&sets.every(s=>s.progress?.added===s.count);
   const intro=(sample?'這是小橘子的試玩範例，不影響家庭紀錄。':'')+
-    (played?'星星代表完成引導。收起道具後，換 3 題自己做，沒看提示就答對才算獨立答對。三題都能自己完成，過幾天再確認是否記得。':
+    (compared?'每回 3 題，沒看提示就答對才算獨立答對。只比較開啟通知後近 30 天內，同一組錯題的遊戲表現。題目難度可能不同，結果供陪練參考。':
+      played?'星星代表完成引導。收起道具後，換 3 題自己做，沒看提示就答對才算獨立答對。三題都能自己完成，過幾天再確認是否記得。':
       taught?'只比較同一組錯題在基礎引導前一回和引導後最後一回的表現。答對且沒用提示才算獨立答對，3 步引導不計分。':
       basicMode?'今天先選一個單元，照著「在家陪練」問一句，再按「繼續加強練習」，陪孩子從基礎再試一次。':'');
   const allChecked=taught&&sets.every(s=>s.count===1&&Number.isInteger(s.outcome?.after));
   const totalScore=played&&sets.every(s=>Number.isInteger(s.solo))?['獨立答對',total(sets,'solo')+' / '+rounds*3]:
     allChecked?['獨立答對',sets.reduce((n,s)=>n+s.outcome.after,0)+' / '+rounds*3]:
     ['累計答對',right+' / '+rounds*3];
-  const metrics=[played&&gameCount===rounds?['完成遊戲',gameCount+' 回']:['完成練習',rounds+' 回'],totalScore,['本次已掌握',mastered+' / '+topics.length+' 單元']];
+  const metrics=[combined?['近 30 天合計',total(sets.map(s=>s.progress),'rounds')+' 回']:
+    played&&gameCount===rounds?['完成遊戲',gameCount+' 回']:['完成練習',rounds+' 回'],
+    compared?['本次'+totalScore[0],totalScore[1]]:totalScore,['本次已掌握',mastered+' / '+topics.length+' 單元']];
   const completed='最後練習 · '+day+(clock?' '+clock:'')+' · 台灣時間';
-  const text=[subject,title,...(played?['玩過的遊戲　'+gameNames]:[]),completed,metrics.map(([k,v])=>k+' '+v).join('　'),intro];
+  const gameHeading=compared?'這次玩的遊戲':'玩過的遊戲';
+  const gameList=compared?gameNames.split('、').map(v=>'<span style="white-space:nowrap">'+escape(v)+'</span>').join('、'):escape(gameNames);
+  const text=[subject,title,...(played?[gameHeading+'　'+gameNames]:[]),completed,metrics.map(([k,v])=>k+' '+v).join('　'),intro];
   const overview=[];
   if(taught){
     for(const [state,caption] of [['mastered','本次已理解'],['practice','還要加強']]){
@@ -204,11 +220,18 @@ export function practiceEmail(data,{pause,sample=false,keys=[],guided=false,prev
   text.push('','下次複習 · 台灣時間',when,what);
   const cards=topics.map((t,slot)=>{
     const [label,color,bg]=styles[t.status];
-    const heading=(footprint&&!t.teaching?'錯題本 · ':'')+t.title+' · '+t.count+' 回';
+    const heading=(footprint&&!t.teaching?'錯題本 · ':'')+t.title+' · '+(compared?'本次 ':'')+t.count+' 回';
     const status=t.teaching&&t.status==='mastered'?'本次已掌握':label;
     text.push('',status+'　'+heading);
     const lines=t.sets.map((s,i)=>{
       const prefix=t.sets.length>1?'第 '+(i+1)+' 組（'+s.count+' 回）　':'';
+      if(s.progress){
+        const panel=progressPanel(s.progress,prefix,text,escape);
+        // The trend already compares first and latest scores. Show just
+        // the latest check here so there's no competing second baseline.
+        const latest={...s.outcome.games.at(-1),count:1,before:null};
+        return panel+resultPanel({...s.outcome,games:[latest]},'最近一回 · ',text,escape);
+      }
       if(s.outcome)return resultPanel(s.outcome,prefix,text,escape);
       const {scores,change}=t.teaching?{
         scores:s.path?'每回答對　'+s.path.map(n=>n+'/3').join(' → '):
@@ -257,9 +280,10 @@ export function practiceEmail(data,{pause,sample=false,keys=[],guided=false,prev
     if(hasGames&&t.pending&&!dates.length)dates.push('尚未排定複習，先練習這個觀念。');
     if(advice)text.push(advice);
     text.push(...dates);
-    const path=url+'review.html?v=91&mode=boost';
+    const path=url+'review.html?v=92&mode=boost';
     const link=t.status==='practice'&&t.scope&&(keys[slot]?path+'#'+keys[slot]:
-      sample&&t.teaching?(preview==='replay'?path+'&demo=1&receipt=replay&slot='+slot:
+      sample&&t.teaching?(preview==='compare'?path+'&demo=1&receipt=compare&slot='+slot:
+        preview==='replay'?path+'&demo=1&receipt=replay&slot='+slot:
         preview==='games'?path+'&demo=1&receipt=games&slot='+slot:
         preview==='play'?path+'&demo=1&receipt=play&slot='+slot:
         preview==='outcome'?path+'&demo=1&receipt=outcome&slot='+slot:
@@ -287,8 +311,8 @@ export function practiceEmail(data,{pause,sample=false,keys=[],guided=false,prev
     '在孩子的裝置打開「錯題本 → 待訂正 → 練類似題」。先讓孩子自己試，需要時再看提示，下一回再挑戰獨立完成。':
     '請孩子挑一題當小老師，說說自己怎麼找到答案。隔幾天再試一次，看看還記不記得。';
   const rule='每回 3 題，只比較同一組錯題的練習。獨立全對後隔 3 天複習，第一次複習答對再隔 7 天確認。';
-  const manage=url+'mail.html?v=91',stop=manage+'#practice='+pause;
-  const target=url+'?v=91';
+  const manage=url+'mail.html?v=92',stop=manage+'#practice='+pause;
+  const target=url+'?v=92';
   const action='登入家庭中心看錯題本';
   text.push('','陪孩子的下一步',help,rule);
   if(!sample)text.push(action+' '+target,'關閉加強練習成果通知 '+stop,'管理訂閱 '+manage);
@@ -298,7 +322,7 @@ export function practiceEmail(data,{pause,sample=false,keys=[],guided=false,prev
     <div style="padding:20px 6%;background:#00695f;color:#fff">
       <b style="color:#ffe07a;font-size:15px">GimmyGo　${taught?category:footprint?'學習腳印 · 加強練習成果':'吉米果冒險島'}</b>
       <h1 style="margin:7px 0 4px;font-size:24px;line-height:1.4">${escape(title)}</h1>
-      ${played?'<div style="font-size:17px;font-weight:bold;margin-bottom:5px">玩過的遊戲　'+escape(gameNames)+'</div>':''}
+      ${played?'<div style="font-size:16px;font-weight:bold;margin-bottom:5px">'+gameHeading+'　'+gameList+'</div>':''}
       <div style="font-size:14px">${completed}</div>
       <table role="presentation" width="100%" style="margin-top:16px;text-align:center;table-layout:fixed;background:#fff;color:#00584f;border-radius:15px">
         <tr>${metrics.map(([k,v])=>'<td style="font-size:14px;padding:10px 1px">'+k+'<br><b style="font-size:17px">'+v+'</b></td>').join('')}</tr>
