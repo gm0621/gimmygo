@@ -3,6 +3,7 @@ import {stepSpec} from './step-lesson.mjs?v=79';
 import {recallQueue} from './step-recall.mjs?v=82';
 import {methods,memoryKey} from '../tutor/memory.mjs?v=78';
 import {reviewSummary} from './review-summary.mjs?v=82';
+import {weeklyGames} from './weekly-games.mjs?v=94';
 import {guides,ratings} from './coach.mjs?v=78';
 import {isEvent,summarize,byTime,unitKey,scopeKey} from '../school/exam-history.mjs?v=34';
 
@@ -207,7 +208,8 @@ export function report(events,now=Date.now(),requested='',subject='all',feedback
     if(!isEvent(r)||r.legacy||r.time>=to||seen.has(r.id)||(subject!=='all'&&subject!==r.subject))return false;
     seen.add(r.id);return true;
   }).sort(byTime);
-  const history=summarize(scoped.filter(r=>r.kind!=='activity'));
+  const games=weeklyGames(range,book);
+  const history=summarize(scoped.filter(r=>r.kind!=='activity'),{onPractice:games.observe});
   const accepted=new Set(history.reviews.map(item=>item.event));
   const valid=scoped.filter(r=>r.task!=='spaced'||accepted.has(r));
   const here=valid.filter(r=>r.time>=from);
@@ -233,7 +235,7 @@ export function report(events,now=Date.now(),requested='',subject='all',feedback
   const scheduledSteps=recallQueue({memory,events:scoped},range.to-1,range.to-1);
   const trail=footprints(state,courses.map(c=>c.subject),from,to,priorFrom,priorTo);
   for(const t of trail)if(t.kind==='help')t.lesson=stepSpec(t,current.topics);
-  return {range,days,current,prior,courses,trail,stepResults:stepResults(here),reviews:reviewSummary(history,range,here,scheduledSteps),...priority(valid,from,history),followUps:followUps(feedback,range,valid,here,answers,subject),
+  return {range,days,current,prior,courses,trail,stepResults:stepResults(here),games:games.finish(history),reviews:reviewSummary(history,range,here,scheduledSteps),...priority(valid,from,history),followUps:followUps(feedback,range,valid,here,answers,subject),
     hasPrior:!!previous.length,empty:!here.length,
     earlier:valid.some(r=>r.time<from),unknown:events.some(r=>r.legacy&&(subject==='all'||r.subject===subject))};
 }

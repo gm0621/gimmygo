@@ -1,6 +1,7 @@
 import {footprintNote,noFootprints} from './footprints.mjs?v=79';
 import {memoryKey,readLearning} from '../tutor/memory.mjs?v=78';
-import {report,subjects,grades,iso,short,civil,feedbackDeadline,quizSummary} from './week.mjs?v=82';
+import {report,subjects,grades,iso,short,civil,feedbackDeadline,quizSummary} from './week.mjs?v=94';
+import {gameWeekPanel} from './game-week-panel.mjs?v=94';
 import {guides,ratings,signal,diagram} from './coach.mjs?v=78';
 import {readEntries,recoverSessions} from '../school/exam-history.mjs?v=34';
 
@@ -177,7 +178,7 @@ $('report').addEventListener('click',async e=>{
   if(e.target.closest('#rateLast')){go(range.start-7);$('nextWeek').scrollIntoView();return}
   if(!demo||!e.target.closest('[data-preview]'))return;
   const next=simulate(data,scenarios);
-  const {weeklyEmail}=await import('./mail.mjs?v=79');
+  const {weeklyEmail}=await import('./mail.mjs?v=94');
   $('nextLetter').srcdoc=weeklyEmail({children:[next],now:next.now,demo:true}).html;
   $('previewMail').showModal();
 });
@@ -294,10 +295,11 @@ function draw(){
     <h2>${headline}</h2><p>${desc}</p></div>
     <div class="metrics">${[[days,'學習天數'],[activities,'完成活動'],[exams,'模擬考卷'],[r.fixed,'訂正題數']].map(([v,k])=>`<div><b>${v}</b>${k}</div>`).join('')}</div>
     </section>
+    ${r.games.length?'<section id="games">'+gameWeekPanel(r.games,esc)+'</section>':''}
     ${footprintPanel(r)}
     ${reviewPanel(r)}
     ${advice(r)}
-    ${r.empty&&!onlyTrail&&!demo?`<div class="empty">${child?'請確認孩子的裝置已完成同步。':'完成課程或交卷後就能看到這週的成果。'}<a href="weekly.html?v=79&demo=1">試看範例報告</a></div>`:''}
+    ${r.empty&&!onlyTrail&&!demo?`<div class="empty">${child?'請確認孩子的裝置已完成同步。':'完成課程或交卷後就能看到這週的成果。'}<a href="weekly.html?v=94&demo=1">試看範例報告</a></div>`:''}
     <div class="grid">${calendar(r)}${comparisons(r)}</div>
     <div class="grid ${r.courses.length===1?'single':''}">${r.courses.map(course).join('')}</div>
     <footer>${period} · 台灣時間週一至週日${start===current?'，統計至 '+short(end):''}。${data.updated?'上次雲端同步 '+esc(new Date(data.updated).toLocaleString('zh-TW',{timeZone:'Asia/Taipei'}))+'。':''}
@@ -330,8 +332,8 @@ async function load(){
   try{
     if(demo){
       $('demo').hidden=false;
-      const {sampleWeek,sampleFollowUp}=await import('./sample-week.mjs?v=79');
-      data={...sampleWeek(),feedback:[]};
+      const {gameWeek,sampleFollowUp}=await import('./sample-week.mjs?v=94');
+      data={...await gameWeek(),feedback:[]};
       if(query.get('recall')==='1')data=(await import('../school/review-sample.mjs?v=34')).reviewWeek(data.now);
       simulate=sampleFollowUp;
     }else if(child){
@@ -346,7 +348,7 @@ async function load(){
     }
     const first=!range;
     draw();
-    if(first&&['#nextWeek','#footprints'].includes(location.hash))$(location.hash.slice(1)).scrollIntoView({block:'start'});
+    if(first&&['#nextWeek','#footprints','#games'].includes(location.hash))$(location.hash.slice(1))?.scrollIntoView({block:'start'});
   }catch{
     $('report').replaceChildren();$('tools').hidden=true;$('status').hidden=false;
     $('status').innerHTML=`<h2>無法讀取這份週報</h2><p>${child?'請回家庭中心確認已登入這位孩子的家長帳號。':'請檢查網路與瀏覽器儲存設定。'}</p><a href="${back}">回家庭中心</a>`;

@@ -1,9 +1,9 @@
 import {teachingResult,finishResult,resultPanel} from './foundation-result.mjs?v=93';
-import {gameProgress,progressPanel} from './game-progress.mjs?v=93';
+import {gameProgress,progressPanel} from './game-progress.mjs?v=94';
 import {independent,methodReport,changeInSolo,methodCard} from './coach-results.mjs?v=89';
 import {gameName} from './reteach.mjs?v=93';
 import {trackRounds} from './foundations.mjs?v=89';
-import {coachingSummary,practiceVote,nextLevel,previewGame,recoveryLesson} from './recall-coach.mjs?v=93';
+import {coachingSummary,practiceVote,nextLevel,previewGame,recoveryLesson} from './recall-coach.mjs?v=94';
 import {guidePlan,needsGuide,streakAfter,validRetries} from '../school/guidance.mjs?v=40';
 import {similarPool} from '../school/similar.mjs?v=39';
 import {readable,summarize} from '../school/exam-history.mjs?v=40';
@@ -324,7 +324,7 @@ export function practiceEmail(data,{pause,sample=false,keys=[],guided=false,prev
     '請孩子挑一題當小老師，說說自己怎麼找到答案。隔幾天再試一次，看看還記不記得。';
   const rule=(personal?'開始新一回時，吉米果會依最新作答重新選遊戲、調整難度。':'每回 3 題，只比較同一組錯題的練習。')+
     '獨立全對後隔 3 天複習，第一次複習答對再隔 7 天確認。';
-  const manage=url+'mail.html?v=93',stop=manage+'#practice='+pause;
+  const manage=url+'mail.html?v=94',stop=manage+'#practice='+pause;
   const target=url+'?v=93';
   const action='登入家庭中心看錯題本';
   text.push('','陪孩子的下一步',help,rule);

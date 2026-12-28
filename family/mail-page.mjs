@@ -222,6 +222,8 @@ async function start(){
           e.preventDefault();
           const href=new URL(link.href);
           if(href.pathname.endsWith('/steps.html'))location.assign('steps.html?v=79&demo='+(href.searchParams.get('demo')==='english'?'english':'1'));
+          if(href.pathname.endsWith('/review.html')&&href.searchParams.get('receipt')==='personal')
+            location.assign('review.html?v=94&mode=boost&demo=1&receipt=personal&slot=1');
         });
       });
       if(demo==='results'||demo==='practice'||demo==='recall'||demo==='retention'||coachDemo)body.querySelectorAll('a').forEach(link=>{
@@ -237,7 +239,7 @@ async function start(){
       $('sampleInfo').textContent='看看小橘子練了幾回、哪種教法比較有幫助。按「繼續加強練習」試答英文，不會寄信或寫入家庭紀錄。';
       show('tryFeedback',false);
       frame.title=$('sampleTitle').textContent;
-      const samples=await import('./coach-sample.mjs?v=93');
+      const samples=await import('./coach-sample.mjs?v=94');
       if(demo==='adaptive')$('sampleInfo').textContent='選數學，試試圖卡和二選一暖身。選英文，從上次用過提示的例句開始。試玩不會寄信或更動家庭紀錄。';
       if(demo==='basics')$('sampleInfo').textContent='看看吉米果怎麼找出卡點。點信裡的「繼續加強練習」，試試數學的數格子或英文的找人名。試玩不會寄信或改動家庭紀錄。';
       if(demo==='outcome')$('sampleInfo').textContent='小橘子這回能自己做完 3 題數學，英文還有 1 題需要提示。點信裡的「繼續加強練習」試玩英文，不會寄出後續通知或改動家庭紀錄。';
@@ -279,8 +281,9 @@ async function start(){
       frame.srcdoc=practice?(await import('./practice-sample.mjs?v=40')).sampleGuidedEmail().html:
         (await import('./result-sample.mjs?v=40')).sampleResultEmail().html;
     }else{
-      const [{weeklyEmail},{sampleWeek}]=await Promise.all([import('./mail.mjs?v=82'),import('./sample-week.mjs?v=79')]);
-      const sample=sampleWeek();
+      const [{weeklyEmail},{gameWeek}]=await Promise.all([import('./mail.mjs?v=94'),import('./sample-week.mjs?v=94')]);
+      const sample=await gameWeek();
+      $('sampleInfo').textContent='看看小橘子這週玩了哪 4 款遊戲、答題有什麼變化，以及下週要怎麼練。使用虛構紀錄，不會寄信。';
       frame.srcdoc=weeklyEmail({children:[sample],now:sample.now-3*3600000,demo:true,demoActions:true}).html;
     }
     show('sample');message('');return;

@@ -1,5 +1,5 @@
 import {gameName,playLesson} from './reteach.mjs?v=93';
-import {compareGames} from './game-progress.mjs?v=93';
+import {compareGames} from './game-progress.mjs?v=94';
 import {foundation,guideKind,lessonLabel} from './foundations.mjs?v=89';
 import {independent as soloCount,methodReport} from './coach-results.mjs?v=89';
 import {validRetries} from '../school/guidance.mjs?v=40';
@@ -170,7 +170,7 @@ export function practiceVote(note,event,now,since=0,gameHistory){
     const key=gameKey(note.unit,p.coach);
     if(!gameHistory.has(key))gameHistory.set(key,[]);
     // Unknown scores block a recommendation instead of inflating it.
-    gameHistory.get(key).push({name,solo,practice:p,previous:note.practice});
+    gameHistory.get(key).push({name,solo,practice:p,previous:note.practice,note,at,time:event.time});
   }
   if(solo===null)return;
   return {method:p.coach.method,solo};
@@ -239,7 +239,7 @@ function gamePlan(note,gameHistory,path){
   if(!pair[0])return;
   const rows=gameHistory?.get(gameKey(note.unit,{...c,path}))||[];
   const stats=compareGames(rows);
-  const best=stats?.games.find(g=>g.name===stats.leader);
+  const best=stats.games.find(g=>g.name===stats.leader);
   const current=gameName(c);
   let game=c.game===1?2:1;
   let level=gameLevel(p);
@@ -257,7 +257,7 @@ function gamePlan(note,gameHistory,path){
     }
     pick={...best,reason:stalled?'switch':'preferred'};
   }
-  return {game,play:pair[game-1],level,pick};
+  return {game,play:pair[game-1],level,pick,firstPlay:rows[0]?.at};
 }
 
 // A new mistake can call for different props even within the same unit.
@@ -266,8 +266,14 @@ export function previewGame(note,gameHistory,pool){
   const c=note.practice?.coach,spec=coachSpec(note,c);
   if(!spec)return;
   const target=practiceTarget(note,pool);
-  const path=target?guideKind(standardSteps(spec,target.q,target.picked,target.focus)):c.path;
-  return gamePlan(note,gameHistory,path);
+  const steps=target&&standardSteps(spec,target.q,target.picked,target.focus);
+  const path=steps?guideKind(steps):c.path;
+  const plan=gamePlan(note,gameHistory,path);
+  if(plan&&target){
+    const lesson=playLesson(note.practice,{...target,spec},steps,path,true,plan.level,plan.game);
+    if(lesson)plan.task=lessonLabel({path,basic:lesson.stage});
+  }
+  return plan;
 }
 
 function standardSteps(spec,q,picked,focus){
@@ -336,7 +342,8 @@ export function recallCoach(note,info,pool,now,history){
   if(independent.length<3)return;
   const level=game?replayLevel:basic?'rebuild':nextLevel(note.practice);
   return {steps,independent,model:q,coach:{...strategy,focus,topic:spec.id,level,path:basic?.path||path,
-    ...(game?{basic:game.stage,game:game.game,gameTitle:game.title,gameReason:plan.pick?.reason,label:lessonLabel({path,basic:game.stage})}:
+    ...(game?{basic:game.stage,game:game.game,gameTitle:game.title,gameReason:plan.pick?.reason,
+      firstPlay:plan.firstPlay,label:lessonLabel({path,basic:game.stage})}:
       basic?{basic:basic.step,label:basic.label}:{})}};
 }
 

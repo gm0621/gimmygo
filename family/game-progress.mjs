@@ -9,7 +9,7 @@ export function compareGames(rows){
     totals.set(name,stat);
   }
   const games=[...totals.values()];
-  if(games.length<2)return;
+  if(games.length<2)return {games,reason:'single',leader:null};
   const sparse=games.some(g=>g.rounds<2);
   const incomplete=games.some(g=>g.solo===null);
   // Compare exact fractions, not displayed percentages or raw totals.
@@ -25,7 +25,7 @@ export function gameProgress(rows){
   if(last<1)return;
   const current=rows.slice(0,last+1);
   const stats=compareGames(current);
-  if(stats)return {rounds:last+1,added:current.filter(r=>r.selected).length,
+  if(stats.games.length>1)return {rounds:last+1,added:current.filter(r=>r.selected).length,
     first:rows[0].solo,last:rows[last].solo,...stats};
 }
 

@@ -1,5 +1,5 @@
 import {trackRounds} from '../family/foundations.mjs?v=89';
-import {recallCoach,practiceVote} from '../family/recall-coach.mjs?v=93';
+import {recallCoach,practiceVote} from '../family/recall-coach.mjs?v=94';
 import {needsGuide,guidePlan,startGuide,answerGuide} from './guidance.mjs?v=40';
 import {readable,summarize,trainingEntry} from './exam-history.mjs?v=40';
 import {similarPool} from './similar.mjs?v=39';
@@ -125,6 +125,9 @@ export function advanceBoost(ctx,input){
   if(run.coach){
     const {method,topic,path,basic,game}=run.coach;
     practice.coach={method,topic,...(path?{path}:{}),...(basic?{basic}:{}),...(game?{game}:{})};
+    // Preserve the earliest eligible game, not the subscription timestamp.
+    // A report after a restart must not recommend from the old run.
+    if(game&&ctx.scope.practiceSince)practice.coach.firstPlay=run.coach.firstPlay??now;
   }
   const entry=trainingEntry(note,practice);
   entry.answeredAt=now;

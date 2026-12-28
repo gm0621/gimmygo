@@ -197,3 +197,7 @@ footer{padding:4px 8px}
 .stepRecap{margin:18px 0}
 .stepRecap p{margin-top:8px}
 @media print{.stepLaunch{display:none!important}}
+#games{scroll-margin-top:12px}
+.gameWeekGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));column-gap:16px}
+.gameWeekCard{min-width:0;overflow-wrap:anywhere;break-inside:avoid}
+@media print{.gameWeekGrid{display:block}}
