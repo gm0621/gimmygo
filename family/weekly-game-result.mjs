@@ -3,6 +3,11 @@ import {compareGames} from './game-progress.mjs?v=94';
 
 const day=86400000,week=7*day,shift=8*3600000;
 
+export function weeklyOrigin({weeklyFrom:from,time,answeredAt}){
+  return Number.isSafeInteger(from)&&(from+shift)%day===0&&(taiwanDay(from)+3)%7===0&&
+    time>=from&&time<from+week&&answeredAt>=from-week&&answeredAt<from+week;
+}
+
 // Called only for this child's validated games since notification consent.
 // Use posted time to locate the source report, actual time to order ties.
 // A late Sunday game counts towards Monday, even before the date changes.
@@ -14,8 +19,7 @@ export function weeklyEvidence(){
     if(!history.has(key))history.set(key,[]);
     const rows=history.get(key);
     const row={time,at:answeredAt,name,solo};
-    if(include&&Number.isSafeInteger(from)&&(from+shift)%day===0&&(taiwanDay(from)+3)%7===0&&
-      time>=from&&time<from+week&&answeredAt>=from-week&&answeredAt<from+week){
+    if(include&&weeklyOrigin(event)){
       const prior=rows.findLast(r=>r.time>=from-week&&r.time<from&&r.at<=answeredAt);
       selected.set(event,{from,before:prior?.solo??null,row});
     }

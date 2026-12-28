@@ -144,6 +144,35 @@ function pairs(board,{cards,assist}){
   }
 }
 
+function slice(board,{d,n,k,all,assist}){
+  const grid=el('div','slice-tray');
+  const target=all?d:n;
+  const count=el('b','slice-total');
+  board.append(count,grid);
+  const live=info(board,'');
+  let cut=0;
+  function update(){
+    count.textContent=(all?'整盤':'黃色')+'　已切 '+cut+' / '+target+' 條';
+    live.textContent=!cut?'點一條果凍，就會分成 '+k+' 小塊。':
+      assist?'已切 '+cut+' 條，'+cut+' × '+k+' ＝ '+(cut*k)+' 塊。':
+      cut===target?'切好了！數一數小塊，再選下面的答案。':'再切 '+(target-cut)+' 條。';
+  }
+  for(let i=0;i<d;i++){
+    const yellow=i<n;
+    const b=button('slice-bar'+(yellow?'':' plain'),(yellow?'黃色':'白色')+'第 '+(i+1)+' 條，切成 '+k+' 塊');
+    b.disabled=!all&&!yellow;
+    for(let j=0;j<k;j++)b.append(el('span',''));
+    b.onclick=()=>{
+      const add=b.getAttribute('aria-pressed')==='false';
+      b.setAttribute('aria-pressed',String(add));
+      cut+=add?1:-1;
+      update();
+    };
+    grid.append(b);
+  }
+  update();
+}
+
 function pack(board,{d,n,k,assist}){
   const grid=el('div','choco-box');
   const count=el('b','choco-label');
@@ -194,10 +223,11 @@ function trail(board,{edge}){
 }
 
 export function drawBoard(box,art,game){
-  if(!art||!['flip','post','jelly','tiles','pairs','chocolate','trail'].includes(art.kind))return false;
+  if(!art||!['flip','post','jelly','tiles','pairs','chocolate','trail','slice'].includes(art.kind))return false;
   const board=el('div','play-board');
   board.setAttribute('role','group');board.setAttribute('aria-label',game);
   if(art.kind==='pairs')pairs(board,art);
+  else if(art.kind==='slice')slice(board,art);
   else if(art.kind==='chocolate')pack(board,art);
   else if(art.kind==='trail')trail(board,art);
   else if(art.kind==='jelly'||art.kind==='tiles')tiles(board,art);

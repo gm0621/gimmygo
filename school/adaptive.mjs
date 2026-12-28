@@ -81,16 +81,25 @@ export function continuationSet(lesson,offset,practice){
     // question if present, and leave room for transfer to a fresh example.
     const items=rotated.sort((a,b)=>target(b)-target(a)||newFirst(a,b)||
       (replay&&coach.level==='transfer'&&!model.voice?-difficulty(a,b):difficulty(a,b))).slice(0,3);
-    if(replay&&focus.length){
+    if(coach.previousGame){
+      // One previous miss or hint is already the model. Revisit the
+      // others and finish with a different bank example where available.
+      const candidates=rotated.filter(q=>!focus.some(f=>f.q===q)).sort(newFirst);
+      const transfer=candidates.shift();
+      const retries=focus.map(f=>f.q);
+      const start=[...retries,...candidates].slice(0,2).sort(difficulty);
+      items.splice(0,3,...start,transfer);
+    }else if(replay&&focus.length){
       const other=focus[0].q;
       if(!items.includes(other))items[1]=other;
     }
-    items.sort((a,b)=>weight(a)-weight(b));
+    if(!coach.previousGame)items.sort((a,b)=>weight(a)-weight(b));
     return items.map((q,i)=>{
       const retry=replay&&focus.find(t=>t.q===q);
       const goal=retry?(retry.kind==='hint'?'上次用了提示，這次先自己想想。':'再來解開上次卡住的另一題。'):
         ['用剛才的方法，自己試一道類似題。','換個情境，把方法再用一次。','先想一想，再選出你的答案。'][i];
-      return {...q,step:['自己試試','換個例子','最後一關'][i],goal};
+      const easier=coach.previousGame&&(coach.level==='rebuild'?i<2:coach.level==='steady'&&i===0);
+      return {...(easier?warmup(q,retry?.selected):q),step:easier?'暖身 · 二選一':['自己試試','換個例子','最後一關'][i],goal};
     });
   }
   const plan=[{q:rest.shift()},...focus];

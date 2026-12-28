@@ -1,4 +1,4 @@
-import {drawBoard} from './play-board.mjs?v=91';
+import {drawBoard} from './play-board.mjs?v=97';
 import {drawCoach} from './recall-picture.mjs?v=84';
 import {methods} from '../tutor/memory.mjs?v=78';
 import {drawLesson} from '../school/teaching-art.mjs?v=40';
@@ -28,8 +28,8 @@ const endpoint='https://eahzxmrtifkamcgeavpf.supabase.co/functions/v1/weekly-mai
 let local,answered=0,right=0,continued=resume,showGuide=guided;
 
 async function preview(){
-  if(weekly==='demo')return (await import('./coach-sample.mjs?v=96')).weeklyTrial();
-  if(boost&&receipt==='weeklyResult')return (await import('./coach-sample.mjs?v=96')).resumeWeeklyResult(slot);
+  if(weekly==='demo')return (await import('./coach-sample.mjs?v=97')).weeklyTrial();
+  if(boost&&['weeklyResult','weeklySwitch'].includes(receipt))return (await import('./coach-sample.mjs?v=97')).resumeWeeklyResult(slot,receipt==='weeklySwitch');
   if(boost&&(receipt==='personal'||receipt==='compare'||receipt==='replay'||receipt==='games'||receipt==='play'||receipt==='outcome'||receipt==='basics'||receipt==='adaptive'||receipt==='progress'||receipt==='sample'||/^[01]{2}$/.test(receipt)))return (await import('./recall-sample.mjs?v=93')).demoRecallBoost(receipt,slot);
   if(demoSteps)return (await import('./recall-sample.mjs?v=93')).demoRecall();
   if(boost&&resume)return (await import('./practice-sample.mjs?v=40')).demoContinue(slot,guided);
@@ -53,7 +53,7 @@ async function request(input){
     return local(input);
   }
   if(weekly==='local'){
-    local??=await (await import('./weekly-device.mjs?v=96')).deviceGame(key);
+    local??=await (await import('./weekly-device.mjs?v=97')).deviceGame(key);
     return local(input);
   }
   const headers={'Content-Type':'application/json'};
@@ -150,6 +150,18 @@ function allowReport(){
       const sample=new frame.contentWindow.DOMParser().parseFromString(mail.html,'text/html');
       for(const link of [...sample.links])link.removeAttribute('href');
       doc.body.replaceWith(doc.importNode(sample.body,true));
+      if(mail.resume){
+        const link=doc.querySelector('a');
+        if(link){
+          link.href='#';
+          link.addEventListener('click',e=>{
+            e.preventDefault();
+            mail.resume();
+            dialog.close();
+            openSheet();
+          },{once:true});
+        }
+      }
       dialog.showModal();
     };
     frame.src='coach-preview.html?v=91';
@@ -267,7 +279,8 @@ async function openSheet(){
         const goal={rebuild:'先練兩題二選一，再試最後一關。',steady:'先暖身一題，再自己挑戰。',transfer:'試試新題目，這次先不看提示。'};
         if(coach.game){
           const pace={rebuild:'我先示範',steady:'暖身一下',transfer:'你來找線索'}[coach.level];
-          const start=coach.gameReason==='preferred'?'這款遊戲之前有幫上忙，':coach.gameReason==='switch'?'換個遊戲試試！':
+          const start=coach.previousGame?(coach.focus==='hint'?'上次用了提示，':'上次這題卡住了，')+'換個遊戲試試！':
+            coach.gameReason==='preferred'?'這款遊戲之前有幫上忙，':coach.gameReason==='switch'?'換個遊戲試試！':
             coach.focus==='hint'?'上次用了提示，':'上回卡住，';
           const intro=pace?start+pace+'！練「'+coach.foundation+'」。':
             '換個玩法，一起練「'+coach.foundation+'」！';

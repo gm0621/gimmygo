@@ -116,7 +116,7 @@ export function weeklyGames(range,book,anchors){
 export const gameHeading='個人化遊戲 · 本週成果';
 export const gameRule='每回挑戰 3 題，答對且沒用提示才算獨立答對。每款至少 2 回才比較，結果供陪練參考。這些挑戰也計入類似題回數。';
 export const gameFollowUp='完成遊戲後，請孩子自己挑戰 3 題。答完一整回才會記入下週週報，獨立全對會安排 3 天後複習。';
-export const weeklyDemo='review.html?v=96&mode=boost&demo=1&receipt=weekly&slot=1';
+export const weeklyDemo='review.html?v=97&mode=boost&demo=1&receipt=weekly&slot=1';
 export function gameTotal(items){
   const games=new Set(items.flatMap(t=>t.games.map(g=>g.name)));
   return games.size+' 款遊戲 · '+items.reduce((sum,t)=>sum+t.rounds,0)+' 回挑戰 · '+items.length+' 個觀念';

@@ -1,9 +1,10 @@
 import {trackRounds} from '../family/foundations.mjs?v=89';
-import {recallCoach,practiceVote} from '../family/recall-coach.mjs?v=94';
+import {recallCoach,practiceVote} from '../family/recall-coach.mjs?v=97';
+import {weeklyOrigin} from '../family/weekly-game-result.mjs?v=97';
 import {needsGuide,guidePlan,startGuide,answerGuide} from './guidance.mjs?v=40';
 import {readable,summarize,trainingEntry} from './exam-history.mjs?v=40';
 import {similarPool} from './similar.mjs?v=39';
-import {nextSet,continuationSet,easeNext} from './adaptive.mjs?v=91';
+import {nextSet,continuationSet,easeNext} from './adaptive.mjs?v=97';
 import {gradeSet} from './training-core.mjs?v=39';
 import {scheduleAfter,taiwanDay} from './retention.mjs?v=34';
 import {lessonTitle} from '../family/coach.mjs?v=36';
@@ -26,17 +27,24 @@ function makeSession(note,slot,ctx,history){
   // Rotate through the same curriculum bank, starting past the delayed
   // question that just reopened this note.
   const offset=3*(note.rounds||0)+(note.lastReview?1+note.lastReview.review.stage:0);
-  const lesson=recallCoach(note,ctx.coaching?.[note.exam.id],pool,ctx.now,history);
+  const latest=history.latest.get(note.practice);
+  // Existing result links can predate switchGame. Only use the latest
+  // eligible game in this link's scope, never instructions in a URL.
+  const switchGame=!ctx.scope.weeklyFrom&&latest?.practice.coach?.game&&
+    (ctx.scope.refs[slot].switchGame===true||weeklyOrigin(latest)||latest.weeklyRetry===true);
+  const lesson=recallCoach(note,ctx.coaching?.[note.exam.id],pool,ctx.now,history,switchGame);
+  if(switchGame&&!lesson?.coach.previousGame)return null;
   const questions=(lesson?.coach.level?continuationSet(lesson,offset,note.practice):
     nextSet(lesson?.independent||pool,offset,note.practice)).map(question);
   if(lesson)return {slot,rounds:note.rounds||0,choices:[],hints:[false,false,false],
+    ...(switchGame?{posted:Math.min(latest.time,ctx.now+7*86400000)}:{}),
     questions,guide:startGuide(lesson),coach:lesson.coach};
   const guide=needsGuide(note.streak)?startGuide(guidePlan(pool,note.practice,questions.map(q=>q.prompt))):null;
   return {slot,rounds:note.rounds||0,choices:[],hints:[false,false,false],questions,guide};
 }
 function scopeNotes(ctx,opening){
   const {unit,refs,practiceSince=0}=ctx.scope;
-  const gameHistory=new Map();
+  const gameHistory=new Map(),latest=new WeakMap();
   const votes=[],recent=new Map(),struggles=new Map(),eligible=new Set(),seen=new Set();
   const rows=ctx.events.filter(e=>{
     if(!readable(e)||seen.has(e.id))return false;
@@ -48,12 +56,13 @@ function scopeNotes(ctx,opening){
     trackRounds(struggles,note,r.practice,vote);
     if(!vote)return;
     eligible.add(r.practice);
+    latest.set(r.practice,r);
     votes.push(vote);
     recent.set(note,[...(recent.get(note)||[]),vote].slice(-2));
   }});
   const notes=refs.map(ref=>history.notebook.find(n=>n.unit===unit&&n.exam.id===ref.parent&&
     n.item.number===ref.number&&(n.lastReview?.id||null)===ref.review));
-  return {notes,votes,recent,struggles,eligible,gameHistory};
+  return {notes,votes,recent,struggles,eligible,gameHistory,latest};
 }
 
 // Run on the server for mail links. The public sample reuses this function
@@ -85,6 +94,7 @@ export function advanceBoost(ctx,input){
       ...(run.coach?{coach:{method:run.coach.method,change:run.coach.change,supported:run.coach.supported,focus:run.coach.focus,
         ...(run.coach.basic?{foundation:run.coach.label}:{}),
         ...(run.coach.game?{game:run.coach.gameTitle,gameReason:run.coach.gameReason}:{}),
+        ...(run.coach.previousGame?{previousGame:run.coach.previousGame}:{}),
         level:run.coach.level,preferred:run.coach.preferred,stalled:run.coach.stalled}}:{}),
       ...(teaching?{teaching:true,step:q.name,goal:q.goal,art:g.retries[index]&&q.retryArt?q.retryArt:q.art}:
         q.step?{step:q.step,goal:q.goal}:{}),
@@ -134,9 +144,10 @@ export function advanceBoost(ctx,input){
   // Retain only the reporting week. Never copy the access key, source
   // question id or family details from the link into the notification.
   if(ctx.scope.weeklyFrom&&practice.coach?.game)entry.weeklyFrom=ctx.scope.weeklyFrom;
+  if(run.coach?.previousGame)entry.weeklyRetry=true;
   // A midweek preview and a Sunday-night launch both go to the report
   // following the source week. Keep actual answer time for spaced review.
-  entry.time=Math.max(now,note.exam.time,note.lastReview?.time||0,ctx.scope.weeklyFrom||0);
+  entry.time=Math.max(now,note.exam.time,note.lastReview?.time||0,ctx.scope.weeklyFrom||0,run.posted||0);
   const local=new Date(now+8*3600000);
   if(local.getUTCDay()===0&&local.getUTCHours()>=20)
     entry.time=Math.max(entry.time,(taiwanDay(now)+1)*86400000-8*3600000);

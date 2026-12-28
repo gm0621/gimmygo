@@ -1,4 +1,4 @@
-import {gameName,playLesson} from './reteach.mjs?v=93';
+import {gameName,playLesson} from './reteach.mjs?v=97';
 import {compareGames} from './game-progress.mjs?v=94';
 import {foundation,guideKind,lessonLabel} from './foundations.mjs?v=89';
 import {independent as soloCount,methodReport} from './coach-results.mjs?v=89';
@@ -232,7 +232,7 @@ export function gameLevel(p){
 
 // Only a validated, unfinished round can start a game. History ranks
 // the two available games, never the questions a link grants access to.
-function gamePlan(note,gameHistory,path){
+function gamePlan(note,gameHistory,path,switchGame=false){
   const p=note.practice,c=p?.coach;
   if(!c?.basic||p.success||c.game!=null&&!gameName(c))return;
   const pair=[1,2].map(game=>gameName({...c,path,game}));
@@ -243,6 +243,20 @@ function gamePlan(note,gameHistory,path){
   const current=gameName(c);
   let game=c.game===1?2:1;
   let level=gameLevel(p);
+  // A recommendation in the weekly report may repeat a past winner.
+  // Its follow-up must instead try a different approach for the latest
+  // unresolved attempt. The curriculum can change pairs between tasks.
+  if(switchGame&&current){
+    const last=rows.findLast(r=>r.practice===p);
+    const previous=last&&rows.findLast(r=>r.practice===last.previous);
+    const stuck=previous?.name===current&&previous.solo<3&&last.solo<=previous.solo;
+    if(stuck)level='rebuild';
+    const alternative=pair.includes(best?.name)&&best.name!==current?best.name:
+      pair.includes(current)?pair.find(name=>name!==current):pair[game-1];
+    if(!alternative||alternative===current)return;
+    game=pair.indexOf(alternative)+1;
+    return {game,play:alternative,level,previousGame:current,firstPlay:rows[0]?.at};
+  }
   let pick;
   if(best){
     const last=rows.findLast(r=>r.practice===p);
@@ -262,15 +276,15 @@ function gamePlan(note,gameHistory,path){
 
 // A new mistake can call for different props even within the same unit.
 // Resolve the task from the bank just as we do on opening the link.
-export function previewGame(note,gameHistory,pool){
+export function previewGame(note,gameHistory,pool,switchGame=false){
   const c=note.practice?.coach,spec=coachSpec(note,c);
   if(!spec)return;
   const target=practiceTarget(note,pool);
   const steps=target&&standardSteps(spec,target.q,target.picked,target.focus);
   const path=steps?guideKind(steps):c.path;
-  const plan=gamePlan(note,gameHistory,path);
+  const plan=gamePlan(note,gameHistory,path,switchGame);
   if(plan&&target){
-    const lesson=playLesson(note.practice,{...target,spec},steps,path,true,plan.level,plan.game);
+    const lesson=playLesson(note.practice,{...target,spec},steps,path,true,plan.level,plan.game,!!plan.previousGame);
     if(lesson)plan.task=lessonLabel({path,basic:lesson.stage});
   }
   return plan;
@@ -299,7 +313,7 @@ export function recoveryLesson(note,practice,rows,pool){
   return {...lesson,path};
 }
 
-export function recallCoach(note,info,pool,now,history){
+export function recallCoach(note,info,pool,now,history,switchGame=false){
   if(!info||note.lastReview||!/^fr-[a-f0-9-]{36}-0$/.test(note.exam.id))return;
   const model=pickQuestion(note,info,pool);
   if(!model)return;
@@ -307,9 +321,9 @@ export function recallCoach(note,info,pool,now,history){
   let strategy=methodFor(note,info,now,history);
   const steps=standardSteps(spec,q,picked,focus);
   const path=guideKind(steps);
-  const plan=history?.eligible?.has(note.practice)&&gamePlan(note,history.gameHistory,path);
+  const plan=history?.eligible?.has(note.practice)&&gamePlan(note,history.gameHistory,path,switchGame);
   const replayLevel=plan?.level;
-  const game=plan&&playLesson(note.practice,model,steps,path,true,replayLevel,plan.game);
+  const game=plan&&playLesson(note.practice,model,steps,path,true,replayLevel,plan.game,!!plan.previousGame);
   if(game&&strategy.method===note.practice.coach.method)
     strategy=chooseMethod(info,spec.subject,now,note.practice);
   const {method}=strategy;
@@ -343,6 +357,7 @@ export function recallCoach(note,info,pool,now,history){
   const level=game?replayLevel:basic?'rebuild':nextLevel(note.practice);
   return {steps,independent,model:q,coach:{...strategy,focus,topic:spec.id,level,path:basic?.path||path,
     ...(game?{basic:game.stage,game:game.game,gameTitle:game.title,gameReason:plan.pick?.reason,
+      ...(plan.previousGame?{previousGame:plan.previousGame}:{}),
       firstPlay:plan.firstPlay,label:lessonLabel({path,basic:game.stage})}:
       basic?{basic:basic.step,label:basic.label}:{})}};
 }

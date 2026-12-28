@@ -39,13 +39,34 @@ function cut(step,game){
 
 // Pack whole columns into a box. The dimensions come from the teaching
 // problem in the question bank, never from a submitted label or answer.
-function chocolate(q,level){
+function dimensions(q){
   const paper=q.prompt.match(/分成 (\d+) 等份，塗了 (\d+) 份。每份再平分成 (\d+)/);
   const old=q.prompt.match(/和 (\d+)\/(\d+)/);
   if(!paper&&!old)return;
   const d=Number(paper?.[1]||old[2]),n=Number(paper?.[2]||old[1]);
   const k=Number(q.choices[q.correct].split('/')[1])/d;
   if(!Number.isInteger(k)||k<2||k>6||d<2||d>12||n<1||n>=d||n*k+'/'+(d*k)!==q.choices[q.correct])return;
+  return {d,n,k};
+}
+// Rebuild the child's own fraction with cuttable strips. First count the
+// whole tray, then the coloured pieces, before retrying the source item.
+function sliceLesson(q,level,step){
+  const size=dimensions(q);
+  if(!size)return;
+  const {d,n,k}=size;
+  const art=all=>({kind:'slice',...size,all,assist:level==='rebuild'});
+  const whole=task('切開整盤','每條切成 '+k+' 小塊。點一下切一條，連白色也要切。',
+    '一共 '+d+' 條果凍，切好有幾小塊？',d*k,d,
+    d+' 條，每條 '+k+' 塊，整盤有 '+(d*k)+' 塊。','先切一條看看，每條都要數 '+k+' 塊。',art(true));
+  const part=task('找出黃色','只切黃色的 '+n+' 條，看看有幾小塊。',
+    '黃色有 '+n+' 條，每條切成 '+k+' 塊。黃色一共有幾塊？',n*k,n,
+    '黃色也要切，'+n+' × '+k+' ＝ '+(n*k)+' 塊。','一條有 '+k+' 塊，把每條的黃色小塊加起來。',art(false));
+  return step===2?[part,whole]:[whole,part];
+}
+function chocolate(q,level){
+  const size=dimensions(q);
+  if(!size)return;
+  const {d,n,k}=size;
   const box=(columns,target)=>({kind:'chocolate',d:columns,n:target,k,assist:level==='rebuild'});
   const order='每條有 '+k+' 格，請裝 '+n+' 條巧克力。';
   const one=task('試裝一條','先裝一條，數數上面的星星。','一條巧克力有幾格？',
@@ -140,7 +161,7 @@ function detective(q,steps,step,math){
 
 // The game is a server decision. The saved attempt chooses a bank item or
 // one of its distractors, never the copy shown on a card.
-export function playLesson(p,model,steps,path,eligible,level='challenge',game=p?.coach?.game===1?2:1){
+export function playLesson(p,model,steps,path,eligible,level='challenge',game=p?.coach?.game===1?2:1,switchGame=false){
   if(!eligible||!p||p.success||!lessonLabel(p.coach||{})||model.focus==='review')return;
   if(p.coach.game!=null&&!gameName(p.coach))return;
   const {q,picked,focus,spec}=model;
@@ -168,7 +189,7 @@ export function playLesson(p,model,steps,path,eligible,level='challenge',game=p?
     }
   }
   let actions;
-  if(path==='strip')actions=(game===2&&chocolate(q,level))||cut(step,game);
+  if(path==='strip')actions=(game===2?chocolate(q,level):switchGame&&sliceLesson(q,level,step))||cut(step,game);
   if(path==='person')actions=post(q,step,game);
   if(path==='garden')actions=garden(q,step,game);
   if(path==='calc'||path==='numbers')actions=fruit(steps,q,step,game);
