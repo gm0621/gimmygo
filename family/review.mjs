@@ -28,7 +28,8 @@ const endpoint='https://eahzxmrtifkamcgeavpf.supabase.co/functions/v1/weekly-mai
 let local,answered=0,right=0,continued=resume,showGuide=guided;
 
 async function preview(){
-  if(weekly==='demo')return (await import('./coach-sample.mjs?v=95')).weeklyTrial();
+  if(weekly==='demo')return (await import('./coach-sample.mjs?v=96')).weeklyTrial();
+  if(boost&&receipt==='weeklyResult')return (await import('./coach-sample.mjs?v=96')).resumeWeeklyResult(slot);
   if(boost&&(receipt==='personal'||receipt==='compare'||receipt==='replay'||receipt==='games'||receipt==='play'||receipt==='outcome'||receipt==='basics'||receipt==='adaptive'||receipt==='progress'||receipt==='sample'||/^[01]{2}$/.test(receipt)))return (await import('./recall-sample.mjs?v=93')).demoRecallBoost(receipt,slot);
   if(demoSteps)return (await import('./recall-sample.mjs?v=93')).demoRecall();
   if(boost&&resume)return (await import('./practice-sample.mjs?v=40')).demoContinue(slot,guided);
@@ -52,7 +53,7 @@ async function request(input){
     return local(input);
   }
   if(weekly==='local'){
-    local??=await (await import('./weekly-device.mjs?v=95')).deviceGame(key);
+    local??=await (await import('./weekly-device.mjs?v=96')).deviceGame(key);
     return local(input);
   }
   const headers={'Content-Type':'application/json'};
@@ -75,7 +76,7 @@ function button(label,fn){
   show('go');
 }
 function message(title,note){
-  for(const id of ['quiz','go','result','again','viewReport'])show(id,false);
+  for(const id of ['quiz','go','result','again','viewReport','viewReceipt'])show(id,false);
   say('step',boost?'吉米果 · 加強練習':'吉米果 · 記憶挑戰');
   say('topic',title);
   say('status',note);
@@ -127,20 +128,22 @@ async function hint(q){
 }
 function allowReport(){
   if(!demo||typeof local?.report!=='function')return;
+  const dialog=$('previewReport');
   if(weekly==='demo'){
     say('viewReport','看看下週的週報 ›');
-    $('previewReport').setAttribute('aria-label','下一份週報範例');
-    $('previewReport').querySelector('b').textContent='下週的學習報告 · 試玩';
-    $('previewReport').querySelector('iframe').title='下一份週報範例';
+    show('viewReceipt');
+    $('viewReceipt').onclick=()=>previewMail(local.receipt(),'遊戲成果通知');
   }
   show('viewReport');
-  $('viewReport').onclick=()=>{
-    const mail=local.report();
+  $('viewReport').onclick=()=>previewMail(local.report(),weekly==='demo'?'下週的學習報告':'加強練習成果信');
+  function previewMail(mail,title){
     if(!mail)return;
-    const dialog=$('previewReport');
+    dialog.setAttribute('aria-label',title);
+    dialog.querySelector('b').textContent=title+' · 試玩';
     // Only the in-memory fixture supplies this HTML. Keep email-specific
     // styling isolated in a script-free frame, outside the practice page.
     const frame=dialog.querySelector('iframe');
+    frame.title=title;
     frame.onload=()=>{
       const doc=frame.contentDocument;
       if(!doc?.body)return;
@@ -150,7 +153,7 @@ function allowReport(){
       dialog.showModal();
     };
     frame.src='coach-preview.html?v=91';
-  };
+  }
 }
 function boostFeedback(q,ok,round){
   steps(q,!ok?'miss':q.help?'hint':'pass');
@@ -160,8 +163,8 @@ function boostFeedback(q,ok,round){
     return;
   }
   if(q.sample&&q.coach)allowReport();
-  if(round.report)say('note',q.sample?'試玩完成！按「看看下週的週報」就能看到這一回。':
-    '已儲存，'+(weekly==='local'?'同步後':'')+'會列入 '+round.report+' 的週報。');
+  if(round.report)say('note',q.sample?'試玩完成！可以預覽這次的遊戲成果信和下週週報。':
+    '已儲存，'+(weekly==='local'?'同步後':'')+'會列入 '+round.report+' 的週報。家長有開啟「加強練習成果通知」，就會收到這次的遊戲成果信。');
   else if(q.coach?.game&&!q.sample)say('note','這回已儲存。家長有開啟加強練習成果通知，就會收到遊戲成果信。');
   const score='這回答對 '+round.right+' / 3 題';
   if(round.guideNext&&q.coach?.game){

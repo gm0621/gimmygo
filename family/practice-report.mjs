@@ -1,5 +1,6 @@
 import {teachingResult,finishResult,resultPanel} from './foundation-result.mjs?v=93';
 import {gameProgress,progressPanel} from './game-progress.mjs?v=94';
+import {weeklyEvidence,weeklyResultPanel} from './weekly-game-result.mjs?v=96';
 import {independent,methodReport,changeInSolo,methodCard} from './coach-results.mjs?v=89';
 import {gameName} from './reteach.mjs?v=93';
 import {trackRounds} from './foundations.mjs?v=89';
@@ -20,6 +21,7 @@ const total=(list,prop)=>list.reduce((n,v)=>n+v[prop],0);
 export function collectPractice({name,now,ids,events,practiceSince=0}){
   const selected=new Set(ids),seen=new Set(),courses=new Map(),cycles=new Map();
   const evidence=new Map(),struggles=new Map(),gameHistory=new Map();
+  const weeklyGames=weeklyEvidence();
   const rows=events.filter(r=>{
     if(!readable(r)||seen.has(r.id))return false;
     seen.add(r.id);
@@ -42,6 +44,7 @@ export function collectPractice({name,now,ids,events,practiceSince=0}){
     const played=coaching&&gameName(r.practice.coach);
     if(played&&Number.isSafeInteger(r.answeredAt)&&r.answeredAt>=now-30*86400000){
       series.games.push({name:played,solo:vote?.solo??null,selected:selected.has(r.id)});
+      weeklyGames.observe(note,r,played,vote?.solo??null,selected.has(r.id));
     }
     if(coaching&&selected.has(r.id)&&r.practice.coach.basic){
       const outcome=teachingResult(note,r.practice,struggles.get(note.unit),coaching,series.outcome,series.lastEligible);
@@ -105,8 +108,10 @@ export function collectPractice({name,now,ids,events,practiceSince=0}){
           observed:'同一組練習連續 '+streak+' 回都有答錯。'+(guided?.observed||'')};
       }
       const counts=rounds.map(r=>independent(r.practice));
-      const progress=outcome?.games&&gameProgress(games);
+      const weekly=weeklyGames.result(rounds);
+      const progress=!weekly.length&&outcome?.games&&gameProgress(games);
       sets.push({...(outcome?{outcome:finishResult(outcome,note,last.practice,support)}:{}),
+        ...(weekly.length?{weekly}:{}),
         ...(progress?{progress}:{}),
         ...(counts.every(Number.isInteger)?{solo:counts.reduce((sum,n)=>sum+n,0)}:{}),
         ...(support?{support}:{}),...(coached?{hints:rounds.reduce((n,r)=>n+r.practice.hints,0)}:{}),count:rounds.length,right:rounds.reduce((n,r)=>n+r.practice.right,0),
@@ -178,6 +183,7 @@ export function practiceEmail(data,{pause,sample=false,keys=[],guided=false,prev
   const outcomes=topics.filter(t=>t.sets.some(s=>s.outcome));
   const taught=outcomes.length>0;
   const sets=topics.flatMap(t=>t.sets);
+  const weekly=sets.some(s=>s.weekly?.length);
   const games=sets.flatMap(s=>s.outcome?.games||[]);
   const played=games.length>0;
   const compared=sets.some(s=>s.progress);
@@ -186,13 +192,14 @@ export function practiceEmail(data,{pause,sample=false,keys=[],guided=false,prev
   const gameCount=total(games,'count');
   const basicMode=footprint&&topics.some(t=>t.basic&&t.scope);
   const continuing=footprint&&topics.some(t=>t.teaching&&t.scope);
-  const category=played?'學習腳印 · 互動小遊戲成果':taught?'學習腳印 · 基礎引導教學成果':footprint?'學習腳印加強練習成果':'孩子的加強練習成果與下次複習';
+  const category=weekly?'週報推薦遊戲 · 練習成果':played?'學習腳印 · 互動小遊戲成果':taught?'學習腳印 · 基礎引導教學成果':footprint?'學習腳印加強練習成果':'孩子的加強練習成果與下次複習';
   const subject='GimmyGo｜'+(sample?'試寄 · ':'')+category+
-    (personal?' · 吉米果為你選的遊戲':compared?' · 換遊戲後的進步':played?(preview==='replay'?' · 換個遊戲再挑戰':'與下次複習'):taught?(preview==='play'?' · 換個玩法再試試':''):basicMode?' · 從基礎再試一次':continuing?' · 繼續加強練習':'');
+    (weekly?'與下次複習':personal?' · 吉米果為你選的遊戲':compared?' · 換遊戲後的進步':played?(preview==='replay'?' · 換個遊戲再挑戰':'與下次複習'):taught?(preview==='play'?' · 換個玩法再試試':''):basicMode?' · 從基礎再試一次':continuing?' · 繼續加強練習':'');
   const title=name+'完成了 '+rounds+' 回'+(played&&gameCount===rounds?(compared?'小遊戲':'小遊戲挑戰'):'加強練習');
   const combined=compared&&sets.every(s=>s.progress?.added===s.count);
   const intro=(sample?'這是小橘子的試玩範例，不影響家庭紀錄。':'')+
-    (personal?'進步幅度看同一組錯題。選遊戲時，吉米果會比較開啟通知後近 30 天內，同一觀念下每款至少 2 回的表現。用過提示就不算獨立答對。題目難度可能不同，結果供陪練參考。':
+    (weekly?'每回 3 題，答對且沒看提示才算獨立答對。每個觀念都用這次最後一回和上週最後一回比較，題目難度可能不同。':
+      personal?'進步幅度看同一組錯題。選遊戲時，吉米果會比較開啟通知後近 30 天內，同一觀念下每款至少 2 回的表現。用過提示就不算獨立答對。題目難度可能不同，結果供陪練參考。':
       compared?'每回 3 題，沒看提示就答對才算獨立答對。只比較開啟通知後近 30 天內，同一組錯題的遊戲表現。題目難度可能不同，結果供陪練參考。':
       played?'星星代表完成引導。收起道具後，換 3 題自己做，沒看提示就答對才算獨立答對。三題都能自己完成，過幾天再確認是否記得。':
       taught?'只比較同一組錯題在基礎引導前一回和引導後最後一回的表現。答對且沒用提示才算獨立答對，3 步引導不計分。':
@@ -210,7 +217,7 @@ export function practiceEmail(data,{pause,sample=false,keys=[],guided=false,prev
   const text=[subject,title,...(played?[gameHeading+'　'+gameNames]:[]),completed,metrics.map(([k,v])=>k+' '+v).join('　'),intro];
   const overview=[];
   if(taught){
-    for(const [state,caption] of [['mastered','本次已理解'],['practice','還要加強']]){
+    for(const [state,caption] of [['mastered',weekly?'本次已掌握':'本次已理解'],['practice',weekly?'還需要加強':'還要加強']]){
       const list=(played?topics:outcomes).filter(t=>t.status===state).map(t=>t.title);
       if(list.length)overview.push([caption,list.join('、')]);
     }
@@ -228,6 +235,16 @@ export function practiceEmail(data,{pause,sample=false,keys=[],guided=false,prev
     text.push('',status+'　'+heading);
     const lines=t.sets.map((s,i)=>{
       const prefix=t.sets.length>1?'第 '+(i+1)+' 組（'+s.count+' 回）　':'';
+      if(s.weekly?.length){
+        const panel=weeklyResultPanel(s,prefix,text,escape);
+        const result=s.outcome;
+        if(!result)return panel;
+        const task=result.games?.at(-1)?.label;
+        const details=[task&&'這回練習　'+task,result.strength,result.target,result.home?.ask&&'在家試試　'+result.home.ask,
+          result.home?.help&&'卡住時　'+result.home.help,result.home?.check&&'確認理解　'+result.home.check].filter(Boolean);
+        text.push(...details);
+        return panel+details.map(line=>'<p style="margin:6px 0">'+escape(line)+'</p>').join('');
+      }
       if(s.progress){
         const panel=progressPanel(s.progress,prefix,text,escape);
         // The trend already compares first and latest scores. Show just
@@ -291,8 +308,9 @@ export function practiceEmail(data,{pause,sample=false,keys=[],guided=false,prev
     if(hasGames&&t.pending&&!dates.length)dates.push('尚未排定複習，先練習這個觀念。');
     if(advice)text.push(advice);
     text.push(...dates);
-    const path=url+'review.html?v=93&mode=boost';
+    const path=url+'review.html?v='+(weekly?96:93)+'&mode=boost';
     const link=t.status==='practice'&&t.scope&&(keys[slot]?path+'#'+keys[slot]:
+      sample&&preview==='weeklyResult'&&t.teaching?url+'review.html?v=96&mode=boost&demo=1&receipt=weeklyResult&slot='+(t.scope.unit.startsWith('math.')?0:1):
       sample&&t.teaching?(preview==='personal'?path+'&demo=1&receipt=personal&slot='+slot:
         preview==='compare'?path+'&demo=1&receipt=compare&slot='+slot:
         preview==='replay'?path+'&demo=1&receipt=replay&slot='+slot:
@@ -324,7 +342,7 @@ export function practiceEmail(data,{pause,sample=false,keys=[],guided=false,prev
     '請孩子挑一題當小老師，說說自己怎麼找到答案。隔幾天再試一次，看看還記不記得。';
   const rule=(personal?'開始新一回時，吉米果會依最新作答重新選遊戲、調整難度。':'每回 3 題，只比較同一組錯題的練習。')+
     '獨立全對後隔 3 天複習，第一次複習答對再隔 7 天確認。';
-  const manage=url+'mail.html?v=94',stop=manage+'#practice='+pause;
+  const manage=url+'mail.html?v=96',stop=manage+'#practice='+pause;
   const target=url+'?v=93';
   const action='登入家庭中心看錯題本';
   text.push('','陪孩子的下一步',help,rule);
@@ -344,7 +362,7 @@ export function practiceEmail(data,{pause,sample=false,keys=[],guided=false,prev
     <div style="padding:18px 6% 24px">
       ${intro?'<div style="font-size:14px;color:#7a4a0d;margin-bottom:12px">'+intro+'</div>':''}
       ${overview.map(([caption,body])=>'<div style="border-radius:12px;margin-bottom:10px;padding:10px 14px;'+
-        (caption==='本次已理解'?'background:#e9f9f2;color:#006254':'background:#fff5df;color:#87430c')+'"><b>'+caption+'</b>　'+escape(body)+'</div>').join('')}
+        (caption==='本次已理解'||caption==='本次已掌握'?'background:#e9f9f2;color:#006254':'background:#fff5df;color:#87430c')+'"><b>'+caption+'</b>　'+escape(body)+'</div>').join('')}
       <div style="border:2px solid #a2dacd;border-radius:16px;padding:13px 5%">
         <b style="color:#00695f">下次複習 · 台灣時間</b><br><b style="font-size:21px">${when}</b><br>${escape(what)}
       </div>

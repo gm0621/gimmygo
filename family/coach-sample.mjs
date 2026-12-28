@@ -1,6 +1,7 @@
-import {advanceBoost} from '../school/boost.mjs?v=95';
+import {advanceBoost} from '../school/boost.mjs?v=96';
+import {practiceWeek,midnight} from './week.mjs?v=95';
 import {demoCoachContext} from './recall-sample.mjs?v=93';
-import {collectPractice,practiceEmail} from './practice-report.mjs?v=93';
+import {collectPractice,practiceEmail} from './practice-report.mjs?v=96';
 
 function play(ctx,input,now){
   ctx.now=now;
@@ -158,15 +159,55 @@ export function sampleComparisonReport(now=Date.now()){
 export function samplePersonalReport(now=Date.now()){
   return practiceEmail(collectPractice(comparisonJob(now,true)).summary,{sample:true,preview:'personal'});
 }
+// Two fictional recommendations from the previous report. Generate a
+// real hinted set and a clean pass, not a handcrafted progress summary.
+function weeklyRound(slot,now){
+  const start=midnight(practiceWeek(now));
+  const ctx=comparisonSample(slot,start-6*3600000,true);
+  ctx.scope.weeklyFrom=start;
+  let t=now-40000;
+  const run=input=>play(ctx,input,++t);
+  for(const mark of slot===0?'11111h':'111111'){
+    const q=run({action:'boost_open'}),s=ctx.state.session;
+    const task=q.teaching?s.guide.steps[q.index]:s.questions[q.index];
+    if(mark==='h')run({action:'boost_hint',qid:q.qid});
+    run({action:'boost_answer',qid:q.qid,choice:task.correct});
+  }
+  return ctx;
+}
+export function weeklyResultJob(now=Date.now()){
+  const groups=[0,1].map(i=>weeklyRound(i,now).events);
+  return {...job(groups.flat(),now),ids:groups.map(events=>events.at(-1).id)};
+}
+export function sampleWeeklyResult(now=Date.now()){
+  return practiceEmail(collectPractice(weeklyResultJob(now)).summary,{sample:true,preview:'weeklyResult'});
+}
+export function resumeWeeklyResult(slot){
+  const ctx=weeklyRound(slot,Date.now()),before=ctx.events.length;
+  const {summary}=collectPractice({...job(ctx.events,Date.now()),ids:[ctx.events.at(-1).id]});
+  if(!summary.topics[0].scope)return ()=>({sample:true,done:true});
+  ctx.scope=summary.topics[0].scope;
+  ctx.state={};
+  const respond=input=>play(ctx,input,Date.now());
+  respond.report=()=>{
+    const next=collectPractice({...job(ctx.events,Date.now()),ids:ctx.events.slice(before).map(e=>e.id)});
+    if(next.summary)return practiceEmail(next.summary,{sample:true});
+  };
+  return respond;
+}
 // Use the same exercise, grading and report code as a real link. No
 // practice data or demo answers leave this tab.
 export async function weeklyTrial(now=Date.now()){
-  const [{practiceWeek,midnight},{weeklyEmail}]=await Promise.all([import('./week.mjs?v=95'),import('./mail.mjs?v=95')]);
+  const {weeklyEmail}=await import('./mail.mjs?v=96');
   const start=midnight(practiceWeek(now));
   const ctx=comparisonSample(1,start-6*3600000,true);
   ctx.scope.weeklyFrom=start;
   const before=ctx.events.length;
   const respond=input=>play(ctx,input,Math.max(now,Date.now()));
+  respond.receipt=()=>{
+    const {summary}=collectPractice({...job(ctx.events,ctx.now),ids:ctx.events.slice(before).map(e=>e.id)});
+    if(summary)return practiceEmail(summary,{sample:true});
+  };
   respond.report=()=>{
     if(ctx.events.length===before)return;
     const child={name:'小橘子',events:ctx.events};

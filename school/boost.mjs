@@ -131,6 +131,9 @@ export function advanceBoost(ctx,input){
   }
   const entry=trainingEntry(note,practice);
   entry.answeredAt=now;
+  // Retain only the reporting week. Never copy the access key, source
+  // question id or family details from the link into the notification.
+  if(ctx.scope.weeklyFrom&&practice.coach?.game)entry.weeklyFrom=ctx.scope.weeklyFrom;
   // A midweek preview and a Sunday-night launch both go to the report
   // following the source week. Keep actual answer time for spaced review.
   entry.time=Math.max(now,note.exam.time,note.lastReview?.time||0,ctx.scope.weeklyFrom||0);

@@ -1,8 +1,8 @@
 import {footprintNote,noFootprints} from './footprints.mjs?v=79';
 import {memoryKey,readLearning} from '../tutor/memory.mjs?v=78';
-import {report,subjects,grades,iso,short,civil,feedbackDeadline,quizSummary} from './week.mjs?v=95';
-import {gameWeekPanel} from './game-week-panel.mjs?v=95';
-import {weeklyDemo} from './weekly-games.mjs?v=95';
+import {report,subjects,grades,iso,short,civil,feedbackDeadline,quizSummary} from './week.mjs?v=96';
+import {gameWeekPanel} from './game-week-panel.mjs?v=96';
+import {weeklyDemo} from './weekly-games.mjs?v=96';
 import {guides,ratings,signal,diagram} from './coach.mjs?v=78';
 import {readEntries,recoverSessions} from '../school/exam-history.mjs?v=34';
 
@@ -179,7 +179,7 @@ $('report').addEventListener('click',async e=>{
   if(e.target.closest('#rateLast')){go(range.start-7);$('nextWeek').scrollIntoView();return}
   if(!demo||!e.target.closest('[data-preview]'))return;
   const next=simulate(data,scenarios);
-  const {weeklyEmail}=await import('./mail.mjs?v=95');
+  const {weeklyEmail}=await import('./mail.mjs?v=96');
   $('nextLetter').srcdoc=weeklyEmail({children:[next],now:next.now,demo:true}).html;
   $('previewMail').showModal();
 });
@@ -273,7 +273,7 @@ async function startGame(link,anchor){
   link.ariaBusy='true';
   link.textContent='吉米果正在準備遊戲…';
   try{
-    const url='review.html?v=95&mode=boost&weekly=';
+    const url='review.html?v=96&mode=boost&weekly=';
     if(!child){
       const token=crypto.randomUUID();
       sessionStorage.setItem('gimmy.weekly.'+token,JSON.stringify({space:window.GimmyStore.space,anchor}));
@@ -301,7 +301,7 @@ function draw(){
   const r=report(data.events,data.now||Date.now(),requested,subject,data.feedback,data.state,anchors);
   const playLinks=[];
   const games=gameWeekPanel(r.games,esc,{
-    notice:demo?'試玩完成後可以預覽下一份週報，不會寫入家庭紀錄。':undefined,
+    notice:demo?'試玩完成後可以預覽遊戲成果信和下一份週報，不會寫入家庭紀錄。':undefined,
     launch:item=>{
       if(demo)return data.gamePreview&&item.subject==='english'?weeklyDemo:null;
       if(!anchors.has(item)||Date.now()>=feedbackDeadline(r.range.start))return;
@@ -338,7 +338,7 @@ function draw(){
     ${footprintPanel(r)}
     ${reviewPanel(r)}
     ${advice(r)}
-    ${r.empty&&!onlyTrail&&!demo?`<div class="empty">${child?'請確認孩子的裝置已完成同步。':'完成課程或交卷後就能看到這週的成果。'}<a href="weekly.html?v=95&demo=1">試看範例報告</a></div>`:''}
+    ${r.empty&&!onlyTrail&&!demo?`<div class="empty">${child?'請確認孩子的裝置已完成同步。':'完成課程或交卷後就能看到這週的成果。'}<a href="weekly.html?v=96&demo=1">試看範例報告</a></div>`:''}
     <div class="grid">${calendar(r)}${comparisons(r)}</div>
     <div class="grid ${r.courses.length===1?'single':''}">${r.courses.map(course).join('')}</div>
     <footer>${period} · 台灣時間週一至週日${start===current?'，統計至 '+short(end):''}。${data.updated?'上次雲端同步 '+esc(new Date(data.updated).toLocaleString('zh-TW',{timeZone:'Asia/Taipei'}))+'。':''}
@@ -374,7 +374,7 @@ async function load(){
   try{
     if(demo){
       $('demo').hidden=false;
-      const {gameWeek,sampleFollowUp}=await import('./sample-week.mjs?v=95');
+      const {gameWeek,sampleFollowUp}=await import('./sample-week.mjs?v=96');
       data={...await gameWeek(),feedback:[]};
       if(query.get('recall')==='1')data=(await import('../school/review-sample.mjs?v=34')).reviewWeek(data.now);
       simulate=sampleFollowUp;

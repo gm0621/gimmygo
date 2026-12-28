@@ -13,7 +13,7 @@ export async function deviceGame(token){
   const store=window.GimmyStore;
   await store.ready;
   const [{readEntries,saveEntry},{advanceBoost},{civil,monday,midnight,feedbackDeadline}]=await Promise.all([
-    import('../school/exam-history.mjs?v=95'),import('../school/boost.mjs?v=95'),import('./week.mjs?v=95')
+    import('../school/exam-history.mjs?v=95'),import('../school/boost.mjs?v=96'),import('./week.mjs?v=95')
   ]);
   let state={},receipt,attempt;
   return async input=>{

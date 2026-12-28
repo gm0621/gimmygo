@@ -1,6 +1,6 @@
-import {period,iso,report,short,subjects,grades,quizSummary} from './week.mjs?v=95';
-import {gameWeekPanel} from './game-week-panel.mjs?v=95';
-import {weeklyDemo,gameFollowUp} from './weekly-games.mjs?v=95';
+import {period,iso,report,short,subjects,grades,quizSummary} from './week.mjs?v=96';
+import {gameWeekPanel} from './game-week-panel.mjs?v=96';
+import {weeklyDemo,gameFollowUp} from './weekly-games.mjs?v=96';
 import {footprintNote,noFootprints} from './footprints.mjs?v=79';
 import {guides,diagram,ratings} from './coach.mjs?v=78';
 
@@ -152,15 +152,15 @@ function section({name,events,feedback,state,gamePreview},now,pictures,tokens,li
     html+=`<h3 style="color:${color};font-size:18px;margin:18px 0 4px">${escape(title)}</h3>`+
       lines.map(line=>`<p style="margin:3px 0">${escape(line)}</p>`).join('');
   }
-  const notice=links.demo?'試玩小橘子下週的英文遊戲，完成後可以預覽下週週報。試玩不寫入家庭紀錄。':
-    gameFollowUp+'連結到 '+short(r.range.start+13)+'（日）晚上 8 點有效，請勿轉寄。';
+  const notice=links.demo?'試玩小橘子下週的英文遊戲，完成後可以預覽遊戲成果信和下週週報。試玩不寫入家庭紀錄。':
+    gameFollowUp+'開啟「加強練習成果通知」後，還會收到遊戲成果信。連結到 '+short(r.range.start+13)+'（日）晚上 8 點有效，請勿轉寄。';
   html+=gameWeekPanel(r.games,escape,{text,compact:!pictures,limit:links.gameLimit,notice,launch:item=>{
     if(links.demo)return gamePreview&&item.subject==='english'?root+weeklyDemo:null;
     if(!anchors.has(item)||!links.games)return;
     const token=links.games.shift();
     if(token===null)return;
     if(!token)throw Error('missing_game');
-    return root+'review.html?v=95&mode=boost&weekly=mail#'+token;
+    return root+'review.html?v=96&mode=boost&weekly=mail#'+token;
   }});
   if(r.stepResults.length)block('學習腳印 · 加強練習成果',r.stepResults);
   html+=footprintBlock(r,text,limit,links,!pictures);
@@ -217,8 +217,8 @@ export function weeklyEmail({children,now,test=false,demo=false,key,cardKeys=[],
   if(!fits(sections)&&sections.some(s=>s.hasGames))sections=render(false,2);
   const subject=`GimmyGo｜${title} ${dates}`+(demo&&test?
     (sections.some(s=>s.hasGames)?' · 個人化遊戲成果與下週安排｜立即練習':' · 學習腳印立即練習'):'');
-  const target=root+'?v=95&report='+iso(start);
-  const stop=root+'mail.html?v=95#stop='+encodeURIComponent(key);
+  const target=root+'?v=96&report='+iso(start);
+  const stop=root+'mail.html?v=96#stop='+encodeURIComponent(key);
   const hasCards=cardKeys.length||children.some(c=>c.events?.length||c.feedback?.length);
   const stepNote=stepKeys.length?'學習腳印的「立即練習」不用填回饋。完成兩題後會自動納入下週週報。'+short(start+13)+'（日）晚上 8 點前有效，請勿轉寄。':demoLinks?'學習腳印可直接試玩，成果僅在範例中預覽。':'';
   const note=stepNote+(!hasCards?'下次上課時，記得讓孩子使用配對的裝置，完成練習後確認已同步。':cardKeys.length?`點選按鈕後會自動儲存家長回饋。按「立即練習」完成兩題。答錯會自動加入錯題本，按「練類似題」再挑戰 3 題。${demo?'作答只記在試玩範例。':'作答會納入下一份週報。'}${short(start+13)}（日）晚上 8 點（台灣時間）截止。按鈕免登入，請勿轉寄這封信。`:
