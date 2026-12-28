@@ -1,6 +1,6 @@
-import {advanceBoost} from '../school/boost.mjs?v=91';
-import {demoCoachContext} from './recall-sample.mjs?v=92';
-import {collectPractice,practiceEmail} from './practice-report.mjs?v=92';
+import {advanceBoost} from '../school/boost.mjs?v=93';
+import {demoCoachContext} from './recall-sample.mjs?v=93';
+import {collectPractice,practiceEmail} from './practice-report.mjs?v=93';
 
 function play(ctx,input,now){
   ctx.now=now;
@@ -136,31 +136,36 @@ export function sampleReplayReport(now=Date.now()){
 }
 // Two earlier deliveries plus today's last two games. Build every score
 // and link from the actual teaching and grading flow, including the hints.
-export function comparisonSample(slot,now=Date.now()){
+export function comparisonSample(slot,now=Date.now(),personal=false){
   const start=now-2*86400000;
-  const ctx=slot===0?sequence('sample',['110','010','010','110','100','110','110','111'],start-320000,'v',1400,1,[4,6]):
-    sequence('10',['110','100','010','11h','11h','110','11h','11h'],start-180000,'e',1200,0,[4,6]);
+  const math=personal?['100','110','100','11h']:['100','110','110','111'];
+  const english=personal?['110','100','11h','100']:['11h','110','11h','11h'];
+  const ctx=slot===0?sequence('sample',['110','010','010','110',...math],start-320000,'v',1400,1,[4,6]):
+    sequence('10',['110','100','010','11h',...english],start-180000,'e',1200,0,[4,6]);
   const ids=ctx.events.slice(-2).map(e=>e.id);
   const {summary}=collectPractice({...job(ctx.events,now),ids});
   if(summary.topics[0].scope)ctx.scope=summary.topics[0].scope;
   ctx.state={};ctx.now=now;
   return ctx;
 }
-export function comparisonJob(now=Date.now()){
-  const groups=[0,1].map(i=>comparisonSample(i,now).events);
+export function comparisonJob(now=Date.now(),personal=false){
+  const groups=[0,1].map(i=>comparisonSample(i,now,personal).events);
   return {...job(groups.flat(),now),ids:groups.flatMap(es=>es.slice(-2).map(e=>e.id))};
 }
 export function sampleComparisonReport(now=Date.now()){
   return practiceEmail(collectPractice(comparisonJob(now)).summary,{sample:true,preview:'compare'});
 }
+export function samplePersonalReport(now=Date.now()){
+  return practiceEmail(collectPractice(comparisonJob(now,true)).summary,{sample:true,preview:'personal'});
+}
 export function playCoach(trial,slot){
-  const ctx=trial==='compare'?comparisonSample(slot):
+  const ctx=trial==='personal'?comparisonSample(slot,Date.now(),true):trial==='compare'?comparisonSample(slot):
     trial==='replay'||trial==='games'?completedGame(slot,Date.now(),trial==='replay'):
     trial==='play'||trial==='outcome'?outcomeSample(slot,Date.now(),trial==='play'):
     trial==='basics'?basicsSample(slot):trial==='adaptive'?resumeSample(slot):
     trial==='progress'?sequence('10',['11h'],Date.now()-42000):demoCoachContext(trial,slot);
   if(!ctx)return ()=>({sample:true,unavailable:true});
-  const start=['games','play','replay','compare'].includes(trial)?ctx.events.length:0;
+  const start=['games','play','replay','compare','personal'].includes(trial)?ctx.events.length:0;
   const respond=input=>play(ctx,input,Date.now());
   respond.report=()=>{
     const {summary}=collectPractice({...job(ctx.events,Date.now()),ids:ctx.events.slice(start).filter(e=>e.practice).map(e=>e.id)});

@@ -1,5 +1,5 @@
 import {trackRounds} from '../family/foundations.mjs?v=89';
-import {recallCoach,practiceVote} from '../family/recall-coach.mjs?v=91';
+import {recallCoach,practiceVote} from '../family/recall-coach.mjs?v=93';
 import {needsGuide,guidePlan,startGuide,answerGuide} from './guidance.mjs?v=40';
 import {readable,summarize,trainingEntry} from './exam-history.mjs?v=40';
 import {similarPool} from './similar.mjs?v=39';
@@ -36,6 +36,7 @@ function makeSession(note,slot,ctx,history){
 }
 function scopeNotes(ctx,opening){
   const {unit,refs,practiceSince=0}=ctx.scope;
+  const gameHistory=new Map();
   const votes=[],recent=new Map(),struggles=new Map(),eligible=new Set(),seen=new Set();
   const rows=ctx.events.filter(e=>{
     if(!readable(e)||seen.has(e.id))return false;
@@ -43,7 +44,7 @@ function scopeNotes(ctx,opening){
   });
   const history=summarize(rows,{onPractice(r,note){
     if(!opening||!ctx.coaching||note.unit!==unit)return;
-    const vote=practiceVote(note,r,ctx.now,practiceSince);
+    const vote=practiceVote(note,r,ctx.now,practiceSince,gameHistory);
     trackRounds(struggles,note,r.practice,vote);
     if(!vote)return;
     eligible.add(r.practice);
@@ -52,7 +53,7 @@ function scopeNotes(ctx,opening){
   }});
   const notes=refs.map(ref=>history.notebook.find(n=>n.unit===unit&&n.exam.id===ref.parent&&
     n.item.number===ref.number&&(n.lastReview?.id||null)===ref.review));
-  return {notes,votes,recent,struggles,eligible};
+  return {notes,votes,recent,struggles,eligible,gameHistory};
 }
 
 // Run on the server for mail links. The public sample reuses this function
@@ -83,7 +84,7 @@ export function advanceBoost(ctx,input){
     const response={sample,qid:q.id,title:lessonTitle({subject,key:note.unit}),subject,
       ...(run.coach?{coach:{method:run.coach.method,change:run.coach.change,supported:run.coach.supported,focus:run.coach.focus,
         ...(run.coach.basic?{foundation:run.coach.label}:{}),
-        ...(run.coach.game?{game:run.coach.gameTitle}:{}),
+        ...(run.coach.game?{game:run.coach.gameTitle,gameReason:run.coach.gameReason}:{}),
         level:run.coach.level,preferred:run.coach.preferred,stalled:run.coach.stalled}}:{}),
       ...(teaching?{teaching:true,step:q.name,goal:q.goal,art:g.retries[index]&&q.retryArt?q.retryArt:q.art}:
         q.step?{step:q.step,goal:q.goal}:{}),

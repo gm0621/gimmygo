@@ -93,6 +93,7 @@ function update(status){
     $(id).className=enabled?'secondary':'primary';
     show(id,enabled||ready);
   }
+  show('demoPersonal',!active);
   show('demoCompare',!active);
   show('demoReplay',!active);
   show('demoGames',!active);
@@ -188,6 +189,7 @@ async function start(){
     }
     show('cancel');message('');return;
   }
+  show('demoPersonal',demo!=='personal');
   show('demoCompare',demo!=='compare');
   show('demoReplay',demo!=='replay');
   show('demoGames',demo!=='games');
@@ -199,7 +201,7 @@ async function start(){
   show('demoPractice',demo!=='practice');
   show('demoReview',demo!=='results'&&demo!=='practice');
   show('demoResults',demo!=='results');
-  const coachDemo=['coached','adaptive','basics','outcome','play','games','replay','compare'].includes(demo);
+  const coachDemo=['coached','adaptive','basics','outcome','play','games','replay','compare','personal'].includes(demo);
   if(coachDemo||['1','results','practice','steps','recall','retention'].includes(demo)){
     const frame=$('letter');
     const resize=()=>{if(frame.contentDocument?.body)frame.style.height=Math.ceil(frame.contentDocument.body.getBoundingClientRect().height)+'px'};
@@ -231,11 +233,11 @@ async function start(){
       });
     };
     if(coachDemo){
-      $('sampleTitle').textContent=demo==='compare'?'換遊戲後的進步':demo==='replay'?'換個遊戲再挑戰':demo==='games'?'互動小遊戲成果':(demo==='outcome'||demo==='play')?'基礎引導教學成果':'學習腳印加強練習成果';
+      $('sampleTitle').textContent=demo==='personal'?'吉米果為你選的遊戲':demo==='compare'?'換遊戲後的進步':demo==='replay'?'換個遊戲再挑戰':demo==='games'?'互動小遊戲成果':(demo==='outcome'||demo==='play')?'基礎引導教學成果':'學習腳印加強練習成果';
       $('sampleInfo').textContent='看看小橘子練了幾回、哪種教法比較有幫助。按「繼續加強練習」試答英文，不會寄信或寫入家庭紀錄。';
       show('tryFeedback',false);
       frame.title=$('sampleTitle').textContent;
-      const samples=await import('./coach-sample.mjs?v=92');
+      const samples=await import('./coach-sample.mjs?v=93');
       if(demo==='adaptive')$('sampleInfo').textContent='選數學，試試圖卡和二選一暖身。選英文，從上次用過提示的例句開始。試玩不會寄信或更動家庭紀錄。';
       if(demo==='basics')$('sampleInfo').textContent='看看吉米果怎麼找出卡點。點信裡的「繼續加強練習」，試試數學的數格子或英文的找人名。試玩不會寄信或改動家庭紀錄。';
       if(demo==='outcome')$('sampleInfo').textContent='小橘子這回能自己做完 3 題數學，英文還有 1 題需要提示。點信裡的「繼續加強練習」試玩英文，不會寄出後續通知或改動家庭紀錄。';
@@ -243,7 +245,8 @@ async function start(){
       if(demo==='games')$('sampleInfo').textContent='小橘子玩完兩個遊戲，數學 3 題都自己答對，英文還有 1 題用了提示。按「繼續加強練習」試玩名牌偵探。試玩不寄信，也不影響家庭紀錄。';
       if(demo==='replay')$('sampleInfo').textContent='點信裡的「繼續加強練習」。數學先跟吉米果裝巧克力，英文自己動手配名牌。試玩不寄信，也不影響家庭紀錄。';
       if(demo==='compare')$('sampleInfo').textContent='小橘子這次完成 4 回，加上之前共練了 8 回。看看哪款遊戲後能自己答對更多題，還可以按「繼續加強練習」試玩英文。範例不寄信，也不影響家庭紀錄。';
-      const report={compare:samples.sampleComparisonReport,replay:samples.sampleReplayReport,games:samples.sampleGameResult,play:samples.sampleGameReport,
+      if(demo==='personal')$('sampleInfo').textContent='小橘子學分數和英文時，適合的遊戲不一樣。按「繼續加強練習」，看看吉米果如何依照提示和錯題調整難度。試玩不影響家庭紀錄。';
+      const report={personal:samples.samplePersonalReport,compare:samples.sampleComparisonReport,replay:samples.sampleReplayReport,games:samples.sampleGameResult,play:samples.sampleGameReport,
         outcome:samples.sampleOutcomeReport,basics:samples.sampleBasicsReport,adaptive:samples.sampleAdaptiveReport,
         coached:samples.sampleCoachReport};
       frame.srcdoc=report[demo]().html;

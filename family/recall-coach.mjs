@@ -1,4 +1,5 @@
-import {gameName,playLesson} from './reteach.mjs?v=91';
+import {gameName,playLesson} from './reteach.mjs?v=93';
+import {compareGames} from './game-progress.mjs?v=93';
 import {foundation,guideKind,lessonLabel} from './foundations.mjs?v=89';
 import {independent as soloCount,methodReport} from './coach-results.mjs?v=89';
 import {validRetries} from '../school/guidance.mjs?v=40';
@@ -155,11 +156,22 @@ function coachSpec(note,c){
   const spec=stepSpec({subject,grade,id:c.topic},[{key:note.unit}]);
   if(spec?.unit===note.unit)return spec;
 }
-export function practiceVote(note,event,now,since=0){
+// Rebuild a local index from ONE learner's synced events on each request.
+// Different original questions may teach the same concept. Keep the
+// curriculum unit, skill and compatible game pair separate.
+const gameKey=(unit,c)=>JSON.stringify([unit,c.topic,c.path]);
+export function practiceVote(note,event,now,since=0,gameHistory){
   const p=event.practice,at=event.answeredAt;
   if(note.lastReview||!Number.isSafeInteger(at)||at<Math.max(since,now-30*day)||
     at>event.time||at>now+300000||!validRetries(p.guideRetries)||!coachSpec(note,p.coach))return;
   const solo=soloCount(p);
+  const name=gameName(p.coach);
+  if(gameHistory&&name){
+    const key=gameKey(note.unit,p.coach);
+    if(!gameHistory.has(key))gameHistory.set(key,[]);
+    // Unknown scores block a recommendation instead of inflating it.
+    gameHistory.get(key).push({name,solo,practice:p,previous:note.practice});
+  }
   if(solo===null)return;
   return {method:p.coach.method,solo};
 }
@@ -189,15 +201,18 @@ function pickQuestion(note,info,pool){
   if(!original||full(original)!==note.item.prompt||answer(original)!==note.item.answer)return;
   // A synced answer is never instructional text. Look it up in the public bank.
   const source={...original,prompt:full(original)};
+  return {spec,source,...practiceTarget(note,[...pool,source],source)};
+}
+function practiceTarget(note,choices,source){
   const p=note.practice;
-  const choices=[...pool,source];
   const miss=p?.mistakes.find(m=>choices.some(v=>v.prompt===m.prompt));
   const hint=p?.hints&&Array.isArray(p.prompts)&&Array.isArray(p.hinted)?
     p.prompts.slice(0,3).find((prompt,i)=>p.hinted[i]===true&&choices.some(v=>v.prompt===prompt)):null;
   const q=choices.find(v=>v.prompt===(miss?.prompt||hint))||source;
+  if(!q)return;
   const options=q.choices.filter(x=>x!==answer(q));
   const picked=options.find(x=>x===(miss?.selected??note.item.selected))??options[0];
-  return {spec,q,picked,source,focus:miss?'miss':hint?'hint':'review'};
+  return {q,picked,focus:miss?'miss':hint?'hint':'review'};
 }
 export function nextLevel(practice){
   if(!practice||practice.success)return null;
@@ -213,6 +228,46 @@ export function gameLevel(p){
   const level=nextLevel(p);
   if(p.guideRetries.some(n=>n>=2))return level==='transfer'?'steady':'rebuild';
   return level;
+}
+
+// Only a validated, unfinished round can start a game. History ranks
+// the two available games, never the questions a link grants access to.
+function gamePlan(note,gameHistory,path){
+  const p=note.practice,c=p?.coach;
+  if(!c?.basic||p.success||c.game!=null&&!gameName(c))return;
+  const pair=[1,2].map(game=>gameName({...c,path,game}));
+  if(!pair[0])return;
+  const rows=gameHistory?.get(gameKey(note.unit,{...c,path}))||[];
+  const stats=compareGames(rows);
+  const best=stats?.games.find(g=>g.name===stats.leader);
+  const current=gameName(c);
+  let game=c.game===1?2:1;
+  let level=gameLevel(p);
+  let pick;
+  if(best){
+    const last=rows.findLast(r=>r.practice===p);
+    const previous=last&&rows.findLast(r=>r.practice===last.previous);
+    const stalled=current===best.name&&previous?.name===current&&
+      previous.solo<3&&last.solo<=previous.solo;
+    if(stalled){
+      level='rebuild';
+    }else{
+      game=pair.indexOf(best.name)+1;
+      if(!current)level=nextLevel(p);
+    }
+    pick={...best,reason:stalled?'switch':'preferred'};
+  }
+  return {game,play:pair[game-1],level,pick};
+}
+
+// A new mistake can call for different props even within the same unit.
+// Resolve the task from the bank just as we do on opening the link.
+export function previewGame(note,gameHistory,pool){
+  const c=note.practice?.coach,spec=coachSpec(note,c);
+  if(!spec)return;
+  const target=practiceTarget(note,pool);
+  const path=target?guideKind(standardSteps(spec,target.q,target.picked,target.focus)):c.path;
+  return gamePlan(note,gameHistory,path);
 }
 
 function standardSteps(spec,q,picked,focus){
@@ -246,8 +301,9 @@ export function recallCoach(note,info,pool,now,history){
   let strategy=methodFor(note,info,now,history);
   const steps=standardSteps(spec,q,picked,focus);
   const path=guideKind(steps);
-  const replayLevel=gameLevel(note.practice);
-  const game=playLesson(note.practice,model,steps,path,history?.eligible?.has(note.practice),replayLevel);
+  const plan=history?.eligible?.has(note.practice)&&gamePlan(note,history.gameHistory,path);
+  const replayLevel=plan?.level;
+  const game=plan&&playLesson(note.practice,model,steps,path,true,replayLevel,plan.game);
   if(game&&strategy.method===note.practice.coach.method)
     strategy=chooseMethod(info,spec.subject,now,note.practice);
   const {method}=strategy;
@@ -280,7 +336,7 @@ export function recallCoach(note,info,pool,now,history){
   if(independent.length<3)return;
   const level=game?replayLevel:basic?'rebuild':nextLevel(note.practice);
   return {steps,independent,model:q,coach:{...strategy,focus,topic:spec.id,level,path:basic?.path||path,
-    ...(game?{basic:game.stage,game:game.game,gameTitle:game.title,label:lessonLabel({path,basic:game.stage})}:
+    ...(game?{basic:game.stage,game:game.game,gameTitle:game.title,gameReason:plan.pick?.reason,label:lessonLabel({path,basic:game.stage})}:
       basic?{basic:basic.step,label:basic.label}:{})}};
 }
 

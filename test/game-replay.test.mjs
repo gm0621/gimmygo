@@ -103,11 +103,11 @@ test('a hint-only replay removes clues on the original question, then reduces ch
   assert.equal(open().choices.length,3);
 });
 
-test('repeated misses and hints continuously switch games, adjust help, then stop at a clean set',()=>{
+test('repeated misses and hints rotate until a game leads, then stop at a clean set',()=>{
   const {ctx,open,round,report}=replay(1);
   for(const [game,level,marks] of [
     ['名牌偵探','transfer','110'],['小小郵差','steady','00h'],
-    ['名牌偵探','rebuild','11h'],['小小郵差','transfer','111']
+    ['名牌偵探','rebuild','11h'],['名牌偵探','transfer','111']
   ]){
     const t=report().topics[0];
     const q=open();

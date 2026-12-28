@@ -27,8 +27,8 @@ const endpoint='https://eahzxmrtifkamcgeavpf.supabase.co/functions/v1/weekly-mai
 let local,answered=0,right=0,continued=resume,showGuide=guided;
 
 async function preview(){
-  if(boost&&(receipt==='compare'||receipt==='replay'||receipt==='games'||receipt==='play'||receipt==='outcome'||receipt==='basics'||receipt==='adaptive'||receipt==='progress'||receipt==='sample'||/^[01]{2}$/.test(receipt)))return (await import('./recall-sample.mjs?v=92')).demoRecallBoost(receipt,slot);
-  if(demoSteps)return (await import('./recall-sample.mjs?v=92')).demoRecall();
+  if(boost&&(receipt==='personal'||receipt==='compare'||receipt==='replay'||receipt==='games'||receipt==='play'||receipt==='outcome'||receipt==='basics'||receipt==='adaptive'||receipt==='progress'||receipt==='sample'||/^[01]{2}$/.test(receipt)))return (await import('./recall-sample.mjs?v=93')).demoRecallBoost(receipt,slot);
+  if(demoSteps)return (await import('./recall-sample.mjs?v=93')).demoRecall();
   if(boost&&resume)return (await import('./practice-sample.mjs?v=40')).demoContinue(slot,guided);
   if(boost)return (await import('./result-sample.mjs?v=40')).demoBoost(slot);
   const [{buildSheets},{recallDemo},{reviewDate,taiwanDay}]=await Promise.all([
@@ -139,8 +139,8 @@ function boostFeedback(q,ok,round){
   if(q.coach?.game&&!q.sample)say('note','這回已儲存。家長有開啟加強練習成果通知，就會收到遊戲成果信。');
   const score='這回答對 '+round.right+' / 3 題';
   if(round.guideNext&&q.coach?.game){
-    say('later',score+(round.hints?'，有 '+round.hints+' 題用了提示。':'。')+'再換個玩法，先練剛才需要幫忙的地方！');
-    button('換個玩法再試 ›',openSheet);
+    say('later',score+(round.hints?'，有 '+round.hints+' 題用了提示。':'。')+'下一回，我們先練剛才需要幫忙的地方！');
+    button('繼續加強練習 ›',openSheet);
   }else if(round.guideNext){
     say('later',score+(q.coach?(round.right<3?'。下回先一起拆解卡住的那題，再把步驟慢慢收起來。':
       '，有 '+round.hints+' 題用了提示。跟我再看一次，換題試試！'):'。先跟吉米果一起拆成 3 步，想通了再來！'));
@@ -236,7 +236,9 @@ async function openSheet(){
         const goal={rebuild:'先練兩題二選一，再試最後一關。',steady:'先暖身一題，再自己挑戰。',transfer:'試試新題目，這次先不看提示。'};
         if(coach.game){
           const pace={rebuild:'我先示範',steady:'暖身一下',transfer:'你來找線索'}[coach.level];
-          const intro=pace?(coach.focus==='hint'?'上次用了提示，':'上回卡住，')+pace+'！練「'+coach.foundation+'」。':
+          const start=coach.gameReason==='preferred'?'這款遊戲之前有幫上忙，':coach.gameReason==='switch'?'換個遊戲試試！':
+            coach.focus==='hint'?'上次用了提示，':'上回卡住，';
+          const intro=pace?start+pace+'！練「'+coach.foundation+'」。':
             '換個玩法，一起練「'+coach.foundation+'」！';
           say('approach',q.teaching?(q.index?'第 '+(q.index+1)+' 顆星 · '+q.step:intro):
             '自己答對 3 題，就能安排下次複習。');

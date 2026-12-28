@@ -1,16 +1,10 @@
-// Each caller supplies a single notebook item and correction cycle. Only
-// aggregate scores and catalogue names are frozen into the mail job.
-export function gameProgress(rows){
-  const last=rows.findLastIndex(row=>row.selected);
-  if(last<1)return;
+// The correction summary and the wider skill history use the same metric.
+export function compareGames(rows){
   const totals=new Map();
-  let added=0;
-  for(let i=0;i<=last;i++){
-    const {name,solo,selected}=rows[i];
-    if(selected)added++;
+  for(const {name,solo} of rows){
     const stat=totals.get(name)||{name,rounds:0,solo:0};
     stat.rounds++;
-    if(!Number.isInteger(solo))stat.solo=null;
+    if(!Number.isInteger(solo)||solo<0||solo>3)stat.solo=null;
     else if(stat.solo!==null)stat.solo+=solo;
     totals.set(name,stat);
   }
@@ -22,8 +16,17 @@ export function gameProgress(rows){
   const rate=(a,b)=>b.solo*a.rounds-a.solo*b.rounds;
   const [top,second]=[...games].sort(rate);
   const reason=incomplete?'missing':sparse?'sparse':rate(top,second)===0?'tied':'leading';
-  return {rounds:last+1,added,first:rows[0].solo,last:rows[last].solo,games,reason,
-    leader:reason==='leading'?top.name:null};
+  return {games,reason,leader:reason==='leading'?top.name:null};
+}
+
+// Only show the current correction cycle through the last reported round.
+export function gameProgress(rows){
+  const last=rows.findLastIndex(row=>row.selected);
+  if(last<1)return;
+  const current=rows.slice(0,last+1);
+  const stats=compareGames(current);
+  if(stats)return {rounds:last+1,added:current.filter(r=>r.selected).length,
+    first:rows[0].solo,last:rows[last].solo,...stats};
 }
 
 export function progressPanel(progress,prefix,text,escape){

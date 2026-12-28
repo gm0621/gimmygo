@@ -140,13 +140,13 @@ function detective(q,steps,step,math){
 
 // The game is a server decision. The saved attempt chooses a bank item or
 // one of its distractors, never the copy shown on a card.
-export function playLesson(p,model,steps,path,eligible,level='challenge'){
+export function playLesson(p,model,steps,path,eligible,level='challenge',game=p?.coach?.game===1?2:1){
   if(!eligible||!p||p.success||!lessonLabel(p.coach||{})||model.focus==='review')return;
   if(p.coach.game!=null&&!gameName(p.coach))return;
   const {q,picked,focus,spec}=model;
   if(p.coach.topic!==spec.id)return;
   const math=spec.subject==='math';
-  const game=p.coach.game===1?2:1;
+  if(![1,2].includes(game))return;
   let step=p.coach.path===path?p.coach.basic:1;
   const retry=p.guideRetries.indexOf(Math.max(...p.guideRetries));
   const stuck=p.guideRetries[retry]>0;

@@ -1,7 +1,7 @@
-import {gameName} from './reteach.mjs?v=91';
+import {gameName} from './reteach.mjs?v=93';
 import {lessonLabel} from './foundations.mjs?v=89';
 import {independent} from './coach-results.mjs?v=89';
-import {recoveryLesson} from './recall-coach.mjs?v=91';
+import {recoveryLesson} from './recall-coach.mjs?v=93';
 import {similarPool} from '../school/similar.mjs?v=39';
 
 // Keep the names of completed games separate from the *next* suggestion.
@@ -37,8 +37,8 @@ export function teachingResult(note,p,prior,coaching,existing,lastEligible){
   const first=existing||{
     before,
     label,
-    original:game&&comparable?(prev.right<3?'上回還有 '+(3-prev.right)+' 題答錯，這次換個方法練。':
-      '上回有 '+prev.hints+' 題用過提示，這次換個玩法試試。'):match&&source.identified?source.observed:
+    original:game&&comparable?(prev.right<3?'上回還有 '+(3-prev.right)+' 題答錯，這次先練卡住的地方。':
+      '上回有 '+prev.hints+' 題用過提示，這次再試一次。'):match&&source.identified?source.observed:
       match?'先前沒有固定出錯的步驟，這次從基礎確認。':'先前的步驟紀錄不足，這次先看實際作答。',
     identified:!!(match&&source.identified)
   };
